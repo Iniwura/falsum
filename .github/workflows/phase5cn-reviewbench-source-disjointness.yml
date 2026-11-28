@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "data/phase5cm-reviewbench-security-ingestion-protocol.json"
+      - "data/phase5cn-reviewbench-history-scan-protocol.json"
       - "src/falsum/phase5cn_reviewbench_source_disjointness.py"
       - "tests/test_phase5cn_reviewbench_source_disjointness.py"
       - "docs/PHASE5CN_REVIEWBENCH_HISTORICAL_SOURCE_DISJOINTNESS.md"
@@ -20,38 +21,44 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Test frozen roster, search scopes, and fail-closed states
+      - name: Test frozen roster, history cutoff, and fail-closed states
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_phase5cn_reviewbench_source_disjointness.py" -v
-      - name: Search current FALSUM GitHub surfaces
+      - name: Scan pre-freeze Git history and searchable issue bodies
         env:
           PYTHONPATH: src
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
         run: python -m falsum.phase5cn_reviewbench_source_disjointness --out /tmp/PHASE5CN-REVIEWBENCH-SOURCE-DISJOINTNESS.json
       - name: Publish bounded audit summary
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           p=json.load(open("/tmp/PHASE5CN-REVIEWBENCH-SOURCE-DISJOINTNESS.json", encoding="utf-8"))
+          h=p["history_scan"]
           print("# Phase 5CN ReviewBench source-disjointness audit")
           print()
           print("| Measure | Result |")
           print("|---|---:|")
           print(f"| Status | {p['status']} |")
           print(f"| Frozen source identities | {p['source_roster_count']} |")
-          print(f"| Search surfaces | {len(p['search_surfaces'])} |")
-          print(f"| Queries | {p['query_count']} |")
-          print(f"| Search hits (not deduplicated) | {p['search_hit_count_across_surfaces_not_deduplicated']} |")
+          print(f"| Historical commits | {h['commit_count']} |")
+          print(f"| Git objects | {h['git_object_count']} |")
+          print(f"| Eligible UTF-8 text blobs scanned | {h['eligible_text_blobs_scanned']} |")
+          print(f"| Skipped large/binary/non-UTF8 blobs | {h['skipped_large_blobs']}/{h['skipped_binary_blobs']}/{h['skipped_non_utf8_blobs']} |")
+          print(f"| Historical identity matches | {h['match_count']} |")
+          print(f"| Searchable issue queries / hits | {p['issue_query_count']} / {p['issue_search_hit_count']} |")
           print(f"| Complete source-identity proof | {p['complete_source_identity_proof']} |")
           print()
-          print("Zero exact hits are not a complete source-disjointness proof. See artifact limitations.")
+          print("Any positive hit requires manual classification. Zero hits do not prove semantic disjointness.")
           PY
       - uses: actions/upload-artifact@v4
         with:
