@@ -177,6 +177,18 @@ class ResponseCompatibilityTests(unittest.TestCase):
         self.assertIn("VERDICT_EXCEEDS_256_UTF8_BYTES", result["invalid_codes"])
         self.assertFalse(result["onchain_projection_eligible"])
 
+    def test_no_fields_on_failed_purchase_is_not_a_schema_violation(self):
+        result = validate_response(None, purchase_ok=False)
+        self.assertEqual(result["status"], "NOT_RETURNED")
+        self.assertFalse(result["schema_invalid"])
+        self.assertEqual(result["invalid_codes"], [])
+        self.assertFalse(result["onchain_projection_eligible"])
+
+    def test_no_fields_on_successful_purchase_is_invalid(self):
+        result = validate_response(None, purchase_ok=True)
+        self.assertEqual(result["status"], "INVALID")
+        self.assertIn("RESPONSE_NOT_OBJECT", result["invalid_codes"])
+
     def test_non_object_response_is_invalid(self):
         result = validate_response(None)
         self.assertEqual(result["status"], "INVALID")
@@ -269,6 +281,7 @@ class FrozenMemoReplayTests(unittest.TestCase):
         self.assertEqual(report["sample_sizes"]["request_protocol_expectation_mismatches"], 7)
         self.assertEqual(report["request_contract"]["pinned_truvian_preflight_parameter_names"], ["target"])
         self.assertEqual(report["sample_sizes"]["response_schema_valid"], 7)
+        self.assertEqual(report["sample_sizes"]["response_not_returned"], 0)
         self.assertEqual(report["sample_sizes"]["onchain_projection_eligible"], 7)
         self.assertEqual(report["sample_sizes"]["failures"], 0)
 

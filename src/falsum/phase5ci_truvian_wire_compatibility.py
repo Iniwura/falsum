@@ -195,8 +195,25 @@ def _valid_number(value: Any) -> bool:
         return False
 
 
-def validate_response(fields: Any) -> dict[str, Any]:
-    """Validate published wire semantics; missing requiredness stays explicitly unknown."""
+def validate_response(fields: Any, purchase_ok: bool | None = None) -> dict[str, Any]:
+    """Validate published wire semantics; distinguish a failed purchase from malformed fields."""
+    if fields is None and purchase_ok is False:
+        return {
+            "status": "NOT_RETURNED",
+            "schema_valid": False,
+            "schema_invalid": False,
+            "schema_incomplete": False,
+            "validation_codes": [],
+            "invalid_codes": [],
+            "missing_fields": list(RESPONSE_FIELDS),
+            "verdict": None,
+            "vulnerability_count": None,
+            "issue_count": None,
+            "summary_utf8_bytes": None,
+            "unknown_field_count": 0,
+            "onchain_projection_eligible": False,
+            "onchain_projection": None,
+        }
     if type(fields) is not dict:
         return {
             "status": "INVALID",
@@ -315,7 +332,13 @@ def replay_one(
         memo_input,
         protocol["documented_request_mode"]["observed_parameter_names"],
     )
-    response = validate_response(purchase.get("fields"))
+    purchase_ok = purchase.get("ok") is True
+    response = validate_response(purchase.get("fields"), purchase_ok=purchase_ok)
+    field_status = purchase.get("fieldStatus")
+    field_status_names = (
+        sorted(name for name in field_status if name in RESPONSE_FIELDS)
+        if type(field_status) is dict else []
+    )
     falsum = assess_truvian_fields(purchase.get("fields"), memo_input, memo.get("chainReads"))
     truvian, findings = truvian_security_decision(memo["findings"])
     agreement = falsum["decision"] == truvian
@@ -336,6 +359,8 @@ def replay_one(
         "request_validation_codes": request["validation_codes"],
         "request_protocol_expectation_match": request["protocol_expectation_match"],
         "request_protocol_expectation_codes": request["protocol_expectation_codes"],
+        "purchase_ok": purchase_ok,
+        "field_status_names": field_status_names,
         "response_schema_status": response["status"],
         "response_schema_valid": response["schema_valid"],
         "response_schema_invalid": response["schema_invalid"],
@@ -412,6 +437,7 @@ def replay(
             ),
             "response_schema_valid": response_counts["VALID"],
             "response_schema_invalid": response_counts["INVALID"],
+            "response_not_returned": response_counts["NOT_RETURNED"],
             "response_requiredness_unknown_incomplete": response_counts["INCOMPLETE_REQUIREDNESS_UNKNOWN"],
             "onchain_projection_eligible": valid_projection_count,
             "onchain_projection_ineligible": len(rows) - valid_projection_count,
