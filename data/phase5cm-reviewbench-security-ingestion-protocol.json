@@ -15,7 +15,16 @@
       "git_blob": "ea313893664db3ecc10742aeb100b08f5a91277c"
     },
     "methodology_path": "docs/METHODOLOGY.md",
-    "judging_contract_path": "docs/JUDGING.md"
+    "judging_contract_path": "docs/JUDGING.md",
+    "test_set_export": {
+      "path": "corpus/test/findings.json",
+      "git_blob": "a533d5e6988058e9edbf26bdfab109e57d86a564",
+      "generator_path": "scripts/sync-test-set.ts",
+      "generator_git_blob": "d3c790fcd20994a404d22662c3ecae311d7f33f1",
+      "behavior": "The pinned script reads each golden record, filters tp_fp == 'tp', then exports finding fields without tp_fp or producer metadata.",
+      "interpretation": "This is a canonical TP-only gold export, not a raw candidate response trace."
+    },
+    "judging_contract_git_blob": "678b30700bba2f25a4387bcfbb55cb6f8e5fd6ac"
   },
   "selection": {
     "universe": "The 25-task published ReviewBench test subset at the pinned commit.",
@@ -158,7 +167,9 @@
   "scoring_gate": {
     "official_semantic_matching": "ReviewBench judging pipeline requires model calls for semantic matching and unmatched-finding classification.",
     "paid_calls_permitted": false,
-    "candidate_traces": "No complete independent raw trace for each producer has been verified outside the deduplicated golden records.",
+    "candidate_traces": "NOT_PUBLISHED_AS_COMPLETE_PRODUCER_SPECIFIC_TRACES",
+    "evidence": "corpus/test/findings.json is generated from golden TP findings by scripts/sync-test-set.ts; it is not candidate output. Golden records are deduplicated across producers and cannot reconstruct complete raw per-producer traces.",
+    "agents_directory": "The pinned agents/ directory contains reviewer configurations, not raw output traces for these eight tasks.",
     "candidate_accuracy_claims_permitted": false,
     "current_status": "INGESTION_ONLY"
   },
