@@ -30,7 +30,7 @@ from .phase5cn_reviewbench_source_disjointness import (
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5co-ironbee-security-ingestion-protocol.json"
-PROTOCOL_BLOB = "12f12fe637abaf25fef82fa71d158b9b8de22e8c"
+PROTOCOL_BLOB = "ee5a5d884e5f599e248d208becd52b59cb308e7c"
 DATASET_REPOSITORY = "ironbee-ai/code-review-benchmarks"
 DATASET_COMMIT = "d7300e86b568dad527f501f50510ab5bdbff3bb5"
 RAW_BASE = f"https://raw.githubusercontent.com/{DATASET_REPOSITORY}/{DATASET_COMMIT}/"
@@ -557,10 +557,11 @@ def main() -> int:
     args = parser.parse_args()
     protocol = load_protocol()
     ingestion = run_ingestion(protocol)
+    exclude_issue_number = args.exclude_issue_number or protocol["source_disjointness"].get("carrier_pr_number", 0)
     source_audit = run_source_audit(
         protocol,
         os.environ.get("GITHUB_TOKEN", ""),
-        exclude_issue_number=args.exclude_issue_number,
+        exclude_issue_number=exclude_issue_number,
     )
     report = {
         "status": (
