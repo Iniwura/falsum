@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import unittest
+from unittest.mock import patch
 
 from falsum import phase5cg_live_intent_contract as m
 
@@ -80,6 +81,33 @@ class LiveIntentContractTests(unittest.TestCase):
             m.parse_intent(b'{"intent_name":"SECURITY_REVIEW_GENERAL","intent_name":"OTHER","class":"judgment"}')
         with self.assertRaises(m.IntentContractError):
             m.parse_intent(b"x" * (m.MAX_RESPONSE_BYTES + 1))
+
+    def test_declared_oversized_response_is_rejected_before_body_read(self):
+        class FakeResponse:
+            status = 200
+            headers = {"Content-Length": str(m.MAX_RESPONSE_BYTES + 1)}
+
+            def __init__(self):
+                self.read_called = False
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, tb):
+                return False
+
+            def geturl(self):
+                return m.INTENT_URL
+
+            def read(self, size):
+                self.read_called = True
+                return b"{}"
+
+        response = FakeResponse()
+        with patch.object(m, "urlopen", return_value=response):
+            with self.assertRaisesRegex(m.IntentContractError, "Content-Length"):
+                m.fetch_bytes(m.INTENT_URL)
+        self.assertFalse(response.read_called)
 
     def test_invalid_resolver_flags_are_rejected(self):
         payload = scorer_payload()
