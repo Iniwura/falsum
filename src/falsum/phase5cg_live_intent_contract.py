@@ -143,20 +143,32 @@ def parse_scorer(raw: bytes) -> dict[str, Any]:
     candidate = candidate or payload
 
     scorer = candidate.get("scorer")
+    served_by = candidate.get("served_by")
+    resolver_class = candidate.get("class")
+    resolved_intent = candidate.get("intent")
+    generic_fallback = candidate.get("generic_fallback")
     need(scorer is None or isinstance(scorer, str),
          "resolved scorer must be a string or null")
-    served_by = candidate.get("served_by")
     need(served_by is None or isinstance(served_by, str),
          "served_by must be a string or null")
+    need(resolver_class is None or isinstance(resolver_class, str),
+         "resolver class must be a string or null")
+    need(resolved_intent is None or isinstance(resolved_intent, str),
+         "resolved intent must be a string or null")
     inherited = candidate.get("inherited")
     routed = candidate.get("routed")
     need(inherited is None or isinstance(inherited, bool),
          "inherited must be a boolean or null")
     need(routed is None or isinstance(routed, bool),
          "routed must be a boolean or null")
+    need(generic_fallback is None or isinstance(generic_fallback, bool),
+         "generic_fallback must be a boolean or null")
     return {
         "scorer": scorer,
         "served_by": served_by,
+        "resolver_class": resolver_class,
+        "resolved_intent": resolved_intent,
+        "generic_fallback": generic_fallback,
         "inherited": inherited,
         "routed": routed,
         "top_level_keys": sorted(payload),
@@ -185,6 +197,11 @@ def build_report(intent_raw: bytes, scorer_raw: bytes, *, observed_utc: str | No
         "observed_utc": observed_utc or datetime.now(timezone.utc).isoformat(),
         "intent": intent,
         "scoring": scorer,
+        "response_bytes": {
+            "intent": len(intent_raw),
+            "scorer_resolver": len(scorer_raw),
+            "maximum_per_response": MAX_RESPONSE_BYTES,
+        },
         "interpretation": interpretation,
         "source": {
             "intent_endpoint": INTENT_URL,
