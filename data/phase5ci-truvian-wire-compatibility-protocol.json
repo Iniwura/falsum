@@ -1,0 +1,67 @@
+{
+  "phase": "5CI",
+  "status": "PRECOMMITTED_TRUVIAN_LIVE_WIRE_COMPATIBILITY_PROTOCOL",
+  "protocol_version": 1,
+  "frozen_at_utc": "2026-11-28T15:04:00Z",
+  "base_commit": "bf6bbfb0a4b2a319506bfcec3d09680c27048596",
+  "source_inputs": {
+    "truvian_repository": "https://github.com/mrnetwork0001/Truvian",
+    "truvian_commit": "117e90c6b9024e8f96c0406e4b6f66d59d641422",
+    "truvian_readme_blob": "d50d3375105b495fecff4f730c20594b7f22a51d",
+    "phase5ce_protocol": "data/phase5ce-truvian-memo-replay-protocol.json",
+    "phase5ce_protocol_git_blob": "9251465a17153e5bb7bbd7ef05c9bc896c909768",
+    "memo_ids": [
+      "FKLfi2qT",
+      "WOYbyG3x",
+      "63zSY25V",
+      "B4k2AxbY",
+      "-gDEis7Y",
+      "JAdz203v",
+      "x0bwcUae"
+    ],
+    "wire_contract_snapshot": "data/phase5ci-security-review-wire-contract.json",
+    "intent_schema_sha256": "5aa601520e854dafbf822e1fda4d227a699b55423a2c189e1a5d6ef64b1aadf0"
+  },
+  "documented_request_mode": {
+    "kind": "DOCUMENTED_PROXY_INTENT_REQUEST",
+    "observed_parameter_names": ["token"],
+    "canonical_parameter_names": ["target"],
+    "proxy_intent": "SMART_CONTRACT_AUDIT_GENERAL",
+    "evidence": "The pinned Truvian README explicitly says SECURITY_REVIEW_GENERAL stands in for SMART_CONTRACT_AUDIT_GENERAL, which the node has not opened.",
+    "interpretation": "The token parameter is a documented proxy for an unavailable intent, not silently normalized into a canonical SECURITY_REVIEW_GENERAL request and not reported as a Truvian defect."
+  },
+  "selection_and_validation_rules": [
+    "Use exactly the seven memo IDs from the existing Phase 5CE precommitted roster; do not add, replace, or silently exclude a memo.",
+    "Use the exact live SECURITY_REVIEW_GENERAL schema snapshot and its schema hash; do not infer enum values or field types from Truvian outputs.",
+    "A canonical request has exactly the target parameter, a non-empty string, and at most 256 UTF-8 bytes.",
+    "The exact token-only request is classified as a documented proxy only when it matches the pinned Truvian README context; it is never counted as canonical request compatibility.",
+    "Validate the four off-chain response fields against the frozen live types and enum values; report missing/invalid fields without rewriting the original response.",
+    "The on-chain projection contains only verdict and vulnerability_count; issues and summary must not be described as on-chain committed.",
+    "Record only parameter names, validation codes, enum verdict, numeric count, issue count and summary byte length; never store raw token addresses, issues, summaries or full response bodies.",
+    "Keep the existing memo signature and digest checks; report all external availability/integrity failures.",
+    "This is a wire-compatibility replay, not a security-accuracy benchmark, human gold set, blind holdout, miner ranking result or adoption claim."
+  ],
+  "reporting_requirements": [
+    "Report exact fetched memo count, signature-verified count and failures.",
+    "Report canonical, documented-proxy and incompatible request counts separately.",
+    "Report response-schema-valid and response-schema-invalid counts with error-code totals.",
+    "Report on-chain projection eligibility separately from full off-chain response validity.",
+    "Do not award accuracy credit for schema compatibility."
+  ],
+  "safety": {
+    "no_paid_calls": true,
+    "no_wallet_transactions_or_signing": true,
+    "no_external_state_mutation": true,
+    "no_new_memo_creation": true,
+    "no_model_inference": true,
+    "no_private_hidden_eval_material": true,
+    "aggregate_only_artifact": true
+  },
+  "nonclaims": [
+    "A documented proxy request is not a canonical SECURITY_REVIEW_GENERAL request.",
+    "A schema-valid response is not necessarily correct or secure.",
+    "A valid memo signature authenticates the envelope, not the truth of the miner's claims.",
+    "A local on-chain projection does not prove that a transaction or state write occurred.",
+    "This run does not register FALSUM, activate an adapter, prove ranking use, or establish external adoption."
+  ]
+}
