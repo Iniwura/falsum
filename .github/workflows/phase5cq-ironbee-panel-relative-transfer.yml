@@ -1,0 +1,92 @@
+name: Phase5CQ IronBee panel-relative transfer
+
+on:
+  pull_request:
+    paths:
+      - "src/falsum/phase5cq_ironbee_panel_relative_transfer.py"
+      - "data/phase5cq-ironbee-panel-relative-transfer-protocol.json"
+      - "tests/test_phase5cq_ironbee_panel_relative_transfer.py"
+      - ".github/workflows/phase5cq-ironbee-panel-relative-transfer.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  panel-relative-transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TOKENIZERS_PARALLELISM: "false"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      GITHUB_TOKEN: \${{ github.token }}
+      PYTHONPATH: src:telegraph-kit
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download quarantined research adapter from its exact training run
+        uses: actions/download-artifact@v4
+        with:
+          github-token: \${{ github.token }}
+          run-id: 41124535661
+          name: QUARANTINED-FALSUM-MODEL-RESEARCH-NOT-SUBMITTABLE
+          path: \${{ runner.temp }}/research-model
+
+      - name: Checkout pinned Telegraph V2 model kit
+        uses: actions/checkout@v4
+        with:
+          repository: telegraphprotocol/telegraph-wasm-baseline
+          ref: 5fa5d68bbcf76aaa2093c5d0578f53462bc0e36e
+          path: telegraph-kit
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install pinned CPU research dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r telegraph-kit/requirements.txt \
+            "transformers==4.57.6" "numpy==2.4.6" "peft==0.22.0" \
+            "accelerate==1.16.0" "tokenizers==0.22.2" "safetensors==0.8.0"
+
+      - name: Run FALSUM, verdict-only and BM25 on identical local source contexts
+        run: |
+          python -m unittest discover -s tests -p 'test_phase5cq_ironbee_panel_relative_transfer.py' -v
+          python -m falsum.phase5cq_ironbee_panel_relative_transfer \
+            --adapter "$RUNNER_TEMP/research-model/falsum-pilot-model/SECURITY_REVIEW_GENERAL/adapter" \
+            --artifact-root "$RUNNER_TEMP/research-model" \
+            --out "$RUNNER_TEMP/phase5cq/PHASE5CQ-REPORT.json"
+
+      - name: Add aggregate result to workflow summary
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path(os.environ["RUNNER_TEMP"] + "/phase5cq/PHASE5CQ-REPORT.json").read_text())
+          metrics = report["evaluation"]["ranking_metrics"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("## Phase 5CQ result\n\n")
+              out.write(f"- Candidate findings: {report['sample']['candidate_findings']}\n")
+              out.write(f"- Panel-positive / negative: {report['sample']['panel_positive_candidates']} / {report['sample']['panel_negative_candidates']}\n")
+              out.write(f"- FALSUM coverage: {report['evaluation']['coverage']}\n")
+              for key, value in metrics.items():
+                  out.write(f"- {key}: micro={value['micro_pairwise_concordance']}, macro={value['macro_pr_pairwise_concordance']}, pairs={value['pair_count']}\n")
+              out.write("- Labels are three-judge-panel-relative; the adapter is quarantined and not network-eligible.\n")
+
+      - name: Upload aggregate-only report
+        uses: actions/upload-artifact@v4
+        with:
+          name: PHASE5CQ-IRONBEE-PANEL-RELATIVE-REPORT
+          path: \${{ runner.temp }}/phase5cq/PHASE5CQ-REPORT.json
+          if-no-files-found: error
+          retention-days: 30
