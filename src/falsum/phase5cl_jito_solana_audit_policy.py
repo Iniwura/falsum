@@ -453,16 +453,25 @@ def run(db_dir: Path, root: Path = ROOT) -> tuple[dict[str, Any], dict[str, Any]
     for lock in protocol["application"]["lockfiles"]:
         raw = sources[lock["path"]]
         packages = parse_lockfile(raw)
+        need(len(packages) == lock["registry_package_records"],
+             "registry package record count differs: " + lock["path"])
+        need(len({name for name, _ in packages}) == lock["unique_registry_package_names"],
+             "unique registry package-name count differs: " + lock["path"])
         expected = {
-            (item["name"], item["version"]): item["checksum"]
+            (item["name"], item["version"]): {
+                "checksum": item["checksum"], "dependencies": item["dependencies"]
+            }
             for item in lock["packages"]
         }
+        relevant_names = {
+            advisory["package"] for advisory in protocol["advisory_database"]["advisories"]
+        }
         actual = {
-            key: value["checksum"] for key, value in packages.items()
-            if key[0] in {a["package"] for a in protocol["advisory_database"]["advisories"]}
+            key: {"checksum": value["checksum"], "dependencies": value["dependencies"]}
+            for key, value in packages.items() if key[0] in relevant_names
         }
         need(actual == expected,
-             "relevant package/version/checksum inventory differs: " + lock["path"])
+             "relevant package/version/checksum/dependency inventory differs: " + lock["path"])
         lock_inventory[lock["path"]] = packages
         lock_bytes[lock["path"]] = raw
     policy_text = sources[protocol["application"]["policy_source"]["path"]].decode("utf-8", "strict")
