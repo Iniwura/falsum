@@ -43,6 +43,11 @@ def load_protocol() -> dict[str, Any]:
          "ReviewBench selected PR roster changed")
     need(len({x["repo"] for x in protocol["selection"]["source_identities"]}) == 8,
          "ReviewBench source repositories are not unique")
+    disjointness = protocol["source_disjointness"]
+    need(disjointness.get("status") == "PARTIAL_HISTORICAL_REPOSITORY_NAME_AUDIT_NO_MATCHES"
+         and disjointness.get("checked_file_count") == len(disjointness.get("checked_files", [])) == 34
+         and disjointness.get("exact_name_matches_found") == 0,
+         "ReviewBench historical source-name audit metadata changed")
     need(protocol["expected_counts"] == {
         "security_findings": 52,
         "security_true_positives": 27,
@@ -209,6 +214,13 @@ def ingest(protocol: dict[str, Any]) -> dict[str, Any]:
             "fp": total_fp,
         },
         "deduplicated_producer_counts_not_standalone_accuracy": producer_counts,
+        "source_disjointness_audit": {
+            "status": protocol["source_disjointness"]["status"],
+            "falsum_main_commit_checked": protocol["source_disjointness"]["falsum_main_commit_checked"],
+            "historical_data_files_checked": protocol["source_disjointness"]["checked_file_count"],
+            "exact_repository_name_matches": protocol["source_disjointness"]["exact_name_matches_found"],
+            "complete_source_identity_proof": False,
+        },
         "evaluation_status": "INGESTION_ONLY_NO_CANDIDATE_SCORING",
         "limits": [
             "Labels are classifier-assisted and human-reviewed, not wholly independent AppSec gold.",
