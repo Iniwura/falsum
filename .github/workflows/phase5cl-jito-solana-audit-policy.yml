@@ -1,0 +1,94 @@
+name: Phase 5CL Jito Solana audit-policy replay
+
+on:
+  pull_request:
+    paths:
+      - "data/phase5cl-jito-solana-audit-policy-protocol.json"
+      - "src/falsum/phase5cl_jito_solana_audit_policy.py"
+      - "tests/test_phase5cl_jito_solana_audit_policy.py"
+      - ".github/workflows/phase5cl-jito-solana-audit-policy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: dtolnay/rust-toolchain@1.88.0
+
+      - name: Install pinned cargo-audit
+        run: |
+          cargo install cargo-audit --version 0.22.2 --locked
+          cargo audit --version
+
+      - name: Install pinned SemVer reference
+        run: |
+          npm install --prefix .phase5cl-node --no-save --no-audit --no-fund semver@7.8.6
+          node -e "const p=require('./.phase5cl-node/node_modules/semver/package.json'); if(p.version!=='7.8.6') process.exit(1); console.log(p.version)"
+
+      - name: Checkout pinned RustSec advisory database
+        uses: actions/checkout@v4
+        with:
+          repository: rustsec/advisory-db
+          ref: c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd
+          path: .phase5cl-rustsec
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Run Phase 5CL unit tests
+        env:
+          PYTHONPATH: src
+          FALSUM_PHASE5BO_NODE_PATH: ${{ github.workspace }}/.phase5cl-node/node_modules
+        run: |
+          python -m unittest discover -s tests -p 'test_phase5cl_jito_solana_audit_policy.py' -v
+
+      - name: Replay pinned Jito lockfiles against cargo-audit, SemVer and project policy
+        env:
+          PYTHONPATH: src
+          FALSUM_PHASE5BO_NODE_PATH: ${{ github.workspace }}/.phase5cl-node/node_modules
+        run: |
+          python -m falsum.phase5cl_jito_solana_audit_policy \
+            --db-dir .phase5cl-rustsec \
+            --out /tmp/PHASE5CL-JITO-REPORT.json \
+            --baseline-out /tmp/PHASE5CL-JITO-BASELINE.json
+
+      - name: Publish bounded result summary
+        if: always()
+        run: |
+          if [ -f /tmp/PHASE5CL-JITO-REPORT.json ]; then
+            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          p=json.load(open("/tmp/PHASE5CL-JITO-REPORT.json", encoding="utf-8"))
+          print("# Phase 5CL Jito-Solana audit-policy replay")
+          print()
+          print("| Measure | Result |")
+          print("|---|---:|")
+          for k,v in p["sample_sizes"].items():
+              print(f"| {k} | {v} |")
+          print()
+          print("No score increase is inferred from tool agreement.")
+          PY
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5cl-jito-audit-policy
+          path: |
+            /tmp/PHASE5CL-JITO-REPORT.json
+            /tmp/PHASE5CL-JITO-BASELINE.json
+          if-no-files-found: warn
+          retention-days: 90
