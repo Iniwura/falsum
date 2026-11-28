@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_PUBLIC_SECURITY_REVIEW_WIRE_CONTRACT",
+  "observed_utc": "2026-11-28T14:59:38.742227+00:00",
+  "intent_name": "SECURITY_REVIEW_GENERAL",
+  "intent_class": "judgment",
+  "intent_schema_sha256": "5aa601520e854dafbf822e1fda4d227a699b55423a2c189e1a5d6ef64b1aadf0",
+  "request": {
+    "params": [
+      {"name": "target", "type": "string", "required": true}
+    ],
+    "onchain": [
+      {"name": "target", "type": "string", "max_bytes": 256}
+    ]
+  },
+  "response": {
+    "fields": [
+      {"name": "verdict", "type": "enum", "allowed": ["Secure", "Needs changes", "Insecure"]},
+      {"name": "vulnerability_count", "type": "number"},
+      {"name": "issues", "type": "list"},
+      {"name": "summary", "type": "string"}
+    ],
+    "onchain": [
+      {"name": "verdict", "type": "enum", "allowed": ["Secure", "Needs changes", "Insecure"], "max_bytes": 256},
+      {"name": "vulnerability_count", "type": "number"}
+    ]
+  },
+  "scoring": {
+    "scorer": "judgment",
+    "served_by": "GENERIC",
+    "generic_fallback": true,
+    "inherited": true,
+    "routed": true,
+    "security_review_family_champion": null
+  },
+  "provenance": {
+    "intent_url": "https://devnode.telegraphprotocol.com/engine/v1/intents/SECURITY_REVIEW_GENERAL",
+    "scorer_url": "https://devnode.telegraphprotocol.com/api/wasm?resolve=SECURITY_REVIEW_GENERAL",
+    "workflow_run": 46157461899,
+    "artifact_id": 15268750270
+  },
+  "limits": [
+    "The off-chain response schema lists four fields; the on-chain response schema lists only verdict and vulnerability_count.",
+    "The live schema does not expose an item schema for issues or required flags for every response field.",
+    "The live scorer is the inherited GENERIC judgment scorer; this snapshot does not prove FALSUM registration, hidden evaluation, or ranking use."
+  ]
+}
