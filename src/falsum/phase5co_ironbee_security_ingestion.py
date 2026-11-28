@@ -207,7 +207,9 @@ def run_ingestion(
     pr_metadata_by_id = {row["pr"]: row for row in pr_rows}
     gold_text_by_pr: dict[str, dict[str, dict[str, str]]] = {}
     for row in gold_rows:
-        gold_text_by_pr.setdefault(row["pr"], {})[row["text"]] = row
+        pr_map = gold_text_by_pr.setdefault(row["pr"], {})
+        need(row["text"] not in pr_map, "duplicate golden text within one PR is ambiguous")
+        pr_map[row["text"]] = row
 
     manifest_by_source: dict[str, dict[str, Any]] = {}
     for identity in selection["source_identities"]:
@@ -297,16 +299,28 @@ def run_ingestion(
         }
         local_tp_security: set[str] = set()
         local_fn_security: set[str] = set()
+        local_all_tp_gold_ids: set[str] = set()
+        local_all_fn_gold_ids: set[str] = set()
         local_tp_candidate_keys: set[tuple[str, int]] = set()
+        local_fp_candidate_keys: set[tuple[str, int]] = set()
         local_category_only_gold_ids: set[str] = set()
         local_category_mismatch: set[str] = set()
         local_vote_counts: list[int] = []
 
         for item in voted.get("true_positives", []):
+            gold_text = item.get("golden_comment", "")
             gold_id = _gold_id_for_text(
-                item.get("golden_comment", ""), all_gold_text_by_pr, pr_id, "true positive"
+                gold_text, all_gold_text_by_pr, pr_id, "true positive"
             )
-            candidate_index = _candidate_index(
+            gold_row = all_gold_text_by_pr[pr_id][gold_text]
+            need(item.get("category") == gold_row["category"]
+                 and item.get("severity") == gold_row["severity"],
+                 f"true-positive reference metadata mismatch: {pr_id}")
+            need(len(item.get("judges_yes", [])) >= 2
+                 and set(item.get("judges_yes", [])).issubset(set(expected_judges)),
+                 f"true-positive panel vote is not a valid majority: {pr_id}")
+            local_all_tp_gold_ids.add(gold_id)
+            candidate_index = 
                 item.get("matched_candidate", ""), findings, "true positive"
             )
             if item.get("category") == "security":
@@ -320,15 +334,38 @@ def run_ingestion(
                     local_category_mismatch.add(gold_id)
 
         for item in voted.get("false_negatives", []):
+            gold_text = item.get("golden_comment", "")
             gold_id = _gold_id_for_text(
-                item.get("golden_comment", ""), all_gold_text_by_pr, pr_id, "false negative"
+                gold_text, all_gold_text_by_pr, pr_id, "false negative"
             )
+            gold_row = all_gold_text_by_pr[pr_id][gold_text]
+            need(item.get("category") == gold_row["category"
+                 ] and item.get("severity") == gold_row["severity"],
+                 f"false-negative reference metadata mismatch: {pr_id}")
+            need(set(item.get("judges_yes", [])).issubset(set(expected_judges)),
+                 f"false-negative panel votes contain an unknown judge: {pr_id}")
+            local_all_fn_gold_ids.add(gold_id)
             if item.get("category") == "security":
                 local_fn_security.add(gold_id)
 
         for item in voted.get("false_positives", []):
             candidate_index = _candidate_index(item.get("candidate", ""), findings, "false positive")
+            need(len(item.get("judges_fp", [])) >= 2
+                 and set(item.get("judges_fp", [])).issubset(set(expected_judges)),
+                 f"false-positive panel vote is not a valid majority: {pr_id}")
+            local_fp_candidate_keys.add((pr_id, candidate_index))
 
+        expected_all_gold_ids = {
+            row["golden"] for row in gold_rows if row["pr"] == pr_id
+        }
+        need(local_all_tp_gold_ids.isdisjoint(local_all_fn_gold_ids)
+             and local_all_tp_gold_ids | local_all_fn_gold_ids == expected_all_gold_ids,
+             f"judge result does not partition every pinned gold exactly once: {pr_id}")
+        need(voted.get("total_golden") == len(expected_all_gold_ids)
+             and isinstance(voted.get("total_candidates"), int),
+             f"judge totals do not match pinned PR data: {pr_id}")
+        need(local_tp_candidate_keys.isdisjoint(local_fp_candidate_keys),
+             f"candidate is both panel TP and FP: {pr_id}")
         need(local_tp_security.isdisjoint(local_fn_security),
              f"security gold appears as both TP and FN: {pr_id}")
         need(local_tp_security | local_fn_security <= pr_security_gold_ids,
@@ -362,6 +399,11 @@ def run_ingestion(
             "pr_id": pr_id,
             "security_gold_count": len(pr_security_gold_ids),
             "candidate_finding_count": len(findings),
+            "panel_deduplicated_candidate_count": voted["total_candidates"],
+            "panel_total_gold_count": voted["total_golden"],
+            "panel_total_true_positive_count": voted["tp"],
+            "panel_total_false_positive_count": voted["fp"],
+            "panel_total_false_negative_count": voted["fn"],
             "candidate_security_category_count": len(security_candidates),
             "panel_security_gold_matches": len(local_tp_security),
             "panel_security_gold_unmatched": len(local_fn_security),
