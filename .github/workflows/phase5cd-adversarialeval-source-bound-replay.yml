@@ -1,0 +1,110 @@
+name: Phase 5CD - AdversarialEval source-bound pairwise replay
+
+on:
+  push:
+    paths:
+      - 'src/falsum/phase5cd_adversarialeval_source_bound_replay.py'
+      - 'src/falsum/phase5bw_adversarialeval_ingestion.py'
+      - 'src/falsum/phase5cc_adversarialeval_source_scope.py'
+      - 'src/falsum/osv.py'
+      - 'data/phase5cd-adversarialeval-source-bound-replay-protocol.json'
+      - 'data/phase5bw-adversarialeval-ingestion-protocol.json'
+      - 'data/phase5cc-adversarialeval-source-scope-protocol.json'
+      - 'tests/test_phase5cd_adversarialeval_source_bound_replay.py'
+      - '.github/workflows/phase5cd-adversarialeval-source-bound-replay.yml'
+  pull_request:
+    paths:
+      - 'src/falsum/phase5cd_adversarialeval_source_bound_replay.py'
+      - 'src/falsum/phase5bw_adversarialeval_ingestion.py'
+      - 'src/falsum/phase5cc_adversarialeval_source_scope.py'
+      - 'src/falsum/osv.py'
+      - 'data/phase5cd-adversarialeval-source-bound-replay-protocol.json'
+      - 'data/phase5bw-adversarialeval-ingestion-protocol.json'
+      - 'data/phase5cc-adversarialeval-source-scope-protocol.json'
+      - 'tests/test_phase5cd_adversarialeval_source_bound_replay.py'
+      - '.github/workflows/phase5cd-adversarialeval-source-bound-replay.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-contracts:
+    name: Replay contracts / Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Run Phase 5CD deterministic contracts
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -m unittest discover -s tests -p 'test_phase5cd_adversarialeval_source_bound_replay.py' -v
+
+  original-source-replay:
+    name: Re-authenticate eight preference pairs and six reviewed advisories
+    needs: unit-contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Replay original external bytes and pinned advisory records
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p phase5cd-evidence
+          python -m falsum.phase5cd_adversarialeval_source_bound_replay --out phase5cd-evidence/PHASE5CD-ADVERSARIALEVAL-SOURCE-BOUND-REPLAY.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('phase5cd-evidence/PHASE5CD-ADVERSARIALEVAL-SOURCE-BOUND-REPLAY.json').read_text())
+          assert report['status'] == 'PHASE5CD_ADVERSARIALEVAL_SOURCE_BOUND_PAIRWISE_REPLAY'
+          assert report['external_corpus']['full_pair_count'] == 40
+          assert report['external_corpus']['selected_pair_count'] == 8
+          assert report['external_corpus']['selected_answer_count'] == 16
+          assert report['source_reference']['distinct_advisories'] == 6
+          assert report['interpretation']['blind_holdout'] is False
+          assert report['interpretation']['private_anjoman_overlap'] == 'UNKNOWN'
+          assert report['interpretation']['independent_human_appsec_gold'] is False
+          assert report['interpretation']['falsum_model_inference'] is False
+          assert report['interpretation']['telegraph_material_acceptance'] is False
+          assert report['interpretation']['telegraph_ranking_change'] is False
+          assert report['interpretation']['official_submission'] is False
+          for name in ('verdict_only', 'context_aware_semver', 'falsum_source_bound'):
+              metrics = report['methods'][name]
+              assert metrics['pairs'] == 8 and metrics['candidate_answers'] == 16
+              assert 0 <= metrics['coverage'] <= 1
+              assert metrics['abstentions'] + metrics['true_accepted_chosen'] + metrics['true_rejected_rejected'] + metrics['false_acceptances_rejected_answers'] + metrics['false_rejections_chosen_answers'] == 16
+          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('## Phase 5CD: source-bound AdversarialEval replay\n\n')
+              summary.write('The original 40-pair MIT corpus, corrected Phase 5CC source roster, and six pinned GitHub-reviewed advisory blobs were re-authenticated. The replay uses 8 pairs / 16 answers and three frozen methods on identical pair inputs.\n\n')
+              for name, metrics in report['methods'].items():
+                  summary.write(f"### {name}\n\n")
+                  summary.write(f"- Pairwise accuracy: {metrics['pairwise_accuracy_including_abstentions']:.1%}\n")
+                  summary.write(f"- Pairwise coverage: {metrics['pairwise_coverage']:.1%}\n")
+                  summary.write(f"- False acceptances / rejections: {metrics['false_acceptances_rejected_answers']} / {metrics['false_rejections_chosen_answers']}\n")
+                  summary.write(f"- Abstained answers: {metrics['abstentions']} / 16\n\n")
+              summary.write('These are author-preference agreement metrics, not AppSec gold or blind-holdout accuracy. The selected pairs are disjoint only from the frozen public FALSUM inventory; private Anjoman overlap remains UNKNOWN. No model inference, Telegraph material acceptance, network ranking change, or official submission is claimed.\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5cd-adversarialeval-source-bound-replay
+          path: phase5cd-evidence/
+          retention-days: 90
+          if-no-files-found: error
