@@ -1,45 +1,61 @@
-# Phase 5CK — ResQ full-lockfile RustSec matrix (frozen protocol)
+# Phase 5CK — ResQ full-lockfile RustSec matrix
 
-**Status:** protocol-only freeze. No Phase 5CK candidate implementation or candidate result existed when this protocol was committed.
+**Status:** the source roster was frozen before candidate implementation. The executable replay and CI are now added; no benchmark result is recorded until the exact-head workflow produces its artifact.
 
-## Frozen source identities
+## Frozen protocol
 
-- ResQ Programs: [`76ac2d3765b7d5defa403c1b141e898782b4c923`](https://github.com/resq-software/programs/commit/76ac2d3765b7d5defa403c1b141e898782b4c923)
-- Cargo.lock Git blob: `73f06efd4b385fb1629ccf06d2e1f540d42c47d7`
-- RustSec advisory DB: [`c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd`](https://github.com/rustsec/advisory-db/commit/c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd)
-- Frozen advisory tree: `c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd`
+Protocol-only freeze commit: 333bf16e055a63f75b6cd0bfe65f19da3e5e85a0  
+Protocol Git blob: 3f3556f04a4ca8e99c75b7e0826e1b8ea853a4f5
 
-The protocol file records every registry package/version/checksum and every matching advisory path/blob. It is the exact source roster, not a post-run sample.
+- ResQ Programs commit: 76ac2d3765b7d5defa403c1b141e898782b4c923
+- Cargo.lock Git blob: 73f06efd4b385fb1629ccf06d2e1f540d42c47d7
+- RustSec advisory DB commit: c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd
 
-## Frozen inclusion rule
+The protocol JSON contains every registry package/version/checksum and every matching advisory path/blob. The deterministic match produces 234 package-version/advisory pairs.
 
-For each registry package/version record in the pinned ResQ lockfile, include every advisory Markdown file under the exact matching `crates/<package>/` directory in the pinned RustSec tree. Create one pair per package-version/advisory. Keep all pairs in the output. The primary active-vulnerability metrics exclude only advisories explicitly marked withdrawn or informational in their pinned frontmatter; those exclusions must be counted and reported separately. Missing or unsupported range metadata must abstain or fail closed.
+| Frozen item | Count |
+|---|---:|
+| Cargo-audit lockfile dependency records | 805 |
+| crates.io registry package records | 799 |
+| Unique registry package names | 710 |
+| Matching RustSec advisory files | 210 |
+| Package-version/advisory pairs | 234 |
+| Previously used calibration pairs | 6 |
+| Previously unused pairs | 228 |
 
-## Frozen size
+The six prior cases are explicitly marked calibration: two anchor-lang negatives from Phase 5BU and four positive findings from Phase 5BY. They are not held out.
 
-- Cargo-audit lockfile dependency count: 805.
-- Registry package records: 799.
-- Unique registry package versions: 799.
-- Unique registry crate names: 710.
-- Matched advisory files: 210.
-- Matched package-version/advisory pairs: 234.
-- Previously used calibration pairs: 6.
-- Previously unused pairs: 228.
+## Implementation
 
-The six prior pairs are explicitly identified in the protocol: two anchor-lang calibration negatives from Phase 5BU and four positive findings from Phase 5BY. They remain calibration and are never relabeled as held-out.
+The new Phase5CK runner:
 
-## Planned matched-input references
+1. Verifies the exact ResQ Cargo.lock blob and the complete 799-record registry inventory.
+2. Verifies the exact RustSec commit and all 210 frozen advisory blobs.
+3. Runs the existing full-lockfile cargo-audit 0.22.2 baseline on the same lockfile and database.
+4. Evaluates all 234 package-version/advisory pairs with FALSUM's Python SemVer candidate.
+5. Runs a batched semver@7.8.6 reference over the full RustSec comparator sets, including compound ranges, using includePrerelease=true.
+6. Reports true/false acceptances, true/false rejections, coverage, abstentions, exact denominators, prior calibration vs previously unused cases, and withdrawn/informational metadata exclusions.
 
-- `cargo-audit 0.22.2` on the same pinned full lockfile and RustSec database.
-- Independent `semver@7.8.6` range evaluation over the same pinned advisory ranges.
-- FALSUM's own Python SemVer implementation.
+Missing or malformed version metadata abstains or fails closed. Withdrawn and informational records remain in the frozen output but are excluded from active-vulnerability metrics and counted separately.
 
-Report false accepts, false rejects, true positives, true negatives, coverage and abstentions for each reference, with exact denominators. These are tool-reference compatibility metrics, not human AppSec gold rates. A citation-only or always-applicable control may be reported descriptively but earns no measured-improvement credit.
+## Reproduction
 
-## Scope limits
+The hosted workflow pins Python 3.11, Node 22, Rust 1.88.0, cargo-audit 0.22.2, semver@7.8.6, the ResQ commit and the RustSec commit. It runs the existing Phase5BU, Phase5BX and Phase5BY tests alongside the Phase5CK tests, then runs the complete source-bound replay.
 
-This is one Solana application and one RustSec source family. It is not a blind holdout or an independent source-family test. It measures package-version applicability only; it does not inspect ResQ program source, call-site reachability, runtime behavior or exploitability. Owner-run CI is not independent reproduction or ResQ adoption. No Telegraph acceptance, ranking use or network improvement is inferred.
+Local commands after installing the same pinned tools:
 
-## Execution gate
+    PYTHONPATH=src python -m unittest discover -s tests -p 'test_phase5ck_resq_full_lockfile_matrix.py' -v
+    PYTHONPATH=src FALSUM_PHASE5BO_NODE_PATH=.phase5ck-node/node_modules python -m falsum.phase5ck_resq_full_lockfile_matrix --db-dir /path/to/pinned/rustsec-advisory-db --out /tmp/RESQ-FULL-RUSTSEC-MATRIX.json --baseline-out /tmp/RESQ-CARGO-AUDIT-BASELINE.json
 
-The next commit may implement the frozen protocol. It must verify the exact Cargo.lock blob, every advisory blob, exact package/advisory counts, and cargo-audit version before comparing results. If any frozen identity or count differs, fail closed rather than editing the protocol after seeing candidate output.
+## Results
+
+Pending exact PR-head CI. No candidate accuracy, improvement or coverage claim is made before the aggregate artifact exists.
+
+## Limits
+
+- One Solana application and one RustSec advisory source family.
+- The 228 previously unused pairs are not a blind or independent source-family holdout.
+- cargo-audit and semver@7.8.6 are tool references, not human AppSec gold.
+- This measures package-version applicability only. It does not inspect Solana program source, call-site reachability, runtime behavior or exploitability.
+- Owner-run CI is not independent reproduction or ResQ adoption.
+- No Telegraph material acceptance, active ranking use, evaluator registration or network improvement is inferred.
