@@ -1,0 +1,105 @@
+import unittest
+
+from falsum.phase5ck_resq_full_lockfile_matrix import (
+    APPLICABLE,
+    INAPPLICABLE,
+    UNKNOWN,
+    frozen_pairs,
+    load_protocol,
+    metrics,
+    parse_advisory,
+    prior_use_keys,
+)
+
+
+class Phase5CKMatrixTests(unittest.TestCase):
+    def test_frozen_inventory_and_pair_roster(self):
+        protocol = load_protocol()
+        pairs = frozen_pairs(protocol)
+        self.assertEqual(len(protocol["application"]["packages"]), 799)
+        self.assertEqual(len(protocol["advisory_database"]["advisories"]), 210)
+        self.assertEqual(len(pairs), 234)
+        self.assertEqual(len(prior_use_keys(protocol)), 6)
+        self.assertEqual(len(pairs) - len(prior_use_keys(protocol)), 228)
+
+    def test_withdrawn_advisory_is_excluded_from_primary_metrics(self):
+        marker = chr(96) * 3
+        raw = (
+            marker + "toml\n"
+            "[advisory]\n"
+            'id = "RUSTSEC-2099-0001"\n'
+            'package = "sample-crate"\n'
+            'withdrawn = "2025-01-01"\n'
+            "[versions]\n"
+            "patched = []\n"
+            "unaffected = []\n"
+            + marker + "\n"
+        ).encode()
+        result = parse_advisory(raw, "RUSTSEC-2099-0001", "sample-crate")
+        self.assertTrue(result["metadata_valid"])
+        self.assertEqual(result["excluded_reason"], "withdrawn")
+
+    def test_informational_advisory_is_excluded_from_primary_metrics(self):
+        marker = chr(96) * 3
+        raw = (
+            marker + "toml\n"
+            "[advisory]\n"
+            'id = "RUSTSEC-2099-0002"\n'
+            'package = "sample-crate"\n'
+            'informational = "unmaintained"\n'
+            "[versions]\n"
+            "patched = []\n"
+            "unaffected = []\n"
+            + marker + "\n"
+        ).encode()
+        result = parse_advisory(raw, "RUSTSEC-2099-0002", "sample-crate")
+        self.assertTrue(result["metadata_valid"])
+        self.assertEqual(result["excluded_reason"], "informational")
+
+    def test_missing_version_metadata_fails_closed_for_candidate(self):
+        marker = chr(96) * 3
+        raw = (
+            marker + "toml\n"
+            "[advisory]\n"
+            'id = "RUSTSEC-2099-0003"\n'
+            'package = "sample-crate"\n'
+            + marker + "\n"
+        ).encode()
+        result = parse_advisory(raw, "RUSTSEC-2099-0003", "sample-crate")
+        self.assertFalse(result["metadata_valid"])
+        self.assertEqual(result["metadata_error"], "versions_table_missing")
+        self.assertIsNone(result["versions"])
+
+    def test_metrics_keep_abstentions_out_of_false_acceptance_and_rejection(self):
+        rows = [
+            {
+                "falsum_candidate": APPLICABLE,
+                "cargo_audit_reference": APPLICABLE,
+                "semver_reference": APPLICABLE,
+            },
+            {
+                "falsum_candidate": INAPPLICABLE,
+                "cargo_audit_reference": INAPPLICABLE,
+                "semver_reference": INAPPLICABLE,
+            },
+            {
+                "falsum_candidate": UNKNOWN,
+                "cargo_audit_reference": INAPPLICABLE,
+                "semver_reference": UNKNOWN,
+            },
+        ]
+        result = metrics(rows)
+        cargo = result["cargo_audit"]
+        self.assertEqual(cargo["sample_size"], 3)
+        self.assertEqual(cargo["coverage"], 2)
+        self.assertEqual(cargo["abstentions"], 1)
+        self.assertEqual(cargo["true_positives"], 1)
+        self.assertEqual(cargo["true_negatives"], 1)
+        self.assertEqual(cargo["false_acceptances"], 0)
+        self.assertEqual(cargo["false_rejections"], 0)
+        self.assertEqual(cargo["false_acceptance_denominator"], 2)
+        self.assertEqual(cargo["false_rejection_denominator"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
