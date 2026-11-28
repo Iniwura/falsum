@@ -420,8 +420,15 @@ ReviewBench's initial labels are produced by a Claude Sonnet 5 classifier and th
 reviewed/corrected by humans. Its golden records are deduplicated across producers;
 the published per-producer TP counts are not standalone accuracy. The official
 semantic matching/unmatched-classification pipeline requires model calls; none were
-made. No complete independent raw candidate trace per producer was verified.
-No source code from the original PR repositories was copied into FALSUM.
+made. The pinned [ReviewBench sync script](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/scripts/sync-test-set.ts)
+(blob `d3c790fcd20994a404d22662c3ecae311d7f33f1`) filters the golden records to
+`tp_fp === "tp"` and drops `tp_fp` and `producer`. Its
+[`corpus/test/findings.json`](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/corpus/test/findings.json)
+(blob `a533d5e6988058e9edbf26bdfab109e57d86a564`) is a TP-only gold projection,
+not a raw candidate trace. The Phase5CM runner now verifies this generator/export
+and the 25 PR keys. No complete independent raw candidate trace per producer is
+published for this subset. No source code from the original PR repositories was
+copied into FALSUM.
 
 GitHub repository code search returned no exact-name matches for any of the eight
 selected repositories. Exact substring scans also found no matches in 34 historical
