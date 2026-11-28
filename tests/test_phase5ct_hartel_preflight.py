@@ -63,6 +63,15 @@ class Phase5CTSourceRosterTests(unittest.TestCase):
         self.assertEqual(summary["duplicate_repository_comment_keys"], 1)
         self.assertEqual(summary["duplicate_review_urls"], 1)
 
+    def test_missing_urls_are_not_counted_as_duplicate_urls(self):
+        rows = [
+            {"repo": "Owner/Repo", "url": "", "body": "a", "tag_post_qa": "yes"},
+            {"repo": "Other/Repo", "url": "", "body": "b", "tag_post_qa": "no"},
+        ]
+        _, summary = build_source_roster(rows)
+        self.assertEqual(summary["duplicate_review_urls"], 0)
+        self.assertEqual(summary["missing_source_identity_rows"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
