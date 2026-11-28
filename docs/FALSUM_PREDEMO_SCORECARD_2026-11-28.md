@@ -400,13 +400,16 @@ repositories was taken from its published 25-task test subset. Exact golden-reco
 paths and Git blobs are frozen in
 [data/phase5cm-reviewbench-security-ingestion-protocol.json](../data/phase5cm-reviewbench-security-ingestion-protocol.json).
 
-**Exact-head ingestion:** [workflow run 46181468774](https://github.com/Iniwura/falsum/actions/runs/46181468774)
-on `2127184faaefded11c4cb17feb0bf4f1bdc0dae7`. Four ingestion unit tests passed;
-the actual pinned-source replay validated eight PR identities and eight repositories.
-All 20 GitHub Actions check runs on this exact head passed. The separate Vercel
-deployment status remains rate-limited and is not a code-test failure.
-[Result artifact](https://github.com/Iniwura/falsum/actions/runs/46181468774/artifacts/15277793281),
-ZIP SHA-256 `3bfc6730c2a0b283d0afa86220cc917debe0aac383aba9ba09387f291f1c7557`.
+**Exact-head ingestion:** [workflow run 46182012810](https://github.com/Iniwura/falsum/actions/runs/46182012810)
+on code/protocol head `e1f4a8e03155463092ed4180c0441d3658f9ac1f`. Four ingestion
+unit tests passed; the pinned-source replay validated eight PR identities and eight
+repositories. The runner also verified ReviewBench's 25-key test export and confirmed
+that its 342 exported findings are TP-only gold projections without `tp_fp` or
+`producer` fields. All 19 GitHub Actions check runs on this exact code/protocol head
+passed. The separate Vercel deployment status remains rate-limited and is not a
+code-test failure.
+[Result artifact](https://github.com/Iniwura/falsum/actions/runs/46182012810/artifacts/15277943940),
+ZIP SHA-256 `0456937eae678575c4fe8c67e5477550ce81369de592fabfd2a4b6791098fb47`.
 
 | Ingested security subset | Result |
 |---|---:|
@@ -414,6 +417,8 @@ ZIP SHA-256 `3bfc6730c2a0b283d0afa86220cc917debe0aac383aba9ba09387f291f1c7557`.
 | Security-category findings | 52 |
 | TP labels | 27 |
 | FP labels | 25 |
+| Gold-only test export | 25 PR keys / 342 TP findings |
+| Historical files name-checked | 34, zero exact matches |
 
 This is a validated source-ingestion artifact, **not a FALSUM accuracy benchmark**.
 ReviewBench's initial labels are produced by a Claude Sonnet 5 classifier and then
@@ -429,6 +434,15 @@ not a raw candidate trace. The Phase5CM runner now verifies this generator/expor
 and the 25 PR keys. No complete independent raw candidate trace per producer is
 published for this subset. No source code from the original PR repositories was
 copied into FALSUM.
+
+An existing [ReviewBench issue #118](https://github.com/review-bench/ReviewBench/issues/118)
+reports grader/verifier concerns in a Harbor Hub public-task copy. A maintainer
+acknowledged it on 20 November and said a fix was planned. The report targets a copied
+task revision; its applicability to the pinned repository commit is not established.
+The pinned evaluator includes candidate/golden deduplication and producer exclusion,
+but no independent reproduction was performed. The connected GitHub account is
+read-only on ReviewBench (`pull=true`, `push=false`), so no comment or outreach was
+made.
 
 GitHub repository code search returned no exact-name matches for any of the eight
 selected repositories. Exact substring scans also found no matches in 34 historical
