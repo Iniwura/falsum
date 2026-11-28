@@ -25,6 +25,7 @@ class Phase5COIronBeeIngestionTests(unittest.TestCase):
         selection = protocol["selection"]
         self.assertEqual(len(selection["source_identities"]), 7)
         self.assertEqual(len(selection["candidate_runs"]), 7)
+        self.assertEqual(len({row["prompt_sha"] for row in selection["candidate_runs"]}), 7)
         self.assertEqual(len(selection["security_gold_ids"]), 11)
         self.assertEqual(
             protocol["source_disjointness"]["history_cutoff_commit"],
