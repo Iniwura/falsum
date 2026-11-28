@@ -41,6 +41,10 @@ jobs:
           git clone https://github.com/anvithagowda098/pr-guard.git "$RUNNER_TEMP/pr-guard"
           git -C "$RUNNER_TEMP/pr-guard" checkout --detach "$PR_GUARD_COMMIT"
           test "$(git -C "$RUNNER_TEMP/pr-guard" rev-parse HEAD)" = "$PR_GUARD_COMMIT"
+      - name: Install pinned upstream dependencies
+        run: |
+          cd "$RUNNER_TEMP/pr-guard"
+          npm ci
       - name: Reproduce current published behavior before patch
         run: |
           node scripts/phase5cs_pr_guard_compat.mjs "$RUNNER_TEMP/pr-guard" before "$RUNNER_TEMP/phase5cs-before.json"
@@ -55,7 +59,6 @@ jobs:
       - name: Run the upstream project's full offline test suite
         run: |
           cd "$RUNNER_TEMP/pr-guard"
-          npm ci
           npm test
       - name: Upload aggregate compatibility evidence
         if: always()
