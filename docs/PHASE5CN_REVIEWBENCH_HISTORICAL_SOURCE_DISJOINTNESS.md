@@ -9,7 +9,7 @@
 - Frozen source roster: [Phase 5CM protocol](../data/phase5cm-reviewbench-security-ingestion-protocol.json)
 - Roster was introduced in [PR #151](https://github.com/Iniwura/falsum/pull/151).
 - Exact pre-roster cutoff: [PR #151 base commit `469482da855783aa3a79c40288f55aec4677cdfa`](https://github.com/Iniwura/falsum/commit/469482da855783aa3a79c40288f55aec4677cdfa).
-- Audit protocol: [Phase 5CN history-scan protocol](../data/phase5cn-reviewbench-history-scan-protocol.json).
+- Audit protocol: [Phase 5CN history-scan protocol](../data/phase5cn-reviewbench-history-scan-protocol.json), pinned Git blob SHA-1 `5e05d71764f96e9b69684352c7f87ff3db2ff6a8`.
 
 The cutoff is the exact main-branch base of PR #151, before the frozen ReviewBench source identities and ingestion artifacts were introduced. This avoids counting the roster itself or later audit documentation as historical overlap.
 
