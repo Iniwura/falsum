@@ -554,9 +554,9 @@ A separate metadata discrepancy is recorded without overclaiming: the two Verity
 
 ### Phase 5CT — Härtel labeled security-review corpus (29 November 2026)
 
-A directly relevant MIT-licensed source has been pinned: Johannes Härtel's EASE 2025 security-defect code-review dataset. The small public GitHub mirror contains the labeled JSONL/CSV, so the 1.01 GB Figshare archive is unnecessary. The exact source commit is ccba5c6b67df1f51f4d7e7acbd0f43ed137526d4; the final JSONL, CSV and pre-QA JSONL blob IDs are frozen in the Phase 5CT protocol.
+A directly relevant MIT-licensed source has been pinned: Johannes Härtel's EASE 2025 security-defect code-review dataset. The full Figshare archive was successfully preflighted once (1,087,114,415 bytes; SHA-256 605a44f00c9b6976ce2db1b07771b9f8d4d6b3a1f8fbfa420aaf4b185a3880d3; 1,838 ZIP entries). Its README identifies a 6,922,420-review unlabeled corpus, but the 1.01 GB archive is not needed for the labeled subset. The small public MIT GitHub mirror is pinned to commit ccba5c6b67df1f51f4d7e7acbd0f43ed137526d4, with final JSONL/CSV and pre-QA JSONL blob IDs recorded in the protocol.
 
-The pre-QA file was independently parsed: 1,420 records, 517 repositories, 1,420 unique review URLs, zero duplicates. Its pre-QA labels are 281 yes, 747 no, 189 unclear, 122 broken, 10 bot and 71 language. These are not the final labels. The paper reports 1,298 final labeled reviews and 246 security-related; CI will reconcile the final JSONL/CSV and freeze the exact post-QA source roster.
+The pre-QA file was independently parsed: 1,420 records, 517 repositories, 1,420 unique review URLs, zero duplicates. Its pre-QA labels are 281 yes, 747 no, 189 unclear, 122 broken, 10 bot and 71 language. These are not the final labels. The paper reports 1,298 final labeled reviews and 246 security-related; the new CI will reconcile the final JSONL/CSV and freeze the exact post-QA source roster.
 
 The corpus contains original human-authored GitHub review comments and public source identities. The paper uses one human annotator (the author) and Claude-assisted quality assurance, so this is not independent multi-expert AppSec gold. The published Härtel model is excluded because its training script uses split=1.0 on the entire labeled dataset.
 
