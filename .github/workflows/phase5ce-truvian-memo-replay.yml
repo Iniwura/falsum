@@ -56,7 +56,8 @@ jobs:
 
           path = Path('phase5ce-evidence/TRUVIAN-MEMO-REPLAY.json')
           if not path.exists():
-              raise SystemExit('No replay artifact was written')
+              print('No replay artifact was written; the replay step failed before output.')
+              raise SystemExit(0)
           report = json.loads(path.read_text())
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
               summary.write('# Phase 5CE Truvian public memo replay\n\n')
