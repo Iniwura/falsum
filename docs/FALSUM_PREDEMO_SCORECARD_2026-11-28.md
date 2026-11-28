@@ -343,7 +343,7 @@ A second application-source roster is frozen before candidate execution:
 The protocol-only freeze is
 [commit 575b18c071d43c63943b98b09a048086966ceb14](https://github.com/Iniwura/falsum/commit/575b18c071d43c63943b98b09a048086966ceb14),
 with protocol blob
-`15437c3596dba2039ec9e8a6e457f5e0cb1294d1`.
+`1676002943fa5d351dc825d75ca4667b11ca8a87`.
 
 Four exact Cargo.lock blobs contain 2,877 registry records. The frozen slice covers
 seven RustSec IDs explicitly ignored by Jito's pinned
