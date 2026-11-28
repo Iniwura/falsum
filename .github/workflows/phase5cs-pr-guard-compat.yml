@@ -38,8 +38,7 @@ jobs:
         env:
           PR_GUARD_COMMIT: f9c9c3d109fb75c1e2e7fcd61a709867883666a0
         run: |
-          git clone --no-checkout https://github.com/anvithagowda098/pr-guard.git "$RUNNER_TEMP/pr-guard"
-          git -C "$RUNNER_TEMP/pr-guard" fetch --depth=1 origin "$PR_GUARD_COMMIT"
+          git clone https://github.com/anvithagowda098/pr-guard.git "$RUNNER_TEMP/pr-guard"
           git -C "$RUNNER_TEMP/pr-guard" checkout --detach "$PR_GUARD_COMMIT"
           test "$(git -C "$RUNNER_TEMP/pr-guard" rev-parse HEAD)" = "$PR_GUARD_COMMIT"
       - name: Reproduce current published behavior before patch
