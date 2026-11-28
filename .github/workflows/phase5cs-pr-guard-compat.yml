@@ -64,7 +64,7 @@ jobs:
         with:
           name: phase5cs-pr-guard-compatibility
           path: |
-            \${{ runner.temp }}/phase5cs-before.json
-            \${{ runner.temp }}/phase5cs-after.json
+            ${{ runner.temp }}/phase5cs-before.json
+            ${{ runner.temp }}/phase5cs-after.json
           if-no-files-found: warn
           retention-days: 30
