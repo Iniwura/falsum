@@ -204,6 +204,33 @@ def _policy_scope(lockfile_path: str) -> str:
     return "ci/xtask" if lockfile_path == "ci/xtask/Cargo.lock" else "default"
 
 
+def parse_affected_functions(raw: bytes) -> dict[str, list[str]]:
+    text = raw.decode("utf-8", "strict")
+    match = re.search(r"(?s)\\A```toml\\s*\\n(.*?)\\n```", text)
+    need(match is not None, "RustSec frontmatter missing while reading affected functions")
+    metadata = tomllib.loads(match.group(1))
+    affected = metadata.get("affected", {})
+    functions = affected.get("functions", {}) if isinstance(affected, dict) else {}
+    need(isinstance(functions, dict), "RustSec affected.functions must be a table")
+    output = {}
+    for name, ranges in functions.items():
+        need(isinstance(name, str) and isinstance(ranges, list)
+             and all(isinstance(value, str) for value in ranges),
+             "RustSec affected function range is malformed")
+        output[name] = ranges
+    return output
+
+
+def cargo_audit_version() -> str:
+    result = subprocess.run(
+        ["cargo", "audit", "--version"], text=True, capture_output=True, check=False
+    )
+    version = (result.stdout + " " + result.stderr).strip()
+    need(result.returncode == 0 and re.search(r"\\b0\\.22\\.2\\b", version) is not None,
+         "cargo-audit must be exactly 0.22.2; observed: " + version[:200])
+    return version
+
+
 def _confusion(rows: list[dict[str, Any]], prediction_key: str,
                reference_key: str) -> dict[str, Any]:
     tp = fp = fn = tn = abstain = 0
@@ -279,7 +306,7 @@ def evaluate(protocol: dict[str, Any], lock_inventory: dict[str, dict[tuple[str,
              full_audits: dict[str, dict[str, Any]],
              policy_audits: dict[str, dict[str, Any]],
              parsed_advisories: dict[str, dict[str, Any]],
-             precompiles_text: str) -> tuple[dict[str, Any], dict[str, Any]]:
+             precompiles_text: str, audit_version: str) -> tuple[dict[str, Any], dict[str, Any]]:
     advisory_by_id = {
         item["id"]: item for item in protocol["advisory_database"]["advisories"]
     }
@@ -386,6 +413,7 @@ def evaluate(protocol: dict[str, Any], lock_inventory: dict[str, dict[tuple[str,
     )
     report = {
         "status": STATUS,
+        "cargo_audit_version": audit_version,
         "application": {
             "repository": protocol["application"]["repository"],
             "commit": protocol["application"]["commit"],
@@ -433,7 +461,7 @@ def evaluate(protocol: dict[str, Any], lock_inventory: dict[str, dict[tuple[str,
     }
     baseline = {
         "status": "PHASE5CL_JITO_CARGO_AUDIT_BASELINES",
-        "cargo_audit_version": "0.22.2",
+        "cargo_audit_version": audit_version,
         "full_audits": full_audits,
         "project_policy_audits": policy_audits,
         "occurrence_rows": occurrence_rows,
@@ -483,9 +511,12 @@ def run(db_dir: Path, root: Path = ROOT) -> tuple[dict[str, Any], dict[str, Any]
          "Jito CI audit ignore IDs differ from frozen protocol")
     parsed_advisories = {}
     for item in protocol["advisory_database"]["advisories"]:
+        raw_advisory = (db_dir / item["path"]).read_bytes()
         parsed_advisories[item["id"]] = parse_advisory(
-            (db_dir / item["path"]).read_bytes(), item["id"], item["package"]
+            raw_advisory, item["id"], item["package"]
         )
+        parsed_advisories[item["id"]]["affected_functions"] = parse_affected_functions(raw_advisory)
+    audit_version = cargo_audit_version()
     full_audits, policy_audits = {}, {}
     for lock in protocol["application"]["lockfiles"]:
         path = lock["path"]
@@ -503,6 +534,7 @@ def run(db_dir: Path, root: Path = ROOT) -> tuple[dict[str, Any], dict[str, Any]
     return evaluate(
         protocol, lock_inventory, full_audits, policy_audits,
         parsed_advisories, sources["precompiles/Cargo.toml"].decode("utf-8", "strict"),
+        audit_version,
     )
 
 
@@ -526,7 +558,7 @@ def main() -> int:
             "policy_suppressed_unique_pairs": report["policy_suppressed_unique_pairs"],
         }, sort_keys=True))
         return 0
-    except (JitoPolicyError, OSError, ValueError, KeyError, TypeError,
+    except (RuntimeError, OSError, ValueError, KeyError, TypeError,
             subprocess.SubprocessError) as exc:
         print("Phase5CL error: " + str(exc)[:1200], file=sys.stderr)
         return 2
