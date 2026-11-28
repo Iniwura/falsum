@@ -1,0 +1,129 @@
+name: Phase 5CD - matched-input AdversarialEval pairwise comparison
+
+on:
+  push:
+    paths:
+      - 'src/falsum/phase5cd_adversarialeval_pairwise.py'
+      - 'src/falsum/phase5cc_adversarialeval_source_scope.py'
+      - 'src/falsum/phase5bw_adversarialeval_ingestion.py'
+      - 'src/falsum/phase5bm_independent_balanced_holdout.py'
+      - 'src/falsum/phase5bn_corrected_independent_holdout.py'
+      - 'src/falsum/phase5aj_cross_app_evidence.py'
+      - 'data/phase5cd-adversarialeval-pairwise-protocol.json'
+      - 'data/phase5cc-adversarialeval-source-scope-protocol.json'
+      - 'data/phase5bw-adversarialeval-ingestion-protocol.json'
+      - 'tests/test_phase5cd_adversarialeval_pairwise.py'
+      - '.github/workflows/phase5cd-adversarialeval-pairwise.yml'
+  pull_request:
+    paths:
+      - 'src/falsum/phase5cd_adversarialeval_pairwise.py'
+      - 'src/falsum/phase5cc_adversarialeval_source_scope.py'
+      - 'src/falsum/phase5bw_adversarialeval_ingestion.py'
+      - 'src/falsum/phase5bm_independent_balanced_holdout.py'
+      - 'src/falsum/phase5bn_corrected_independent_holdout.py'
+      - 'src/falsum/phase5aj_cross_app_evidence.py'
+      - 'data/phase5cd-adversarialeval-pairwise-protocol.json'
+      - 'data/phase5cc-adversarialeval-source-scope-protocol.json'
+      - 'data/phase5bw-adversarialeval-ingestion-protocol.json'
+      - 'tests/test_phase5cd_adversarialeval_pairwise.py'
+      - '.github/workflows/phase5cd-adversarialeval-pairwise.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    name: Pairwise contracts / Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Run pairwise protocol and metric contracts
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -m unittest discover -s tests -p 'test_phase5cd_adversarialeval_pairwise.py' -v
+
+  live-pairwise-replay:
+    name: Replay pinned advisories and compare identical targets
+    needs: contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install exact npm SemVer reference
+        run: |
+          npm install --prefix .phase5cd-node --ignore-scripts --no-audit --no-fund semver@7.8.6
+          test "$(NODE_PATH="$PWD/.phase5cd-node/node_modules" node -e "process.stdout.write(require('semver').version)")" = "7.8.6"
+      - name: Run source-reference stage, independent baseline, and FALSUM policy
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+          FALSUM_PHASE5BN_NODE_PATH: ${{ github.workspace }}/.phase5cd-node/node_modules
+        run: |
+          set -euo pipefail
+          mkdir -p phase5cd-evidence
+          python -m falsum.phase5cd_adversarialeval_pairwise --out phase5cd-evidence/PHASE5CD-ADVERSARIALEVAL-PAIRWISE.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('phase5cd-evidence/PHASE5CD-ADVERSARIALEVAL-PAIRWISE.json').read_text())
+          sizes = report['sample_sizes']
+          assert report['status'] == 'PHASE5CD_ADVERSARIALEVAL_PAIRWISE_COMPARISON'
+          assert report['reference_stage_completed_before_candidate'] is True
+          assert sizes == {
+              'corrected_public_source_disjoint_candidates': 8,
+              'primary_verdict_pairs': 7,
+              'primary_answer_count': 14,
+              'excluded_remediation_only_pairs': 1,
+              'distinct_ghsa_primary': 6,
+          }
+          assert report['source']['pairs'] == 40
+          assert report['source']['reviewers'] == {'reviewer:fexx': 20, 'reviewer:lino': 20}
+          assert report['source']['author_reviewed_ai_assisted'] == 40
+          assert report['source']['fully_human_written'] == 0
+          assert report['advisory_reference']['advisory_records'] == 6
+          assert report['advisory_reference']['all_github_reviewed'] is True
+          assert report['interpretation']['falsum_deterministic_policy_evaluated'] is True
+          assert report['interpretation']['falsum_model_inference'] is False
+          assert report['interpretation']['blind_holdout'] is False
+          assert report['interpretation']['private_pool_disjointness'] is False
+          assert report['source']['private_pool_overlap'] == 'UNKNOWN_NOT_PUBLICLY_ACCESSIBLE'
+          for name, metric in report['methods'].items():
+              assert metric['sample_size'] == 7
+              assert metric['false_acceptance'] + metric['false_rejection'] + metric['correct'] + metric['abstention']['count'] == 7
+              assert metric['coverage']['count'] + metric['abstention']['count'] == 7
+              assert metric['coverage']['denominator'] == 7
+              assert metric['abstention']['denominator'] == 7
+          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('## Phase 5CD: matched-input source-backed comparison\n\n')
+              summary.write('The precommitted primary sample is 7 verdict-contrast pairs (14 answers); one remediation-only pair is excluded because both answers declare Needs changes. The eight public-source-disjoint candidates are not blind holdout because private FALSUM pool overlap is UNKNOWN.\n\n')
+              summary.write('| Method | False acceptance | False rejection | Coverage | Abstention | Pairwise choice correct | Author preference agreement |\n|---|---:|---:|---:|---:|---:|---:|\n')
+              for name, metric in report['methods'].items():
+                  summary.write(f"| {name} | {metric['false_acceptance']}/7 | {metric['false_rejection']}/7 | {metric['coverage']['count']}/7 | {metric['abstention']['count']}/7 | {metric['pairwise_choice_correct']['count']}/7 | {metric['agreement_with_external_author_preference']['count']}/7 |\n")
+              summary.write('\nThe source-reference labels use pinned GitHub-reviewed advisory records and npm semver@7.8.6. The context baseline is a separately implemented interval resolver; FALSUM uses its own policy on identical advisory/target tuples. The always-flag baseline is intentionally weak. The 40-pair external corpus is AI-assisted and author-reviewed by two authors, not fully human gold. No blind-holdout or Telegraph-network claim is made.\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5cd-adversarialeval-pairwise
+          path: phase5cd-evidence/
+          retention-days: 90
+          if-no-files-found: error
