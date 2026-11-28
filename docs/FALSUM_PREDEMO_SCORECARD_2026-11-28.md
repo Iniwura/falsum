@@ -195,12 +195,12 @@ correction/reproduction, not a claim that ResQ has adopted FALSUM.
 
 ### Updated next actionable handoff — 28 November 2026
 
-1. Finish Phase 5CH after exact-head CI and review, then build a local
-   SECURITY_REVIEW request/response validator from the typed live contract.
-   Integrate it into the existing seven-memo Truvian replay. Preserve the
-   documented proxy use of SECURITY_REVIEW_GENERAL for the not-yet-opened
-   SMART_CONTRACT_AUDIT_GENERAL; do not mislabel the token parameter as a
-   Truvian defect.
+1. Phase 5CH's typed contract read is complete. Phase 5CI now validates
+   the live SECURITY_REVIEW_GENERAL shape against seven frozen Truvian
+   same-Intent memo records. Preserve its negative result (2/7 valid and
+   complete; 5/7 invalid) and do not coerce absent/null fields. The
+   SMART_CONTRACT_AUDIT_GENERAL proxy remains a separate, not-yet-opened
+   Intent; do not mislabel the token parameter as a Truvian defect.
 2. Keep the independent benchmark gate blocked until a licensed,
    source-disjoint corpus supplies authentic response/reference records and
    usable adjudication. The current 8-pair Phase 5CD result remains exploratory.
