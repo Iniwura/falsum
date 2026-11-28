@@ -59,14 +59,15 @@ def load_protocol() -> dict[str, Any]:
     need(protocol.get("protocol_version") == 1, "unsupported Phase 5CI protocol version")
     need(protocol.get("base_commit") == "bf6bbfb0a4b2a319506bfcec3d09680c27048596",
          "Phase 5CI base commit changed")
-    roster = protocol.get("memo_ids")
-    need(type(roster) is list and len(roster) == 7 and len(set(roster)) == 7,
+    source = protocol.get("source_inputs")
+    need(type(source) is dict, "Phase 5CI source inputs are missing")
+    roster = source.get("memo_ids")
+    need(type(roster) is list and len(roster) == 7
+         and all(type(item) is str for item in roster) and len(set(roster)) == 7,
          "Phase 5CI must preserve exactly seven unique memo IDs")
     previous = load_phase5ce_protocol()
     previous_ids = [item["id"] for item in previous["memo_roster"]]
     need(roster == previous_ids, "Phase 5CI memo roster differs from the frozen Phase 5CE roster")
-    source = protocol.get("source_inputs")
-    need(type(source) is dict, "Phase 5CI source inputs are missing")
     need(source.get("truvian_commit") == "117e90c6b9024e8f96c0406e4b6f66d59d641422",
          "Truvian source commit changed")
     need(source.get("truvian_readme_blob") == "d50d3375105b495fecff4f730c20594b7f22a51d",
@@ -106,6 +107,13 @@ def load_contract(protocol: dict[str, Any] | None = None) -> dict[str, Any]:
     return contract
 
 
+def _utf8_length(value: str) -> int | None:
+    try:
+        return len(value.encode("utf-8"))
+    except UnicodeEncodeError:
+        return None
+
+
 def classify_request(params: Any, memo_input: dict[str, Any]) -> dict[str, Any]:
     if type(params) is not dict:
         return {
@@ -113,12 +121,20 @@ def classify_request(params: Any, memo_input: dict[str, Any]) -> dict[str, Any]:
             "parameter_names": [],
             "validation_codes": ["REQUEST_PARAMS_NOT_OBJECT"],
         }
+    if any(type(key) is not str for key in params):
+        return {
+            "kind": "INCOMPATIBLE_REQUEST",
+            "parameter_names": [],
+            "validation_codes": ["REQUEST_PARAMETER_NAME_NOT_STRING"],
+        }
     names = sorted(params)
     if names == ["target"]:
         target = params["target"]
         if type(target) is not str or not target.strip():
             codes = ["TARGET_NOT_NONEMPTY_STRING"]
-        elif len(target.encode("utf-8")) > 256:
+        elif _utf8_length(target) is None:
+            codes = ["TARGET_NOT_UTF8_ENCODEABLE"]
+        elif _utf8_length(target) > 256:
             codes = ["TARGET_EXCEEDS_256_UTF8_BYTES"]
         else:
             codes = []
@@ -188,12 +204,19 @@ def validate_response(fields: Any) -> dict[str, Any]:
 
     if "verdict" not in fields:
         missing.append("verdict")
-    elif type(fields["verdict"]) is not str or fields["verdict"] not in VERDICTS:
+    elif type(fields["verdict"]) is not str:
         invalid.append("INVALID_VERDICT_ENUM")
-    elif len(fields["verdict"].encode("utf-8")) > 256:
-        invalid.append("VERDICT_EXCEEDS_256_UTF8_BYTES")
     else:
-        verdict = fields["verdict"]
+        before = len(invalid)
+        verdict_bytes = _utf8_length(fields["verdict"])
+        if verdict_bytes is None:
+            invalid.append("VERDICT_NOT_UTF8_ENCODEABLE")
+        elif verdict_bytes > 256:
+            invalid.append("VERDICT_EXCEEDS_256_UTF8_BYTES")
+        if fields["verdict"] not in VERDICTS:
+            invalid.append("INVALID_VERDICT_ENUM")
+        if len(invalid) == before:
+            verdict = fields["verdict"]
 
     if "vulnerability_count" not in fields:
         missing.append("vulnerability_count")
@@ -214,7 +237,9 @@ def validate_response(fields: Any) -> dict[str, Any]:
     elif type(fields["summary"]) is not str:
         invalid.append("INVALID_SUMMARY_STRING")
     else:
-        summary_bytes = len(fields["summary"].encode("utf-8"))
+        summary_bytes = _utf8_length(fields["summary"])
+        if summary_bytes is None:
+            invalid.append("SUMMARY_NOT_UTF8_ENCODEABLE")
 
     missing_codes = [f"MISSING_{name.upper()}_REQUIREDNESS_UNKNOWN" for name in missing]
     codes = invalid + missing_codes
