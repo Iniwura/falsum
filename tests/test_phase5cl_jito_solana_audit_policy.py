@@ -4,7 +4,7 @@ from falsum.phase5by_resq_rustsec_advisory_expansion import (
     APPLICABLE, INAPPLICABLE, UNKNOWN, _candidate_status,
 )
 from falsum.phase5cl_jito_solana_audit_policy import (
-    _confusion, load_protocol, parse_lockfile, parse_policy_ids,
+    _confusion, load_protocol, parse_affected_functions, parse_lockfile, parse_policy_ids,
 )
 
 
@@ -96,6 +96,29 @@ dependencies = ["example"]
         self.assertEqual(result["false_rejection_denominator"], 1)
         self.assertEqual(result["false_acceptance_rate"], 0.0)
         self.assertEqual(result["false_rejection_rate"], 0.0)
+
+
+    def test_function_scoped_advisory_metadata_is_preserved(self):
+        raw = b\'''\x60\x60\x60toml
+[advisory]
+id = "RUSTSEC-2026-0592"
+package = "url"
+
+[affected.functions]
+"url::Url::origin" = ["<= 2.5.8"]
+"url::quirks::origin" = ["<= 2.5.8"]
+
+[versions]
+patched = [">= 2.5.9"]
+\x60\x60\x60
+\'''
+        self.assertEqual(
+            parse_affected_functions(raw),
+            {
+                "url::Url::origin": ["<= 2.5.8"],
+                "url::quirks::origin": ["<= 2.5.8"],
+            },
+        )
 
     def test_project_policy_is_not_encoded_as_clean_version_status(self):
         protocol = load_protocol()
