@@ -26,7 +26,7 @@ from .phase5ck_resq_full_lockfile_matrix import (
 )
 from .phase5m_real_source_sensitive_model import ROOT
 
-PROTOCOL_BLOB = "15437c3596dba2039ec9e8a6e457f5e0cb1294d1"
+PROTOCOL_BLOB = "1676002943fa5d351dc825d75ca4667b11ca8a87"
 STATUS = "PHASE5CL_JITO_SOLANA_AUDIT_POLICY_RECONCILIATION"
 REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 VALID = {APPLICABLE, INAPPLICABLE, UNKNOWN}
@@ -108,6 +108,11 @@ def fetch_sources(protocol: dict[str, Any]) -> dict[str, bytes]:
         "path": policy["path"], "blob": policy["blob"],
     })
     for item in app["manifest_sources"]:
+        specs.append({
+            "key": item["path"], "repo": repo, "commit": commit,
+            "path": item["path"], "blob": item["blob"],
+        })
+    for item in app.get("policy_context_sources", []):
         specs.append({
             "key": item["path"], "repo": repo, "commit": commit,
             "path": item["path"], "blob": item["blob"],
@@ -202,6 +207,22 @@ def run_cargo_audit(
 
 def _policy_scope(lockfile_path: str) -> str:
     return "ci/xtask" if lockfile_path == "ci/xtask/Cargo.lock" else "default"
+
+
+def parse_clippy_controls(clippy_text: str) -> dict[str, str]:
+    try:
+        config = tomllib.loads(clippy_text)
+    except tomllib.TOMLDecodeError as exc:
+        raise JitoPolicyError("pinned clippy.toml is malformed") from exc
+    rows = config.get("disallowed-methods", [])
+    need(isinstance(rows, list), "Clippy disallowed-methods must be an array")
+    methods = {}
+    for row in rows:
+        need(isinstance(row, dict) and isinstance(row.get("path"), str)
+             and isinstance(row.get("reason"), str),
+             "Clippy disallowed-method entry is malformed")
+        methods[row["path"]] = row["reason"]
+    return methods
 
 
 def parse_affected_functions(raw: bytes) -> dict[str, list[str]]:
@@ -306,7 +327,8 @@ def evaluate(protocol: dict[str, Any], lock_inventory: dict[str, dict[tuple[str,
              full_audits: dict[str, dict[str, Any]],
              policy_audits: dict[str, dict[str, Any]],
              parsed_advisories: dict[str, dict[str, Any]],
-             precompiles_text: str, audit_version: str) -> tuple[dict[str, Any], dict[str, Any]]:
+             precompiles_text: str, clippy_text: str,
+             audit_version: str) -> tuple[dict[str, Any], dict[str, Any]]:
     advisory_by_id = {
         item["id"]: item for item in protocol["advisory_database"]["advisories"]
     }
@@ -408,6 +430,12 @@ def evaluate(protocol: dict[str, Any], lock_inventory: dict[str, dict[tuple[str,
     )
     need(ed25519_dev_dependency,
          "pinned precompiles manifest no longer declares ed25519-dalek 1.0.1 as dev-only")
+    clippy_methods = parse_clippy_controls(clippy_text)
+    required_url_methods = ("url::Url::origin", "url::quirks::origin")
+    need(all(method in clippy_methods
+             and "RUSTSEC-2026-0592" in clippy_methods[method]
+             for method in required_url_methods),
+         "pinned Clippy policy no longer disallows both RustSec 2026-0592 functions")
     policy_reconciliation = _policy_reconciliation(
         protocol, lock_inventory, parsed_advisories
     )
@@ -424,6 +452,12 @@ def evaluate(protocol: dict[str, Any], lock_inventory: dict[str, dict[tuple[str,
             ],
             "policy_source_blob": protocol["application"]["policy_source"]["blob"],
             "ed25519_dalek_dev_dependency_confirmed": ed25519_dev_dependency,
+            "url_function_scoped_advisory_context": {
+                "rustsec_affected_functions": parsed_advisories["RUSTSEC-2026-0592"]["affected_functions"],
+                "jito_clippy_disallowed_methods": {
+                    method: clippy_methods[method] for method in required_url_methods
+                },
+            },
         },
         "advisory_database": {
             "repository": protocol["advisory_database"]["repository"],
@@ -534,7 +568,7 @@ def run(db_dir: Path, root: Path = ROOT) -> tuple[dict[str, Any], dict[str, Any]
     return evaluate(
         protocol, lock_inventory, full_audits, policy_audits,
         parsed_advisories, sources["precompiles/Cargo.toml"].decode("utf-8", "strict"),
-        audit_version,
+        sources["clippy.toml"].decode("utf-8", "strict"), audit_version,
     )
 
 
