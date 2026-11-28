@@ -36,7 +36,7 @@ class Phase5CQDiffTests(unittest.TestCase):
 
     def test_source_context_rejects_missing_line(self):
         patch = "@@ -1 +1 @@\n+verify_signature(token)"
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TransferError):
             source_context(patch, 2, 1, 1)
 
 
