@@ -6,8 +6,11 @@ on:
       - 'data/phase5ce-truvian-memo-replay-protocol.json'
       - 'src/falsum/phase5ce_truvian_memo_replay.py'
       - 'src/falsum/phase5ar_response_integrity.py'
+      - 'src/falsum/phase5ci_telegraph_response_contract.py'
+      - 'tests/test_phase5ci_telegraph_response_contract.py'
       - 'tests/test_phase5ce_truvian_memo_replay.py'
       - 'docs/PHASE5CE_TRUVIAN_MEMO_REPLAY.md'
+      - 'docs/PHASE5CI_TELEGRAPH_RESPONSE_CONTRACT.md'
       - '.github/workflows/phase5ce-truvian-memo-replay.yml'
   workflow_dispatch:
 
@@ -26,11 +29,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Run offline adapter and canonicalization tests
+      - name: Run offline memo and live-contract tests
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: '1'
-        run: python -m unittest discover -s tests -p 'test_phase5ce_truvian_memo_replay.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_phase5ci_telegraph_response_contract.py' -v
+          python -m unittest discover -s tests -p 'test_phase5ce_truvian_memo_replay.py' -v
       - name: Replay the seven frozen public memo IDs
         env:
           PYTHONPATH: src
@@ -51,13 +56,17 @@ jobs:
 
           path = Path('phase5ce-evidence/TRUVIAN-MEMO-REPLAY.json')
           if not path.exists():
-              raise SystemExit('No replay artifact was written')
+              print('No replay artifact was written; the replay step failed before output.')
+              raise SystemExit(0)
           report = json.loads(path.read_text())
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
               summary.write('# Phase 5CE Truvian public memo replay\n\n')
               summary.write(f"Status: **{report['status']}**\n\n")
               summary.write(f"Frozen memos: {report['sample_sizes']['frozen_memos']}; fetched: {report['sample_sizes']['fetched_memos']}; signature verified: {report['sample_sizes']['signature_verified']}; failures: {report['sample_sizes']['failures']}.\n\n")
               summary.write(f"Exact FALSUM/Truvian security agreements: {report['comparison']['exact_agreements']}; unsafe clean divergences: {report['comparison']['unsafe_clean_divergences']}; restrictive divergences: {report['comparison']['restrictive_divergences']}.\n\n")
+              contract = report["response_contract"]
+              summary.write(f"Telegraph off-chain response shape: {contract['offchain_valid']}/{contract['responses_checked']} valid; {contract['offchain_complete']} complete; {contract['offchain_invalid']} invalid; schema {contract['schema_sha256']}.\n\n")
+              summary.write(f"On-chain projection: {contract['onchain_projection_complete']}/{contract['responses_checked']} complete; only verdict and vulnerability_count are projected.\n\n")
               summary.write('Read-only GETs and the documented memo-verification POST only. No paid calls, wallet transactions, signing, model inference, or external state mutation. This is compatibility evidence, not an accuracy benchmark or adoption claim.\n')
               if report['failures']:
                   summary.write('\n## External failures\n\n')

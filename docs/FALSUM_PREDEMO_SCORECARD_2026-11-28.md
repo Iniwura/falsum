@@ -195,12 +195,12 @@ correction/reproduction, not a claim that ResQ has adopted FALSUM.
 
 ### Updated next actionable handoff — 28 November 2026
 
-1. Finish Phase 5CH after exact-head CI and review, then build a local
-   SECURITY_REVIEW request/response validator from the typed live contract.
-   Integrate it into the existing seven-memo Truvian replay. Preserve the
-   documented proxy use of SECURITY_REVIEW_GENERAL for the not-yet-opened
-   SMART_CONTRACT_AUDIT_GENERAL; do not mislabel the token parameter as a
-   Truvian defect.
+1. Phase 5CH's typed contract read is complete. Phase 5CI now validates
+   the live SECURITY_REVIEW_GENERAL shape against seven frozen Truvian
+   same-Intent memo records. Preserve its negative result (2/7 valid and
+   complete; 5/7 invalid) and do not coerce absent/null fields. The
+   SMART_CONTRACT_AUDIT_GENERAL proxy remains a separate, not-yet-opened
+   Intent; do not mislabel the token parameter as a Truvian defect.
 2. Keep the independent benchmark gate blocked until a licensed,
    source-disjoint corpus supplies authentic response/reference records and
    usable adjudication. The current 8-pair Phase 5CD result remains exploratory.
@@ -209,3 +209,36 @@ correction/reproduction, not a claim that ResQ has adopted FALSUM.
 4. Keep the fixed internal score at **78/100**. Phase 5CH and the ResQ
    compatibility report do not justify measured-improvement or adoption
    points. No demo below 90.
+
+
+### Phase 5CI — live Telegraph response contract against Truvian same-Intent memos
+
+[PR #147](https://github.com/Iniwura/falsum/pull/147) adds a dependency-free
+request/response validator pinned to live schema hash
+`5aa601520e854dafbf822e1fda4d227a699b55423a2c189e1a5d6ef64b1aadf0` and
+integrates it into the seven frozen public Truvian memo replay. The exact-head
+[run 46165391322](https://github.com/Iniwura/falsum/actions/runs/46165391322) passed 14 contract tests and 16 replay tests, fetched
+7/7 memos and verified 7/7 signatures with zero failures. The aggregate-only
+[artifact 15271163311](https://github.com/Iniwura/falsum/actions/runs/46165391322/artifacts/15271163311) is available.
+
+The result is deliberately negative:
+
+- Off-chain response shape: 2/7 valid and complete; 5/7 invalid.
+- Breakdown: 3 memo purchases have no response object, 2 present an
+  `issues` value that is not a list, and 1 has a `vulnerability_count` that
+  is not a finite JSON number.
+- On-chain projection: 3/7 complete. It projects only `verdict` and
+  `vulnerability_count`; no `issues` or `summary` is represented as
+  on-chain committed.
+
+The three absent `purchase.fields` objects do not prove that the upstream
+HTTP response violated the Intent schema. Response requiredness and nested
+`issues` item structure were not published, so the validator reports missing
+fields separately and does not invent item validation. Present type
+mismatches remain visible. This is a same-Intent owner-run compatibility
+check, not a blind holdout, accuracy result, live evaluator acceptance,
+registration, ranking use, independent reproduction, or adoption.
+
+The fixed internal score remains **78/100**. This protocol integration and its
+negative result improve the precision of the integration handoff, but do not
+justify measured-improvement or ecosystem-adoption points.

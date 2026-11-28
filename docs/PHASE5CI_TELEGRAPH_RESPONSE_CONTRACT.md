@@ -1,0 +1,106 @@
+# Phase 5CI — Telegraph SECURITY_REVIEW response compatibility
+
+**Status:** implemented and replayed on the exact PR head; see hosted result below. This phase is a
+local, read-only adapter compatibility check. It does not register an
+evaluator, submit material, call a miner, sign, pay, or write to Telegraph.
+
+## Pinned live contract
+
+The source is the public SECURITY_REVIEW_GENERAL Intent endpoint:
+
+- [Live Intent endpoint](https://devnode.telegraphprotocol.com/engine/v1/intents/SECURITY_REVIEW_GENERAL)
+- [Phase 5CG read-only contract audit](PHASE5CG_LIVE_INTENT_CONTRACT.md)
+- [Exact-head schema read, run 46157461899](https://github.com/Iniwura/falsum/actions/runs/46157461899)
+- Schema SHA-256: 5aa601520e854dafbf822e1fda4d227a699b55423a2c189e1a5d6ef64b1aadf0
+
+| Layer | Field | Observed type/constraint |
+|---|---|---|
+| Request | target | required string |
+| On-chain request | target | string, maximum 256 UTF-8 bytes |
+| Off-chain response | verdict | string enum: Secure, Needs changes, Insecure |
+| Off-chain response | vulnerability_count | number |
+| Off-chain response | issues | list; nested item schema not published |
+| Off-chain response | summary | string |
+| On-chain response | verdict | same enum, maximum 256 UTF-8 bytes |
+| On-chain response | vulnerability_count | number |
+
+The live read did not expose response-field requiredness, a nested item schema
+for issues, or an additionalProperties=false constraint. The validator
+therefore distinguishes **valid present fields** from **complete local
+responses**. Missing response fields are reported but do not become schema
+violations. Unknown properties are reported but not rejected. It checks only
+that issues is a list; it does not invent an item contract. JSON booleans
+are not accepted as numbers, and non-finite Python numbers are rejected.
+
+The on-chain projection includes only verdict and vulnerability_count. It
+deliberately excludes issues and summary, which the live on-chain schema does
+not expose.
+
+## Truvian same-Intent replay
+
+The existing seven-memo Phase 5CE replay reads published Truvian memo
+purchases whose Intent is SECURITY_REVIEW_GENERAL. This phase validates the
+actual memo purchase.fields against the pinned off-chain response shape and
+derives a redacted on-chain projection. The aggregate report contains field
+names, missing/invalid field names and counts only; it never copies raw
+summaries, issue contents, target addresses or private evaluation answers.
+
+This is a **same-Intent response-shape compatibility check**, not evidence
+that Truvian is an Anjoman adapter, that FALSUM is registered, that the
+responses are accepted by a live evaluator, or that their contents are
+security-correct. The seven memo IDs are a frozen owner-selected public
+sample, not an independent or blind holdout. Signature verification remains
+the existing Truvian memo verification endpoint only.
+
+## Reproduce
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -p 'test_phase5ci_telegraph_response_contract.py' -v
+PYTHONPATH=src python -m unittest discover -s tests -p 'test_phase5ce_truvian_memo_replay.py' -v
+PYTHONPATH=src python -m falsum.phase5ce_truvian_memo_replay --out /tmp/TRUVIAN-MEMO-REPLAY.json
+```
+
+The last command performs bounded public memo GETs and the documented memo
+verification POST. It does not buy answers or mutate external state.
+
+## Interpretation
+
+A complete, valid memo response establishes compatibility with the observed
+field shape only. It is not an accuracy result. A missing field is not
+automatically invalid because the public schema omitted requiredness. The
+contract hash must be re-read if the public Intent schema changes.
+
+
+## Hosted result — 28 November 2026
+
+The exact-head [Phase 5CE/5CI run](https://github.com/Iniwura/falsum/actions/runs/46165391322) completed successfully on
+`e74c4f0a961a58f9f61989978afbb82f072ae3d9`. Both offline suites passed:
+14 live-contract tests and 16 existing Truvian replay tests. The replay fetched
+all 7 frozen public memos and verified all 7 signatures, with zero fetch or
+verification failures. The aggregate-only [artifact](https://github.com/Iniwura/falsum/actions/runs/46165391322/artifacts/15271163311) has ZIP
+SHA-256 `b1607e6f103c0f0fa195b4559dbae712a43eb55d2eb3f8466f1550e584d6eed7`.
+
+Against the pinned live schema hash:
+
+- Off-chain response shape: **2/7 valid and complete; 5/7 invalid**.
+- Invalid breakdown: 3 memo purchases had no response object; 2 had a
+  non-array `issues` field; 1 had a non-number `vulnerability_count`.
+- The three absent objects account for three missing occurrences of each of
+  the four off-chain fields.
+- The on-chain projection was complete for **3/7**. No invalid present values
+  remained after projection; missing `verdict` and `vulnerability_count`
+  occurrences are reported separately. The projection contains only those
+  two fields.
+
+This is a **negative compatibility result**, not a pass for the Truvian
+provider or FALSUM adapter. The absent `purchase.fields` objects do not prove
+that the upstream HTTP response itself violated the Intent schema. The two
+present-field type mismatches are concrete incompatibilities in the memo
+records. The replay preserves them instead of coercing nulls or inventing
+defaults.
+
+The live schema did not expose response requiredness or an item schema for
+`issues`; missing fields therefore remain separate from invalid present
+fields. This result does not establish evaluator registration, acceptance,
+accuracy, ranking use, independent reproduction, or adoption. No score increase
+is justified.
