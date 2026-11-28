@@ -1,0 +1,94 @@
+name: Phase 5CI - read-only Truvian live wire compatibility
+
+on:
+  pull_request:
+    paths:
+      - 'data/phase5ci-truvian-wire-compatibility-protocol.json'
+      - 'data/phase5ci-security-review-wire-contract.json'
+      - 'src/falsum/phase5ci_truvian_wire_compatibility.py'
+      - 'src/falsum/phase5ce_truvian_memo_replay.py'
+      - 'src/falsum/phase5ar_response_integrity.py'
+      - 'tests/test_phase5ci_truvian_wire_compatibility.py'
+      - 'docs/PHASE5CI_TRUVIAN_WIRE_COMPATIBILITY.md'
+      - '.github/workflows/phase5ci-truvian-wire-compatibility.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract-tests:
+    name: Offline contract tests (Python \${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: \${{ matrix.python-version }}
+      - name: Run Phase 5CI contract and privacy tests
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -m unittest discover -s tests -p 'test_phase5ci_truvian_wire_compatibility.py' -v
+
+  live-replay:
+    name: Replay the seven frozen public memos
+    needs: contract-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run read-only Truvian and signature replay
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p phase5ci-evidence
+          python -m falsum.phase5ci_truvian_wire_compatibility --out phase5ci-evidence/TRUVIAN-WIRE-COMPATIBILITY.json
+      - name: Summarize aggregate-only result
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path('phase5ci-evidence/TRUVIAN-WIRE-COMPATIBILITY.json')
+          if not path.exists():
+              raise SystemExit('No Phase 5CI replay artifact was written')
+          report = json.loads(path.read_text())
+          sizes = report['sample_sizes']
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('# Phase 5CI Truvian live wire compatibility\n\n')
+              summary.write(f"Status: **{report['status']}**\n\n")
+              summary.write(f"Frozen/fetched/signature-verified/failures: **{sizes['frozen_memos']} / {sizes['fetched_memos']} / {sizes['signature_verified']} / {sizes['failures']}**.\n\n")
+              summary.write(f"Requests — canonical: **{sizes['canonical_requests']}**, documented proxy: **{sizes['documented_proxy_requests']}**, incompatible: **{sizes['incompatible_requests']}**.\n\n")
+              summary.write(f"Responses — valid: **{sizes['response_schema_valid']}**, invalid present fields: **{sizes['response_schema_invalid']}**, incomplete with requiredness unknown: **{sizes['response_requiredness_unknown_incomplete']}**.\n\n")
+              summary.write(f"On-chain projection eligible/ineligible: **{sizes['onchain_projection_eligible']} / {sizes['onchain_projection_ineligible']}**.\n\n")
+              summary.write(f"Validation codes: \`{json.dumps(report['validation_code_totals'], sort_keys=True)}\`.\n\n")
+              summary.write('The projection is local only. This read-only compatibility replay does not prove security correctness, on-chain submission, miner ranking, or external adoption.\n')
+              if report['failures']:
+                  summary.write('\n## Fetch or signature failures\n\n')
+                  for item in report['failures']:
+                      summary.write(f"- \`{item['memo_id']}\`: {item['error']}\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5ci-truvian-wire-compatibility
+          path: phase5ci-evidence/
+          retention-days: 90
+          if-no-files-found: warn
