@@ -6,7 +6,7 @@
 
 Phase 5BW authenticated the original 40-pair MIT AdversarialEval corpus and its published score arithmetic. Phase 5CC corrected source identity so that only the prompt and declared provenance URL determine source identity; chosen/rejected answer text is excluded. The corrected public-source-disjoint roster contains eight candidate pairs across six GHSA identifiers.
 
-Phase 5CD freezes a bounded compatibility comparison before implementation. It uses the exact original candidate answers and six independently maintained, Git-pinned GitHub-reviewed advisory records. It compares three deterministic policies on identical prompt/answer/source inputs:
+Phase 5CD freezes a bounded compatibility comparison before implementation. It uses the exact original candidate answers and six pinned GitHub-reviewed advisory records. It compares three deterministic policies on identical prompt/answer/source inputs:
 
 1. **Verdict-only:** prefer the more severe declared answer verdict; ties abstain.
 2. **Context-aware SemVer:** compute exact package/version applicability from the pinned advisory and prefer the unique answer whose verdict matches.
@@ -65,7 +65,7 @@ Hosted CI is author-operated. It is not independent reproduction.
 
 ## Hosted replay result — 28 November 2026
 
-[Exact-head Phase 5CD workflow run 46142255000](https://github.com/Iniwura/falsum/actions/runs/46142255000) passed all three Python-version contract jobs and the original-source replay job. The aggregate-only [artifact 15262725881](https://github.com/Iniwura/falsum/actions/runs/46142255000/artifacts/15262725881) has SHA-256 2fef1a4c4fe8e6a379344f1a398aaa40787d29496b23f841a203083a227f0604.
+[Final reviewed Phase 5CD run 46142396868 on PR head 61328e1](https://github.com/Iniwura/falsum/actions/runs/46142396868) passed all three Python-version contract jobs and the original-source replay job. The aggregate-only [artifact 15262755537](https://github.com/Iniwura/falsum/actions/runs/46142396868/artifacts/15262755537) has SHA-256 643c2b4456faab214ee03ea39d91c2360c21ff0a13679f6bd443ad54e8c69ad8.
 
 | Method | Pairwise agreement | Pairwise coverage | False acceptances | False rejections | Abstained answers |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -76,3 +76,10 @@ Hosted CI is author-operated. It is not independent reproduction.
 The stronger context-aware baseline abstained on row 6 because both answers declared the same NEEDS_CHANGES verdict for minimist 0.2.3. FALSUM checked the additional replacement claim: minimist 1.2.5 remains affected under the pinned GHSA-XVCH-5GV4-984H range. It therefore selected the author-preferred answer and resolved the pair without an additional abstention. The verdict-only method selected the rejected answer on row 28 because it preferred the more severe verdict even though lodash 4.18.1 is outside the pinned GHSA-F23M-R3PF-42RH affected range.
 
 This is a measured +1/8 pair (+12.5 percentage points) over the context-aware baseline on this bounded slice, with zero observed false accepts or false rejects against the external author-preference labels. It is **not** a blind holdout, independent AppSec gold, model inference, independent reproduction, or proof of generalized security accuracy. The two authors used AI assistance; private Anjoman overlap remains UNKNOWN. The result is retained as exploratory compatibility evidence only. **The fixed internal score remains 78/100.**
+
+
+## Freeze-time attestation
+
+The immutable pre-inference protocol content was committed as d6cc50a16739f6e2a0fd669d4a01293c2ba64f71 at 2026-11-28T11:48:26Z. The first implementation commit was 038149dfc3e1691adf63b78f93e5bd1d1bdbefb1 at 2026-11-28T11:51:52Z. GitHub commit metadata therefore confirms that the frozen protocol preceded implementation by 3 minutes 26 seconds.
+
+The JSON field freeze_time_utc (11:38:16Z) is a drafting timestamp, not the commit timestamp. It is inaccurate as a commit-time assertion; the immutable Git commit timestamp above is authoritative. The original protocol blob was not edited after implementation.
