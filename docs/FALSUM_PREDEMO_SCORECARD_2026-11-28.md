@@ -157,3 +157,28 @@ Two existing read-only GitHub Actions jobs were rerun against the live public no
 - Bounty #96's closure was a migration to mission issues, not a decision on FALSUM's earlier submission. Mission #202 (Web3 Native & DeFi) is the closest current coordination thread for the ResQ Solana compatibility work; [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113) remains the independent-reproduction request.
 
 This new live readback does not change the fixed internal score: **78/100**. It improves currency of the evidence, not proof of expert labels, per-row ranking use, or outside adoption.
+
+
+### Phase 5CG — live SECURITY_REVIEW class, scorer and family registry (28 November 2026)
+
+[PR #144](https://github.com/Iniwura/falsum/pull/144) merged as [commit 69383d3f24c885564b031e3d02be50bb39147607](https://github.com/Iniwura/falsum/commit/69383d3f24c885564b031e3d02be50bb39147607). The [live read-only run](https://github.com/Iniwura/falsum/actions/runs/46155084298) and [aggregate artifact](https://github.com/Iniwura/falsum/actions/runs/46155084298/artifacts/15267142581) establish:
+
+- `SECURITY_REVIEW_GENERAL` is currently **judgment**, family `SECURITY_REVIEW`, with 37 miners; request field `target`; response fields `verdict`, `vulnerability_count`, `issues`, `summary`.
+- The resolver returns judgment, `served_by=GENERIC`, `inherited=true`, `generic_fallback=true`, `routed=true`. The `SECURITY_REVIEW` family has no current champion. Five historical registrations remain: two superseded, two rejected and one deregistered.
+- Registration 93 previously scored 0.8214286 but was superseded when the Foundation Model changed. Registration 900109 was built for the old foundation hash `0a49b325…`, while the current node reports `675c4647…`. Three other registrations failed due to a 303 batch refusal or unavailable runnable endpoints. These are compatibility/availability outcomes, not evidence that a current adapter loses on hidden evaluation.
+- The live registration hint is `module=evaluator_adapter`, `register_on=SECURITY_REVIEW`, `tested_as=judgment`. This is a family target hint, not proof that FALSUM has registered an adapter.
+- The current [scoring-model page](https://anjoman.ai/docs/scoring/current-models) and [adapter kit](https://github.com/telegraphprotocol/telegraph-wasm-baseline) specify MiniCheck-DeBERTa-v3-Large / 512 tokens / `lora-v2` / foundation hash `675c4647…`. The separate [training guide](https://anjoman.ai/docs/scoring/train-a-scoring-adapter), updated 25 November, still describes ModernBERT / `lora-v1`. This documentation conflict is recorded; the current-model manifest and kit are the compatibility source. No stale ModernBERT package is reused.
+- The original 256 KiB HTTP cap rejected the 332,133-byte resolver response; a bounded 4 MiB cap now succeeds. The exact observed payload sizes were 55,553 / 332,133 / 5,530 bytes for Intent / resolver / family reads. Thirteen deterministic contract tests cover parser, identity, response-bound and family-registry behavior.
+
+This is genuine live protocol-configuration evidence. It resolves the earlier class ambiguity and exposes obsolete adapter history. It does **not** demonstrate miner-quality accuracy, a new trained adapter, a successful Stage 2 competition, per-row ranking use, independent reproduction, or new network adoption. It does not change the fixed internal score.
+
+### Updated next actionable handoff — after Phase 5CG, 28 November 2026
+
+1. Keep the VADER candidate benchmark blocked until the source owner resolves the Phase 5CA/5CB CSV/workbook integrity differences, or a separately frozen authentic paired corpus is found. Do not repair observed records or change frozen criteria after seeing results.
+2. Do not use the 14-pair generated V2 packet as human gold or as a trained adapter dataset. Obtain independently authored, source-disjoint, appropriately licensed better/worse security responses, with human adjudication and provenance. The active pool has 1,379 eligible rows from 11 submitters; this clears the public five-contributor requirement, but does not prove FALSUM's 20 rows are in the active snapshot or used for ranking.
+3. Treat the target as a judgment child of `SECURITY_REVIEW`. If a compatible adapter is built, use the current MiniCheck foundation manifest and `lora-v2` participant kit, and register on the `SECURITY_REVIEW` family only after data, package, executor and human-review gates pass. Do not use ModernBERT/`lora-v1`; do not register or upload without explicit authorization.
+4. Use the existing [Truvian maintainer discussion #97](https://github.com/Iniwura/falsum/issues/97) for the one unresolved WETH HOLD clarification; do not classify it as a false rejection without the maintainer's response.
+5. Continue independent ResQ/Solana reproduction only through the existing [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113) and [Mission 14 coordination thread #202](https://github.com/telegraphprotocol/bounties/issues/202). Owner-run CI is not adoption.
+6. Keep the fixed internal score at **78/100** until independent held-out measurement, qualified outside review, or demonstrable active Telegraph material use justifies a category change. No official organizer score is assigned. No demo below 90.
+
+The Season II deadline remains **1 December 2026, 23:59 UTC**. If the score remains below 90 at that deadline, stop hackathon-specific work and report the shortfall; do not continue without new permission.
