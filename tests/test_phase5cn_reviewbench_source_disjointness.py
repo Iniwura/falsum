@@ -13,6 +13,7 @@ from falsum.phase5cn_reviewbench_source_disjointness import (
     ReviewBenchDisjointnessError,
     build_queries,
     github_get_json,
+    load_history_protocol,
     load_protocol,
     rate_limit_delay,
     run_audit,
@@ -60,6 +61,12 @@ class Phase5CNReviewBenchSourceDisjointnessTests(unittest.TestCase):
             "commit_message_matches": [],
             "scope": "test",
         }
+
+    def test_history_scan_protocol_is_pinned_to_pre_roster_base(self):
+        protocol = load_history_protocol()
+        self.assertEqual(protocol["history_cutoff_commit"], "469482da855783aa3a79c40288f55aec4677cdfa")
+        self.assertEqual(protocol["source_roster_pr"], 151)
+        self.assertFalse(protocol["complete_source_identity_proof_claimed"])
 
     def test_frozen_roster_produces_eight_identity_queries(self):
         protocol = load_protocol()
