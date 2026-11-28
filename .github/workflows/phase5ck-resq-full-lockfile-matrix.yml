@@ -81,6 +81,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: '1'
           FALSUM_PHASE5BO_NODE_PATH: .phase5ck-node/node_modules
+          FALSUM_PHASE5BY_DB_DIR: ${{ runner.temp }}/phase5ck-rustsec-db
         shell: bash
         run: |
           set -euo pipefail
