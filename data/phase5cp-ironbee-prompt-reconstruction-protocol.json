@@ -26,13 +26,18 @@
       "config_loader": {
         "path": "crbench/config.py",
         "git_blob_sha1": "8c79fc02b0f5e307106240631261f40b59062c09"
+      },
+      "dataset_ingestion": {
+        "path": "crbench/dataset.py",
+        "git_blob_sha1": "b3996b91cd23b1ca9db285617d793c429342b587"
       }
     },
     "run_settings": {
       "file_chars_max": 60000,
       "files_chars_budget": 500000,
       "patch_chars_max": 40000
-    }
+    },
+    "dataset_content_max_bytes": 1000000
   },
   "source_roster": {
     "protocol_path": "data/phase5co-ironbee-security-ingestion-protocol.json",
@@ -53,7 +58,36 @@
       "cut_patches file list and order"
     ],
     "source_file_content_max_bytes_for_full_reconstruction": 240000,
-    "large_file_rule": "A valid UTF-8 file larger than 240000 bytes necessarily exceeds the 60000-codepoint full-content threshold; it is safely represented as diff-only without downloading the body."
+    "large_file_rule": "A valid UTF-8 file larger than 240000 bytes necessarily exceeds the 60000-codepoint full-content threshold; it is safely represented as diff-only without downloading the body.",
+    "binary_extensions": [
+      ".bin",
+      ".class",
+      ".dll",
+      ".dylib",
+      ".eot",
+      ".exe",
+      ".gif",
+      ".gz",
+      ".ico",
+      ".jar",
+      ".jpeg",
+      ".jpg",
+      ".lock",
+      ".mp3",
+      ".mp4",
+      ".pdf",
+      ".png",
+      ".snap",
+      ".so",
+      ".svg",
+      ".ttf",
+      ".webm",
+      ".webp",
+      ".woff",
+      ".woff2",
+      ".zip"
+    ],
+    "patch_without_additions_rule": true
   },
   "privacy_and_safety": {
     "raw_prompts_written": false,
