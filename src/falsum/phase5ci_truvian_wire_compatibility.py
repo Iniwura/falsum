@@ -68,6 +68,8 @@ def load_protocol() -> dict[str, Any]:
     previous = load_phase5ce_protocol()
     previous_ids = [item["id"] for item in previous["memo_roster"]]
     need(roster == previous_ids, "Phase 5CI memo roster differs from the frozen Phase 5CE roster")
+    # Expose the frozen nested roster through a convenient derived key for the replay.
+    protocol["memo_ids"] = list(roster)
     need(source.get("truvian_commit") == "117e90c6b9024e8f96c0406e4b6f66d59d641422",
          "Truvian source commit changed")
     need(source.get("truvian_readme_blob") == "d50d3375105b495fecff4f730c20594b7f22a51d",
