@@ -1,0 +1,104 @@
+from __future__ import annotations
+
+import json
+import unittest
+
+from falsum import phase5cg_live_intent_contract as m
+
+
+def intent_payload(intent_class: str = "judgment") -> dict:
+    return {
+        "intent_name": "SECURITY_REVIEW_GENERAL",
+        "class": intent_class,
+        "miner_count": 7,
+        "request": {"params": [{"name": "code"}, {"name": "dependencies"}]},
+        "response": {"fields": [{"name": "verdict"}, {"name": "vulnerability_count"}]},
+        "onchain": {"request": {}, "response": {}},
+    }
+
+
+def scorer_payload(scorer: str = "judgment") -> dict:
+    return {
+        "served_by": "SECURITY_REVIEW",
+        "inherited": True,
+        "scorer": scorer,
+        "routed": True,
+    }
+
+
+class LiveIntentContractTests(unittest.TestCase):
+    def test_judgment_class_matches_judgment_scorer(self):
+        report = m.build_report(
+            json.dumps(intent_payload("judgment")).encode(),
+            json.dumps(scorer_payload("judgment")).encode(),
+            observed_utc="2026-11-28T00:00:00+00:00",
+        )
+        self.assertEqual(report["intent"]["class"], "judgment")
+        self.assertEqual(report["scoring"]["served_by"], "SECURITY_REVIEW")
+        self.assertEqual(report["interpretation"], "CLASS_AND_RESOLVED_SCORER_MATCH")
+        self.assertEqual(report["intent"]["request_param_names"], ["code", "dependencies"])
+        self.assertEqual(report["intent"]["response_field_names"], ["verdict", "vulnerability_count"])
+
+    def test_hybrid_class_matches_hybrid_scorer(self):
+        report = m.build_report(
+            json.dumps(intent_payload("hybrid")).encode(),
+            json.dumps(scorer_payload("hybrid")).encode(),
+        )
+        self.assertEqual(report["interpretation"], "CLASS_AND_RESOLVED_SCORER_MATCH")
+
+    def test_class_and_resolved_scorer_conflict_is_preserved(self):
+        report = m.build_report(
+            json.dumps(intent_payload("hybrid")).encode(),
+            json.dumps(scorer_payload("judgment")).encode(),
+        )
+        self.assertEqual(report["interpretation"], "CLASS_SCORER_DISCREPANCY")
+
+    def test_unresolved_scorer_is_not_treated_as_match(self):
+        report = m.build_report(
+            json.dumps(intent_payload("hybrid")).encode(),
+            json.dumps(scorer_payload(None)).encode(),
+        )
+        self.assertEqual(report["interpretation"], "SCORER_UNRESOLVED")
+
+    def test_wrong_intent_is_rejected(self):
+        payload = intent_payload()
+        payload["intent_name"] = "CODE_REVIEW_GENERAL"
+        with self.assertRaises(m.IntentContractError):
+            m.parse_intent(json.dumps(payload).encode())
+
+    def test_unsupported_class_and_boolean_miner_count_are_rejected(self):
+        payload = intent_payload("unknown")
+        with self.assertRaises(m.IntentContractError):
+            m.parse_intent(json.dumps(payload).encode())
+        payload = intent_payload()
+        payload["miner_count"] = True
+        with self.assertRaises(m.IntentContractError):
+            m.parse_intent(json.dumps(payload).encode())
+
+    def test_duplicate_json_keys_and_oversized_responses_are_rejected(self):
+        with self.assertRaises(m.IntentContractError):
+            m.parse_intent(b'{"intent_name":"SECURITY_REVIEW_GENERAL","intent_name":"OTHER","class":"judgment"}')
+        with self.assertRaises(m.IntentContractError):
+            m.parse_intent(b"x" * (m.MAX_RESPONSE_BYTES + 1))
+
+    def test_invalid_resolver_flags_are_rejected(self):
+        payload = scorer_payload()
+        payload["routed"] = "true"
+        with self.assertRaises(m.IntentContractError):
+            m.parse_scorer(json.dumps(payload).encode())
+
+    def test_read_only_and_no_private_payload_are_declared(self):
+        report = m.build_report(
+            json.dumps(intent_payload()).encode(),
+            json.dumps(scorer_payload()).encode(),
+        )
+        self.assertFalse(report["source"]["authenticated"])
+        self.assertFalse(report["source"]["payment_performed"])
+        self.assertFalse(report["source"]["network_write_performed"])
+        self.assertFalse(report["source"]["wallet_or_signature_used"])
+        self.assertNotIn("prompt", json.dumps(report))
+        self.assertNotIn("answer", json.dumps(report))
+
+
+if __name__ == "__main__":
+    unittest.main()
