@@ -1,6 +1,6 @@
 # Phase 5CL — Jito-Solana lockfile and audit-policy reconciliation
 
-**Status:** source roster frozen before candidate implementation; executable replay and exact-head CI are pending.
+**Status:** exact-head replay completed successfully on 28 November 2026. The source roster was frozen before candidate implementation.
 
 ## Frozen sources
 
@@ -83,6 +83,35 @@ Local commands after installing Python 3.11, Rust 1.88.0, cargo-audit 0.22.2 and
     PYTHONPATH=src FALSUM_PHASE5BO_NODE_PATH=.phase5cl-node/node_modules python -m unittest discover -s tests -p 'test_phase5cl_jito_solana_audit_policy.py' -v
     PYTHONPATH=src FALSUM_PHASE5BO_NODE_PATH=.phase5cl-node/node_modules python -m falsum.phase5cl_jito_solana_audit_policy --db-dir /path/to/pinned/rustsec-advisory-db --out /tmp/PHASE5CL-JITO-REPORT.json --baseline-out /tmp/PHASE5CL-JITO-BASELINE.json
 
+## Exact-head replay result
+
+- Workflow: [Phase 5CL Jito-Solana audit-policy replay](https://github.com/Iniwura/falsum/actions/runs/46180400995)
+- Tested commit: `076be950b5b003216c352054355c822692ee592b`
+- Result artifact: [phase5cl-jito-audit-policy](https://github.com/Iniwura/falsum/actions/runs/46180400995/artifacts/15277261703)
+- Artifact ZIP SHA-256: `e6ae29b5816f2a8326cfb1effdcd959d7eef7493ec1bf5211bf8b12a46ca3a46`
+- Phase5CL unit tests: 10 passed.
+- All 19 GitHub Actions check runs on this exact head passed. The separate Vercel deployment status remains rate-limited and is not a code-test result.
+
+On the eight previously unused unique package/advisory pairs, cargo-audit 0.22.2, semver@7.8.6 and FALSUM produced identical applicability results:
+
+| Metric | Result |
+|---|---:|
+| Previously unused pairs | 8 |
+| Reference positives (cargo-audit) | 2 |
+| Reference negatives (cargo-audit) | 6 |
+| FALSUM coverage | 8/8 |
+| FALSUM abstentions | 0 |
+| FALSUM false acceptances | 0/6 |
+| FALSUM false rejections | 0/2 |
+| Agreement on covered pairs | 8/8 |
+| SemVer reference agreement | 8/8 |
+
+The candidate ties both references on this cohort. This is a successful reproducible compatibility result, **not a measured improvement**. The positive/negative labels here are package/advisory applicability references, not human AppSec adjudications.
+
+The runner also observed eight lockfile finding occurrences suppressed by Jito's project policy across four unique package/advisory pairs. This policy suppression is reported separately from version applicability. The stale crypto-bigint and curve25519 version notes, the absent RSA package, and the function-scoped URL Clippy guard remain reconciliation observations. They do not establish that the affected functions are unreachable or that the application is safe.
+
+The source reader originally failed because the shared cross-app helper's 200,000-byte cap was smaller than Jito's 326,971-byte largest Cargo.lock. The Jito-specific 512 KiB bounded reader now accepts the pinned lockfiles, rejects larger responses, and still verifies each exact Git blob. Its two regression tests passed in the final run.
+
 ## Limits
 
 - One Jito-Solana/Agave application repository with four lockfiles; application-source-disjoint from ResQ but using the same RustSec advisory-database source family.
@@ -91,4 +120,4 @@ Local commands after installing Python 3.11, Rust 1.88.0, cargo-audit 0.22.2 and
 - cargo-audit and semver are tool references, not human AppSec gold. Jito's ignore comments are project policy, not independent adjudication.
 - Package-version applicability does not establish runtime reachability, exploitability, or severity in a particular program.
 - No Jito maintainer adoption, independent reproduction, Telegraph material acceptance, active ranking use or network improvement is claimed.
-- No score increase is justified before the replay and any independent review.
+- No score increase is justified: FALSUM ties cargo-audit and semver on all eight previously unused pairs, and no independent review or maintainer adoption is available.
