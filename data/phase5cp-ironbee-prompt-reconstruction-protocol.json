@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5CP_IRONBEE_PROMPT_RECONSTRUCTION_PROTOCOL_FROZEN",
+  "frozen_at_utc": "2026-11-28",
+  "purpose": "Reconstruct the exact published candidate prompt for each of the seven Phase5CO IronBee source PRs from pinned prompt-builder inputs and immutable source-mirror commits. This is an input-provenance audit, not a FALSUM accuracy benchmark.",
+  "dataset": {
+    "repository": "ironbee-ai/code-review-benchmarks",
+    "commit": "d7300e86b568dad527f501f50510ab5bdbff3bb5",
+    "files": {
+      "system_prompt": {
+        "path": "configs/prompts/review_system.md",
+        "git_blob_sha1": "f0cfde4475edb115b62bdf57aaf8542b2514561d"
+      },
+      "user_prompt": {
+        "path": "configs/prompts/review_user.md",
+        "git_blob_sha1": "3999067f287566751cf5df632a7f2aa7ca6a1ba6"
+      },
+      "runs_config": {
+        "path": "configs/runs.yaml",
+        "git_blob_sha1": "cd436425488ac29cd1ddae4b4b78975c24c224a3"
+      },
+      "prompt_builder": {
+        "path": "crbench/prompt.py",
+        "git_blob_sha1": "27c9a117c9293e885b35a29731c2b5092820e7e1"
+      },
+      "config_loader": {
+        "path": "crbench/config.py",
+        "git_blob_sha1": "8c79fc02b0f5e307106240631261f40b59062c09"
+      }
+    },
+    "run_settings": {
+      "file_chars_max": 60000,
+      "files_chars_budget": 500000,
+      "patch_chars_max": 40000
+    }
+  },
+  "source_roster": {
+    "protocol_path": "data/phase5co-ironbee-security-ingestion-protocol.json",
+    "selection_rule": "Reuse exactly the seven frozen source PRs and candidate runs from Phase5CO; no new PR or model selection.",
+    "expected_prompt_hash": "Phase5CO candidate_runs[].prompt_sha",
+    "source_identity": "Phase5CO source_identities[].base/head and mirror_pr_url"
+  },
+  "reconstruction": {
+    "algorithm": "Reproduce the pinned crbench.prompt.build_prompt algorithm: exact PR title/body, metadata source_repo/language, base/head SHAs, ordered file table, full file content subject to pinned size budgets, unified diffs, line numbering, and cut markers.",
+    "source_mirror_owner": "code-review-benchmark",
+    "require_exact_base_head": true,
+    "require_changed_file_count_match": true,
+    "compare": [
+      "full SHA-256 prefix (16 hex characters)",
+      "prompt character count",
+      "patch_only file list and order",
+      "cut_patches file list and order"
+    ],
+    "source_file_content_max_bytes_for_full_reconstruction": 240000,
+    "large_file_rule": "A valid UTF-8 file larger than 240000 bytes necessarily exceeds the 60000-codepoint full-content threshold; it is safely represented as diff-only without downloading the body."
+  },
+  "privacy_and_safety": {
+    "raw_prompts_written": false,
+    "raw_source_code_written": false,
+    "raw_candidate_responses_written": false,
+    "model_inference_performed": false,
+    "paid_calls_permitted": false,
+    "wallet_or_signature_actions": false,
+    "telegraph_eligible": false
+  },
+  "interpretation_limits": [
+    "An exact prompt reconstruction verifies candidate input provenance only; it does not establish FALSUM accuracy or security correctness.",
+    "The Claude Sonnet 5.5 / low configuration was selected using the full 50-PR benchmark that includes this subset; this is not a blind model-selection holdout.",
+    "Only repeat 1 is frozen; repeat variance is not measured.",
+    "Candidate-to-reference matching remains the published three-model LLM judge panel, not independent human adjudication.",
+    "Phase5CO source-disjointness remains bounded; private Anjoman overlap and semantic overlap are unknown."
+  ]
+}
