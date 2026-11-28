@@ -71,7 +71,7 @@ automatically invalid because the public schema omitted requiredness. The
 contract hash must be re-read if the public Intent schema changes.
 
 
-## Hosted result — 28 November 2026
+## Initial hosted result — 28 November 2026 (superseded by Phase 5CJ)
 
 The exact-head [Phase 5CE/5CI run](https://github.com/Iniwura/falsum/actions/runs/46165391322) completed successfully on
 `e74c4f0a961a58f9f61989978afbb82f072ae3d9`. Both offline suites passed:
@@ -79,6 +79,12 @@ The exact-head [Phase 5CE/5CI run](https://github.com/Iniwura/falsum/actions/run
 all 7 frozen public memos and verified all 7 signatures, with zero fetch or
 verification failures. The aggregate-only [artifact](https://github.com/Iniwura/falsum/actions/runs/46165391322/artifacts/15271163311) has ZIP
 SHA-256 `b1607e6f103c0f0fa195b4559dbae712a43eb55d2eb3f8466f1550e584d6eed7`.
+
+**Historical accounting only:** this first report counted three `ok: false`,
+`fields: null` purchases as invalid responses. That conflated unavailable
+purchases with malformed successful responses. The corrected 4-answered /
+3-not-answered accounting is recorded in the Phase 5CJ section below and
+supersedes the 5/7-invalid figure.
 
 Against the pinned live schema hash:
 
