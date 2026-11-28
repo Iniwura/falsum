@@ -135,9 +135,8 @@ class LiveIntentContractTests(unittest.TestCase):
 
     def test_family_module_no_champion_is_reported_without_inference(self):
         parsed = m.parse_family_module(json.dumps({
-            "intent": "SECURITY_REVIEW",
-            "champion": None,
-            "entries": [],
+            "count": 1,
+            "intents": {"SECURITY_REVIEW": {"champion": None, "entries": []}},
         }).encode())
         self.assertIsNone(parsed["champion"])
         self.assertEqual(parsed["entry_count"], 0)
@@ -145,30 +144,33 @@ class LiveIntentContractTests(unittest.TestCase):
 
     def test_family_module_reports_allowlisted_registration_state(self):
         parsed = m.parse_family_module(json.dumps({
-            "intent": "SECURITY_REVIEW",
-            "champion": {"registration_id": 51, "eval_score": 0.74, "opaque": "not copied"},
-            "entries": [{
-                "registration_id": 51,
-                "activation_status": "active",
-                "stage": "canonical",
-                "class": "judgment",
-                "opaque": "not copied",
-            }],
+            "count": 1,
+            "intents": {"SECURITY_REVIEW": {
+                "champion": {"registration_id": 51, "eval_score": 0.74, "opaque": "not copied"},
+                "entries": [{
+                    "registration_id": 51,
+                    "activation_status": "active",
+                    "stage": "canonical",
+                    "class": "judgment",
+                    "opaque": "not copied",
+                }],
+            }},
         }).encode())
         self.assertEqual(parsed["champion"], {"registration_id": 51, "eval_score": 0.74})
         self.assertEqual(parsed["entries"][0]["activation_status"], "active")
         self.assertNotIn("not copied", json.dumps(parsed))
 
     def test_family_module_rejects_invalid_score_and_wrong_family(self):
+        missing = m.parse_family_module(json.dumps({
+            "count": 1, "intents": {"OTHER": {"champion": None, "entries": []}},
+        }).encode())
+        self.assertFalse(missing["family_entry_present"])
         with self.assertRaises(m.IntentContractError):
             m.parse_family_module(json.dumps({
-                "intent": "OTHER", "champion": None, "entries": [],
-            }).encode())
-        with self.assertRaises(m.IntentContractError):
-            m.parse_family_module(json.dumps({
-                "intent": "SECURITY_REVIEW",
-                "champion": {"registration_id": 1, "eval_score": 2.0},
-                "entries": [],
+                "count": 1, "intents": {"SECURITY_REVIEW": {
+                    "champion": {"registration_id": 1, "eval_score": 2.0},
+                    "entries": [],
+                }},
             }).encode())
 
     def test_resolver_envelope_extracts_only_allowlisted_configuration(self):
