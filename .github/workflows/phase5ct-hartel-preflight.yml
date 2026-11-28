@@ -64,6 +64,7 @@ jobs:
           print(f"| Unique review URLs | {d['unique_review_urls']} |")
           print(f"| Source identity gaps | {d['missing_source_identity_rows']} |")
           print(f"| Repository mismatches | {d['repository_mismatch_rows']} |")
+          print(f"| CSV/JSON match | {p['csv_reconciled']} |")
           print(f"| Source roster SHA-256 | {p['source_roster_sha256']} |")
           print()
           print("No model inference or raw review text upload was performed.")
