@@ -84,12 +84,10 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
     )
     need(adapter_registered is None or isinstance(adapter_registered, bool),
          "adapter_registration.registered must be a boolean or absent")
-    adapter_fields: dict[str, str | None] = {}
+    adapter_fields: dict[str, Any] = {}
     for field in ("module", "register_on", "serves_intent", "tested_as"):
         value = adapter_registration.get(field) if isinstance(adapter_registration, dict) else None
-        need(value is None or isinstance(value, str),
-             f"adapter_registration.{field} must be a string or absent")
-        adapter_fields[field] = value
+        adapter_fields[field] = _safe_config_value(value)
 
     request_schema = payload.get("request")
     response_schema = payload.get("response")
@@ -144,6 +142,14 @@ def _shape(value: object) -> dict[str, Any]:
             "item_keys": sorted(str(key) for key in first) if isinstance(first, dict) else [],
         }
     return {"type": type(value).__name__ if value is not None else "null"}
+
+
+def _safe_config_value(value: object) -> Any:
+    if value is None or isinstance(value, str):
+        return value
+    if isinstance(value, list) and all(isinstance(item, str) for item in value):
+        return value
+    return _shape(value)
 
 
 def parse_scorer(raw: bytes) -> dict[str, Any]:
