@@ -8,6 +8,7 @@ from falsum.phase5co_ironbee_security_ingestion import (
     load_protocol,
     normalize_candidate,
     parse_csv,
+    verify_response_findings,
 )
 
 
@@ -67,6 +68,42 @@ class Phase5COIronBeeIngestionTests(unittest.TestCase):
         self.assertEqual(rows[0]["golden"], "g0")
         with self.assertRaises(IronBeeIngestionError):
             parse_csv(b"golden,pr\ng0,p1\n", {"golden", "category"}, "bad.csv")
+
+
+    def test_raw_response_matches_normalized_findings_with_only_index_added(self):
+        raw = {
+            "findings": [
+                {
+                    "file": "src/app.py",
+                    "line": 12,
+                    "severity": "high",
+                    "category": "security",
+                    "title": "Unsafe input",
+                    "body": "Validate the input.",
+                }
+            ]
+        }
+        normalized = [{"index": 0, **raw["findings"][0]}]
+        response = verify_response_findings(
+            __import__("json").dumps(raw), normalized, "fixture"
+        )
+        self.assertEqual(response["findings"], raw["findings"])
+
+    def test_raw_response_normalization_fails_closed_on_index_or_content_drift(self):
+        raw = {"findings": [{"file": "a.py", "line": 1, "category": "security",
+                             "title": "t", "body": "b"}]}
+        with self.assertRaises(IronBeeIngestionError):
+            verify_response_findings(
+                __import__("json").dumps(raw),
+                [{"index": 1, **raw["findings"][0]}],
+                "wrong-index",
+            )
+        with self.assertRaises(IronBeeIngestionError):
+            verify_response_findings(
+                __import__("json").dumps(raw),
+                [{"index": 0, **{**raw["findings"][0], "body": "tampered"}}],
+                "wrong-content",
+            )
 
     def test_candidate_normalization_only_collapses_whitespace(self):
         self.assertEqual(
