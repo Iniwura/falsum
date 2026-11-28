@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from falsum.phase5co_ironbee_security_ingestion import (
@@ -85,7 +86,7 @@ class Phase5COIronBeeIngestionTests(unittest.TestCase):
         }
         normalized = [{"index": 0, **raw["findings"][0]}]
         response = verify_response_findings(
-            __import__("json").dumps(raw), normalized, "fixture"
+            json.dumps(raw), normalized, "fixture"
         )
         self.assertEqual(response["findings"], raw["findings"])
 
