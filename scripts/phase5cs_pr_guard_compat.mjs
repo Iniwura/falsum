@@ -99,7 +99,7 @@ for (const finding of sqliFindings) {
   assert.equal(sqliLines[finding.line - 1], evidence.excerpt, "line/evidence mismatch for " + finding.rule_id);
 }
 const sqliNormalized = normalize("verity-security", sqli.body.result, { diff: sqliCode });
-assert.equal(sqliNormalized.severity, "critical");
+assert.equal(sqliNormalized.severity, "high");
 assert.equal(sqliNormalized.findings.length, 2);
 const sqliDecision = decisionFor(sqliNormalized, "src/users.js");
 assert.equal(sqliDecision.verdict, "CAUTION");
