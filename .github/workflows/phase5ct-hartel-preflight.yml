@@ -1,4 +1,4 @@
-name: Phase 5CT Härtel security-review corpus preflight
+name: Phase 5CT Härtel labeled security-review ingestion
 
 on:
   pull_request:
@@ -8,71 +8,72 @@ on:
       - "tests/test_phase5ct_hartel_preflight.py"
       - "docs/PHASE5CT_HARTEL_SECURITY_REVIEW_PREFLIGHT.md"
       - ".github/workflows/phase5ct-hartel-preflight.yml"
+      - "docs/FALSUM_PREDEMO_SCORECARD_2026-11-28.md"
 
 permissions:
   contents: read
 
 jobs:
-  archive-preflight:
+  freeze-source-roster:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Test bounded archive inspection
+      - name: Test source identity and split logic
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_phase5ct_hartel_preflight.py" -v
 
-      - name: Download the exact MIT-licensed Figshare file
+      - name: Fetch pinned MIT dataset repository
         run: |
-          curl --fail --location --silent --show-error \
-            --retry 3 --retry-delay 5 --retry-all-errors \
-            --connect-timeout 30 --max-time 3300 \
-            "https://figshare.com/ndownloader/files/54246065" \
-            --output /tmp/phase5ct-material.zip
-          test -s /tmp/phase5ct-material.zip
+          git clone --filter=blob:none --no-checkout \
+            https://github.com/johanneshaertel/EASE_2025_active_learning_LLM.git \
+            /tmp/hartel-dataset
+          git -C /tmp/hartel-dataset fetch --depth=1 origin \
+            ccba5c6b67df1f51f4d7e7acbd0f43ed137526d4
+          git -C /tmp/hartel-dataset checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/hartel-dataset rev-parse HEAD)" = \
+            "ccba5c6b67df1f51f4d7e7acbd0f43ed137526d4"
 
-      - name: Inspect archive without extracting review records
+      - name: Verify data files and freeze repository-disjoint source roster
         env:
           PYTHONPATH: src
         run: |
           python -m falsum.phase5ct_hartel_preflight \
-            --archive /tmp/phase5ct-material.zip \
-            --out /tmp/phase5ct-manifest.json \
-            --readme-out /tmp/phase5ct-readme.md
+            --source-root /tmp/hartel-dataset \
+            --manifest-out /tmp/phase5ct-manifest.json \
+            --roster-out /tmp/phase5ct-source-roster.json
 
       - name: Publish metadata-only summary
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           p=json.load(open("/tmp/phase5ct-manifest.json", encoding="utf-8"))
-          a=p["archive"]
-          print("# Phase 5CT archive preflight")
+          d=p["final_dataset"]
+          print("# Phase 5CT source roster")
           print()
           print("| Measure | Result |")
           print("|---|---:|")
-          print(f"| Archive bytes | {a['bytes']} |")
-          print(f"| Archive SHA-256 | {a['sha256']} |")
-          print(f"| ZIP entries | {a['zip_entry_count']} |")
-          print(f"| README | {a['readme_entry_used']} |")
-          print(f"| Candidate data files | {a['data_candidate_count']} |")
+          print(f"| Status | {p['status']} |")
+          print(f"| Labeled rows | {d['rows']} |")
+          print(f"| Repositories | {d['unique_repositories']} |")
+          print(f"| Unique review URLs | {d['unique_review_urls']} |")
+          print(f"| Source identity gaps | {d['missing_source_identity_rows']} |")
+          print(f"| Repository mismatches | {d['repository_mismatch_rows']} |")
+          print(f"| Source roster SHA-256 | {p['source_roster_sha256']} |")
           print()
-          print("No review rows were extracted. No candidate inference or accuracy claim.")
+          print("No model inference or raw review text upload was performed.")
           PY
 
       - uses: actions/upload-artifact@v4
         with:
-          name: phase5ct-hartel-archive-preflight
+          name: phase5ct-hartel-source-roster
           path: |
             /tmp/phase5ct-manifest.json
-            /tmp/phase5ct-readme.md
+            /tmp/phase5ct-source-roster.json
           if-no-files-found: error
           retention-days: 30
-
-      - name: Remove raw dataset archive
-        if: always()
-        run: rm -f /tmp/phase5ct-material.zip
