@@ -225,12 +225,19 @@ def _discard_exact(stream: Any, size: int) -> None:
 
 def _identity_terms(identity: dict[str, Any]) -> dict[str, bytes]:
     repo_path = urlparse(identity["repo"]).path.strip("/")
-    return {
-        "repository": repo_path.encode("utf-8").lower(),
-        "repository_pr": f'{repo_path}#{identity["pr_number"]}'.encode("utf-8").lower(),
-        "base_sha": identity["base"].encode("ascii").lower(),
-        "head_sha": identity["head"].encode("ascii").lower(),
-    }
+    if repo_path.endswith(".git"):
+        repo_path = repo_path[:-4]
+    terms = {"repository": repo_path.encode("utf-8").lower()}
+    if identity.get("pr_number") is not None:
+        terms["repository_pr"] = f'{repo_path}#{identity["pr_number"]}'.encode("utf-8").lower()
+    if isinstance(identity.get("cve_id"), str) and identity["cve_id"]:
+        terms["cve_id"] = identity["cve_id"].encode("utf-8").lower()
+        terms["repository_cve"] = f'{repo_path}#{identity["cve_id"]}'.encode("utf-8").lower()
+    if isinstance(identity.get("base"), str) and identity["base"]:
+        terms["base_sha"] = identity["base"].encode("ascii").lower()
+    if isinstance(identity.get("head"), str) and identity["head"]:
+        terms["head_sha"] = identity["head"].encode("ascii").lower()
+    return terms
 
 
 def _find_identity_matches(data: bytes, identities: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -243,8 +250,11 @@ def _find_identity_matches(data: bytes, identities: list[dict[str, Any]]) -> lis
         ]
         if found:
             repo_path = urlparse(identity["repo"]).path.strip("/")
+            if repo_path.endswith(".git"):
+                repo_path = repo_path[:-4]
+            reference = identity.get("pr_number", identity.get("cve_id", "source"))
             matches.append({
-                "source": f'{repo_path}#{identity["pr_number"]}',
+                "source": f'{repo_path}#{reference}',
                 "matched_terms": found,
             })
     return matches
