@@ -173,6 +173,16 @@ class LiveIntentContractTests(unittest.TestCase):
         })
         self.assertNotIn("do not retain", json.dumps(parsed))
 
+    def test_non_object_onchain_schema_is_reported_without_assumptions(self):
+        payload = intent_payload()
+        payload["onchain"] = ["opaque-public-schema-entry"]
+        parsed = m.parse_intent(json.dumps(payload).encode())
+        self.assertTrue(parsed["onchain_schema_present"])
+        self.assertEqual(parsed["onchain_schema_shape"]["type"], "array")
+        self.assertEqual(parsed["onchain_request_field_schema"], [])
+        self.assertEqual(parsed["onchain_response_field_schema"], [])
+        self.assertNotIn("opaque-public-schema-entry", json.dumps(parsed))
+
     def test_wrong_intent_is_rejected(self):
         payload = intent_payload()
         payload["intent_name"] = "CODE_REVIEW_GENERAL"
