@@ -1,5 +1,7 @@
 # Phase 5BW — independent AdversarialEval corpus ingestion and overlap audit
 
+> **Historical source-classification correction (28 November 2026):** the original Phase 5BW overlap classifier searched identifiers across the prompt, chosen answer, rejected answer, and provenance URL. This incorrectly promoted pair 23 because its rejected answer alone mentioned GHSA-RV95-896H-C2VC while its declared source was CWE-601. [Phase 5CC](PHASE5CC_ADVERSARIALEVAL_SOURCE_SCOPE.md), frozen before its implementation and merged in [PR #138](https://github.com/Iniwura/falsum/pull/138), supersedes only the Phase 5BW source roster: **8** public-source-disjoint candidates, **1** overlapping pair, and **31** unclassified pairs. The Phase 5BW immutable-byte, metadata, row-identity, and published-score arithmetic replay remains valid. Do not use the historical 9-candidate/30-unclassified roster for benchmark selection.
+
 **Status:** protocol frozen before candidate implementation. This is a public-source ingestion and reproducibility result, not a FALSUM accuracy benchmark.
 
 The original protocol was committed at `2026-11-28T07:32:17Z` in [`79e914d`](https://github.com/Iniwura/falsum/commit/79e914ddb2c611627bb4d1ea26aa0ec992a3b569); the first candidate module commit followed at `07:33:46Z`. The original timestamp field had used the run-start time and was corrected in a metadata-only follow-up. The source roster, hashes, overlap rule and expected rows were unchanged.
