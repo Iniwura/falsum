@@ -62,6 +62,7 @@ jobs:
               summary.write(f"- Intent class/family: **{report['intent']['class']} / {report['intent']['family']}**\n")
               summary.write(f"- Miner count: **{report['intent']['miner_count']}**\n")
               summary.write(f"- Adapter registration flag: **{report['intent']['adapter_registration_registered']}**; shape: **{json.dumps(report['intent']['adapter_registration_shape'], sort_keys=True)}**\n")
+              summary.write(f"- Adapter registration hints: **{json.dumps(report['intent']['adapter_registration_fields'], sort_keys=True)}**\n")
               summary.write(f"- Request parameters: **{', '.join(report['intent']['request_param_names']) or 'none published'}**\n")
               summary.write(f"- Response fields: **{', '.join(report['intent']['response_field_names']) or 'none published'}**\n")
               summary.write(f"- Resolved scorer: **{report['scoring']['scorer']}**\n")
