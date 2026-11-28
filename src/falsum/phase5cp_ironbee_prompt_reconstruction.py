@@ -6,6 +6,7 @@ code/prompts, or claim FALSUM accuracy or Telegraph ranking improvement.
 from __future__ import annotations
 
 import argparse
+import ast
 import csv
 import hashlib
 import io
@@ -142,6 +143,50 @@ def fetch_source_text(repository: str, revision: str, path: str) -> str | None:
         return None
 
 
+
+def parse_dataset_rules(dataset_source: str, protocol: dict[str, Any]) -> set[str]:
+    """Read the literal content-availability rules from the pinned upstream dataset builder."""
+    tree = ast.parse(dataset_source)
+    binary_extensions = None
+    content_max_bytes = None
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            targets = [target.id for target in node.targets if isinstance(target, ast.Name)]
+            value = node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            targets = [node.target.id]
+            value = node.value
+        else:
+            continue
+        if "BINARY_EXT" in targets:
+            binary_extensions = set(ast.literal_eval(value))
+        elif "CONTENT_MAX_BYTES" in targets:
+            content_max_bytes = int(ast.literal_eval(value))
+    expected = set(protocol["reconstruction"]["binary_extensions"])
+    require(binary_extensions == expected,
+            "pinned upstream BINARY_EXT differs from Phase5CP protocol")
+    require(content_max_bytes == protocol["dataset"]["dataset_content_max_bytes"],
+            "pinned upstream CONTENT_MAX_BYTES differs from Phase5CP protocol")
+    return binary_extensions
+
+
+def is_text_path(path: str, binary_extensions: set[str]) -> bool:
+    return Path(path).suffix.lower() not in binary_extensions
+
+
+def should_fetch_content(source_file: dict[str, Any], binary_extensions: set[str]) -> bool:
+    """Mirror crbench.dataset.fetch_pr's path/status/patch checks before fetching file content."""
+    if source_file.get("status") == "removed":
+        return False
+    if not is_text_path(str(source_file.get("filename") or ""), binary_extensions):
+        return False
+    if (source_file.get("patch") is None
+            and source_file.get("changes", 0) > 0
+            and source_file.get("additions", 0) == 0):
+        return False
+    return True
+
+
 def parse_settings(runs_yaml: str, expected: dict[str, int]) -> dict[str, int]:
     actual = {}
     for key in ("file_chars_max", "files_chars_budget", "patch_chars_max"):
@@ -261,6 +306,8 @@ def run_audit(
     system_text = fetched["system_prompt"].decode("utf-8", "strict")
     user_template = fetched["user_prompt"].decode("utf-8", "strict")
     runs_yaml = fetched["runs_config"].decode("utf-8", "strict")
+    dataset_source = fetched["dataset_ingestion"].decode("utf-8", "strict")
+    binary_extensions = parse_dataset_rules(dataset_source, protocol)
     settings = parse_settings(runs_yaml, dataset["run_settings"])
 
     # Pin the exact upstream implementation and configuration loader that
@@ -331,7 +378,7 @@ def run_audit(
                     f"mirror PR contains an invalid filename: {pr_id}")
             status = source_file.get("status")
             content = None
-            if status != "removed":
+            if should_fetch_content(source_file, binary_extensions):
                 size = source_file.get("size")
                 if not isinstance(size, int) or size <= MAX_SOURCE_CONTENT_BYTES:
                     content = fetch_source_text(mirror_repo, identity["head"], path)
@@ -400,6 +447,7 @@ def run_audit(
         "system_prompt_git_blob_sha1": pinned_files["system_prompt"]["git_blob_sha1"],
         "user_prompt_git_blob_sha1": pinned_files["user_prompt"]["git_blob_sha1"],
         "runs_config_git_blob_sha1": pinned_files["runs_config"]["git_blob_sha1"],
+        "dataset_ingestion_git_blob_sha1": pinned_files["dataset_ingestion"]["git_blob_sha1"],
         "per_pr": per_pr,
         "raw_prompts_written": False,
         "raw_source_code_written": False,
