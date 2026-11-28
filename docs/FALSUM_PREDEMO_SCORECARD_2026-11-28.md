@@ -87,9 +87,21 @@ No FALSUM candidate inference, matched baseline comparison, false-acceptance/rej
 ## Next actionable handoff
 
 1. Keep the VADER candidate benchmark blocked until the dataset owner resolves the Phase 5CA/5CB CSV and workbook integrity differences, or a separately frozen authentic paired corpus is found. Do not repair observed records or change frozen criteria after seeing results.
-2. Use the corrected Phase 5CC roster only for a clearly labelled exploratory pairwise compatibility study unless private-pool overlap can be resolved. Freeze verdict-only, context-aware SemVer evidence checking, and FALSUM policy inputs before candidate inference; report false acceptance, false rejection, coverage, abstention, and exact sample sizes. Do not call the eight public-disjoint candidates blind holdout.
+2. Keep Phase 5CD's eight-pair result explicitly exploratory: FALSUM source-bound 8/8 versus context-aware SemVer 7/8, with zero observed preference-label false accepts/rejects and no abstentions versus two baseline abstentions. Seek a larger authentic paired corpus with independent source-disjoint held-out identities; resolve private Anjoman overlap before any blind-holdout claim. Do not extrapolate this eight-pair preference result to general AppSec accuracy.
 3. Pursue actual Telegraph material-pool activation only through the authorized Anjoman flow. Do not claim the 20 eligible rows are used by an active five-contributor pool.
 4. Seek independent ResQ or other Solana-app reproduction only through an authorized genuine developer channel. Do not retry blocked write permissions or describe owner-run CI as adoption.
 5. Re-score only when evidence materially changes one of the five fixed internal categories. Keep the 78/100 internal score unchanged; no official organizer score is assigned.
 
 The Season II deadline is **1 December 2026, 23:59 UTC**. No demo below 90/100. At the threshold, record an honest 2–5 minute walkthrough only if recording capability is available; otherwise provide a runnable demo plan.
+
+
+### Phase 5CD source-bound AdversarialEval replay
+
+[PR #139](https://github.com/Iniwura/falsum/pull/139) contains a pre-inference protocol, source-bound replay implementation, deterministic tests, and an aggregate-only artifact. [Exact-head run 46142255000](https://github.com/Iniwura/falsum/actions/runs/46142255000) passed all three Python 3.11–3.13 contract jobs and the live source replay. The [artifact](https://github.com/Iniwura/falsum/actions/runs/46142255000/artifacts/15262725881) re-authenticated 8 pairs / 16 answers and six GitHub-reviewed advisory blobs.
+
+- Verdict-only: 6/8 author-preference pairs correct (75.0%); 1 false acceptance, 1 false rejection, 2 abstained answers.
+- Context-aware exact SemVer: 7/8 (87.5%); zero false accepts/rejects, 2 abstained answers.
+- FALSUM source-bound: 8/8 (100.0%); zero false accepts/rejects, zero abstentions.
+- The +1 pair over the stronger baseline comes from checking the proposed minimist 1.2.5 replacement claim, not merely reading the shared NEEDS_CHANGES verdict.
+
+This is an exploratory eight-pair result using two AI-assisted external authors' preference labels, not independent AppSec gold. The rows are disjoint only from the frozen public inventory; private Anjoman overlap remains UNKNOWN. No blind-holdout, model-inference, network-improvement, or adoption claim is made. The fixed five-category internal score remains **78/100**; no point increase is justified by this sample.
