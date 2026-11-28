@@ -253,7 +253,14 @@ class TruvianDispositionTests(unittest.TestCase):
         }, purchase_ok=True, memo_id="A1234567")
         unavailable = memo_fixture(None, purchase_ok=False, memo_id="C1234567",
                                     findings=[{"rule": "security.unavailable", "severity": "review", "evidence": ["security"]}])
-        envelopes = {item["id"]: item for item in (good, malformed, unavailable)}
+        failed_with_fields = memo_fixture({
+            "verdict": "Secure", "vulnerability_count": 0, "issues": [],
+            "summary": f"WETH at {WETH}: no issues identified.",
+        }, purchase_ok=False, memo_id="D1234567")
+        answered_without_object = memo_fixture(None, purchase_ok=True, memo_id="E1234567")
+        envelopes = {item["id"]: item for item in (
+            good, malformed, unavailable, failed_with_fields, answered_without_object
+        )}
         protocol = {
             "protocol_version": 1,
             "memo_roster": [{"id": key} for key in envelopes],
@@ -273,14 +280,18 @@ class TruvianDispositionTests(unittest.TestCase):
         report = replay(protocol=protocol, fetcher=fetcher, verifier=verifier)
         contract = report["response_contract"]
         self.assertEqual(report["status"], "PHASE5CE_TRUVIAN_PUBLIC_MEMO_REPLAY")
-        self.assertEqual(contract["purchases_checked"], 3)
-        self.assertEqual(contract["responses_checked"], 2)
+        self.assertEqual(contract["purchases_checked"], 5)
+        self.assertEqual(contract["responses_checked"], 3)
         self.assertEqual(contract["not_answered"], 1)
-        self.assertEqual(contract["answered_without_object"], 0)
+        self.assertEqual(contract["failed_with_fields"], 1)
+        self.assertEqual(contract["answered_without_object"], 1)
         self.assertEqual(contract["offchain_valid"], 1)
-        self.assertEqual(contract["offchain_invalid"], 1)
+        self.assertEqual(contract["offchain_invalid"], 2)
         self.assertEqual(contract["onchain_projection_checked"], 2)
-        self.assertEqual(contract["onchain_projection_not_applicable"], 1)
+        self.assertEqual(contract["onchain_projection_not_applicable"], 3)
+        self.assertEqual(contract["onchain_projection_valid"], 2)
+        self.assertEqual(contract["onchain_projection_complete"], 2)
+        self.assertEqual(contract["onchain_projection_invalid"], 0)
 
 if __name__ == "__main__":
     unittest.main()
