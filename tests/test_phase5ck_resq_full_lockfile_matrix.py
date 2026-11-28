@@ -70,7 +70,7 @@ class Phase5CKMatrixTests(unittest.TestCase):
         self.assertEqual(result["metadata_error"], "versions_table_missing")
         self.assertIsNone(result["versions"])
 
-    def test_metrics_keep_abstentions_out_of_false_acceptance_and_rejection(self):
+    def test_metrics_keep_abstentions_in_full_reference_denominators(self):
         rows = [
             {
                 "falsum_candidate": APPLICABLE,
@@ -87,21 +87,26 @@ class Phase5CKMatrixTests(unittest.TestCase):
                 "cargo_audit_reference": INAPPLICABLE,
                 "semver_reference": UNKNOWN,
             },
+            {
+                "falsum_candidate": UNKNOWN,
+                "cargo_audit_reference": APPLICABLE,
+                "semver_reference": UNKNOWN,
+            },
         ]
         result = metrics(rows)
         cargo = result["cargo_audit"]
-        self.assertEqual(cargo["sample_size"], 3)
+        self.assertEqual(cargo["sample_size"], 4)
         self.assertEqual(cargo["coverage"], 2)
-        self.assertEqual(cargo["abstentions"], 1)
+        self.assertEqual(cargo["abstentions"], 2)
         self.assertEqual(cargo["true_positives"], 1)
         self.assertEqual(cargo["true_negatives"], 1)
         self.assertEqual(cargo["false_acceptances"], 0)
         self.assertEqual(cargo["false_rejections"], 0)
-        # Full reference denominators include the abstained negative case.
-        self.assertEqual(cargo["reference_positive"], 1)
+        # Full reference denominators include abstained positive and negative cases.
+        self.assertEqual(cargo["reference_positive"], 2)
         self.assertEqual(cargo["reference_negative"], 2)
         self.assertEqual(cargo["false_acceptance_denominator"], 2)
-        self.assertEqual(cargo["false_rejection_denominator"], 1)
+        self.assertEqual(cargo["false_rejection_denominator"], 2)
         # Selective rates expose the smaller covered denominators separately.
         self.assertEqual(cargo["covered_false_acceptance_denominator"], 1)
         self.assertEqual(cargo["covered_false_rejection_denominator"], 1)
