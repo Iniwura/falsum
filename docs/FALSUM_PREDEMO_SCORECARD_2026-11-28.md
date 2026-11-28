@@ -552,14 +552,18 @@ A separate metadata discrepancy is recorded without overclaiming: the two Verity
 **Next handoff:** do not claim PR Guard adoption or score improvement. The upstream patch is ready, but submission requires write access or a maintainer-owned review channel; neither is available through the connected account. Continue seeking independent ResQ/Jito reproduction only through existing genuine discussions, without repeated outreach. Telegraph per-row active-snapshot membership and ranking use remain UNKNOWN. The Phase5CQ IronBee adapter remains quarantined after its negative result; do not tune on those seven cases.
 
 
-### Phase 5CT — Härtel security-review dataset preflight (29 November 2026)
+### Phase 5CT — Härtel labeled security-review corpus (29 November 2026)
 
-A new candidate corpus has been identified: Johannes Härtel's EASE 2025 security-defect code-review dataset. The Figshare record identifies an MIT-licensed 1.01 GB archive (article DOI 10.6084/m9.figshare.28303904, file ID 54246065). The paper reports 1,298 labeled review items, including 246 security-related items. This is a more directly relevant source than general code-review corpora, but its labels are model-assisted and must not be called independent AppSec gold.
+A directly relevant MIT-licensed source has been pinned: Johannes Härtel's EASE 2025 security-defect code-review dataset. The small public GitHub mirror contains the labeled JSONL/CSV, so the 1.01 GB Figshare archive is unnecessary. The exact source commit is ccba5c6b67df1f51f4d7e7acbd0f43ed137526d4; the final JSONL, CSV and pre-QA JSONL blob IDs are frozen in the Phase 5CT protocol.
 
-[Phase 5CT preflight protocol](../data/phase5ct-hartel-security-review-protocol.json) freezes the dataset, file ID, labeled-record inclusion criteria, source identity requirements and no-inference gate. The new workflow downloads and hashes the exact archive, inspects only the ZIP central directory and README, and publishes metadata only. It does not upload the 1.01 GB archive or extract review records.
+The pre-QA file was independently parsed: 1,420 records, 517 repositories, 1,420 unique review URLs, zero duplicates. Its pre-QA labels are 281 yes, 747 no, 189 unclear, 122 broken, 10 bot and 71 language. These are not the final labels. The paper reports 1,298 final labeled reviews and 246 security-related; CI will reconcile the final JSONL/CSV and freeze the exact post-QA source roster.
 
-**Status:** archive preflight pending. Exact schema, row identities and source-disjoint subset are not yet verified. No candidate inference has run. No accuracy claim is made.
+The corpus contains original human-authored GitHub review comments and public source identities. The paper uses one human annotator (the author) and Claude-assisted quality assurance, so this is not independent multi-expert AppSec gold. The published Härtel model is excluded because its training script uses split=1.0 on the entire labeled dataset.
+
+[Phase 5CT precommit protocol](../data/phase5ct-hartel-security-review-protocol.json) freezes the source commit, file blobs, inclusion criteria, repository-only split and no-inference gate. The workflow publishes only a metadata manifest and source roster; it does not upload raw review text, code context or model outputs.
+
+**Status:** final label reconciliation and source-overlap audit pending. No candidate inference has run. No accuracy or adoption claim is made.
 
 **Score impact: none.** The conservative internal score remains **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). The earlier 78/100 handoff predates the documented Phase5CP evidence point. No official organizer score is assigned.
 
-**Next handoff:** complete the archive preflight, inspect the README and schema, reconcile the 1,298 / 246 / 1,052 paper-reported counts, freeze exact repository/PR/comment identities, audit source overlap against prior FALSUM corpora, and pre-register the verdict-only, context-aware and unchanged-FALSUM comparison. No inference until those gates pass.
+**Next handoff:** run the pinned-source ingestion, reconcile final labels, freeze the source-roster hash, audit repository overlap against prior FALSUM corpora, fetch the exact review diff hunks using read-only GitHub API access, then pre-register the baselines and thresholds. No inference until those gates pass.
