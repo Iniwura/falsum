@@ -99,7 +99,7 @@ for (const finding of sqliFindings) {
   assert.equal(sqliLines[finding.line - 1], evidence.excerpt, "line/evidence mismatch for " + finding.rule_id);
 }
 const sqliNormalized = normalize("verity-security", sqli.body.result, { diff: sqliCode });
-assert.equal(sqliNormalized.severity, "high");
+assert.equal(sqliNormalized.severity, "critical");
 assert.equal(sqliNormalized.findings.length, 2);
 const sqliDecision = decisionFor(sqliNormalized, "src/users.js");
 assert.equal(sqliDecision.verdict, "CAUTION");
@@ -111,7 +111,7 @@ assert.equal(audit.body.result.source_verification.finding_validation, "not_perf
 assert.equal(audit.body.result.source_verification.status, "not_in_pinned_catalog");
 assert.equal(audit.body.result.audit_input.source_preserved, true);
 const auditNormalized = normalize("codewire-audit", audit.body.result);
-assert.equal(auditNormalized.severity, "high");
+assert.equal(auditNormalized.severity, "critical");
 assert.ok(auditNormalized.findings.length >= 2);
 const auditDecision = decisionFor(auditNormalized, "demo/contracts/Vault.sol");
 assert.equal(auditDecision.verdict, "CAUTION");
