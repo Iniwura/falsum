@@ -12,7 +12,7 @@ def intent_payload(intent_class: str = "judgment") -> dict:
         "intent_name": "SECURITY_REVIEW_GENERAL",
         "class": intent_class,
         "family": "SECURITY_REVIEW",
-        "adapter_registration": {"registered": False},
+        "adapter_registration": {"registered": False, "module": "example.wasm", "register_on": "devnet", "serves_intent": "SECURITY_REVIEW_GENERAL", "tested_as": "judgment"},
         "lifecycle": {"state": "active"},
         "miner_count": 7,
         "request": {"params": [{"name": "code"}, {"name": "dependencies"}]},
@@ -40,6 +40,7 @@ class LiveIntentContractTests(unittest.TestCase):
         self.assertEqual(report["intent"]["class"], "judgment")
         self.assertEqual(report["intent"]["family"], "SECURITY_REVIEW")
         self.assertFalse(report["intent"]["adapter_registration_registered"])
+        self.assertEqual(report["intent"]["adapter_registration_fields"]["serves_intent"], "SECURITY_REVIEW_GENERAL")
         self.assertEqual(report["scoring"]["served_by"], "SECURITY_REVIEW")
         self.assertEqual(report["interpretation"], "CLASS_AND_RESOLVED_SCORER_MATCH")
         self.assertEqual(report["intent"]["request_param_names"], ["code", "dependencies"])
