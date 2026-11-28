@@ -81,6 +81,16 @@ class TargetBoundAssessmentTests(unittest.TestCase):
         self.assertEqual(result["decision"], "SCAN_CANDIDATE")
         self.assertIn("COMPLETE_TARGET_BOUND_CLEAN_SCAN_FACTS", result["reasons"])
 
+    def test_complete_scan_facts_without_asset_identity_remain_review(self):
+        fields = {
+            "verdict": None, "vulnerability_count": None, "issues": [],
+            "summary": "Honeypot: no; buy tax 0%, sell tax 0%; top 10 holders own 22.5%.",
+        }
+        result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+        self.assertEqual(result["decision"], "REVIEW")
+        self.assertIn("TARGET_NOT_IDENTIFIED", result["reasons"])
+        self.assertNotEqual(result["target_basis"], "scan_facts")
+
     def test_unknown_honeypot_or_high_concentration_requires_review(self):
         for summary in (
             f"WETH at {WETH}: honeypot: not determined; buy tax 0%, sell tax 0%; top 10 holders own 20%.",
