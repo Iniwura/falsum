@@ -94,7 +94,7 @@ def parse_patch_lines(patch: str) -> dict[int, tuple[str, bool]]:
             match = re.search(r"\+(\d+)(?:,\d+)?", raw)
             need(match is not None, "malformed unified-diff hunk header")
             new_line = int(match.group(1)) - 1
-        elif raw.startswith(("+++", "---", "\\")):
+        elif raw.startswith(("+++ ", "--- ", "\\")):
             continue
         elif raw.startswith("+"):
             need(new_line is not None, "addition appeared outside a diff hunk")
