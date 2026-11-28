@@ -330,18 +330,31 @@ def metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def package_inventory(lock_packages: dict, protocol: dict[str, Any]) -> None:
-    actual = []
+    expected_by_key = {}
+    for item in protocol["application"]["packages"]:
+        need(type(item) is dict
+             and isinstance(item.get("name"), str)
+             and isinstance(item.get("version"), str)
+             and isinstance(item.get("checksum"), str)
+             and item["checksum"],
+             "frozen registry package record is malformed")
+        key = (item["name"], item["version"])
+        need(key not in expected_by_key,
+             "frozen registry package/version inventory contains duplicates")
+        expected_by_key[key] = item["checksum"]
+
+    actual_by_key = {}
     for (name, version), rows in lock_packages.items():
         need(len(rows) == 1,
              "registry package/version is not unique in Cargo.lock: " + name + " " + version)
-        row = rows[0]
-        actual.append({
-            "name": name,
-            "version": version,
-            "checksum": row.get("checksum"),
-        })
-    actual.sort(key=lambda item: (item["name"], item["version"]))
-    need(actual == protocol["application"]["packages"],
+        checksum = rows[0].get("checksum")
+        need(isinstance(checksum, str) and checksum,
+             "registry package checksum is missing from Cargo.lock: " + name + " " + version)
+        actual_by_key[(name, version)] = checksum
+
+    # Package ordering is not semantic. Compare exact name/version/checksum
+    # identities so a different, valid sort order cannot reject the same lockfile.
+    need(actual_by_key == expected_by_key,
          "registry package/version/checksum inventory differs from frozen protocol")
 
 
