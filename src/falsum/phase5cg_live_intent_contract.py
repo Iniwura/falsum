@@ -112,16 +112,44 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
     }
 
 
+def _shape(value: object) -> dict[str, Any]:
+    if isinstance(value, dict):
+        return {"type": "object", "keys": sorted(str(key) for key in value)}
+    if isinstance(value, list):
+        first = value[0] if value else None
+        return {
+            "type": "array",
+            "length": len(value),
+            "item_type": type(first).__name__ if first is not None else None,
+            "item_keys": sorted(str(key) for key in first) if isinstance(first, dict) else [],
+        }
+    return {"type": type(value).__name__ if value is not None else "null"}
+
+
 def parse_scorer(raw: bytes) -> dict[str, Any]:
     payload = _json_object(raw, "scorer resolver")
-    scorer = payload.get("scorer")
+    resolve = payload.get("resolve")
+    intents = payload.get("intents")
+    candidate = resolve if isinstance(resolve, dict) else None
+    if candidate is None and isinstance(intents, list):
+        matches = [
+            item for item in intents
+            if isinstance(item, dict) and (
+                item.get("intent_name") == INTENT_NAME or item.get("name") == INTENT_NAME
+            )
+        ]
+        if len(matches) == 1:
+            candidate = matches[0]
+    candidate = candidate or payload
+
+    scorer = candidate.get("scorer")
     need(scorer is None or isinstance(scorer, str),
          "resolved scorer must be a string or null")
-    served_by = payload.get("served_by")
+    served_by = candidate.get("served_by")
     need(served_by is None or isinstance(served_by, str),
          "served_by must be a string or null")
-    inherited = payload.get("inherited")
-    routed = payload.get("routed")
+    inherited = candidate.get("inherited")
+    routed = candidate.get("routed")
     need(inherited is None or isinstance(inherited, bool),
          "inherited must be a boolean or null")
     need(routed is None or isinstance(routed, bool),
@@ -132,6 +160,11 @@ def parse_scorer(raw: bytes) -> dict[str, Any]:
         "inherited": inherited,
         "routed": routed,
         "top_level_keys": sorted(payload),
+        "resolver_shape": {
+            "resolve": _shape(resolve),
+            "intents": _shape(intents),
+            "selected_entry_keys": sorted(candidate),
+        },
         "response_sha256": hashlib.sha256(raw).hexdigest(),
     }
 
