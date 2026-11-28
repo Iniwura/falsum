@@ -357,6 +357,13 @@
         "blob": "f58814083379ab6b585e93ba4cfc318cc5d0d046",
         "role": "Pinned ed25519-dalek dev-dependency declaration"
       }
+    ],
+    "policy_context_sources": [
+      {
+        "path": "clippy.toml",
+        "blob": "bbb96e97d0e5702e6c8edf898e5c74c5a07e42dc",
+        "role": "Pinned Clippy disallowed-method rules for url::Url::origin and url::quirks::origin under RUSTSEC-2026-0592"
+      }
     ]
   },
   "advisory_database": {
