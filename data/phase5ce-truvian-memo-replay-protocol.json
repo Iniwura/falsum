@@ -1,0 +1,145 @@
+{
+  "phase": "5CE",
+  "status": "PRECOMMITTED_TRUVIAN_PUBLIC_MEMO_ROSTER",
+  "protocol_version": 1,
+  "frozen_at_utc": "2026-11-28T13:03:37Z",
+  "base_commit": "4fb53d4454bbaa5d9c20f10b79a5618cfb2bc198",
+  "external_source": {
+    "repository": "https://github.com/mrnetwork0001/Truvian",
+    "commit": "117e90c6b9024e8f96c0406e4b6f66d59d641422",
+    "files": [
+      {
+        "path": "README.md",
+        "blob": "d50d3375105b495fecff4f730c20594b7f22a51d"
+      },
+      {
+        "path": "docs/INTEGRATE.md",
+        "blob": "dc3d9dfb2a166c647788da5999f05eb32eeaee73"
+      },
+      {
+        "path": "src/scripts/test-preflight.ts",
+        "blob": "98563828f58cd58a589cfc6ccc28685d0761c494"
+      },
+      {
+        "path": "src/shield/memo.ts",
+        "blob": "ebf135a016c99a91e9c26ef496e315d393afca87"
+      },
+      {
+        "path": "src/shield/preflight.ts",
+        "blob": "3de968c428b2a305032d498627ce5858f9696111"
+      },
+      {
+        "path": "src/shield/server.ts",
+        "blob": "f0d5e2b2282b9f55a07e82c3111bbcd1871c0359"
+      },
+      {
+        "path": "telegraph/PREFLIGHT.md",
+        "blob": "cf8864750d6e7bfba6ba6a03b533927a475db572"
+      }
+    ]
+  },
+  "api_contract": {
+    "base_url": "https://truvian.xyz",
+    "read_endpoint": "GET /api/memo/{id}",
+    "feed_endpoint": "GET /api/memos?limit=50",
+    "verification_endpoint": "POST /api/memo/verify",
+    "verification_endpoint_semantics": "Recomputes a memo digest and recovers the existing signature; documented free and no Telegraph request. No memo is created or changed.",
+    "forbidden_endpoints": [
+      "POST /api/preflight",
+      "POST /api/check",
+      "POST /api/holdings",
+      "POST /api/settlement"
+    ]
+  },
+  "selection_criteria": [
+    "Use only memo IDs already published in the pinned Truvian README, integration documentation, preflight documentation, or the existing FALSUM issue #97 maintainer discussion.",
+    "Freeze all IDs before writing the adapter or observing live API responses.",
+    "Do not replace missing/expired IDs after the first live run.",
+    "Treat the two maintainer-confirmed historical fixtures as calibration, not independent holdout.",
+    "Treat all other published memos as compatibility fixtures, not human gold or blind holdout.",
+    "Report missing memos and signature failures as external availability/integrity failures; do not silently exclude them."
+  ],
+  "memo_roster": [
+    {
+      "id": "FKLfi2qT",
+      "published_date": "2026-11-20",
+      "mode": "trade",
+      "role": "maintainer-confirmed missing-code calibration",
+      "maintainer_confirmed": true,
+      "previously_used_by_phase5ar": true,
+      "page": "https://truvian.xyz/preflight?m=FKLfi2qT"
+    },
+    {
+      "id": "WOYbyG3x",
+      "published_date": "2026-11-20",
+      "mode": "trade",
+      "role": "maintainer-confirmed issue-bearing missing-code calibration",
+      "maintainer_confirmed": true,
+      "previously_used_by_phase5ar": true,
+      "page": "https://truvian.xyz/preflight?m=WOYbyG3x"
+    },
+    {
+      "id": "63zSY25V",
+      "published_date": "2026-11-20",
+      "mode": "trade",
+      "role": "published WETH HOLD control",
+      "maintainer_confirmed": false,
+      "previously_used_by_phase5ar": false,
+      "page": "https://truvian.xyz/preflight?m=63zSY25V"
+    },
+    {
+      "id": "B4k2AxbY",
+      "published_date": "2026-11-21",
+      "mode": "trade",
+      "role": "published receipt-bearing WETH issue-bearing response",
+      "maintainer_confirmed": false,
+      "previously_used_by_phase5ar": true,
+      "page": "https://truvian.xyz/preflight?m=B4k2AxbY"
+    },
+    {
+      "id": "-gDEis7Y",
+      "published_date": "2026-11-25",
+      "mode": "trade",
+      "role": "recent LINK preflight with security review limitation",
+      "maintainer_confirmed": false,
+      "previously_used_by_phase5ar": false,
+      "page": "https://truvian.xyz/preflight?m=-gDEis7Y"
+    },
+    {
+      "id": "JAdz203v",
+      "published_date": "2026-11-25",
+      "mode": "trade",
+      "role": "recent UNI preflight with refused security review",
+      "maintainer_confirmed": false,
+      "previously_used_by_phase5ar": false,
+      "page": "https://truvian.xyz/preflight?m=JAdz203v"
+    },
+    {
+      "id": "x0bwcUae",
+      "published_date": "2026-11-25",
+      "mode": "listing",
+      "role": "published AAVE listing review",
+      "maintainer_confirmed": false,
+      "previously_used_by_phase5ar": false,
+      "page": "https://truvian.xyz/preflight?m=x0bwcUae"
+    }
+  ],
+  "frozen_method": {
+    "input": "The exact public SignedMemo returned by GET /api/memo/{id}.",
+    "integrity": "Recompute canonical JSON SHA-256 locally and compare with the published digest; then call the documented read-only verification endpoint to compare recovered signer and digest.",
+    "adapter": "Extract SECURITY_REVIEW_GENERAL purchases and compare FALSUM response-integrity/target-binding disposition with Truvian's recorded security findings only.",
+    "no_paid_calls": true,
+    "no_wallet_transactions_or_signing": true,
+    "no_external_state_mutation": true,
+    "no_model_inference": true,
+    "aggregate_artifact_only": true
+  },
+  "limitations": [
+    "The public memo store is bounded; a frozen ID may expire before replay.",
+    "Two fixtures were already checked by the Truvian maintainer and are calibration, not independent review.",
+    "Published memo preferences and Truvian's own decision are not expert ground truth.",
+    "This is integration compatibility, not blind accuracy, vulnerability discovery, source reachability, ranking improvement, or Telegraph network improvement.",
+    "A successful owner-run replay is not external adoption."
+  ],
+  "timestamp_basis": "GitHub author/committer timestamp of the protocol-only freeze commit 0195a6e1c5631d3fed17191eb702261ec0b34481; the first adapter implementation commit 135f2a045efc9cd2a801131b7b9613021b6f5177 is later at 2026-11-28T13:09:25Z. This is a metadata correction only; the frozen memo roster and selection criteria are unchanged."
+}
