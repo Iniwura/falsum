@@ -97,8 +97,14 @@ class Phase5CKMatrixTests(unittest.TestCase):
         self.assertEqual(cargo["true_negatives"], 1)
         self.assertEqual(cargo["false_acceptances"], 0)
         self.assertEqual(cargo["false_rejections"], 0)
+        # Full reference denominators include the abstained negative case.
+        self.assertEqual(cargo["reference_positive"], 1)
+        self.assertEqual(cargo["reference_negative"], 2)
         self.assertEqual(cargo["false_acceptance_denominator"], 2)
         self.assertEqual(cargo["false_rejection_denominator"], 1)
+        # Selective rates expose the smaller covered denominators separately.
+        self.assertEqual(cargo["covered_false_acceptance_denominator"], 1)
+        self.assertEqual(cargo["covered_false_rejection_denominator"], 1)
 
 
 if __name__ == "__main__":
