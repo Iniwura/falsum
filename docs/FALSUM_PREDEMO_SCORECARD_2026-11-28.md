@@ -336,45 +336,73 @@ repeated outreach. Keep the VADER and authentic paired-response gates blocked
 until source integrity and adjudication are resolved. No demo below 90.
 
 
-### Phase 5CL — Jito-Solana source freeze and policy reconciliation (28 November 2026)
+### Phase 5CL — Jito-Solana lockfile and audit-policy replay (28 November 2026)
 
-A second application-source roster is frozen before candidate execution:
-[Jito-Solana commit 7a60412bdd4175b7d2782d3314c95ccd30190566](https://github.com/jito-foundation/jito-solana/tree/7a60412bdd4175b7d2782d3314c95ccd30190566).
-The protocol-only freeze is
-[commit 575b18c071d43c63943b98b09a048086966ceb14](https://github.com/Iniwura/falsum/commit/575b18c071d43c63943b98b09a048086966ceb14),
-with protocol blob
-`1676002943fa5d351dc825d75ca4667b11ca8a87`.
+The frozen second Solana ecosystem source is the Jito-Solana validator-client codebase at
+[commit 7a60412bdd4175b7d2782d3314c95ccd30190566](https://github.com/jito-foundation/jito-solana/tree/7a60412bdd4175b7d2782d3314c95ccd30190566).
+The pre-candidate pair roster was frozen at
+[commit 575b18c071d43c63943b98b09a048086966ceb14](https://github.com/Iniwura/falsum/commit/575b18c071d43c63943b98b09a048086966ceb14);
+policy context was pinned before candidate inference at
+[commit 301c64cac730a352f7b3d4942200954642ee75ef](https://github.com/Iniwura/falsum/commit/301c64cac730a352f7b3d4942200954642ee75ef).
 
-Four exact Cargo.lock blobs contain 2,877 registry records. The frozen slice covers
-seven RustSec IDs explicitly ignored by Jito's pinned
-[ci/do-audit.sh](https://github.com/jito-foundation/jito-solana/blob/7a60412bdd4175b7d2782d3314c95ccd30190566/ci/do-audit.sh):
-27 lockfile occurrences, 10 unique package/version/advisory pairs, two prior
-calibration identities and eight previously unused unique pairs. The RSA ignore
-has no matching package in these four lockfiles. The crypto-bigint note names
-0.5.5 while the lockfiles contain patched 0.7.10; the curve25519 note says 3.2.1
-while the root lockfile contains affected 3.2.0. These are policy/lockfile
-reconciliation findings, not vulnerability or safety verdicts.
+Four exact Cargo.lock blobs contain 2,877 registry records. The frozen RustSec slice has
+27 lockfile pair occurrences, 10 unique package/version/advisory identities, two prior
+calibration identities and eight previously unused identities. The seven project-ignored
+advisories are preserved separately from package applicability. The RSA ignore has no
+matching package in these lockfiles; the crypto-bigint and curve25519 notes contain stale
+version references; the Clippy configuration disallows two function-scoped URL calls.
 
-[Phase5CL report and scope](https://github.com/Iniwura/falsum/blob/build/phase5cl-jito-audit-policy-freeze-20261128/docs/PHASE5CL_JITO_SOLANA_AUDIT_POLICY.md)
-and [frozen protocol](https://github.com/Iniwura/falsum/blob/build/phase5cl-jito-audit-policy-freeze-20261128/data/phase5cl-jito-solana-audit-policy-protocol.json).
+**Final exact-head result:** [workflow run 46180400995](https://github.com/Iniwura/falsum/actions/runs/46180400995)
+on `076be950b5b003216c352054355c822692ee592b`. All 19 GitHub Actions check runs passed.
+The Vercel deployment status remains rate-limited and is not a code-test failure.
+[Aggregate artifact](https://github.com/Iniwura/falsum/actions/runs/46180400995/artifacts/15277261703),
+SHA-256 `e6ae29b5816f2a8326cfb1effdcd959d7eef7493ec1bf5211bf8b12a46ca3a46`.
 
-The executable replay is being prepared to compare cargo-audit 0.22.2,
-semver@7.8.6 and FALSUM on identical lockfile package/advisory identities,
-while separately reproducing Jito's own ignore policy. Application source is
-disjoint from ResQ, but the advisory database is the same RustSec source family;
-the run will not be described as fully source-family independent. The Jito
-policy is maintainer context, not human AppSec gold. No score increase is
-justified before exact-head replay and independent review.
+| Previously unused pair metric | Result |
+|---|---:|
+| Pairs | 8 |
+| cargo-audit positives | 2 |
+| cargo-audit negatives | 6 |
+| FALSUM coverage | 8/8 |
+| Abstentions | 0 |
+| False acceptances | 0/6 |
+| False rejections | 0/2 |
+| Agreement with cargo-audit | 8/8 |
+| Agreement with semver@7.8.6 | 8/8 |
 
-**Fixed internal score remains 78/100:** 19/20 technical, 17/20
-evaluation coverage/originality, 13/20 measured improvement, 18/20
-evidence/reproducibility, 11/20 ecosystem impact/adoption. Official Evaluators
-scoring remains separate; no organizer score is available.
+FALSUM ties both references. No measured improvement is demonstrated. Jito's project policy
+suppresses eight lockfile finding occurrences across four unique pairs, reported separately
+from version applicability. The exact-head run also passed 10 unit tests, including the
+512 KiB bounded-source regression tests. The first run failed on the shared 200 KB source cap;
+the Jito-specific bounded reader fixed that without weakening exact Git blob verification.
 
-**Next handoff:** finish and run the Phase5CL workflow; report candidate vs
-cargo-audit and semver on the eight previously unused unique pairs, including
-exact positive/negative denominators and any abstentions. Keep project-policy
-suppression separate from applicability. If the replay reveals version-only
-false positives due dev-only or function-scoped context, document them as
-integration limits rather than relabeling the advisory. Seek no repeated
-outreach to Jito; the repository is read-only to the connected account.
+This is a real source-pinned Solana validator-client integration and application-source
+holdout relative to ResQ. It uses the same RustSec advisory source family, so it is not a
+fully source-family-independent security benchmark. cargo-audit and SemVer are tool
+references, not human AppSec gold. Jito policy comments are maintainer context, not
+independent adjudication. No Jito adoption, external reproduction, Telegraph network
+improvement or ranking impact is claimed.
+
+The fixed internal score remains **78/100**: 19/20 technical, 17/20 evaluation
+coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility,
+11/20 ecosystem impact/adoption. This result does not justify a score increase.
+Official Evaluators scoring remains separate; no organizer score is available.
+
+### Candidate external corpus — ReviewBench security subset (research only)
+
+A promising source for a later ingestion-only harness is
+[GitHub's ReviewBench](https://github.com/review-bench/ReviewBench), pinned at
+[commit 86b8fd643e7bbcf41d1cdddd54cc450a420075d1](https://github.com/review-bench/ReviewBench/commit/86b8fd643e7bbcf41d1cdddd54cc450a420075d1).
+Its repository license is MIT. The published 25-PR test subset includes eight PRs
+with at least one security true-positive finding. Inspection of those eight golden
+records yielded 52 security-category findings: 27 TP and 25 FP across eight repositories.
+This is a real external code-review corpus, not yet a FALSUM benchmark.
+
+Important limits from ReviewBench's own methodology:
+- Initial TP/FP labels are produced by a Claude Sonnet 5 classifier and then reviewed/corrected by humans; they are not wholly independent expert gold.
+- Findings are deduplicated across producers. The published per-producer TP rates are explicitly not standalone producer evaluations.
+- Its official semantic matching and unmatched-finding pipeline requires model calls. No paid calls were made.
+- The public golden records do not by themselves provide a clean independent candidate trace for a leave-producer-out FALSUM comparison.
+- The eight repository identities still need a formal disjointness check against all prior FALSUM cohorts.
+
+Next handoff: build a bounded, source-pinned ingestion/identity harness for the eight security PRs and their golden records. Preserve producer, source, TP/FP, justification, PR base/head SHA and category; do not infer candidate accuracy from the deduplicated per-producer counts. Only proceed to matched-input scoring if raw candidate traces and a permitted no-cost adjudication path are available. Keep VADER's frozen source-integrity gate separate. No score increase or demo is justified.
