@@ -35,11 +35,11 @@ jobs:
       - name: Verify pinned raw candidate traces, human-checked golds and judge panel
         env:
           PYTHONPATH: src
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >
           python -m falsum.phase5co_ironbee_security_ingestion
           --out /tmp/PHASE5CO-IRONBEE-SECURITY-INGESTION.json
-          --exclude-issue-number "\${{ github.event.pull_request.number || 0 }}"
+          --exclude-issue-number "${{ github.event.pull_request.number || 0 }}"
       - name: Publish bounded ingestion and source-disjointness summary
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
