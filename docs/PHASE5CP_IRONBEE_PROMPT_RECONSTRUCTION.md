@@ -1,6 +1,6 @@
 # Phase 5CP — exact IronBee candidate-prompt reconstruction
 
-**Status:** frozen input-provenance audit; full seven-PR rerun pending after correcting the upstream dataset content filter.
+**Status:** <badge>not applicable</badge> exact seven-PR prompt reconstruction verified on 28 November 2026.
 
 ## Purpose
 
@@ -45,7 +45,7 @@ The first hosted reconstruction attempt exposed one real input-provenance mismat
 
 The exact upstream ingestion implementation is now pinned as `crbench/dataset.py`, Git blob `b3996b91cd23b1ca9db285617d793c429342b587`. The reconstruction parses and verifies the upstream `BINARY_EXT` and `CONTENT_MAX_BYTES` literals, and mirrors the additional rule that a file with no patch, positive change count and zero additions has no full content. This includes the `.lock` exclusion; it does not infer file availability from the candidate's expected `patch_only` list.
 
-The first run's mismatch was 210,470 reconstructed characters versus 196,560 published characters, with one rather than two patch-only files. It was a reconstruction defect, not a candidate-model result. The corrected code now applies the pinned dataset-ingestion rules. A new hosted seven-case run is required before claiming exact reconstruction.
+The first run's mismatch was 210,470 reconstructed characters versus 196,560 published characters, with one rather than two patch-only files. It was a reconstruction defect, not a candidate-model result. The corrected code now applies the pinned dataset-ingestion rules. The corrected final hosted run reconstructed all seven prompts exactly. The first 6/7 result remains preserved here as the diagnostic that exposed the missing upstream .lock-file rule.
 
 ## Implementation and safety
 
@@ -57,9 +57,23 @@ The first run's mismatch was 210,470 reconstructed characters versus 196,560 pub
 
 ## Hosted verification
 
-- PR: pending.
-- Exact seven-case run: pending.
-- Aggregate-only artifact: pending.
+- PR: [#159](https://github.com/Iniwura/falsum/pull/159).
+- Final exact-head run: [46195626407](https://github.com/Iniwura/falsum/actions/runs/46195626407), head `7bb095087e71740c811135a3c32acf28e6d8d1fc`.
+- Final aggregate-only artifact: [15283915520](https://github.com/Iniwura/falsum/actions/runs/46195626407/artifacts/15283915520), ZIP SHA-256 `3ca452c40fd7c375e26e1ad0d5e0c98ca4b76d72831c62b9f68d076b78002475`.
+- Result: **7/7 exact prompt reconstructions**, across **144 changed source files** and seven immutable base/head pairs.
+- For every PR, all five checks passed: prompt SHA-256 prefix, prompt character count, ordered patch-only list, ordered cut-patch list and changed-file count.
+
+| Frozen source PR | Changed files | Full-content files | Patch-only files | Prompt characters | SHA-256 prefix |
+|---|---:|---:|---:|---:|---|
+| cal.com #14740 | 15 | 14 | 1 | 135,287 | `737127e6dd2f1ce2` |
+| discourse-graphite #10 | 36 | 34 | 2 | 258,930 | `8f11679c6ebf320c` |
+| discourse-graphite #3 | 10 | 9 | 1 | 68,127 | `69d79387ebe62f53` |
+| discourse-graphite #4 | 28 | 26 | 2 | 196,560 | `134647f45cf88f8a` |
+| grafana #103633 | 4 | 4 | 0 | 109,532 | `e2fe98b0f2909fbf` |
+| keycloak #37429 | 48 | 41 | 7 | 609,994 | `102c2083fcb68471` |
+| sentry #67876 | 3 | 3 | 0 | 100,237 | `7c38d228f2867683` |
+
+The upstream source mirror base/head commits matched the frozen Phase5CO identities for all seven PRs. No prompt body, source code or candidate response body was written to the repository or artifact.
 
 ## Interpretation limits
 
@@ -69,7 +83,7 @@ The local ModernBERT scorer requires a PEFT adapter directory. No adapter weight
 
 ## Next handoff
 
-1. Complete exact prompt reconstruction for all seven source PRs. If any prompt fails, preserve and diagnose the mismatch before scoring.
-2. Freeze a source-bound file/line/context evaluation protocol on the exact same seven prompts and response traces. Compare the literal category-only projection, the published three-judge panel and FALSUM's evidence gate only if the evidence schema permits a fair comparison.
-3. If the FALSUM adapter remains unavailable or the source-bound gate cannot be applied fairly, record that blocker and do not manufacture an accuracy result.
-4. Keep the fixed internal score at 78/100 until actual measured FALSUM gains or independent ecosystem impact justify a change.
+1. Freeze a source-bound file/line/context evaluation protocol on the exact same seven prompts and response traces. Compare the literal category-only projection, the published three-judge panel and a clearly labelled deterministic FALSUM source-evidence gate only if the evidence schema permits a fair comparison.
+2. Report false accepts, false rejects, coverage and abstentions against the published panel mapping, explicitly labelled panel-relative rather than independent human AppSec accuracy.
+3. The ModernBERT adapter remains unavailable in the repository and retained Actions artifacts. If the source-bound gate cannot be applied fairly, record the incompatibility and do not manufacture a FALSUM model result.
+4. Preserve the fixed rubric. The evidence/reproducibility point increase is limited to exact prompt provenance; no measured-improvement or ecosystem-adoption points are awarded.
