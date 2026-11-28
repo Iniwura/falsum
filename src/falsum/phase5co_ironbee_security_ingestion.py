@@ -14,6 +14,7 @@ import io
 import json
 import os
 import re
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -175,6 +176,9 @@ def run_ingestion(
     need("173 human-checked golden comments" in readme
          and "Every review ran three times" in readme,
          "benchmark methodology description changed")
+    report_text = metadata["report"].decode("utf-8", "strict")
+    need("claude-sonnet-5.5 | low" in report_text and "64.4" in report_text,
+         "published model-selection report changed")
     need(metadata["martian_commit"].decode("ascii", "strict").strip()
          == protocol["dataset"]["martian_source_commit"],
          "underlying Martian dataset commit changed")
@@ -402,7 +406,8 @@ def run_ingestion(
         "judge_panel": actual_judges,
         "panel_security_gold_matches": len(panel_security_tp_ids),
         "panel_security_gold_unmatched": len(panel_security_fn_ids),
-        "panel_security_candidate_false_positives": len(panel_security_fp_candidate_keys),
+        "panel_security_category_false_positive_candidates": len(category_only_fp_candidate_keys),
+        "panel_security_matched_candidate_count": len(panel_security_tp_candidate_keys),
         "panel_security_gold_coverage": f"{len(panel_security_tp_ids)}/{len(security_rows)}",
         "category_only_security_gold_coverage": f"{len(category_only_matched_security_ids)}/{len(security_rows)}",
         "category_only_security_gold_unmatched": len(category_only_unmatched),
@@ -482,6 +487,8 @@ def run_source_audit(
                 for item in filtered
             ],
         })
+        if index + 1 < len(queries):
+            time.sleep(2.5)
     if incomplete:
         status = "INCOMPLETE_SEARCH"
     elif history["match_count"] or issue_hits:
