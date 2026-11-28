@@ -1,0 +1,239 @@
+"""Audit frozen ReviewBench source identities across searchable FALSUM GitHub surfaces."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlparse
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[2]
+PROTOCOL_PATH = ROOT / "data/phase5cm-reviewbench-security-ingestion-protocol.json"
+PROTOCOL_BLOB = "178499dbe6955a575ae771ba1ac5298ede4ec945"
+API_ROOT = "https://api.github.com"
+REPOSITORY = "Iniwura/falsum"
+SEARCH_SURFACES = ("code", "issues", "commits")
+MAX_RESPONSE_BYTES = 2_000_000
+REQUEST_DELAY_SECONDS = 2.1
+
+
+class ReviewBenchDisjointnessError(RuntimeError):
+    """A source-identity audit failed closed."""
+
+
+def need(condition: bool, message: str) -> None:
+    if not condition:
+        raise ReviewBenchDisjointnessError(message)
+
+
+def git_blob(data: bytes) -> str:
+    header = b"blob " + str(len(data)).encode("ascii") + b"\0"
+    return hashlib.sha1(header + data).hexdigest()
+
+
+def load_protocol() -> dict[str, Any]:
+    raw = PROTOCOL_PATH.read_bytes()
+    need(git_blob(raw) == PROTOCOL_BLOB, "frozen Phase5CM protocol Git blob changed")
+    protocol = json.loads(raw.decode("utf-8", "strict"))
+    need(protocol.get("status") == "PHASE5CM_REVIEWBENCH_SECURITY_SOURCE_ROSTER_FROZEN",
+         "unexpected Phase5CM protocol status")
+    identities = protocol["selection"]["source_identities"]
+    need(len(identities) == 8 and len({x["repo"] for x in identities}) == 8,
+         "frozen ReviewBench source roster changed")
+    need(all(len(x["base"]) == 40 and len(x["head"]) == 40 for x in identities),
+         "frozen source commit identities are incomplete")
+    return protocol
+
+
+def build_queries(protocol: dict[str, Any]) -> list[dict[str, Any]]:
+    queries = []
+    for identity in protocol["selection"]["source_identities"]:
+        repo_path = urlparse(identity["repo"]).path.strip("/")
+        need(repo_path.count("/") == 1 and repo_path,
+             "invalid frozen source repository URL")
+        terms = [
+            f'"{repo_path}"',
+            f'"{repo_path}#{identity["pr_number"]}"',
+            f'"{identity["base"]}"',
+            f'"{identity["head"]}"',
+        ]
+        queries.append({
+            "source": f'{repo_path}#{identity["pr_number"]}',
+            "repo": repo_path,
+            "pr_number": identity["pr_number"],
+            "base": identity["base"],
+            "head": identity["head"],
+            "terms": terms,
+            "query": f"repo:{REPOSITORY} " + " OR ".join(terms),
+        })
+    return queries
+
+
+def github_get_json(
+    path: str,
+    token: str,
+    query: str | None = None,
+    opener: Callable[..., Any] | None = None,
+) -> dict[str, Any]:
+    need(path.startswith("/") and not path.startswith("//"), "invalid GitHub API path")
+    need(bool(token.strip()), "GITHUB_TOKEN is required for authenticated search")
+    url = API_ROOT + path
+    if query is not None:
+        url += "?" + urlencode({"q": query, "per_page": 100})
+    request = Request(url, headers={
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"Bearer {token}",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "FALSUM-ReviewBench-Source-Disjointness-Audit",
+    })
+    open_url = opener or urlopen
+    try:
+        with open_url(request, timeout=30) as response:
+            raw = response.read(MAX_RESPONSE_BYTES + 1)
+    except HTTPError as exc:
+        raise ReviewBenchDisjointnessError(
+            f"GitHub API HTTP {exc.code} for {path}; audit is incomplete"
+        ) from exc
+    except URLError as exc:
+        raise ReviewBenchDisjointnessError(
+            f"GitHub API transport failure for {path}; audit is incomplete"
+        ) from exc
+    need(len(raw) <= MAX_RESPONSE_BYTES,
+         f"GitHub API response exceeds bounded {MAX_RESPONSE_BYTES}-byte limit")
+    payload = json.loads(raw.decode("utf-8", "strict"))
+    need(isinstance(payload, dict), "GitHub API response is not an object")
+    return payload
+
+
+def sanitize_item(surface: str, item: dict[str, Any]) -> dict[str, Any]:
+    if surface == "code":
+        return {
+            "path": item.get("path"),
+            "sha": item.get("sha"),
+            "html_url": item.get("html_url"),
+        }
+    if surface == "issues":
+        return {
+            "number": item.get("number"),
+            "title": item.get("title"),
+            "html_url": item.get("html_url"),
+            "is_pull_request": "pull_request" in item,
+        }
+    message = item.get("commit", {}).get("message", "")
+    return {
+        "sha": item.get("sha"),
+        "subject": message.splitlines()[0] if message else None,
+        "html_url": item.get("html_url"),
+    }
+
+
+def run_audit(
+    protocol: dict[str, Any],
+    token: str,
+    request_json: Callable[..., dict[str, Any]] = github_get_json,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    delay_seconds: float = REQUEST_DELAY_SECONDS,
+) -> dict[str, Any]:
+    default_branch = request_json(f"/repos/{REPOSITORY}/commits/main", token)
+    default_sha = default_branch.get("sha")
+    need(isinstance(default_sha, str) and len(default_sha) == 40,
+         "could not pin current FALSUM main commit")
+
+    queries = build_queries(protocol)
+    results: list[dict[str, Any]] = []
+    incomplete = False
+    total_hits = 0
+    request_count = 0
+
+    for query in queries:
+        for surface in SEARCH_SURFACES:
+            payload = request_json(f"/search/{surface}", token, query=query["query"])
+            count = payload.get("total_count")
+            items = payload.get("items")
+            partial = payload.get("incomplete_results")
+            need(isinstance(count, int) and count >= 0,
+                 f"GitHub {surface} search omitted total_count")
+            need(isinstance(items, list),
+                 f"GitHub {surface} search omitted items")
+            need(isinstance(partial, bool),
+                 f"GitHub {surface} search omitted incomplete_results")
+            truncated = count > len(items)
+            incomplete = incomplete or partial or truncated
+            total_hits += count
+            results.append({
+                "source": query["source"],
+                "surface": surface,
+                "query": query["query"],
+                "total_count": count,
+                "incomplete_results": partial,
+                "truncated": truncated,
+                "items": [sanitize_item(surface, item) for item in items],
+            })
+            request_count += 1
+            if request_count < len(queries) * len(SEARCH_SURFACES):
+                sleep_fn(delay_seconds)
+
+    if incomplete:
+        status = "INCOMPLETE_SEARCH"
+    elif total_hits:
+        status = "MATCHES_REQUIRE_MANUAL_CLASSIFICATION"
+    else:
+        status = "NO_EXACT_MATCHES_IN_SEARCHED_SURFACES"
+
+    return {
+        "status": status,
+        "audited_at_utc": datetime.now(timezone.utc).isoformat(),
+        "falsum_repository": REPOSITORY,
+        "falsum_default_branch": "main",
+        "falsum_default_branch_sha": default_sha,
+        "reviewbench_repository": protocol["dataset"]["repository"],
+        "reviewbench_pinned_commit": protocol["dataset"]["commit"],
+        "source_roster_count": len(queries),
+        "search_surfaces": list(SEARCH_SURFACES),
+        "query_count": request_count,
+        "search_hit_count_across_surfaces_not_deduplicated": total_hits,
+        "source_results": results,
+        "complete_source_identity_proof": False,
+        "candidate_trace_availability": protocol["scoring_gate"]["candidate_traces"],
+        "limits": [
+            "Code search covers the current default branch, not every historical branch or deleted ref.",
+            "Issue search covers searchable issue and pull-request titles/bodies, not every review diff or attachment.",
+            "Commit search covers searchable commit messages, not arbitrary commit trees or patch contents.",
+            "Archived workflow artifacts, external aliases, forks, private pool overlap, and source patch hashes are not exhaustively searched.",
+            "Any hit requires manual source-identity classification; zero hits do not prove semantic disjointness.",
+            "The pinned ReviewBench test export is a TP-only gold projection, not producer-specific candidate output.",
+            "No candidate inference, model call, paid call, accuracy claim, adoption claim, or Telegraph ranking-use claim is made.",
+        ],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    token = os.environ.get("GITHUB_TOKEN", "")
+    protocol = load_protocol()
+    report = run_audit(protocol, token)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "status": report["status"],
+        "falsum_default_branch_sha": report["falsum_default_branch_sha"],
+        "source_roster_count": report["source_roster_count"],
+        "search_surfaces": report["search_surfaces"],
+        "query_count": report["query_count"],
+        "search_hit_count_across_surfaces_not_deduplicated":
+            report["search_hit_count_across_surfaces_not_deduplicated"],
+        "complete_source_identity_proof": report["complete_source_identity_proof"],
+    }, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
