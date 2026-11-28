@@ -128,7 +128,7 @@ def build_source_roster(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
     repo_mismatch = 0
     missing_body = 0
 
-    for index, row in enumerate(rows):
+    for row in rows:
         repo = str(row.get("repo") or "").strip()
         url = str(row.get("url") or "").strip()
         body = row.get("body")
@@ -142,17 +142,18 @@ def build_source_roster(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
         if not body_text.strip():
             missing_body += 1
 
-        identity_key = (repo.casefold(), parsed["review_comment_id"])
-        if identity_key in seen:
-            duplicate_keys.append(identity_key)
-        seen.add(identity_key)
+        comment_id = parsed["review_comment_id"]
+        if repo and comment_id is not None:
+            identity_key = (repo.casefold(), comment_id)
+            if identity_key in seen:
+                duplicate_keys.append(identity_key)
+            seen.add(identity_key)
 
         roster.append({
-            "record_index": index,
             "repository_full_name": repo,
             "url": url,
             "pull_request_number": parsed["pull_request_number"],
-            "review_comment_id": parsed["review_comment_id"],
+            "review_comment_id": comment_id,
             "identity_status": parsed["identity_status"],
             "tag_pre_qa": str(row.get("tag_pre_qa") or "").strip().lower(),
             "tag_post_qa": label,
@@ -173,7 +174,8 @@ def build_source_roster(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
         item["repository_full_name"].casefold(),
         item["pull_request_number"] or -1,
         item["review_comment_id"] or -1,
-        item["record_index"],
+        item["url"],
+        item["body_sha256"],
     ))
 
     split_repos: dict[str, set[str]] = defaultdict(set)
@@ -191,13 +193,14 @@ def build_source_roster(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
             owners[repo].add(split)
     cross_split_repos = sorted(repo for repo, splits in owners.items() if len(splits) > 1)
 
+    urls = [str(row.get("url") or "") for row in rows if str(row.get("url") or "").strip()]
     summary = {
         "rows": len(rows),
         "label_counts": _count_by(rows, "tag_post_qa"),
         "pre_qa_label_counts": _count_by(rows, "tag_pre_qa"),
         "unique_repositories": len({str(row.get("repo") or "").casefold() for row in rows if row.get("repo")}),
-        "unique_review_urls": len({str(row.get("url") or "") for row in rows if row.get("url")}),
-        "duplicate_review_urls": len(rows) - len({str(row.get("url") or "") for row in rows if row.get("url")}),
+        "unique_review_urls": len(set(urls)),
+        "duplicate_review_urls": len(urls) - len(set(urls)),
         "missing_source_identity_rows": missing_identity,
         "repository_mismatch_rows": repo_mismatch,
         "missing_review_body_rows": missing_body,
@@ -270,12 +273,18 @@ def inspect_source(
     preqa_rows = load_jsonl(source / "data/preqa.json")
     csv_rows, csv_columns = load_csv(source / "data/final.csv")
     roster, roster_summary = build_source_roster(final_rows)
+
+    preqa_urls = {str(row.get("url") or "") for row in preqa_rows if str(row.get("url") or "").strip()}
+    final_urls = {str(row.get("url") or "") for row in final_rows if str(row.get("url") or "").strip()}
+    final_urls_subset_of_preqa = final_urls.issubset(preqa_urls)
+    preqa_urls_list = [str(row.get("url") or "") for row in preqa_rows if str(row.get("url") or "").strip()]
     preqa_summary = {
         "rows": len(preqa_rows),
         "tag_counts": _count_by(preqa_rows, "tag"),
         "unique_repositories": len({str(row.get("repo") or "").casefold() for row in preqa_rows if row.get("repo")}),
-        "unique_review_urls": len({str(row.get("url") or "") for row in preqa_rows if row.get("url")}),
-        "duplicate_review_urls": len(preqa_rows) - len({str(row.get("url") or "") for row in preqa_rows if row.get("url")}),
+        "unique_review_urls": len(set(preqa_urls_list)),
+        "duplicate_review_urls": len(preqa_urls_list) - len(set(preqa_urls_list)),
+        "final_urls_subset_of_preqa": final_urls_subset_of_preqa,
     }
 
     csv_label_field = next((field for field in ("tag_post_qa", "tag", "label") if field in csv_columns), None)
@@ -309,16 +318,16 @@ def inspect_source(
         and roster_summary["repository_mismatch_rows"] == 0
         and roster_summary["missing_review_body_rows"] == 0
         and roster_summary["duplicate_repository_comment_keys"] == 0
+        and roster_summary["duplicate_review_urls"] == 0
         and roster_summary["cross_split_repositories"] == []
     )
+    csv_reconciled = csv_comparison["available"] and csv_comparison["matches_final_json"]
     status = "SOURCE_ROSTER_READY_FOR_OVERLAP_AUDIT"
-    if not count_reconciled or not identity_complete or (
-        csv_comparison["available"] and not csv_comparison["matches_final_json"]
-    ):
+    if not count_reconciled or not identity_complete or not csv_reconciled or not final_urls_subset_of_preqa:
         status = "RECONCILIATION_REQUIRED"
 
     manifest = {
-        "schema_version": 2,
+        "schema_version": 3,
         "phase": "5CT",
         "status": status,
         "source_repository": dataset["source_repository"],
@@ -328,9 +337,11 @@ def inspect_source(
         "final_dataset": roster_summary,
         "preqa_dataset": preqa_summary,
         "csv_reconciliation": csv_comparison,
+        "final_urls_subset_of_preqa": final_urls_subset_of_preqa,
         "paper_reported_counts": paper_counts,
         "paper_count_reconciled": count_reconciled,
         "source_identity_complete": identity_complete,
+        "csv_reconciled": csv_reconciled,
         "source_roster_records": len(roster),
         "source_roster_sha256": roster_sha,
         "protocol_sha256": sha256_bytes(protocol_raw),
