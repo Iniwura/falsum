@@ -8,7 +8,9 @@ from falsum.phase5ck_resq_full_lockfile_matrix import (
     load_protocol,
     metrics,
     parse_advisory,
+    package_inventory,
     prior_use_keys,
+    ResQMatrixError,
 )
 
 
