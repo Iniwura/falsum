@@ -28,5 +28,39 @@ jobs:
         run: python -m compileall -q src tests
       - name: Run offline evidence gates and tests
         run: python -m unittest discover -s tests -v
+      - name: Run Phase 5CO frozen ingestion protocol tests
+        run: python -m unittest discover -s tests -p "test_phase5co_ironbee_security_ingestion.py" -v
       - name: Audit pinned security guidance
         run: python -m falsum audit-scenarios data/draft-scenarios.json
+
+  phase5co-ingestion:
+    if: github.event_name == 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify pinned external traces and pre-roster source identities
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          python -m falsum.phase5co_ironbee_security_ingestion
+          --out /tmp/PHASE5CO-IRONBEE-SECURITY-INGESTION.json
+          --exclude-issue-number "${{ github.event.pull_request.number }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5co-ironbee-security-ingestion-pr
+          path: /tmp/PHASE5CO-IRONBEE-SECURITY-INGESTION.json
+          if-no-files-found: error
+          retention-days: 90
