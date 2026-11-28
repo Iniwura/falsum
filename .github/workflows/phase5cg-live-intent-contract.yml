@@ -1,0 +1,77 @@
+name: Phase 5CG - live SECURITY_REVIEW intent and scorer contract
+
+on:
+  push:
+    paths:
+      - 'src/falsum/phase5cg_live_intent_contract.py'
+      - 'tests/test_phase5cg_live_intent_contract.py'
+      - '.github/workflows/phase5cg-live-intent-contract.yml'
+  pull_request:
+    paths:
+      - 'src/falsum/phase5cg_live_intent_contract.py'
+      - 'tests/test_phase5cg_live_intent_contract.py'
+      - '.github/workflows/phase5cg-live-intent-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-contract:
+    name: Resolve current Intent class and canonical scorer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run deterministic contract tests
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -m unittest discover -s tests -p 'test_phase5cg_live_intent_contract.py' -v
+      - name: Read current public Intent and scorer configuration
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p phase5cg-evidence
+          python -m falsum.phase5cg_live_intent_contract --out phase5cg-evidence/SECURITY-REVIEW-INTENT-CONTRACT.json
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(Path('phase5cg-evidence/SECURITY-REVIEW-INTENT-CONTRACT.json').read_text())
+          assert report['status'] == 'PHASE5CG_LIVE_INTENT_CONTRACT'
+          assert report['intent']['intent_name'] == 'SECURITY_REVIEW_GENERAL'
+          assert report['intent']['class'] in {'deterministic', 'hybrid', 'judgment'}
+          assert report['interpretation'] in {
+              'CLASS_AND_RESOLVED_SCORER_MATCH',
+              'CLASS_SCORER_DISCREPANCY',
+              'SCORER_UNRESOLVED',
+          }
+          assert report['source']['payment_performed'] is False
+          assert report['source']['network_write_performed'] is False
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('# Live SECURITY_REVIEW_GENERAL contract\n\n')
+              summary.write(f"- Intent class: **{report['intent']['class']}**\n")
+              summary.write(f"- Miner count: **{report['intent']['miner_count']}**\n")
+              summary.write(f"- Request parameters: **{', '.join(report['intent']['request_param_names']) or 'none published'}**\n")
+              summary.write(f"- Response fields: **{', '.join(report['intent']['response_field_names']) or 'none published'}**\n")
+              summary.write(f"- Resolved scorer: **{report['scoring']['scorer']}**\n")
+              summary.write(f"- Served by: **{report['scoring']['served_by']}** (inherited={report['scoring']['inherited']})\n")
+              summary.write(f"- Routed: **{report['scoring']['routed']}**\n")
+              summary.write(f"- Contract interpretation: **{report['interpretation']}**\n\n")
+              summary.write('This is a public read-only contract/configuration check. It does not score miners, inspect private evaluation rows, or prove a Stage 2 result or ranking change. No wallet, signature, payment or network write occurred.\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5cg-live-intent-contract
+          path: phase5cg-evidence/
+          retention-days: 90
+          if-no-files-found: error
