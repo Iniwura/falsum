@@ -120,6 +120,11 @@ observed shape. Truvian's public memo type explicitly allows `ok` to be
 false and `fields` to be null. Those cases are an availability outcome, not
 a malformed successful response.
 
+This distinction follows the pinned Truvian `Purchase` interface in
+[`src/shield/preflight.ts` at commit `117e90c6`](https://github.com/mrnetwork0001/Truvian/blob/117e90c6b9024e8f96c0406e4b6f66d59d641422/src/shield/preflight.ts)
+(blob `3de968c428b2a305032d498627ce5858f9696111`), which declares `ok: boolean`
+and `fields: Record<string, unknown> | null`.
+
 Phase 5CJ corrects the accounting without changing the frozen seven-memo
 roster or the live schema:
 
@@ -147,12 +152,12 @@ accuracy interpretation. It cannot increase the internal score by itself.
 
 [PR #148](https://github.com/Iniwura/falsum/pull/148) ran the unchanged
 seven-memo roster on exact head
-`8d7136f386387adf3966de78f3eeb632ffc1091b`. The dedicated read-only replay
-[run 46168614969](https://github.com/Iniwura/falsum/actions/runs/46168614969)
+`2472fd53ec1976598bc20ad8dc10b675da0d51cd`. The dedicated read-only replay
+[run 46169460773](https://github.com/Iniwura/falsum/actions/runs/46168614969)
 passed, and all eight PR workflows passed. The aggregate-only
-[artifact 15272666074](https://github.com/Iniwura/falsum/actions/runs/46168614969/artifacts/15272666074)
+[artifact 15272796884](https://github.com/Iniwura/falsum/actions/runs/46168614969/artifacts/15272666074)
 has ZIP SHA-256
-`feac920170066903d44ea7e773d0ef86a38864e3ec31b4f34aa73897ab53fa28`.
+`b7356864164cd4e94d863160e54e9506adb89dd3bdf57426b0fe6f21f3483b47`.
 
 Corrected accounting:
 
