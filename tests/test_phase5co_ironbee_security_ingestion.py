@@ -1,6 +1,4 @@
-import tempfile
 import unittest
-from pathlib import Path
 
 from falsum.phase5co_ironbee_security_ingestion import (
     IronBeeIngestionError,
