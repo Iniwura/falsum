@@ -35,6 +35,16 @@ Each PR's base and head SHA, golden-record path and exact Git blob are frozen in
 
 The deduplicated producer counts are preserved in the protocol and emitted by the runner. They are not standalone producer accuracy estimates.
 
+## Exact-head ingestion result
+
+- Workflow: [Phase 5CM ReviewBench security ingestion, run 46181325772](https://github.com/Iniwura/falsum/actions/runs/46181325772)
+- Tested commit: `2e1cfe8b414b511f2024471d7eeec49b1550be79`
+- Unit tests: 4 passed.
+- Exact source replay: 8 PR identities, 8 repositories, 52 security findings, 27 TP and 25 FP.
+- Artifact: [phase5cm-reviewbench-security-ingestion](https://github.com/Iniwura/falsum/actions/runs/46181325772/artifacts/15277543406)
+- Artifact ZIP SHA-256: `0cc72faa3ca044a6a58ef65a26434ae7e380ad6757ceffca9573e58b39eeac72`
+- All 19 GitHub Actions check runs on the tested PR head passed. No candidate scoring or model calls were performed.
+
 ## Label provenance and limits
 
 ReviewBench's methodology says the initial TP/FP labels are produced by a Claude Sonnet 5 classifier and then reviewed and corrected by humans. Findings from different producers are deduplicated; the surviving finding retains the label. The authors explicitly caution that per-producer TP rates after deduplication are not standalone producer evaluations. The golden set is not exhaustive.
