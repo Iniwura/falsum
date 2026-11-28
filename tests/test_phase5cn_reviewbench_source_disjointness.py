@@ -3,6 +3,7 @@ import unittest
 from email.message import Message
 from io import BytesIO
 from urllib.error import HTTPError
+from unittest.mock import patch
 
 from falsum.phase5cn_reviewbench_source_disjointness import (
     ReviewBenchDisjointnessError,
@@ -109,7 +110,9 @@ class Phase5CNReviewBenchSourceDisjointnessTests(unittest.TestCase):
             attempts.append(request.full_url)
             if len(attempts) == 1:
                 headers = Message()
-                headers["Retry-After"] = "0"
+                headers["Retry-After"] = "21"
+                headers["X-RateLimit-Remaining"] = "10"
+                headers["X-RateLimit-Reset"] = "1005"
                 raise HTTPError(request.full_url, 429, "Too Many Requests", headers, None)
             return BytesIO(json.dumps(payload).encode("utf-8"))
 
@@ -118,15 +121,15 @@ class Phase5CNReviewBenchSourceDisjointnessTests(unittest.TestCase):
                                  opener=fake_open, sleep_fn=sleeps.append)
         self.assertEqual(result, payload)
         self.assertEqual(len(attempts), 2)
-        self.assertEqual(sleeps, [60.0])
+        self.assertEqual(sleeps, [22.0])
 
-    def test_zero_retry_after_uses_rate_limit_reset_when_present(self):
+    def test_zero_retry_after_uses_rate_limit_reset_only_when_primary_quota_is_empty(self):
         headers = Message()
         headers["Retry-After"] = "0"
-        self.assertEqual(rate_limit_delay(headers, 0), 60.0)
         headers["X-RateLimit-Reset"] = "1005"
-        from unittest.mock import patch
         with patch("falsum.phase5cn_reviewbench_source_disjointness.time.time", return_value=1000):
+            self.assertEqual(rate_limit_delay(headers, 0), 60.0)
+            headers["X-RateLimit-Remaining"] = "0"
             self.assertEqual(rate_limit_delay(headers, 0), 6.0)
 
     def test_api_rejects_missing_token(self):

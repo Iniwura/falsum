@@ -21,7 +21,7 @@ REPOSITORY = "Iniwura/falsum"
 SEARCH_SURFACES = ("code", "issues", "commits")
 MAX_RESPONSE_BYTES = 2_000_000
 REQUEST_DELAY_SECONDS = 2.5
-MAX_RATE_LIMIT_RETRIES = 2
+MAX_RATE_LIMIT_RETRIES = 4
 
 
 class ReviewBenchDisjointnessError(RuntimeError):
@@ -77,25 +77,34 @@ def build_queries(protocol: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def rate_limit_delay(headers: Any, attempt: int) -> float:
-    delays = []
     retry_after = headers.get("Retry-After") if headers else None
+    remaining = headers.get("X-RateLimit-Remaining") if headers else None
+    reset = headers.get("X-RateLimit-Reset") if headers else None
+
+    # GitHub documents Retry-After for secondary limits. Do not wait for the
+    # primary quota reset unless X-RateLimit-Remaining is actually zero.
     if retry_after is not None:
         try:
-            delays.append(max(0.0, float(retry_after)))
+            delay = max(0.0, float(retry_after))
+            if delay > 0.0:
+                if remaining == "0" and reset is not None:
+                    reset_delay = max(1.0, float(reset) - time.time() + 1.0)
+                    delay = max(delay, reset_delay)
+                return min(300.0, delay + 1.0)
         except (TypeError, ValueError):
             pass
-    reset = headers.get("X-RateLimit-Reset") if headers else None
-    if reset is not None:
+
+    if remaining == "0" and reset is not None:
         try:
-            delays.append(max(1.0, float(reset) - time.time() + 1.0))
+            reset_delay = float(reset) - time.time() + 1.0
+            if reset_delay > 1.0:
+                return min(300.0, reset_delay)
         except (TypeError, ValueError):
             pass
-    # A zero Retry-After must not cause a tight retry loop. If no usable reset
-    # accompanies it, wait a conservative minute before retrying.
-    delay = max(delays) if delays else 0.0
-    if delay <= 0.0:
-        delay = 60.0 if attempt == 0 else min(120.0, 60.0 * (attempt + 1))
-    return min(120.0, delay)
+
+    # Missing/zero Retry-After without a usable exhausted-quota reset must
+    # never spin immediately. Increase the bounded fallback on later attempts.
+    return min(300.0, 60.0 * (attempt + 1))
 
 
 def github_get_json(
@@ -135,10 +144,11 @@ def github_get_json(
                 continue
             retry_after = headers.get("Retry-After") if headers else None
             reset = headers.get("X-RateLimit-Reset") if headers else None
+            remaining = headers.get("X-RateLimit-Remaining") if headers else None
             raise ReviewBenchDisjointnessError(
                 f"GitHub API HTTP {exc.code} for {path}; "
-                f"Retry-After={retry_after!r}, X-RateLimit-Reset={reset!r}; "
-                "audit is incomplete"
+                f"Retry-After={retry_after!r}, X-RateLimit-Reset={reset!r}, "
+                f"X-RateLimit-Remaining={remaining!r}; audit is incomplete"
             ) from exc
         except URLError as exc:
             raise ReviewBenchDisjointnessError(

@@ -29,8 +29,8 @@ The audit does not exhaust historical branches, deleted refs, every review diff,
 This section is updated only after the hosted main-branch workflow completes.
 
 - First PR-triggered live attempt: HTTP 429 on the first code-search request while the repository's other PR workflows were starting; no result artifact was produced.
-- Main-branch run [46183993202](https://github.com/Iniwura/falsum/actions/runs/46183993202) also exhausted its bounded retries with HTTP 429; no result artifact was produced. The earlier runner did not persist response headers, so its exact Retry-After/X-RateLimit-Reset values are unknown.
-- Corrective change: a zero Retry-After now falls back to the reset window or a conservative 60-second delay; the final error records only the two public rate-limit header values. Live search remains main-only, outside the PR matrix.
+- Main-branch run [46183993202](https://github.com/Iniwura/falsum/actions/runs/46183993202) also exhausted its bounded retries with HTTP 429; no result artifact was produced. The final response exposed Retry-After=21 and X-RateLimit-Reset=1795896392 (2026-11-28 20:06:32 UTC); the previous error omitted X-RateLimit-Remaining.
+- The first backoff fix always waited for the later primary reset whenever both headers were present. Because the prior runner did not record X-RateLimit-Remaining, we could not establish whether the primary quota was exhausted. The next correction prioritizes Retry-After unless X-RateLimit-Remaining is zero, then waits for the primary reset. It also records the remaining-quota header and allows four bounded retries. Live search remains main-only, outside the PR matrix.
 - Next main-branch run: pending.
 - Queries: 24 expected.
 - Status: pending.
