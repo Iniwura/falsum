@@ -1,0 +1,126 @@
+name: Phase 5CK - full ResQ RustSec package/advisory matrix
+
+on:
+  push:
+    paths:
+      - 'data/phase5ck-resq-full-lockfile-matrix-protocol.json'
+      - 'src/falsum/phase5ck_resq_full_lockfile_matrix.py'
+      - 'src/falsum/phase5by_resq_rustsec_advisory_expansion.py'
+      - 'src/falsum/phase5bx_cargo_audit_resq_baseline.py'
+      - 'src/falsum/phase5bu_resq_solana_lockfile.py'
+      - 'src/falsum/phase5bo_ecosystem_semantics.py'
+      - 'src/falsum/phase5aj_cross_app_evidence.py'
+      - 'src/falsum/phase5m_real_source_sensitive_model.py'
+      - 'data/phase5by-resq-rustsec-advisory-expansion-protocol.json'
+      - 'data/phase5bx-cargo-audit-resq-baseline-protocol.json'
+      - 'data/phase5bu-resq-solana-lockfile-protocol.json'
+      - 'tests/test_phase5ck_resq_full_lockfile_matrix.py'
+      - 'docs/PHASE5CK_RESQ_FULL_LOCKFILE_MATRIX.md'
+      - '.github/workflows/phase5ck-resq-full-lockfile-matrix.yml'
+  pull_request:
+    paths:
+      - 'data/phase5ck-resq-full-lockfile-matrix-protocol.json'
+      - 'src/falsum/phase5ck_resq_full_lockfile_matrix.py'
+      - 'src/falsum/phase5by_resq_rustsec_advisory_expansion.py'
+      - 'src/falsum/phase5bx_cargo_audit_resq_baseline.py'
+      - 'src/falsum/phase5bu_resq_solana_lockfile.py'
+      - 'src/falsum/phase5bo_ecosystem_semantics.py'
+      - 'src/falsum/phase5aj_cross_app_evidence.py'
+      - 'src/falsum/phase5m_real_source_sensitive_model.py'
+      - 'data/phase5by-resq-rustsec-advisory-expansion-protocol.json'
+      - 'data/phase5bx-cargo-audit-resq-baseline-protocol.json'
+      - 'data/phase5bu-resq-solana-lockfile-protocol.json'
+      - 'tests/test_phase5ck_resq_full_lockfile_matrix.py'
+      - 'docs/PHASE5CK_RESQ_FULL_LOCKFILE_MATRIX.md'
+      - '.github/workflows/phase5ck-resq-full-lockfile-matrix.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-lockfile-matrix:
+    name: Full ResQ lockfile vs pinned RustSec and cargo-audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: '1.88.0'
+          cache: false
+      - name: Install exact Python, Node SemVer and cargo-audit references
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-deps packaging==26.4
+          npm install --prefix .phase5ck-node --ignore-scripts --no-audit --no-fund semver@7.8.6
+          test "$(NODE_PATH="$GITHUB_WORKSPACE/.phase5ck-node/node_modules" node -p "require('semver/package.json').version")" = "7.8.6"
+          cargo install cargo-audit --version 0.22.2 --locked
+          test "$(cargo audit --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)" = "0.22.2"
+          test "$(rustc --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)" = "1.88.0"
+      - name: Checkout exact frozen RustSec database
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/phase5ck-rustsec-db"
+          git -C "$RUNNER_TEMP/phase5ck-rustsec-db" remote add origin https://github.com/rustsec/advisory-db.git
+          git -C "$RUNNER_TEMP/phase5ck-rustsec-db" fetch --depth 1 origin c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd
+          git -C "$RUNNER_TEMP/phase5ck-rustsec-db" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/phase5ck-rustsec-db" rev-parse HEAD)" = "c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd"
+      - name: Verify frozen inventory and parser invariants
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -m unittest discover -s tests -p 'test_phase5ck_resq_full_lockfile_matrix.py' -v
+      - name: Replay all frozen ResQ package/advisory pairs
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+          FALSUM_PHASE5BO_NODE_PATH: .phase5ck-node/node_modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p phase5ck-evidence
+          python -m falsum.phase5ck_resq_full_lockfile_matrix \
+            --db-dir "$RUNNER_TEMP/phase5ck-rustsec-db" \
+            --out phase5ck-evidence/RESQ-FULL-RUSTSEC-MATRIX.json \
+            --baseline-out phase5ck-evidence/RESQ-CARGO-AUDIT-BASELINE.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('phase5ck-evidence/RESQ-FULL-RUSTSEC-MATRIX.json').read_text())
+          assert report['status'] == 'PHASE5CK_RESQ_FULL_LOCKFILE_MATRIX'
+          assert report['sample_sizes']['registry_package_records'] == 799
+          assert report['sample_sizes']['matched_advisory_files'] == 210
+          assert report['sample_sizes']['package_advisory_pairs'] == 234
+          assert report['sample_sizes']['previously_used_pairs'] == 6
+          assert report['sample_sizes']['previously_unused_pairs'] == 228
+          assert report['baseline']['full_lockfile_finding_count'] == 4
+          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('# Phase 5CK — full ResQ/RustSec matrix\n\n')
+              summary.write(f"Frozen package/advisory pairs: {report['sample_sizes']['package_advisory_pairs']}; previously unused: {report['sample_sizes']['previously_unused_pairs']}; withdrawn: {report['sample_sizes']['withdrawn_pairs']}; informational: {report['sample_sizes']['informational_pairs']}; metadata-invalid: {report['sample_sizes']['metadata_invalid_pairs']}.\n\n")
+              summary.write(f"Primary active pairs: {report['sample_sizes']['primary_metric_pairs']}; new primary pairs: {report['sample_sizes']['primary_new_pairs']}; cargo-audit positives/negatives: {report['sample_sizes']['cargo_audit_positive_pairs']}/{report['sample_sizes']['cargo_audit_negative_pairs']}.\n\n")
+              for label, key in (('All primary pairs', 'all_primary_pairs'), ('Previously unused pairs', 'previously_unused_pairs')):
+                  m = report['metrics'][key]
+                  c = m['cargo_audit']
+                  s = m['semver_7_8_6']
+                  summary.write(f"## {label}\n\n")
+                  summary.write(f"- cargo-audit comparison: sample {c['sample_size']}; coverage {c['coverage']}; abstentions {c['abstentions']}; false acceptances {c['false_acceptances']}/{c['false_acceptance_denominator']}; false rejections {c['false_rejections']}/{c['false_rejection_denominator']}; covered agreement {c['agreement_on_covered']}/{c['coverage']}.\n")
+                  summary.write(f"- semver@7.8.6 comparison: reference-known {s['reference_coverage']}; candidate coverage {s['coverage']}; abstentions {s['abstentions']}; false acceptances {s['false_acceptances']}/{s['false_acceptance_denominator']}; false rejections {s['false_rejections']}/{s['false_rejection_denominator']}.\n\n")
+              summary.write("cargo-audit and semver are tool references, not human AppSec gold. The 228 previously unused pairs share one ResQ application and one RustSec source family; they are not a blind or independent source-family holdout. This does not establish source-code reachability, exploitability, ResQ adoption, or Telegraph network improvement.\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5ck-resq-full-lockfile-matrix
+          path: phase5ck-evidence/
+          retention-days: 90
+          if-no-files-found: error
