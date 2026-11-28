@@ -11,6 +11,9 @@ def intent_payload(intent_class: str = "judgment") -> dict:
     return {
         "intent_name": "SECURITY_REVIEW_GENERAL",
         "class": intent_class,
+        "family": "SECURITY_REVIEW",
+        "adapter_registration": {"registered": False},
+        "lifecycle": {"state": "active"},
         "miner_count": 7,
         "request": {"params": [{"name": "code"}, {"name": "dependencies"}]},
         "response": {"fields": [{"name": "verdict"}, {"name": "vulnerability_count"}]},
@@ -35,6 +38,8 @@ class LiveIntentContractTests(unittest.TestCase):
             observed_utc="2026-11-28T00:00:00+00:00",
         )
         self.assertEqual(report["intent"]["class"], "judgment")
+        self.assertEqual(report["intent"]["family"], "SECURITY_REVIEW")
+        self.assertFalse(report["intent"]["adapter_registration_registered"])
         self.assertEqual(report["scoring"]["served_by"], "SECURITY_REVIEW")
         self.assertEqual(report["interpretation"], "CLASS_AND_RESOLVED_SCORER_MATCH")
         self.assertEqual(report["intent"]["request_param_names"], ["code", "dependencies"])
@@ -60,6 +65,24 @@ class LiveIntentContractTests(unittest.TestCase):
             json.dumps(scorer_payload(None)).encode(),
         )
         self.assertEqual(report["interpretation"], "SCORER_UNRESOLVED")
+
+    def test_resolver_class_mismatch_is_preserved_even_when_scorer_matches(self):
+        report = m.build_report(
+            json.dumps(intent_payload("judgment")).encode(),
+            json.dumps({
+                "count": 1,
+                "intents": {},
+                "resolve": {
+                    "scorer": "judgment",
+                    "class": "hybrid",
+                    "served_by": "GENERIC",
+                    "inherited": True,
+                    "routed": True,
+                    "generic_fallback": True,
+                },
+            }).encode(),
+        )
+        self.assertEqual(report["interpretation"], "CLASS_SCORER_DISCREPANCY")
 
     def test_wrong_intent_is_rejected(self):
         payload = intent_payload()
