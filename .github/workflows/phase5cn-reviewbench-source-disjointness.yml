@@ -3,6 +3,7 @@ name: Phase 5CN ReviewBench historical source-disjointness audit
 on:
   push:
     branches:
+      - main
       - build/phase5cn-reviewbench-source-disjointness-20261128
     paths:
       - "data/phase5cm-reviewbench-security-ingestion-protocol.json"
@@ -40,9 +41,7 @@ jobs:
         env:
           PYTHONPATH: src
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python -m falsum.phase5cn_reviewbench_source_disjointness \\
-            --out /tmp/PHASE5CN-REVIEWBENCH-SOURCE-DISJOINTNESS.json
+        run: python -m falsum.phase5cn_reviewbench_source_disjointness --out /tmp/PHASE5CN-REVIEWBENCH-SOURCE-DISJOINTNESS.json
       - name: Publish bounded audit summary
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
