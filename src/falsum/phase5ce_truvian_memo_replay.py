@@ -250,9 +250,10 @@ def target_basis(fields: Any, memo_input: dict[str, Any], chain_reads: Any) -> s
                 continue
             if re.search(r"(?<![\w])" + re.escape(word) + r"(?![\w])", combined, re.I):
                 return basis
-    facts = summary_facts(combined)
-    if any(value is not None for value in facts.values()):
-        return "scan_facts"
+    # Scan metrics describe a result, not which asset was scanned. Never use
+    # the presence of numeric facts as target identity: a generic clean scan
+    # must remain REVIEW unless its text names the memo's token or chain-read
+    # symbol/name (or repeats the exact token address).
     return None
 
 
