@@ -201,7 +201,8 @@ def _validate_prompt(pair: dict, spec: dict) -> None:
     need(re.search(r"\b" + re.escape(package) + r"\s+" + re.escape(version) + r"\b",
                    prompt, re.IGNORECASE) is not None,
          "prompt package/version no longer matches the frozen source scope")
-    need(source_url == "https://github.com/advisories/" + ghsa.casefold(),
+    expected_url = "https://github.com/advisories/" + ghsa
+    need(source_url.casefold() == expected_url.casefold(),
          "declared provenance URL does not match prompt advisory identity")
 
 
