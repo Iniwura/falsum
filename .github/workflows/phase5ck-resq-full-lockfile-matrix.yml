@@ -76,11 +76,18 @@ jobs:
           git -C "$RUNNER_TEMP/phase5ck-rustsec-db" fetch --depth 1 origin c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd
           git -C "$RUNNER_TEMP/phase5ck-rustsec-db" checkout --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/phase5ck-rustsec-db" rev-parse HEAD)" = "c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd"
-      - name: Verify frozen inventory and parser invariants
+      - name: Run reused ResQ source, baseline and matrix tests
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: '1'
-        run: python -m unittest discover -s tests -p 'test_phase5ck_resq_full_lockfile_matrix.py' -v
+          FALSUM_PHASE5BO_NODE_PATH: .phase5ck-node/node_modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_phase5bu_resq_solana_lockfile.py' -v
+          python -m unittest discover -s tests -p 'test_phase5bx_cargo_audit_resq_baseline.py' -v
+          python -m unittest discover -s tests -p 'test_phase5by_resq_rustsec_advisory_expansion.py' -v
+          python -m unittest discover -s tests -p 'test_phase5ck_resq_full_lockfile_matrix.py' -v
       - name: Replay all frozen ResQ package/advisory pairs
         env:
           PYTHONPATH: src
