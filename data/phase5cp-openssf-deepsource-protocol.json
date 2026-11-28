@@ -10,7 +10,7 @@
     "license": "Apache-2.0",
     "license_blob_sha": "ca1d8d17532d8f71d316d6b5d801c87fc002a021",
     "readme_blob_sha": "0308d4478fbd4610ab04dc245fe0a9cf0b9ca62b",
-    "tree_sha": "0f9a1e00e7c24ef0baba7bf29e75602215fdb309"
+    "tree_sha": "d233ccb27efa659960acb457f9ac07f9a986ae48"
   },
   "reference": {
     "repository": "ossf-cve-benchmark/ossf-cve-benchmark",
@@ -18,7 +18,7 @@
     "default_branch": "main",
     "license": "MIT",
     "license_blob_sha": "3084900f156a121178ad33b2cb9ada94b66413da",
-    "tree_sha": "91c59fd54b2b768c0f310bb0027d2ac59cdf74d4"
+    "tree_sha": "8be6e32bc2373da9f61b4a1316141c6d3b3fcec8"
   },
   "selection": {
     "selected_cve_count": 8,
