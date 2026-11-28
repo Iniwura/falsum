@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 INTENT_NAME = "SECURITY_REVIEW_GENERAL"
 INTENT_URL = f"https://devnode.telegraphprotocol.com/engine/v1/intents/{INTENT_NAME}"
 SCORER_URL = f"https://devnode.telegraphprotocol.com/api/wasm?resolve={INTENT_NAME}"
-MAX_RESPONSE_BYTES = 256 * 1024
+MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 TIMEOUT_SECONDS = 20
 STATUS = "PHASE5CG_LIVE_INTENT_CONTRACT"
 
@@ -184,8 +184,22 @@ def fetch_bytes(url: str, fetcher=None) -> bytes:
     with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
         need(response.status == 200, "public node did not return HTTP 200")
         need(response.geturl() == url, "public node endpoint redirected unexpectedly")
+        declared_length = response.headers.get("Content-Length")
+        if declared_length is not None:
+            try:
+                declared_bytes = int(declared_length)
+            except (TypeError, ValueError) as exc:
+                raise IntentContractError("public node Content-Length is invalid") from exc
+            need(declared_bytes >= 0, "public node Content-Length is negative")
+            need(
+                declared_bytes <= MAX_RESPONSE_BYTES,
+                f"public node Content-Length {declared_bytes} exceeds the {MAX_RESPONSE_BYTES}-byte cap",
+            )
         raw = response.read(MAX_RESPONSE_BYTES + 1)
-    need(0 < len(raw) <= MAX_RESPONSE_BYTES, "public node response exceeds the byte cap")
+    need(
+        0 < len(raw) <= MAX_RESPONSE_BYTES,
+        f"public node response exceeds the {MAX_RESPONSE_BYTES}-byte cap",
+    )
     return raw
 
 
