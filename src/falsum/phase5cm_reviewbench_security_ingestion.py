@@ -12,7 +12,7 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5cm-reviewbench-security-ingestion-protocol.json"
-PROTOCOL_BLOB = "9d1a2d9abaf35b2eb081f6b52ba4efb87ccb07fb"
+PROTOCOL_BLOB = "ec12ea6e706ad5ae91fd9cac9729e9faf6e360a2"
 MAX_SOURCE_BYTES = 1_000_000
 
 
