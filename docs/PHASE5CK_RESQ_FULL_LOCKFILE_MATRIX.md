@@ -1,6 +1,6 @@
 # Phase 5CK — ResQ full-lockfile RustSec matrix
 
-**Status:** the source roster was frozen before candidate implementation. The executable replay and CI are now added; no benchmark result is recorded until the exact-head workflow produces its artifact.
+**Status:** source roster frozen before candidate implementation; exact PR-head replay completed successfully. Results and limits are recorded below.
 
 ## Frozen protocol
 
@@ -53,9 +53,26 @@ Local commands after installing the same pinned tools:
     PYTHONPATH=src python -m unittest discover -s tests -p 'test_phase5ck_resq_full_lockfile_matrix.py' -v
     PYTHONPATH=src FALSUM_PHASE5BO_NODE_PATH=.phase5ck-node/node_modules python -m falsum.phase5ck_resq_full_lockfile_matrix --db-dir /path/to/pinned/rustsec-advisory-db --out /tmp/RESQ-FULL-RUSTSEC-MATRIX.json --baseline-out /tmp/RESQ-CARGO-AUDIT-BASELINE.json
 
-## Results
+## Results — exact PR-head replay, 28 November 2026
 
-Pending exact PR-head CI. No candidate accuracy, improvement or coverage claim is made before the aggregate artifact exists.
+The exact PR-head [GitHub Actions run 46177318569](https://github.com/Iniwura/falsum/actions/runs/46177318569) completed successfully on `6abcc3040dacb403dd3ced170d4a9f1d74003219`. Its sole Phase5CK job passed all setup, pinned-tool installation, source verification, four test suites, full replay, and artifact upload steps. The [aggregate artifact 15275758086](https://github.com/Iniwura/falsum/actions/runs/46177318569/artifacts/15275758086) has ZIP SHA-256 `42e8e69ca79a40dab757ceda7d2ed6d0a7562c3ee200828e337b85063d9f99fc`.
+
+| Population | Pairs | Reference positives | Reference negatives | Candidate coverage | Candidate abstentions | False acceptances | False rejections |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All primary vs cargo-audit | 168 | 4 | 164 | 160 | 8 | 0/164 | 0/4 |
+| All primary vs semver@7.8.6 | 163 reference-known | 4 | 159 | 160 | 3 | 0/159 | 0/4 |
+| Previously unused primary vs cargo-audit | 162 | **0** | 162 | 154 | 8 | 0/162 | **not estimable (0 positives)** |
+| Previously unused primary vs semver@7.8.6 | 157 reference-known | **0** | 157 | 154 | 3 | 0/157 | **not estimable (0 positives)** |
+
+The semver reference itself abstained on 5 of the 162 previously unused primary pairs. Across all primary pairs, cargo-audit covered all 168; semver@7.8.6 supplied a determinate reference for 163. FALSUM's candidate coverage was 160 and 154 respectively. Covered agreement was 160/160 and 154/154. These are tool-reference comparisons, not human-gold rates.
+
+The 234 frozen pairs comprise 6 previously used calibration pairs and 228 previously unused pairs. Three advisories were withdrawn and 63 informational advisories, leaving 168 primary active-vulnerability pairs. Of the 162 previously unused primary pairs, **none was positive according to cargo-audit or semver@7.8.6**. All four positive pairs in the full primary matrix are the four previously used Phase5BY calibration findings. Consequently this run does not measure new-positive sensitivity or establish a reduction in false rejections. The zero false-rejection result on the new cohort is undefined, not zero-percent performance.
+
+The always-APPLICABLE citation-only control produced 162 false acceptances against cargo-audit across the 162 previously unused primary pairs. It is a trivial diagnostic control, not a credible baseline and receives no improvement credit.
+
+**Interpretation:** FALSUM matched both tool references on every case it covered, but it abstained on 8/162 new primary pairs while cargo-audit provided a result for all 162. The independent semver reference was determinate on 157/162; FALSUM covered 154/162. This is useful real-source negative-case compatibility evidence and a reproducible ingestion/replay artifact. It is not a measured accuracy improvement, does not test new positive cases, and does not meet the requested independent source-family holdout gate.
+
+No score increase is justified. The result is retained as a negative/limited outcome rather than presented as a benchmark win.
 
 ## Limits
 
