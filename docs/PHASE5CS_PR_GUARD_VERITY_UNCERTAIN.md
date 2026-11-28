@@ -40,7 +40,7 @@ No new miner call, inference, payment, wallet, signature, or network write occur
 
 ## Additional fixture controls
 
-- The actual Verity SQLi fixture has two findings. Both finding line numbers point to exact source-diff lines and exact evidence excerpts. It remains CRITICAL and the app policy remains CAUTION until deterministic local confirmation.
+- The actual Verity SQLi fixture has two HIGH findings. Both finding line numbers point to exact source-diff lines and exact evidence excerpts. The normalizer-only policy result is CAUTION; PR Guard's deterministic local rule can corroborate the SQL-injection finding and raise the final disposition to BLOCK.
 - The actual CodeWire Solidity audit fixture contains reentrancy and access-control findings, but its own metadata says `finding_attribution: not_validated`, `finding_validation: not_performed`, and `source_verification: not_in_pinned_catalog`. PR Guard's policy keeps this critical/high-severity answer at CAUTION while unconfirmed.
 - The two Verity fixtures live in a directory named `SECURITY_REVIEW_GENERAL`, but their captured request/result intent is `SECURITY_REVIEW`; their payment receipt intent is respectively `FACT_CHECK` and `FACT_CHECK_GENERAL`. This is recorded as a metadata discrepancy, not treated as proof of misbilling or a canonical-intent response.
 
