@@ -444,26 +444,30 @@ but no independent reproduction was performed. The connected GitHub account is
 read-only on ReviewBench (`pull=true`, `push=false`), so no comment or outreach was
 made.
 
-GitHub repository code search returned no exact-name matches for any of the eight
-selected repositories. Exact substring scans also found no matches in 34 historical
-FALSUM data protocol/result files at main commit
-`2f942e3e0202c77ca5d500edeaf383bf700f79a8`. The full checked-file list is frozen in
-the Phase5CM protocol. This remains a partial repository-name audit, not a complete
-source-identity proof: it does not exhaust every historical file, PR/issue body,
-archived artifact, alternate repository alias, or compare source commit/patch hashes.
-No candidate scoring, measured improvement, independent reproduction, adoption,
-Telegraph material acceptance or ranking use is claimed.
+The earlier GitHub code-search attempt returned incomplete_results=true for all eight queries; its zero hits are not evidence. The newer Phase5CN scan supersedes the 34-file exact-name check and searches the pre-roster main-history Git objects and commit messages plus searchable issue/PR titles and bodies. Exact counts and limitations are recorded below.
 
 The fixed internal score remains **78/100**: 19/20 technical, 17/20 evaluation
 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility,
 11/20 ecosystem impact/adoption. This ingestion does not justify a score increase.
 Official Evaluators scoring remains separate; no organizer score is available.
 
-**Next handoff:** finish the full historical source-disjointness audit for the eight
-ReviewBench PRs. Determine whether complete producer-specific candidate traces can
-be obtained under the dataset's terms and whether an independently adjudicated,
-no-cost comparison path exists. Do not infer per-producer accuracy from deduplicated
-golden counts or construct synthetic answer pairs. Continue to seek genuine
-independent ResQ/Truvian reproduction only through existing discussions, without
-repeated outreach. No demo below 90.
+**Next handoff:** Phase5CN has completed the frozen pre-roster main-history and issue/PR-title/body audit with zero exact identity hits in scope. Treat this only as partial source-disjointness evidence. The primary benchmark blocker is still the absence of complete producer-specific candidate traces and a no-cost independent adjudication route. Obtain those under ReviewBench's terms or find a separately licensed corpus that publishes authentic paired inputs, candidate outputs and references. Do not reconstruct traces from deduplicated gold or manufacture answer pairs. Continue independent ResQ/Truvian reproduction only through existing genuine discussions, without repeated outreach. Telegraph's official guide says there is no public endpoint for per-row ranking-use records; keep FALSUM active-snapshot membership and ranking use UNKNOWN. Keep the fixed internal score at 78/100. No demo below 90.
 
+
+
+### Phase 5CN — pre-roster ReviewBench source-disjointness audit (28 November 2026)
+
+[PR #156](https://github.com/Iniwura/falsum/pull/156) merged as [commit e831d1612b67770cc97f4f1b5d0145aaa0216050](https://github.com/Iniwura/falsum/commit/e831d1612b67770cc97f4f1b5d0145aaa0216050). The previous code-search surface was discarded because all eight source queries returned incomplete_results=true. The replacement protocol is pinned by Git blob SHA-1 5e05d71764f96e9b69684352c7f87ff3db2ff6a8 and freezes the exact PR #151 base commit as the pre-roster cutoff.
+
+The exact main-branch [run 46189877369](https://github.com/Iniwura/falsum/actions/runs/46189877369) completed successfully. Its aggregate-only [artifact 15281083617](https://github.com/Iniwura/falsum/actions/runs/46189877369/artifacts/15281083617) has JSON SHA-256 97a2181fc3834cabac5f37b92e5095e5ecd256a93c094a9fc4ea5bc34c308f5b.
+
+- 527 historical commits and 3,876 reachable Git objects.
+- 1,445 blobs; 1,444 eligible UTF-8 text blobs scanned; one oversized blob skipped; zero binary or non-UTF-8 blobs skipped.
+- Zero exact source repository, PR, base-SHA or head-SHA matches in scanned historical blobs and commit messages.
+- Eight complete searchable issue/PR title-body queries; zero hits and zero truncated results.
+- Overall status: NO_EXACT_MATCHES_IN_SCANNED_PRE_FREEZE_HISTORY_OR_SEARCHABLE_ISSUES.
+- complete_source_identity_proof remains false.
+
+This materially improves the source-history audit, but it does not establish semantic independence or accuracy. Non-ancestor branches, unmerged PR refs, review/issue comments, review diffs, archived artifacts, private Anjoman material, aliases and semantic overlap remain outside scope. The one oversized blob was not scanned. The ReviewBench subset still lacks complete producer-specific candidate traces. No candidate inference, baseline comparison, independent AppSec gold labels, external reproduction, adoption, Telegraph ranking-use claim or score increase is made.
+
+The fixed internal score remains **78/100**: 19/20 technical, 17/20 evaluation coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility and 11/20 ecosystem impact/adoption. Official Evaluators scoring remains separate; no organizer score is assigned.

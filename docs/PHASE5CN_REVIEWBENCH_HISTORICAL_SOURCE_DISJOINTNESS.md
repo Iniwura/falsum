@@ -65,7 +65,29 @@ The token must be read-only and must never be printed or included in artifacts.
 
 ## Exact-head result
 
-Pending the revised main-branch run after merge. The result section will be updated only from the exact hosted artifact.
+The revised audit completed successfully on main commit e831d1612b67770cc97f4f1b5d0145aaa0216050:
+
+- [Hosted run 46189877369](https://github.com/Iniwura/falsum/actions/runs/46189877369)
+- [Aggregate artifact 15281083617](https://github.com/Iniwura/falsum/actions/runs/46189877369/artifacts/15281083617)
+- Artifact JSON SHA-256: 97a2181fc3834cabac5f37b92e5095e5ecd256a93c094a9fc4ea5bc34c308f5b
+
+| Measure | Result |
+|---|---:|
+| Frozen source identities | 8 |
+| Historical commits | 527 |
+| Git objects | 3,876 |
+| Blob objects | 1,445 |
+| Eligible UTF-8 text blobs scanned | 1,444 |
+| Large blobs skipped | 1 |
+| Binary / non-UTF-8 blobs skipped | 0 / 0 |
+| Historical blob / commit-message identity matches | 0 / 0 |
+| Complete issue/PR title-body queries | 8/8 |
+| Issue/PR title-body hits | 0 |
+| Overall status | NO_EXACT_MATCHES_IN_SCANNED_PRE_FREEZE_HISTORY_OR_SEARCHABLE_ISSUES |
+
+This is a useful negative exact-identity result within the frozen scope. It supersedes the earlier 34-file substring scan and the incomplete GitHub code-search results. It is **not** a complete source-disjointness proof: one oversized blob was skipped, non-ancestor branches and unmerged PR refs were excluded, and issue comments, review diffs, archived artifacts, private Anjoman material, aliases and semantic overlap remain unsearched. The report correctly keeps complete_source_identity_proof=false.
+
+The result does not supply candidate traces, independent labels, an accuracy comparison, or evidence of Telegraph pool use. No score increase is justified.
 
 ## Score and next gate
 
