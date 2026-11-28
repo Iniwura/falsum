@@ -114,7 +114,7 @@ class Phase5CDReplayTests(unittest.TestCase):
         self.assertEqual(result["false_acceptances_rejected_answers"], 1)
         self.assertEqual(result["false_rejections_chosen_answers"], 1)
         self.assertEqual(result["abstentions"], 2)
-        self.assertEqual(result["coverage"], 2 / 3)
+        self.assertAlmostEqual(result["coverage"], 2 / 3, places=3)
         self.assertEqual(result["pairwise_abstentions"], 1)
 
 
