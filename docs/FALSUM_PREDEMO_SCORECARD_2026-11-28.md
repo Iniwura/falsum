@@ -87,9 +87,60 @@ No FALSUM candidate inference, matched baseline comparison, false-acceptance/rej
 ## Next actionable handoff
 
 1. Keep the VADER candidate benchmark blocked until the dataset owner resolves the Phase 5CA/5CB CSV and workbook integrity differences, or a separately frozen authentic paired corpus is found. Do not repair observed records or change frozen criteria after seeing results.
-2. Use the corrected Phase 5CC roster only for a clearly labelled exploratory pairwise compatibility study unless private-pool overlap can be resolved. Freeze verdict-only, context-aware SemVer evidence checking, and FALSUM policy inputs before candidate inference; report false acceptance, false rejection, coverage, abstention, and exact sample sizes. Do not call the eight public-disjoint candidates blind holdout.
+2. Keep Phase 5CD's eight-pair result explicitly exploratory: FALSUM source-bound 8/8 versus context-aware SemVer 7/8, with zero observed preference-label false accepts/rejects and no abstentions versus two baseline abstentions. Seek a larger authentic paired corpus with independent source-disjoint held-out identities; resolve private Anjoman overlap before any blind-holdout claim. Do not extrapolate this eight-pair preference result to general AppSec accuracy.
 3. Pursue actual Telegraph material-pool activation only through the authorized Anjoman flow. Do not claim the 20 eligible rows are used by an active five-contributor pool.
 4. Seek independent ResQ or other Solana-app reproduction only through an authorized genuine developer channel. Do not retry blocked write permissions or describe owner-run CI as adoption.
 5. Re-score only when evidence materially changes one of the five fixed internal categories. Keep the 78/100 internal score unchanged; no official organizer score is assigned.
 
 The Season II deadline is **1 December 2026, 23:59 UTC**. No demo below 90/100. At the threshold, record an honest 2–5 minute walkthrough only if recording capability is available; otherwise provide a runnable demo plan.
+
+
+### Phase 5CD source-bound AdversarialEval replay
+
+[PR #139](https://github.com/Iniwura/falsum/pull/139) contains a pre-inference protocol, source-bound replay implementation, deterministic tests, and an aggregate-only artifact. [Final reviewed run 46142396868 on PR head 61328e1](https://github.com/Iniwura/falsum/actions/runs/46142396868) passed all three Python 3.11–3.13 contract jobs and the live source replay. The [artifact](https://github.com/Iniwura/falsum/actions/runs/46142633417/artifacts/15262402242) re-authenticated 8 pairs / 16 answers and six GitHub-reviewed advisory blobs.
+
+- Verdict-only: 6/8 author-preference pairs correct (75.0%); 1 false acceptance, 1 false rejection, 2 abstained answers.
+- Context-aware exact SemVer: 7/8 (87.5%); zero false accepts/rejects, 2 abstained answers.
+- FALSUM source-bound: 8/8 (100.0%); zero false accepts/rejects, zero abstentions.
+- The +1 pair over the stronger baseline comes from checking the proposed minimist 1.2.5 replacement claim, not merely reading the shared NEEDS_CHANGES verdict.
+
+This is an exploratory eight-pair result using two AI-assisted external authors' preference labels, not independent AppSec gold. The rows are disjoint only from the frozen public inventory; private Anjoman overlap remains UNKNOWN. No blind-holdout, model-inference, network-improvement, or adoption claim is made. The fixed five-category internal score remains **78/100**; no point increase is justified by this sample.
+
+
+### Phase 5CD — pinned Telegraph kit diagnostic remains blocked
+
+The [diagnostic-only data-gate run 46142396866](https://github.com/Iniwura/falsum/actions/runs/46142396866) checked pinned Telegraph V2 kit commit 5fa5d68bbcf76aaa2093c5d0578f53462bc0e36e. It did not run the official gate or submit material.
+
+- Draft material: 12 total cases; 6 train, 4 validation, 2 holdout.
+- Only 6 training pairs; the pinned kit requires at least 50 for its 2% single-negative cap.
+- One rejected answer is reused in 1/6 pairs (16.7%), above the 2% limit.
+- Independently reviewed: 0; identical pairs: 0; tokenizer conformance: not checked.
+- Preflight clear: false; network eligible: false; model training authorized: false; official gate ran: false.
+- The kit's read-only check-data command returned the expected data-quality failure. This is a diagnostic failure, not a successful official evaluation.
+
+This is the current concrete blocker to claiming Telegraph evaluation-material impact. The eight Phase 5CD pairs do not solve it: they are AI-assisted external preference pairs, not independently reviewed training material, and private-pool overlap remains UNKNOWN. Do not pad the 50-pair requirement with constructed labels or treat the 20 eligible-row count as proof of active pool use. The fixed internal score remains 78/100.
+
+### Phase 5CE — Truvian public memo compatibility replay
+
+[PR #140](https://github.com/Iniwura/falsum/pull/140) merged as [commit 9c809d7ff70833e0fa6aacb6514bec4b56fd5b33](https://github.com/Iniwura/falsum/commit/9c809d7ff70833e0fa6aacb6514bec4b56fd5b33). The adapter replays seven precommitted public Truvian memos against the documented read-only memo and signature-verification API. The exact-head [Phase 5CE run 46149847413](https://github.com/Iniwura/falsum/actions/runs/46149847413) passed; all eight repository GitHub Actions workflows passed on head `995a8e25443e4746748d76b50717e4a24f04469b`. The [aggregate artifact 15265415626](https://github.com/Iniwura/falsum/actions/runs/46149847413/artifacts/15265415626) has SHA-256 `4cee77eb29c8fe74286d96f6be2196d22942cce243ae4a875aa311cdd65406d8`.
+
+- 7/7 frozen public memos fetched; 7/7 memo signatures verified; 0 fetch/integrity failures; 16 unit tests passed.
+- Exact FALSUM / Truvian security-finding agreement: 4/7.
+- Unsafe clean/scan divergences: 0.
+- Restrictive REVIEW divergences: 3.
+- FALSUM dispositions: 7 REVIEW; Truvian security-finding dispositions: 3 CLEAN_CANDIDATE and 4 REVIEW.
+- Two restrictive divergences are the previously maintainer-confirmed missing-code calibration memos. The third is the published WETH HOLD control: Truvian's security findings include a holder-concentration info finding and a `security.secure` pass, while FALSUM retains REVIEW because the recorded vulnerability count is not exactly zero. This third difference is unresolved, not a false-rejection claim.
+- Source review found and fixed an unsafe fallback that treated numeric scan facts as target identity. The adapter now requires an exact token address or non-generic chain-read symbol/name in the response summary/issues; complete unbound scan facts remain REVIEW. A regression test covers that case.
+
+This is owner-run compatibility evidence, not an accuracy benchmark, independent reproduction, adoption, or Telegraph network improvement. A valid memo signature authenticates the memo envelope, not the truth of its security claims. Vercel's separate deployment check remains rate-limited by the free-tier daily cap; this PR changed no UI and no paid upgrade was attempted. No score increase is justified.
+
+### Updated next actionable handoff — 28 November 2026
+
+1. Keep the VADER candidate benchmark blocked until its source owner resolves the Phase 5CA/5CB CSV/workbook integrity differences, or a separately frozen authentic paired corpus is found. Do not repair observed records or change frozen criteria after seeing results.
+2. Keep the eight-pair Phase 5CD result exploratory. Private Anjoman overlap remains UNKNOWN; chosen/rejected are AI-assisted external author preferences, not independent AppSec gold. Find a larger authentic paired corpus and obtain a source-owner confirmation of private-pool non-overlap before any blind-holdout claim.
+3. Keep the pinned Telegraph material gate blocked: the current 12-case draft has only 6 training pairs against the kit's 50-pair minimum, one reused rejected answer above its 2% cap, and zero independent reviews. Do not pad it with constructed labels or treat 20 eligible rows as proof of active five-contributor pool use.
+4. Use the existing [Truvian maintainer discussion #97](https://github.com/Iniwura/falsum/issues/97) for one focused clarification on the unresolved WETH HOLD control (memo `63zSY25V`): whether the nonzero recorded count should keep the security response at REVIEW when the separate security finding says secure. Do not describe this as a false rejection until the maintainer clarifies it.
+5. Continue seeking an independent Solana/Anchor reproduction only through the existing [developer reproduction issue #113](https://github.com/Iniwura/falsum/issues/113) or another genuine developer channel. Owner-run ResQ CI is not adoption.
+6. Keep the fixed internal score at **78/100** until genuinely independent held-out evidence, qualified review, or active Telegraph material use justifies a category change. No official organizer score is assigned here. No demo below 90.
+
+The Season II deadline remains **1 December 2026, 23:59 UTC**. If the score remains below 90 at that deadline, stop hackathon-specific work and report the shortfall; do not continue without new permission.
