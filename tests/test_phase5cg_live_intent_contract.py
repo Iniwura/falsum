@@ -173,6 +173,26 @@ class LiveIntentContractTests(unittest.TestCase):
         })
         self.assertNotIn("do not retain", json.dumps(parsed))
 
+    def test_array_form_onchain_contract_preserves_allowed_values_and_byte_caps(self):
+        payload = intent_payload()
+        payload["onchain"] = {
+            "request": [{"name": "target", "type": "string", "max_bytes": 4096}],
+            "response": [
+                {"name": "verdict", "type": "enum", "allowed": ["SAFE", "REVIEW", "BLOCK"]},
+                {"name": "vulnerability_count", "type": "uint64"},
+            ],
+        }
+        parsed = m.parse_intent(json.dumps(payload).encode())
+        self.assertEqual(parsed["onchain_request_field_schema"], [
+            {"name": "target", "type": "string", "max_bytes": 4096},
+        ])
+        self.assertEqual(parsed["onchain_response_field_schema"][0], {
+            "name": "verdict", "type": "enum", "allowed": ["SAFE", "REVIEW", "BLOCK"],
+        })
+        self.assertEqual(parsed["onchain_response_field_schema"][1], {
+            "name": "vulnerability_count", "type": "uint64",
+        })
+
     def test_non_object_onchain_schema_is_reported_without_assumptions(self):
         payload = intent_payload()
         payload["onchain"] = ["opaque-public-schema-entry"]
