@@ -16,6 +16,8 @@ from urllib.request import Request, urlopen
 INTENT_NAME = "SECURITY_REVIEW_GENERAL"
 INTENT_URL = f"https://devnode.telegraphprotocol.com/engine/v1/intents/{INTENT_NAME}"
 SCORER_URL = f"https://devnode.telegraphprotocol.com/api/wasm?resolve={INTENT_NAME}"
+FAMILY_NAME = "SECURITY_REVIEW"
+FAMILY_MODULE_URL = f"https://devnode.telegraphprotocol.com/api/wasm?intent={FAMILY_NAME}"
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 TIMEOUT_SECONDS = 20
 STATUS = "PHASE5CG_LIVE_INTENT_CONTRACT"
@@ -207,9 +209,69 @@ def parse_scorer(raw: bytes) -> dict[str, Any]:
     }
 
 
-def build_report(intent_raw: bytes, scorer_raw: bytes, *, observed_utc: str | None = None) -> dict[str, Any]:
+def parse_family_module(raw: bytes) -> dict[str, Any]:
+    payload = _json_object(raw, "family module")
+    reported_family = payload.get("intent")
+    need(reported_family is None or reported_family == FAMILY_NAME,
+         "family module response does not match SECURITY_REVIEW")
+    champion_raw = payload.get("champion")
+    need(champion_raw is None or isinstance(champion_raw, dict),
+         "family champion must be an object or null")
+    champion = None
+    if champion_raw is not None:
+        registration_id = champion_raw.get("registration_id")
+        eval_score = champion_raw.get("eval_score")
+        need(registration_id is None or (
+            isinstance(registration_id, int) and not isinstance(registration_id, bool)
+            and registration_id >= 0
+        ), "champion registration_id must be a non-negative integer or null")
+        need(eval_score is None or (
+            isinstance(eval_score, (int, float)) and not isinstance(eval_score, bool)
+            and math.isfinite(eval_score) and 0 <= eval_score <= 1
+        ), "champion eval_score must be between zero and one or null")
+        champion = {"registration_id": registration_id, "eval_score": eval_score}
+    entries_raw = payload.get("entries", [])
+    need(isinstance(entries_raw, list), "family entries must be an array")
+    entries: list[dict[str, Any]] = []
+    for index, entry in enumerate(entries_raw):
+        need(isinstance(entry, dict), f"family entries[{index}] must be an object")
+        registration_id = entry.get("registration_id")
+        need(registration_id is None or (
+            isinstance(registration_id, int) and not isinstance(registration_id, bool)
+            and registration_id >= 0
+        ), f"family entries[{index}].registration_id must be a non-negative integer or null")
+        status = entry.get("activation_status")
+        stage = entry.get("stage")
+        adapter_class = entry.get("class")
+        need(status is None or isinstance(status, str), "activation_status must be a string or null")
+        need(stage is None or isinstance(stage, str), "stage must be a string or null")
+        need(adapter_class is None or isinstance(adapter_class, str), "class must be a string or null")
+        entries.append({
+            "registration_id": registration_id,
+            "activation_status": status,
+            "stage": stage,
+            "class": adapter_class,
+        })
+    return {
+        "family": FAMILY_NAME,
+        "champion": champion,
+        "entry_count": len(entries),
+        "entries": entries,
+        "top_level_keys": sorted(payload),
+        "response_sha256": hashlib.sha256(raw).hexdigest(),
+    }
+
+
+def build_report(
+    intent_raw: bytes,
+    scorer_raw: bytes,
+    family_module_raw: bytes,
+    *,
+    observed_utc: str | None = None,
+) -> dict[str, Any]:
     intent = parse_intent(intent_raw)
     scorer = parse_scorer(scorer_raw)
+    family_module = parse_family_module(family_module_raw)
     expected_scorer = "comparator" if intent["class"] == "deterministic" else intent["class"]
     if scorer["scorer"] is None:
         interpretation = "SCORER_UNRESOLVED"
@@ -226,9 +288,11 @@ def build_report(intent_raw: bytes, scorer_raw: bytes, *, observed_utc: str | No
         "observed_utc": observed_utc or datetime.now(timezone.utc).isoformat(),
         "intent": intent,
         "scoring": scorer,
+        "family_module": family_module,
         "response_bytes": {
             "intent": len(intent_raw),
             "scorer_resolver": len(scorer_raw),
+            "family_module": len(family_module_raw),
             "maximum_per_response": MAX_RESPONSE_BYTES,
         },
         "interpretation": interpretation,
@@ -296,7 +360,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        report = build_report(fetch_bytes(INTENT_URL), fetch_bytes(SCORER_URL))
+        report = build_report(fetch_bytes(INTENT_URL), fetch_bytes(SCORER_URL), fetch_bytes(FAMILY_MODULE_URL))
         write_once(args.out, report)
         print(json.dumps({
             "status": report["status"],
