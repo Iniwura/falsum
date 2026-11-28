@@ -36,7 +36,7 @@ jobs:
       - name: Scan pre-freeze Git history and searchable issue bodies
         env:
           PYTHONPATH: src
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m falsum.phase5cn_reviewbench_source_disjointness --out /tmp/PHASE5CN-REVIEWBENCH-SOURCE-DISJOINTNESS.json
       - name: Publish bounded audit summary
         run: |
