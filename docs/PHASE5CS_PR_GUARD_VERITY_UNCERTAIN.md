@@ -29,10 +29,11 @@ The harness clones PR Guard at commit `f9c9c3d109fb75c1e2e7fcd61a709867883666a0`
 ```bash
 git clone https://github.com/anvithagowda098/pr-guard.git /tmp/pr-guard
 git -C /tmp/pr-guard checkout --detach f9c9c3d109fb75c1e2e7fcd61a709867883666a0
+(cd /tmp/pr-guard && npm ci)
 node scripts/phase5cs_pr_guard_compat.mjs /tmp/pr-guard before /tmp/phase5cs-before.json
 git -C /tmp/pr-guard apply patches/pr-guard-verity-uncertain-fail-closed.patch
 node scripts/phase5cs_pr_guard_compat.mjs /tmp/pr-guard after /tmp/phase5cs-after.json
-(cd /tmp/pr-guard && npm ci && npm test)
+(cd /tmp/pr-guard && npm test)
 ```
 
 No new miner call, inference, payment, wallet, signature, or network write occurs. The historical fixtures already contain paid receipts; this replay is local.
