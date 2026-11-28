@@ -276,3 +276,61 @@ material, independent ResQ reproduction, and actual Telegraph snapshot
 membership or maintainer confirmation. Do not re-run the same seven memos
 for points or claim their owner-run compatibility result as independent.
 
+
+
+### Phase 5CK — full pinned ResQ/RustSec lockfile matrix (28 November 2026)
+
+[PR #149](https://github.com/Iniwura/falsum/pull/149) freezes the complete
+799-record crates.io package inventory from ResQ Programs commit
+`76ac2d3765b7d5defa403c1b141e898782b4c923`, all 210 matching RustSec
+advisory blobs at commit `c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd`,
+and 234 package-version/advisory pairs before candidate implementation.
+The six previously used pairs are explicitly calibration; 228 are
+previously unused within this project. The exact-head
+[run 46177318569](https://github.com/Iniwura/falsum/actions/runs/46177318569)
+passed its full source verification, four test suites, replay and artifact
+upload. Aggregate artifact:
+[15275758086](https://github.com/Iniwura/falsum/actions/runs/46177318569/artifacts/15275758086),
+ZIP SHA-256
+`42e8e69ca79a40dab757ceda7d2ed6d0a7562c3ee200828e337b85063d9f99fc`.
+
+Of 234 pairs, 3 withdrawn and 63 informational advisories were excluded from
+primary active-vulnerability metrics, leaving 168. Across all 168, cargo-audit
+0.22.2 reported 4 positive and 164 negative pairs. FALSUM covered 160,
+abstained on 8, and had 0 false acceptances / 164 and 0 false rejections / 4.
+semver@7.8.6 was determinate on 163, with 5 reference abstentions; FALSUM
+covered 160 of those and matched all 160 covered cases.
+
+Critical negative result: the 162 previously unused primary pairs were all
+negative according to both tool references. FALSUM covered 154 and abstained
+on 8; it matched all 154 covered cases. False acceptance was 0/162 against
+cargo-audit and 0/157 among semver-reference-known cases. False rejection is
+**not estimable** on this new cohort because it contains zero positives.
+All four positive cases in the full primary matrix were prior Phase5BY
+calibration cases. The always-APPLICABLE citation-only control made 162 false
+acceptances on the new cohort; this is a trivial control, not a credible
+baseline or improvement credit.
+
+This is a useful source-pinned Solana package/advisory replay and a reproducible
+negative-case compatibility result. It is not a human AppSec benchmark,
+independent source-family holdout, source reachability or exploitability
+assessment, ResQ adoption, or Telegraph network improvement. The new cohort
+does not demonstrate sensitivity or measured improvement. No internal score
+change is justified.
+
+The fixed internal score remains **78/100** (19/20 technical, 17/20
+coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility,
+11/20 ecosystem impact/adoption). Official Evaluators scoring remains
+separate; no organizer score is available. The Vercel check is a deployment
+preview only and has reported free-tier daily deployment throttling; GitHub
+Actions workflow success is recorded separately.
+
+**Next handoff:** do not expand the same ResQ/RustSec negative-only matrix
+for points. Seek a second independently authored Solana application's
+pinned lockfile that contains genuine positive and negative advisory pairs,
+or stop this line if no authentic second corpus can be found. Keep source
+families disjoint, freeze before candidate execution, and compare the same
+inputs with cargo-audit, semver@7.8.6 and FALSUM. Continue to seek one
+independent reproduction through ResQ issue #102 / FALSUM issue #113 without
+repeated outreach. Keep the VADER and authentic paired-response gates blocked
+until source integrity and adjudication are resolved. No demo below 90.
