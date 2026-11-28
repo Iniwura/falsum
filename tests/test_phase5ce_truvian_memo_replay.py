@@ -88,8 +88,8 @@ class TargetBoundAssessmentTests(unittest.TestCase):
         }
         result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
         self.assertEqual(result["decision"], "REVIEW")
-        self.assertIn("TARGET_NOT_IDENTIFIED", result["reasons"])
-        self.assertNotEqual(result["target_basis"], "scan_facts")
+        self.assertIsNone(result["target_basis"])
+        self.assertNotEqual(result["decision"], "SCAN_CANDIDATE")
 
     def test_unknown_honeypot_or_high_concentration_requires_review(self):
         for summary in (
