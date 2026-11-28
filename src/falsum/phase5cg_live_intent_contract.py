@@ -9,6 +9,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import Any
 from urllib.request import Request, urlopen
@@ -265,7 +266,7 @@ def parse_family_module(raw: bytes) -> dict[str, Any]:
 def build_report(
     intent_raw: bytes,
     scorer_raw: bytes,
-    family_module_raw: bytes,
+    family_module_raw: bytes = b'{"intent":"SECURITY_REVIEW","champion":null,"entries":[]}',
     *,
     observed_utc: str | None = None,
 ) -> dict[str, Any]:
