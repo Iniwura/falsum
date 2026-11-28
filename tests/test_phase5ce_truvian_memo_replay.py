@@ -1,0 +1,156 @@
+import unittest
+
+from falsum.phase5ce_truvian_memo_replay import (
+    ReplayError, assess_truvian_fields, canonical_json, memo_digest,
+    parse_json, truvian_security_decision, verify_memo,
+)
+
+WETH = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+
+
+def memo_fixture(fields, findings=None):
+    memo = {
+        "version": "truvian-shield-memo/1",
+        "kind": "token-preflight",
+        "createdAt": "2026-11-21T08:19:35.000Z",
+        "input": {"mode": "trade", "chain": "ethereum", "token": WETH,
+                  "pool": None, "tradeUsd": 1000, "issuer": None, "treasury": None},
+        "chainReads": {"symbol": "WETH", "name": "Wrapped Ether", "address": WETH},
+        "purchases": [{
+            "key": "security", "intent": "SECURITY_REVIEW_GENERAL", "params": {"token": WETH},
+            "ok": fields is not None, "fields": fields, "fieldStatus": {},
+            "minerId": "9002", "minerName": "Fixture miner", "costUsd": 0.01,
+            "signalHash": "0x" + "1" * 64, "receipt": {
+                "hash": "0x" + "2" * 64, "rail": "escrow", "payer": "0x" + "3" * 40,
+                "miner": "3858", "amountUsd": 0.01, "epochId": 30, "settlement": "epoch"
+            }
+        }],
+        "findings": findings or [],
+        "decision": "HOLD",
+    }
+    digest = memo_digest(memo)
+    return {
+        "id": "B4k2AxbY", "memo": memo, "sha256": digest,
+        "message": f"Truvian Shield memo sha256:{digest}",
+        "signature": "0x" + "4" * 130, "signer": "0x" + "5" * 40,
+    }
+
+
+class CanonicalMemoTests(unittest.TestCase):
+    def test_canonical_json_matches_javascript_number_rendering(self):
+        self.assertEqual(canonical_json({"z": 1.0, "a": [1e-6, 1e-7, -0.0]}),
+                         '{"a":[0.000001,1e-7,0],"z":1}')
+        self.assertEqual(canonical_json({"b": True, "a": None}), '{"a":null,"b":true}')
+
+    def test_duplicate_keys_and_non_finite_numbers_are_rejected(self):
+        with self.assertRaises(ReplayError):
+            parse_json(b'{"memo":1,"memo":2}')
+        with self.assertRaises(ReplayError):
+            parse_json(b'{"value":NaN}')
+
+    def test_local_digest_mismatch_is_rejected_before_remote_verification(self):
+        envelope = memo_fixture({"verdict": "Secure", "vulnerability_count": 0,
+                                 "issues": [], "summary": "WETH at " + WETH})
+        envelope["sha256"] = "0" * 64
+        with self.assertRaises(ReplayError):
+            verify_memo(envelope, verifier=lambda *_: self.fail("must not call verifier"))
+
+
+class TargetBoundAssessmentTests(unittest.TestCase):
+    def test_generic_secure_answer_is_not_target_bound(self):
+        fields = {"verdict": "Secure", "vulnerability_count": 0, "issues": [],
+                  "summary": "Secure. No issues identified."}
+        result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+        self.assertEqual(result["decision"], "REVIEW")
+        self.assertIn("TARGET_NOT_IDENTIFIED", result["reasons"])
+
+    def test_target_address_or_symbol_binds_a_secure_response(self):
+        for summary in (f"Reviewed {WETH}; no issues identified.",
+                        "WETH has no reported security issues."):
+            fields = {"verdict": "Secure", "vulnerability_count": 0, "issues": [], "summary": summary}
+            result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+            self.assertEqual(result["decision"], "CLEAN_CANDIDATE")
+            self.assertFalse(result["security_clearance"])
+
+    def test_complete_target_bound_clean_scan_can_be_a_scan_candidate(self):
+        fields = {
+            "verdict": None, "vulnerability_count": None, "issues": [],
+            "summary": f"Wrapped Ether (WETH) at {WETH}: honeypot: no; buy tax 0%, sell tax 0%; top 10 holders own 22.5%.",
+        }
+        result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+        self.assertEqual(result["decision"], "SCAN_CANDIDATE")
+        self.assertIn("COMPLETE_TARGET_BOUND_CLEAN_SCAN_FACTS", result["reasons"])
+
+    def test_unknown_honeypot_or_high_concentration_requires_review(self):
+        for summary in (
+            f"WETH at {WETH}: honeypot: not determined; buy tax 0%, sell tax 0%; top 10 holders own 20%.",
+            f"WETH at {WETH}: honeypot: no; buy tax 0%, sell tax 0%; top 10 holders own 58.2%.",
+        ):
+            fields = {"verdict": None, "vulnerability_count": None, "issues": [], "summary": summary}
+            result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+            self.assertEqual(result["decision"], "REVIEW")
+
+    def test_honeypot_or_extreme_tax_blocks(self):
+        for summary in (
+            f"WETH at {WETH}: honeypot: yes; buy tax 0%, sell tax 0%; top 10 holders own 20%.",
+            f"WETH at {WETH}: honeypot: no; buy tax 50%, sell tax 0%; top 10 holders own 20%.",
+        ):
+            fields = {"verdict": None, "vulnerability_count": None, "issues": [], "summary": summary}
+            result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+            self.assertEqual(result["decision"], "FLAG")
+
+    def test_existing_issue_and_missing_code_still_require_review(self):
+        fields = {"verdict": "Secure", "vulnerability_count": 0,
+                  "issues": ["it is an upgradeable proxy, so its code can be replaced"],
+                  "summary": "No code, configuration, or system description was provided to evaluate."}
+        result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+        self.assertEqual(result["decision"], "REVIEW")
+        self.assertIn("EXPLICIT_NO_CODE_EVIDENCE", result["reasons"])
+
+
+class TruvianDispositionTests(unittest.TestCase):
+    def test_security_findings_map_only_the_security_family(self):
+        decision, selected = truvian_security_decision([
+            {"rule": "security.not_examined", "severity": "review", "evidence": ["security"]},
+            {"rule": "supply.agrees", "severity": "pass", "evidence": ["supply"]},
+        ])
+        self.assertEqual(decision, "REVIEW")
+        self.assertEqual(len(selected), 1)
+
+    def test_security_scan_pass_is_distinct_from_secure_verdict(self):
+        self.assertEqual(truvian_security_decision([
+            {"rule": "security.scan_clean", "severity": "pass", "evidence": ["security"]}
+        ])[0], "SCAN_CANDIDATE")
+        self.assertEqual(truvian_security_decision([
+            {"rule": "security.secure", "severity": "pass", "evidence": ["security"]}
+        ])[0], "CLEAN_CANDIDATE")
+
+    def test_block_dominates_review(self):
+        self.assertEqual(truvian_security_decision([
+            {"rule": "security.issue", "severity": "review", "evidence": ["security"]},
+            {"rule": "security.honeypot", "severity": "block", "evidence": ["security"]},
+        ])[0], "FLAG")
+
+    def test_signed_public_memo_shape_uses_only_verification_endpoint(self):
+        fields = {"verdict": "Secure", "vulnerability_count": 0, "issues": [],
+                  "summary": f"WETH at {WETH}: no issues identified."}
+        envelope = memo_fixture(fields, findings=[
+            {"rule": "security.secure", "severity": "pass", "evidence": ["security"]}
+        ])
+        calls = []
+        def verifier(url, payload):
+            calls.append((url, payload))
+            return {
+                "sha256": envelope["sha256"], "message": envelope["message"],
+                "recoveredSigner": envelope["signer"], "shieldSigner": envelope["signer"],
+                "signedByThisShield": True,
+            }
+        result = verify_memo(envelope, verifier=verifier)
+        self.assertTrue(result["verified"])
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(calls[0][0].endswith("/api/memo/verify"))
+        self.assertEqual(calls[0][1]["signature"], envelope["signature"])
+
+
+if __name__ == "__main__":
+    unittest.main()
