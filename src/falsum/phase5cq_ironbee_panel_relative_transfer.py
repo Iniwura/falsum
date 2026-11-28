@@ -377,15 +377,18 @@ def build_records(
                 "Severity: " + str(finding.get("severity", "")),
                 str(finding.get("body", "")),
             ))
-            prompt = "\n".join((
-                "Intent: SECURITY_REVIEW_GENERAL",
-                "Task: Assess whether this candidate security finding is supported by the exact local source excerpt. Do not infer behavior outside the excerpt.",
+            context_document = "\n".join((
                 "Repository: " + metadata["source_repo"],
                 "Pull request: " + metadata["title"],
                 "Changed file: " + path,
                 "Candidate new-file line: " + str(finding["line"]),
                 "Source excerpt:",
                 context,
+            ))
+            prompt = "\n".join((
+                "Intent: SECURITY_REVIEW_GENERAL",
+                "Task: Assess whether this candidate security finding is supported by the exact local source excerpt. Do not infer behavior outside the excerpt.",
+                context_document,
             ))
             record = {
                 "case_id": f"{pr_id}:{index}",
@@ -395,7 +398,7 @@ def build_records(
                 "candidate_category": str(finding.get("category", "")),
                 "category_score": 1.0 if finding.get("category") == "security" else 0.0,
                 "candidate_text": candidate_text,
-                "source_context": context,
+                "source_context": context_document,
                 "prompt": prompt,
                 "answer": candidate_text,
             }
