@@ -29,7 +29,7 @@ from .phase5co_ironbee_security_ingestion import (
 )
 
 PROTOCOL_PATH = ROOT / "data/phase5cp-ironbee-prompt-reconstruction-protocol.json"
-PROTOCOL_BLOB = "d907e62256ab5ba4b45ad0bfff9a3353c6afbf0b"
+PROTOCOL_BLOB = "0b29f29adec3a78d1d72261e8c93de690723f6c9"
 API_ROOT = "https://api.github.com"
 MAX_API_BYTES = 8_000_000
 MAX_SOURCE_CONTENT_BYTES = 240_000
