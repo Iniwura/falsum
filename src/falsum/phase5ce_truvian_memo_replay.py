@@ -12,6 +12,12 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from .phase5ar_response_integrity import assess
+from .phase5ci_telegraph_response_contract import (
+    LIVE_SCHEMA_SHA256,
+    project_onchain_response,
+    validate_onchain_response,
+    validate_response,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5ce-truvian-memo-replay-protocol.json"
@@ -334,6 +340,9 @@ def replay_one(memo_id: str, fetcher=request_json, verifier=request_json) -> dic
          "memo input token is not a 20-byte address")
     chain_reads = memo.get("chainReads")
     fields = purchase.get("fields")
+    response_contract = validate_response(fields)
+    onchain_projection = project_onchain_response(fields)
+    onchain_contract = validate_onchain_response(onchain_projection)
     falsum = assess_truvian_fields(fields, memo_input, chain_reads)
     truvian, security_findings = truvian_security_decision(memo["findings"])
     exact_agreement = falsum["decision"] == truvian
@@ -361,6 +370,16 @@ def replay_one(memo_id: str, fetcher=request_json, verifier=request_json) -> dic
         "falsum_security_decision": falsum["decision"],
         "falsum_reasons": falsum["reasons"],
         "target_basis": falsum["target_basis"],
+        "telegraph_response_contract_valid": response_contract["valid"],
+        "telegraph_response_contract_complete": response_contract["complete"],
+        "telegraph_response_contract_missing_fields": response_contract["missing_fields"],
+        "telegraph_response_contract_invalid_fields": response_contract["invalid_fields"],
+        "telegraph_response_contract_unknown_fields": response_contract["unknown_fields"],
+        "telegraph_onchain_projection_valid": onchain_contract["valid"],
+        "telegraph_onchain_projection_complete": onchain_contract["complete"],
+        "telegraph_onchain_projection_fields": onchain_contract["present_fields"],
+        "telegraph_onchain_projection_missing_fields": onchain_contract["missing_fields"],
+        "telegraph_onchain_projection_invalid_fields": onchain_contract["invalid_fields"],
         "truvian_security_decision": truvian,
         "truvian_security_rules": [item.get("rule") for item in security_findings],
         "truvian_security_severities": [item.get("severity") for item in security_findings],
@@ -392,6 +411,28 @@ def replay(protocol: dict[str, Any] | None = None, fetcher=request_json, verifie
     signature_count = sum(row["signature_verified"] for row in rows)
     unsafe = sum(row["unsafe_clean_divergence"] for row in rows)
     restrictive = sum(row["restrictive_divergence"] for row in rows)
+    response_missing = Counter()
+    response_invalid = Counter()
+    onchain_missing = Counter()
+    onchain_invalid = Counter()
+    for row in rows:
+        response_missing.update(row["telegraph_response_contract_missing_fields"])
+        response_invalid.update(row["telegraph_response_contract_invalid_fields"].keys())
+        onchain_missing.update(row["telegraph_onchain_projection_missing_fields"])
+        onchain_invalid.update(row["telegraph_onchain_projection_invalid_fields"].keys())
+    response_contract_summary = {
+        "schema_sha256": LIVE_SCHEMA_SHA256,
+        "responses_checked": len(rows),
+        "offchain_valid": sum(row["telegraph_response_contract_valid"] for row in rows),
+        "offchain_complete": sum(row["telegraph_response_contract_complete"] for row in rows),
+        "offchain_invalid": sum(not row["telegraph_response_contract_valid"] for row in rows),
+        "offchain_missing_field_counts": dict(sorted(response_missing.items())),
+        "offchain_invalid_field_counts": dict(sorted(response_invalid.items())),
+        "onchain_projection_valid": sum(row["telegraph_onchain_projection_valid"] for row in rows),
+        "onchain_projection_complete": sum(row["telegraph_onchain_projection_complete"] for row in rows),
+        "onchain_projection_missing_field_counts": dict(sorted(onchain_missing.items())),
+        "onchain_projection_invalid_field_counts": dict(sorted(onchain_invalid.items())),
+    }
     complete = len(rows) == len(protocol["memo_roster"]) and not failures
     return {
         "status": STATUS if complete and signature_count == len(rows) else "BLOCKED",
@@ -409,6 +450,7 @@ def replay(protocol: dict[str, Any] | None = None, fetcher=request_json, verifie
             "signal_hash_present": sum(row["signal_hash_present"] for row in rows),
             "receipt_present": sum(row["receipt_present"] for row in rows),
         },
+        "response_contract": response_contract_summary,
         "comparison": {
             "falsum_decisions": dict(sorted(decisions.items())),
             "truvian_security_decisions": dict(sorted(app_decisions.items())),
@@ -458,6 +500,7 @@ def main(argv: list[str] | None = None) -> int:
             "status": report["status"],
             "sample_sizes": report["sample_sizes"],
             "comparison": report["comparison"],
+            "response_contract": report["response_contract"],
             "failures": report["failures"],
         }, sort_keys=True, allow_nan=False))
         return 0 if report["status"] == STATUS else 1
