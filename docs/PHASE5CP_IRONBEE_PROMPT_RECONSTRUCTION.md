@@ -1,0 +1,66 @@
+# Phase 5CP — exact IronBee candidate-prompt reconstruction
+
+**Status:** frozen input-provenance audit; full seven-PR hosted reconstruction pending.
+
+## Purpose
+
+Phase5CO ingested seven authentic candidate response traces and eleven human-checked security-category reference comments from the MIT-licensed [IronBee code-review benchmark](https://github.com/ironbee-ai/code-review-benchmarks), pinned at commit [d7300e86b568dad527f501f50510ab5bdbff3bb5](https://github.com/ironbee-ai/code-review-benchmarks/commit/d7300e86b568dad527f501f50510ab5bdbff3bb5).
+
+Phase5CP reconstructs the exact prompt that produced each published candidate response. It verifies the prompt templates, prompt builder, run-size configuration, source PR base/head commits, ordered changed-file list, source file content, diffs, prompt SHA-256 prefix, character count, patch-only list and cut-patch list.
+
+This is a prerequisite for a fair same-input comparison. It is not FALSUM inference, an accuracy benchmark, independent AppSec adjudication, Anjoman acceptance or Telegraph ranking impact.
+
+## Frozen inputs
+
+- Protocol: [data/phase5cp-ironbee-prompt-reconstruction-protocol.json](../data/phase5cp-ironbee-prompt-reconstruction-protocol.json)
+- Source roster and candidate trace blobs: [Phase5CO protocol](../data/phase5co-ironbee-security-ingestion-protocol.json)
+- Upstream prompt builder: `crbench/prompt.py`, Git blob `27c9a117c9293e885b35a29731c2b5092820e7e1`
+- System prompt blob: `f0cfde4475edb115b62bdf57aaf8542b2514561d`
+- User prompt blob: `3999067f287566751cf5df632a7f2aa7ca6a1ba6`
+- Run settings blob: `cd436425488ac29cd1ddae4b4b78975c24c224a3`
+- Configuration loader blob: `8c79fc02b0f5e307106240631261f40b59062c09`
+
+The audit reads only the seven already-frozen mirror PRs under the `code-review-benchmark` owner. Each mirror PR's base and head must equal the exact Phase5CO source identities. No additional PRs, models, candidate outputs or labels are selected.
+
+## Manual reconstruction smoke test
+
+Before implementing the seven-case runner, I independently reconstructed the Cal.com #14740 prompt from its pinned mirror PR, raw file contents at the exact head SHA, the pinned prompt templates and the published run settings.
+
+| Measure | Published trace | Reconstructed |
+|---|---:|---:|
+| Prompt SHA-256 prefix | `737127e6dd2f1ce2` | `737127e6dd2f1ce2` |
+| Prompt characters | 135,287 | 135,287 |
+| Changed files | 15 | 15 |
+| Patch-only files | 1 | 1 |
+| Cut patches | 0 | 0 |
+
+The reconstructed full prompt SHA-256 is `737127e6dd2f1ce281b57d8a3c930d76465bb3dc4c136e2e10cf31975f1e0d8c`. The patch-only file is `apps/web/public/static/locales/en/common.json`. No prompt or source text was committed.
+
+This one-case smoke test is not the full seven-case result. The hosted Phase5CP workflow must independently reproduce all seven.
+
+## Implementation and safety
+
+- `src/falsum/phase5cp_ironbee_prompt_reconstruction.py` reimplements the pinned prompt-construction path and verifies the exact prompt hash prefix and prompt metadata.
+- The workflow fetches the source-mirror PR metadata and files read-only. It checks base/head SHAs and the pinned dataset metadata.
+- Files above 240,000 UTF-8 bytes are safely treated as diff-only: even at four bytes per code point they exceed the upstream 60,000-codepoint full-file limit.
+- Only hashes, IDs, counts and bounded file-path metadata are written to the report. Raw prompts, source code and candidate response bodies are not written.
+- No model inference, paid API call, wallet action or external write is performed.
+
+## Hosted verification
+
+- PR: pending.
+- Exact seven-case run: pending.
+- Aggregate-only artifact: pending.
+
+## Interpretation limits
+
+Even if all seven prompts reconstruct exactly, the candidate model configuration was selected on the full 50-PR benchmark that includes this subset. Only repeat 1 is frozen. Candidate-to-reference matches remain the published three-model LLM judge panel, not independent human adjudication. Phase5CO's public source-identity scan is bounded; private Anjoman overlap and semantic overlap remain unknown.
+
+The local ModernBERT scorer requires a PEFT adapter directory. No adapter weights are committed in the FALSUM repository, and the historical training workflow run [41124535661](https://github.com/Iniwura/falsum/actions/runs/41124535661) exposes no retained artifact. Therefore an actual FALSUM model-vs-baseline score cannot be produced from the currently accessible repository and Actions artifacts. No paid inference or substitute model is being used.
+
+## Next handoff
+
+1. Complete exact prompt reconstruction for all seven source PRs. If any prompt fails, preserve and diagnose the mismatch before scoring.
+2. Freeze a source-bound file/line/context evaluation protocol on the exact same seven prompts and response traces. Compare the literal category-only projection, the published three-judge panel and FALSUM's evidence gate only if the evidence schema permits a fair comparison.
+3. If the FALSUM adapter remains unavailable or the source-bound gate cannot be applied fairly, record that blocker and do not manufacture an accuracy result.
+4. Keep the fixed internal score at 78/100 until actual measured FALSUM gains or independent ecosystem impact justify a change.
