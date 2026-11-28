@@ -1,33 +1,38 @@
-"""Phase 5CT: bounded preflight for the MIT-licensed Härtel review dataset.
+"""Phase 5CT: source-pinned Härtel labeled review ingestion and roster freeze.
 
-Only the ZIP central directory and its README are inspected. No review records,
-source code, model output, or labels are extracted or uploaded in this phase.
+Reads only the MIT GitHub mirror's labeled JSONL/CSV files. It emits public
+source identifiers, labels, repository splits and hashes, never review text.
+No candidate model inference or source-context download occurs here.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import re
-import stat
-import zipfile
-from pathlib import Path, PurePosixPath
+import subprocess
+from collections import Counter, defaultdict
+from pathlib import Path
 from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PROTOCOL = ROOT / "data" / "phase5ct-hartel-security-review-protocol.json"
-DATA_SUFFIXES = {
-    ".csv", ".tsv", ".json", ".jsonl", ".parquet", ".sqlite", ".db",
-    ".zip", ".gz", ".xlsx", ".xls",
-}
-MAX_ENTRIES = 100_000
-MAX_UNCOMPRESSED_BYTES = 30_000_000_000
-MAX_README_BYTES = 2_000_000
+SPLIT_SALT = "FALSUM_PHASE5CT_REPO_SPLIT_V1"
+EXPECTED_FILES = ("data/final.json", "data/final.csv", "data/preqa.json", "LICENSE")
+URL_RE = re.compile(
+    r"^https?://github\.com/(?P<repo>[^/]+/[^/]+)/pulls?/(?P<pr>\d+).*?discussion_r(?P<comment>\d+)",
+    re.IGNORECASE,
+)
 
 
 class PreflightError(ValueError):
-    """Unsafe, incomplete, or unexpected archive."""
+    """Unexpected source commit, schema, or source identity."""
+
+
+def sha256_bytes(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
 
 
 def sha256_file(path: Path) -> str:
@@ -38,163 +43,345 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _validate_member(info: zipfile.ZipInfo) -> None:
-    normalized = info.filename.replace("\\", "/")
-    path = PurePosixPath(normalized)
-    if path.is_absolute() or ".." in path.parts or re.match(r"^[A-Za-z]:", normalized):
-        raise PreflightError(f"unsafe archive member path: {info.filename!r}")
-    mode = info.external_attr >> 16
-    if stat.S_ISLNK(mode):
-        raise PreflightError(f"symlink archive member is not allowed: {info.filename!r}")
-    if info.flag_bits & 0x1:
-        raise PreflightError(f"encrypted archive member is not allowed: {info.filename!r}")
+def _git(root: Path, *args: str) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(root), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return result.stdout.strip()
 
 
-def inspect_archive(
-    archive_path: str | Path,
-    readme_out: str | Path,
+def load_jsonl(path: Path) -> list[dict[str, Any]]:
+    rows = []
+    with path.open("r", encoding="utf-8-sig") as handle:
+        for line_number, line in enumerate(handle, start=1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise PreflightError(f"{path.name}:{line_number}: invalid JSONL") from exc
+            if not isinstance(row, dict):
+                raise PreflightError(f"{path.name}:{line_number}: expected JSON object")
+            rows.append(row)
+    return rows
+
+
+def load_csv(path: Path) -> tuple[list[dict[str, str]], list[str]]:
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames:
+            raise PreflightError("final.csv has no header")
+        return list(reader), list(reader.fieldnames)
+
+
+def get_final_label(row: dict[str, Any]) -> str:
+    value = row.get("tag_post_qa")
+    if value is None:
+        value = row.get("tag")
+    return str(value).strip().lower() if value is not None else ""
+
+
+def parse_review_url(repo: str, url: str) -> dict[str, Any]:
+    match = URL_RE.search(url or "")
+    if not match:
+        return {
+            "url_repo": None,
+            "pull_request_number": None,
+            "review_comment_id": None,
+            "identity_status": "UNPARSEABLE_URL",
+        }
+    url_repo = match.group("repo")
+    repo_matches = bool(repo) and repo.casefold() == url_repo.casefold()
+    return {
+        "url_repo": url_repo,
+        "pull_request_number": int(match.group("pr")),
+        "review_comment_id": int(match.group("comment")),
+        "identity_status": "OK" if repo_matches else "REPOSITORY_MISMATCH",
+    }
+
+
+def split_for_repo(repo: str) -> str:
+    if not repo:
+        return "unassigned"
+    digest = hashlib.sha256(f"{SPLIT_SALT}\0{repo.casefold()}".encode("utf-8")).hexdigest()
+    bucket = int(digest[:8], 16) % 100
+    if bucket < 60:
+        return "train"
+    if bucket < 80:
+        return "validation"
+    return "holdout"
+
+
+def _count_by(rows: list[dict[str, Any]], field: str) -> dict[str, int]:
+    counts = Counter(str(row.get(field) or "missing").strip().lower() for row in rows)
+    return dict(sorted(counts.items()))
+
+
+def build_source_roster(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    roster = []
+    seen = set()
+    duplicate_keys = []
+    missing_identity = 0
+    repo_mismatch = 0
+    missing_body = 0
+
+    for index, row in enumerate(rows):
+        repo = str(row.get("repo") or "").strip()
+        url = str(row.get("url") or "").strip()
+        body = row.get("body")
+        body_text = body if isinstance(body, str) else ""
+        label = get_final_label(row)
+        parsed = parse_review_url(repo, url)
+        if parsed["identity_status"] == "UNPARSEABLE_URL" or not repo:
+            missing_identity += 1
+        if parsed["identity_status"] == "REPOSITORY_MISMATCH":
+            repo_mismatch += 1
+        if not body_text.strip():
+            missing_body += 1
+
+        identity_key = (repo.casefold(), parsed["review_comment_id"])
+        if identity_key in seen:
+            duplicate_keys.append(identity_key)
+        seen.add(identity_key)
+
+        roster.append({
+            "record_index": index,
+            "repository_full_name": repo,
+            "url": url,
+            "pull_request_number": parsed["pull_request_number"],
+            "review_comment_id": parsed["review_comment_id"],
+            "identity_status": parsed["identity_status"],
+            "tag_pre_qa": str(row.get("tag_pre_qa") or "").strip().lower(),
+            "tag_post_qa": label,
+            "binary_reference": (
+                "POSITIVE" if label == "yes" else
+                "NEGATIVE" if label == "no" else
+                "REFERENCE_UNCLEAR" if label == "unclear" else
+                "EXCLUDED" if label in {"language", "bot", "broken"} else
+                "UNKNOWN_LABEL"
+            ),
+            "eligible_for_binary_metrics": label in {"yes", "no"},
+            "repository_split": split_for_repo(repo),
+            "iteration": row.get("iteration"),
+            "body_sha256": sha256_bytes(body_text.encode("utf-8")),
+        })
+
+    roster.sort(key=lambda item: (
+        item["repository_full_name"].casefold(),
+        item["pull_request_number"] or -1,
+        item["review_comment_id"] or -1,
+        item["record_index"],
+    ))
+
+    split_repos: dict[str, set[str]] = defaultdict(set)
+    split_labels: dict[str, Counter] = defaultdict(Counter)
+    for item in roster:
+        repo = item["repository_full_name"]
+        split = item["repository_split"]
+        if repo:
+            split_repos[split].add(repo.casefold())
+        split_labels[split][item["tag_post_qa"] or "missing"] += 1
+
+    owners: dict[str, set[str]] = defaultdict(set)
+    for split, repos in split_repos.items():
+        for repo in repos:
+            owners[repo].add(split)
+    cross_split_repos = sorted(repo for repo, splits in owners.items() if len(splits) > 1)
+
+    summary = {
+        "rows": len(rows),
+        "label_counts": _count_by(rows, "tag_post_qa"),
+        "pre_qa_label_counts": _count_by(rows, "tag_pre_qa"),
+        "unique_repositories": len({str(row.get("repo") or "").casefold() for row in rows if row.get("repo")}),
+        "unique_review_urls": len({str(row.get("url") or "") for row in rows if row.get("url")}),
+        "duplicate_review_urls": len(rows) - len({str(row.get("url") or "") for row in rows if row.get("url")}),
+        "missing_source_identity_rows": missing_identity,
+        "repository_mismatch_rows": repo_mismatch,
+        "missing_review_body_rows": missing_body,
+        "duplicate_repository_comment_keys": len(duplicate_keys),
+        "cross_split_repositories": cross_split_repos,
+        "split_counts": {
+            split: {
+                "rows": sum(split_labels[split].values()),
+                "repositories": len(split_repos[split]),
+                "labels": dict(sorted(split_labels[split].items())),
+            }
+            for split in ("train", "validation", "holdout", "unassigned")
+        },
+    }
+    return roster, summary
+
+
+def _comparison_key(row: dict[str, Any]) -> tuple[str, str, str, str]:
+    body = row.get("body")
+    body_text = body if isinstance(body, str) else ""
+    return (
+        str(row.get("repo") or "").casefold(),
+        str(row.get("url") or ""),
+        get_final_label(row),
+        sha256_bytes(body_text.encode("utf-8")),
+    )
+
+
+def inspect_source(
+    source_root: str | Path,
     *,
     protocol_path: str | Path = DEFAULT_PROTOCOL,
-    minimum_archive_bytes: int = 50_000_000,
-    maximum_archive_bytes: int = 2_000_000_000,
-) -> dict[str, Any]:
-    archive = Path(archive_path)
-    readme_target = Path(readme_out)
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    source = Path(source_root)
     protocol_file = Path(protocol_path)
-
-    if not archive.is_file() or archive.is_symlink():
-        raise PreflightError("archive must be a regular local file")
-    archive_bytes = archive.stat().st_size
-    if not minimum_archive_bytes <= archive_bytes <= maximum_archive_bytes:
-        raise PreflightError("archive size is outside the frozen 50 MB..2 GB safety bound")
-    if not protocol_file.is_file():
-        raise PreflightError("frozen Phase 5CT protocol is missing")
+    if not source.is_dir() or not protocol_file.is_file():
+        raise PreflightError("source repository and frozen protocol are required")
 
     protocol_raw = protocol_file.read_bytes()
-    try:
-        protocol = json.loads(protocol_raw)
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise PreflightError("frozen protocol is not valid UTF-8 JSON") from exc
-    if protocol.get("phase") != "5CT" or protocol.get("candidate_inference_allowed") is not False:
-        raise PreflightError("protocol phase or candidate-inference safety gate is invalid")
+    protocol = json.loads(protocol_raw)
+    dataset = protocol["dataset"]
+    expected_commit = dataset["source_commit"]
+    actual_commit = _git(source, "rev-parse", "HEAD")
+    if actual_commit != expected_commit:
+        raise PreflightError(f"source commit mismatch: expected {expected_commit}, got {actual_commit}")
 
-    try:
-        with zipfile.ZipFile(archive) as zf:
-            infos = zf.infolist()
-            if not infos or len(infos) > MAX_ENTRIES:
-                raise PreflightError("ZIP entry count is empty or exceeds the safety bound")
-
-            names: set[str] = set()
-            total_uncompressed = 0
-            for info in infos:
-                _validate_member(info)
-                if info.filename in names:
-                    raise PreflightError(f"duplicate ZIP member: {info.filename!r}")
-                names.add(info.filename)
-                total_uncompressed += info.file_size
-            if total_uncompressed > MAX_UNCOMPRESSED_BYTES:
-                raise PreflightError("declared uncompressed size exceeds the 30 GB safety bound")
-
-            readmes = [
-                info for info in infos
-                if not info.is_dir()
-                and PurePosixPath(info.filename.replace("\\", "/")).name.lower()
-                in {"readme.md", "readme.txt"}
-            ]
-            if not readmes:
-                raise PreflightError("archive has no README.md or README.txt")
-            readme_info = min(readmes, key=lambda item: (item.file_size, item.filename))
-            if readme_info.file_size > MAX_README_BYTES:
-                raise PreflightError("README exceeds the 2 MB safety bound")
-            readme_raw = zf.read(readme_info)
-            readme_text = readme_raw.decode("utf-8-sig", errors="replace")
-
-            candidates = [
-                info for info in infos
-                if not info.is_dir()
-                and any(info.filename.lower().endswith(suffix) for suffix in DATA_SUFFIXES)
-            ]
-            if not candidates:
-                raise PreflightError("archive contains no recognized data or nested-archive files")
-
-    except zipfile.BadZipFile as exc:
-        raise PreflightError("downloaded file is not a valid ZIP archive") from exc
-
-    # Redact email addresses from the public README before placing it in an artifact.
-    safe_readme = re.sub(
-        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
-        "[redacted-email]",
-        readme_text,
-    )
-    readme_target.parent.mkdir(parents=True, exist_ok=True)
-    readme_target.write_text(safe_readme, encoding="utf-8")
-
-    preview = [
-        {
-            "name": item.filename,
-            "compressed_bytes": item.compress_size,
-            "uncompressed_bytes": item.file_size,
+    file_hashes = {}
+    for relative in EXPECTED_FILES:
+        path = source / relative
+        if not path.is_file():
+            raise PreflightError(f"pinned source file is missing: {relative}")
+        expected_blob = (
+            dataset["license_blob_sha1"] if relative == "LICENSE"
+            else dataset["files"][relative]["git_blob_sha1"]
+        )
+        actual_blob = _git(source, "rev-parse", f"HEAD:{relative}")
+        if actual_blob != expected_blob:
+            raise PreflightError(f"Git blob mismatch for {relative}: expected {expected_blob}, got {actual_blob}")
+        file_hashes[relative] = {
+            "bytes": path.stat().st_size,
+            "git_blob_sha1": actual_blob,
+            "sha256": sha256_file(path),
         }
-        for item in sorted(candidates, key=lambda item: item.filename)[:200]
-    ]
+
+    license_text = (source / "LICENSE").read_text(encoding="utf-8", errors="replace")
+    if "MIT License" not in license_text or "johanneshaertel" not in license_text:
+        raise PreflightError("pinned source LICENSE does not match the expected MIT grant")
+
+    final_rows = load_jsonl(source / "data/final.json")
+    preqa_rows = load_jsonl(source / "data/preqa.json")
+    csv_rows, csv_columns = load_csv(source / "data/final.csv")
+    roster, roster_summary = build_source_roster(final_rows)
+    preqa_summary = {
+        "rows": len(preqa_rows),
+        "tag_counts": _count_by(preqa_rows, "tag"),
+        "unique_repositories": len({str(row.get("repo") or "").casefold() for row in preqa_rows if row.get("repo")}),
+        "unique_review_urls": len({str(row.get("url") or "") for row in preqa_rows if row.get("url")}),
+        "duplicate_review_urls": len(preqa_rows) - len({str(row.get("url") or "") for row in preqa_rows if row.get("url")}),
+    }
+
+    csv_label_field = next((field for field in ("tag_post_qa", "tag", "label") if field in csv_columns), None)
+    csv_comparison = {"available": False, "matches_final_json": None, "reason": "required columns absent"}
+    if csv_label_field and {"repo", "url", "body"}.issubset(set(csv_columns)):
+        csv_counter = Counter(_comparison_key({
+            "repo": row.get("repo"),
+            "url": row.get("url"),
+            "tag_post_qa": row.get(csv_label_field),
+            "body": row.get("body"),
+        }) for row in csv_rows)
+        json_counter = Counter(_comparison_key(row) for row in final_rows)
+        csv_comparison = {
+            "available": True,
+            "matches_final_json": csv_counter == json_counter,
+            "csv_rows": len(csv_rows),
+            "json_rows": len(final_rows),
+            "label_field": csv_label_field,
+        }
+
+    canonical_roster = json.dumps(roster, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    roster_sha = sha256_bytes(canonical_roster)
+    paper_counts = protocol["paper_reported_counts"]
+    yes_count = roster_summary["label_counts"].get("yes", 0)
+    count_reconciled = (
+        len(final_rows) == paper_counts["labeled_reviews"]
+        and yes_count == paper_counts["security_related_yes"]
+    )
+    identity_complete = (
+        roster_summary["missing_source_identity_rows"] == 0
+        and roster_summary["repository_mismatch_rows"] == 0
+        and roster_summary["missing_review_body_rows"] == 0
+        and roster_summary["duplicate_repository_comment_keys"] == 0
+        and roster_summary["cross_split_repositories"] == []
+    )
+    status = "SOURCE_ROSTER_READY_FOR_OVERLAP_AUDIT"
+    if not count_reconciled or not identity_complete or (
+        csv_comparison["available"] and not csv_comparison["matches_final_json"]
+    ):
+        status = "RECONCILIATION_REQUIRED"
+
     manifest = {
+        "schema_version": 2,
+        "phase": "5CT",
+        "status": status,
+        "source_repository": dataset["source_repository"],
+        "source_commit": actual_commit,
+        "license": "MIT",
+        "file_hashes": file_hashes,
+        "final_dataset": roster_summary,
+        "preqa_dataset": preqa_summary,
+        "csv_reconciliation": csv_comparison,
+        "paper_reported_counts": paper_counts,
+        "paper_count_reconciled": count_reconciled,
+        "source_identity_complete": identity_complete,
+        "source_roster_records": len(roster),
+        "source_roster_sha256": roster_sha,
+        "protocol_sha256": sha256_bytes(protocol_raw),
+        "candidate_inference_performed": False,
+        "source_disjointness_verified": False,
+        "private_anjoman_overlap": "UNKNOWN",
+        "raw_review_text_uploaded": False,
+        "raw_diff_hunk_uploaded": False,
+        "accuracy_claim": None,
+        "warnings": [
+            "The paper reports one human annotator (the author) and LLM-assisted quality assurance; this is not independent multi-expert AppSec gold.",
+            "The published Härtel model was trained on the full final dataset (split=1.0) and is excluded from baseline comparisons.",
+            "The source roster must be compared with prior FALSUM corpora before any candidate inference.",
+        ],
+    }
+    roster_file = {
         "schema_version": 1,
         "phase": "5CT",
-        "status": "ARCHIVE_PREFLIGHT_ONLY_NO_ROW_INGESTION",
-        "dataset": protocol["dataset"],
-        "paper_reported_counts": protocol["paper_reported_counts"],
-        "archive": {
-            "bytes": archive_bytes,
-            "sha256": sha256_file(archive),
-            "zip_entry_count": len(infos),
-            "declared_uncompressed_bytes": total_uncompressed,
-            "readme_entries": [item.filename for item in readmes],
-            "readme_entry_used": readme_info.filename,
-            "readme_original_bytes": len(readme_raw),
-            "readme_sha256": hashlib.sha256(readme_raw).hexdigest(),
-            "readme_mentions_1298": bool(re.search(r"1[, ]?298", readme_text)),
-            "readme_mentions_246": bool(re.search(r"\b246\b", readme_text)),
-            "data_candidate_count": len(candidates),
-            "data_candidates": preview,
-            "omitted_data_candidate_count": max(0, len(candidates) - len(preview)),
-        },
-        "protocol_sha256": hashlib.sha256(protocol_raw).hexdigest(),
-        "candidate_inference_performed": False,
-        "source_identities_frozen": False,
-        "raw_review_text_extracted": False,
-        "raw_dataset_uploaded": False,
-        "accuracy_claim": None,
+        "source_repository": dataset["source_repository"],
+        "source_commit": actual_commit,
+        "source_roster_sha256": roster_sha,
+        "records": roster,
     }
-    return manifest
+    return manifest, roster_file
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Inspect a pinned public dataset ZIP without extracting records")
-    parser.add_argument("--archive", required=True, type=Path)
-    parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--readme-out", required=True, type=Path)
+    parser = argparse.ArgumentParser(description="Freeze the Härtel labeled review source roster")
+    parser.add_argument("--source-root", required=True, type=Path)
     parser.add_argument("--protocol", type=Path, default=DEFAULT_PROTOCOL)
+    parser.add_argument("--manifest-out", required=True, type=Path)
+    parser.add_argument("--roster-out", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
-        manifest = inspect_archive(
-            args.archive,
-            args.readme_out,
-            protocol_path=args.protocol,
-        )
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        manifest, roster = inspect_source(args.source_root, protocol_path=args.protocol)
+        args.manifest_out.parent.mkdir(parents=True, exist_ok=True)
+        args.roster_out.parent.mkdir(parents=True, exist_ok=True)
+        args.manifest_out.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        args.roster_out.write_text(json.dumps(roster, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
         print(json.dumps({
             "status": manifest["status"],
-            "archive_bytes": manifest["archive"]["bytes"],
-            "archive_sha256": manifest["archive"]["sha256"],
-            "zip_entry_count": manifest["archive"]["zip_entry_count"],
-            "readme_entry": manifest["archive"]["readme_entry_used"],
-            "data_candidate_count": manifest["archive"]["data_candidate_count"],
+            "source_commit": manifest["source_commit"],
+            "final_rows": manifest["final_dataset"]["rows"],
+            "label_counts": manifest["final_dataset"]["label_counts"],
+            "unique_repositories": manifest["final_dataset"]["unique_repositories"],
+            "source_roster_sha256": manifest["source_roster_sha256"],
             "candidate_inference_performed": False,
         }, indent=2))
         return 0
-    except (OSError, PreflightError, zipfile.BadZipFile) as exc:
-        parser.exit(1, f"PHASE 5CT PREFLIGHT ERROR: {exc}\n")
+    except (OSError, PreflightError, json.JSONDecodeError, subprocess.CalledProcessError) as exc:
+        parser.exit(1, f"PHASE 5CT INGESTION ERROR: {exc}\n")
 
 
 if __name__ == "__main__":
