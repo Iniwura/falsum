@@ -156,8 +156,8 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
         row["row_id"]: row for row in source_scope["expected"]["public_source_disjoint_candidates"]
     }
     frozen_cases = {row["row_id"]: row for row in protocol["candidate_pairs"]}
-    need(set(frozen_cases).issubset(expected_candidates),
-         "Phase 5CD includes a row outside the corrected Phase 5CC roster")
+    need(set(frozen_cases) == set(expected_candidates),
+         "Phase 5CD roster differs from the complete corrected Phase 5CC candidate roster")
     need(len(frozen_cases) == 8, "frozen candidate pair count changed")
 
     pair_by_id = {}
@@ -210,6 +210,9 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
         source_ids = bw._identifiers(
             pair["prompt"] + "\n" + pair["provenance"]["source_url"]
         )
+        expected_source_ids = set(expected_candidates[frozen["row_id"]]["identifiers"])
+        need(source_ids == expected_source_ids,
+             "source identifiers differ from the corrected Phase 5CC roster")
         need(frozen["advisory_id"] in source_ids,
              "frozen advisory is not present in prompt/provenance source identity")
         target = frozen["target"]
@@ -221,6 +224,12 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
         need(chosen_claim == frozen["chosen_claim"]
              and rejected_claim == frozen["rejected_claim"],
              "candidate answer verdict claims differ from frozen protocol")
+        if frozen["pairwise_scope"] == "ELIGIBLE":
+            need(chosen_claim != rejected_claim,
+                 "eligible pair does not contain contrasting verdict claims")
+        else:
+            need(chosen_claim == rejected_claim,
+                 "out-of-scope pair unexpectedly has contrasting verdict claims")
 
         advisory = advisories[frozen["advisory_id"]]
         context_status = bm.independent_interval_status(advisory, target)
