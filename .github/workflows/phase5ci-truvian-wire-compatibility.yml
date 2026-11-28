@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   contract-tests:
-    name: Offline contract tests (Python \${{ matrix.python-version }})
+    name: Offline contract tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: \${{ matrix.python-version }}
+          python-version: ${{ matrix.python-version }}
       - name: Run Phase 5CI contract and privacy tests
         env:
           PYTHONPATH: src
@@ -78,12 +78,12 @@ jobs:
               summary.write(f"Requests — canonical: **{sizes['canonical_requests']}**, documented proxy: **{sizes['documented_proxy_requests']}**, incompatible: **{sizes['incompatible_requests']}**.\n\n")
               summary.write(f"Responses — valid: **{sizes['response_schema_valid']}**, invalid present fields: **{sizes['response_schema_invalid']}**, incomplete with requiredness unknown: **{sizes['response_requiredness_unknown_incomplete']}**.\n\n")
               summary.write(f"On-chain projection eligible/ineligible: **{sizes['onchain_projection_eligible']} / {sizes['onchain_projection_ineligible']}**.\n\n")
-              summary.write(f"Validation codes: \`{json.dumps(report['validation_code_totals'], sort_keys=True)}\`.\n\n")
+              summary.write(f"Validation codes: {json.dumps(report['validation_code_totals'], sort_keys=True)}.\n\n")
               summary.write('The projection is local only. This read-only compatibility replay does not prove security correctness, on-chain submission, miner ranking, or external adoption.\n')
               if report['failures']:
                   summary.write('\n## Fetch or signature failures\n\n')
                   for item in report['failures']:
-                      summary.write(f"- \`{item['memo_id']}\`: {item['error']}\n")
+                      summary.write(f"- {item['memo_id']}: {item['error']}\n")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
