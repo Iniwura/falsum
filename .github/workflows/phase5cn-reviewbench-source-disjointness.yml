@@ -4,20 +4,13 @@ on:
   push:
     branches:
       - main
-      - build/phase5cn-reviewbench-source-disjointness-20261128
     paths:
       - "data/phase5cm-reviewbench-security-ingestion-protocol.json"
       - "src/falsum/phase5cn_reviewbench_source_disjointness.py"
       - "tests/test_phase5cn_reviewbench_source_disjointness.py"
       - "docs/PHASE5CN_REVIEWBENCH_HISTORICAL_SOURCE_DISJOINTNESS.md"
       - ".github/workflows/phase5cn-reviewbench-source-disjointness.yml"
-  pull_request:
-    paths:
-      - "data/phase5cm-reviewbench-security-ingestion-protocol.json"
-      - "src/falsum/phase5cn_reviewbench_source_disjointness.py"
-      - "tests/test_phase5cn_reviewbench_source_disjointness.py"
-      - "docs/PHASE5CN_REVIEWBENCH_HISTORICAL_SOURCE_DISJOINTNESS.md"
-      - ".github/workflows/phase5cn-reviewbench-source-disjointness.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,7 +20,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

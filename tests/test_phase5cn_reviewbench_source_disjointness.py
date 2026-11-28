@@ -1,6 +1,8 @@
 import json
 import unittest
+from email.message import Message
 from io import BytesIO
+from urllib.error import HTTPError
 
 from falsum.phase5cn_reviewbench_source_disjointness import (
     ReviewBenchDisjointnessError,
@@ -96,6 +98,26 @@ class Phase5CNReviewBenchSourceDisjointnessTests(unittest.TestCase):
         self.assertEqual(seen["version"], "2022-11-28")
         self.assertEqual(seen["timeout"], 30)
         self.assertIn("/search/code?", seen["url"])
+
+    def test_api_retries_rate_limit_using_retry_after(self):
+        payload = {"total_count": 0, "incomplete_results": False, "items": []}
+        attempts = []
+        sleeps = []
+
+        def fake_open(request, timeout):
+            attempts.append(request.full_url)
+            if len(attempts) == 1:
+                headers = Message()
+                headers["Retry-After"] = "0"
+                raise HTTPError(request.full_url, 429, "Too Many Requests", headers, None)
+            return BytesIO(json.dumps(payload).encode("utf-8"))
+
+        result = github_get_json("/search/code", "test-token",
+                                 query='repo:Iniwura/falsum "owner/repo"',
+                                 opener=fake_open, sleep_fn=sleeps.append)
+        self.assertEqual(result, payload)
+        self.assertEqual(len(attempts), 2)
+        self.assertEqual(sleeps, [0.0])
 
     def test_api_rejects_missing_token(self):
         with self.assertRaisesRegex(ReviewBenchDisjointnessError, "GITHUB_TOKEN"):

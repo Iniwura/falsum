@@ -20,7 +20,8 @@ API_ROOT = "https://api.github.com"
 REPOSITORY = "Iniwura/falsum"
 SEARCH_SURFACES = ("code", "issues", "commits")
 MAX_RESPONSE_BYTES = 2_000_000
-REQUEST_DELAY_SECONDS = 2.1
+REQUEST_DELAY_SECONDS = 2.5
+MAX_RATE_LIMIT_RETRIES = 2
 
 
 class ReviewBenchDisjointnessError(RuntimeError):
@@ -75,11 +76,29 @@ def build_queries(protocol: dict[str, Any]) -> list[dict[str, Any]]:
     return queries
 
 
+def rate_limit_delay(headers: Any, attempt: int) -> float:
+    retry_after = headers.get("Retry-After") if headers else None
+    if retry_after:
+        try:
+            return min(120.0, max(0.0, float(retry_after)))
+        except (TypeError, ValueError):
+            pass
+    reset = headers.get("X-RateLimit-Reset") if headers else None
+    if reset:
+        try:
+            return min(120.0, max(1.0, float(reset) - time.time() + 1.0))
+        except (TypeError, ValueError):
+            pass
+    return 60.0 if attempt == 0 else min(120.0, 60.0 * (attempt + 1))
+
+
 def github_get_json(
     path: str,
     token: str,
     query: str | None = None,
     opener: Callable[..., Any] | None = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    max_retries: int = MAX_RATE_LIMIT_RETRIES,
 ) -> dict[str, Any]:
     need(path.startswith("/") and not path.startswith("//"), "invalid GitHub API path")
     need(bool(token.strip()), "GITHUB_TOKEN is required for authenticated search")
@@ -93,17 +112,28 @@ def github_get_json(
         "User-Agent": "FALSUM-ReviewBench-Source-Disjointness-Audit",
     })
     open_url = opener or urlopen
-    try:
-        with open_url(request, timeout=30) as response:
-            raw = response.read(MAX_RESPONSE_BYTES + 1)
-    except HTTPError as exc:
-        raise ReviewBenchDisjointnessError(
-            f"GitHub API HTTP {exc.code} for {path}; audit is incomplete"
-        ) from exc
-    except URLError as exc:
-        raise ReviewBenchDisjointnessError(
-            f"GitHub API transport failure for {path}; audit is incomplete"
-        ) from exc
+    for attempt in range(max_retries + 1):
+        try:
+            with open_url(request, timeout=30) as response:
+                raw = response.read(MAX_RESPONSE_BYTES + 1)
+            break
+        except HTTPError as exc:
+            headers = exc.headers
+            remaining = headers.get("X-RateLimit-Remaining") if headers else None
+            rate_limited = exc.code == 429 or (
+                exc.code == 403 and (remaining == "0" or
+                                     (headers and headers.get("Retry-After")))
+            )
+            if rate_limited and attempt < max_retries:
+                sleep_fn(rate_limit_delay(headers, attempt))
+                continue
+            raise ReviewBenchDisjointnessError(
+                f"GitHub API HTTP {exc.code} for {path}; audit is incomplete"
+            ) from exc
+        except URLError as exc:
+            raise ReviewBenchDisjointnessError(
+                f"GitHub API transport failure for {path}; audit is incomplete"
+            ) from exc
     need(len(raw) <= MAX_RESPONSE_BYTES,
          f"GitHub API response exceeds bounded {MAX_RESPONSE_BYTES}-byte limit")
     payload = json.loads(raw.decode("utf-8", "strict"))
@@ -125,7 +155,8 @@ def sanitize_item(surface: str, item: dict[str, Any]) -> dict[str, Any]:
             "html_url": item.get("html_url"),
             "is_pull_request": "pull_request" in item,
         }
-    message = item.get("commit", {}).get("message", "")
+    commit = item.get("commit") or {}
+    message = commit.get("message", "")
     return {
         "sha": item.get("sha"),
         "subject": message.splitlines()[0] if message else None,

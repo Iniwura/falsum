@@ -12,7 +12,7 @@
 
 For each of the eight source PRs, the audit searches the current FALSUM default branch, issue/PR titles and bodies, and searchable commit messages. Each query includes the exact source repository, source PR identity, base SHA, and head SHA. Results retain only paths, identifiers, titles, and URLs; no issue body, diff, source code, token, or secret is written to the artifact.
 
-The workflow runs 24 authenticated GitHub Search API queries. Requests are spaced to respect search rate limits. HTTP errors, incomplete search responses, truncated result sets, malformed API responses, and missing authentication fail closed or mark the report incomplete.
+The workflow runs 24 authenticated GitHub Search API queries. Requests are spaced at 2.5 seconds. HTTP 429 and explicit rate-limit 403 responses honor Retry-After or X-RateLimit-Reset, with bounded retries. Search runs on main rather than alongside the large PR-check matrix to reduce concurrent secondary-rate-limit pressure. HTTP errors after bounded retries, incomplete search responses, truncated result sets, malformed API responses, and missing authentication fail closed or mark the report incomplete.
 
 ## Search scope and limits
 
@@ -26,13 +26,13 @@ The audit does not exhaust historical branches, deleted refs, every review diff,
 
 ## Exact-head result
 
-This section is updated only after the hosted workflow completes on the final PR head.
+This section is updated only after the hosted main-branch workflow completes.
 
-- Workflow: pending.
-- Current FALSUM main SHA: pending.
+- First PR-triggered live attempt: HTTP 429 on the first code-search request while the repository's other PR workflows were starting; no result artifact was produced.
+- Corrective change: bounded Retry-After/X-RateLimit-Reset handling and main-only live search, with the complete unit suite still running on the PR.
+- Main-branch workflow: pending.
 - Queries: 24 expected.
 - Status: pending.
-- Candidate traces: still not published as complete producer-specific outputs by ReviewBench.
 
 ## Why the benchmark remains blocked
 
@@ -40,7 +40,7 @@ The pinned ReviewBench tree contains golden records, agent configuration JSON fi
 
 The pinned [sync script](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/scripts/sync-test-set.ts) filters the gold records to tp_fp === "tp" and drops producer and label metadata. The exported 25-task findings file is therefore gold-only, not candidate output.
 
-The pinned [judging instructions](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/docs/JUDGING.md) say the local judge accepts already-produced candidate findings, then invokes a selected LLM for semantic matching and unmatched-finding classification. It does not generate candidate findings, accept precomputed judgments, or provide a no-cost independent adjudication route. No API key or paid judge call is authorized for this sprint.
+The pinned [judging instructions](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1/docs/JUDGING.md) say the local judge accepts already-produced candidate findings, then invokes a selected LLM for semantic matching and unmatched-finding classification. It does not generate candidate findings, accept precomputed judgments, or provide a no-cost independent adjudication route. No API key or paid judge call is authorized for this sprint.
 
 ReviewBench issue [#118](https://github.com/review-bench/ReviewBench/issues/118) reports verifier concerns in a Harbor Hub copy at a different revision. The issue itself says applicability to the pinned repository revision is unproven. The pinned source was inspected; no independent reproduction was performed. The connected account is read-only on ReviewBench, so no upstream changes or comments were attempted.
 
