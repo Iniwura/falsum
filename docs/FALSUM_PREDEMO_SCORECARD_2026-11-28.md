@@ -19,7 +19,7 @@ The five-category internal rubric remains unchanged. This is a project-readiness
 
 No score increase is recorded in this iteration. The RealVuln maintainer's adoption of the order-invariance correction is genuine external benchmark impact, but it does not establish Telegraph evaluator-material acceptance, Solana application adoption, or Telegraph network usage. The ResQ integration adds real Solana application compatibility, but its four measured cases are all positive, its negative controls are previously used calibration cases, and no ResQ maintainer adoption or independent reproduction is verified. The Phase 5CA corpus is authenticated but fails its frozen data-integrity gate and produced no candidate comparison. These results do not justify changing the fixed score.
 
-Older 84/100 and 96/100 figures in historical judge-pack documents are separate historical internal assessments. They are not organizer scores and do not replace this current fixed 78/100 sprint score.
+The separate 84/100 judge-style audit used the Evaluators-specific weighting, but it is not an organizer score and is not the active five-category sprint gate. The 96/100 readiness estimate is a historical internal assessment. Neither replaces this current fixed 78/100 sprint score.
 
 ## Official Season II Evaluators criteria — separate from the internal score
 
