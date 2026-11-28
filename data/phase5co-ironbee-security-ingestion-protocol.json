@@ -180,7 +180,8 @@
     "history_scan_implementation_blob": "f814ebd0d1455ff4f50ec1ba129f7deb5e73e0d5",
     "max_blob_bytes": 5000000,
     "issue_query_count": 7,
-    "issue_search_policy": "Search all FALSUM issue/PR titles and bodies. Keep the carrier PR title/body free of the frozen source identity strings; if a carrier hit occurs, exclude it by its exact issue number and record the exclusion."
+    "issue_search_policy": "Search all FALSUM issue/PR titles and bodies. Exclude only the exact carrier PR number 158 from search hits to prevent self-matching after merge; record the exclusion count. The carrier PR title/body is kept free of the frozen source identity strings.",
+    "carrier_pr_number": 158
   },
   "licensing_and_privacy": {
     "dataset_repository_license": "MIT",
@@ -199,5 +200,5 @@
   "candidate_inference_performed": false,
   "paid_calls_permitted": false,
   "official_submission_performed": false,
-  "protocol_amendment": "The initial roster commit referenced the older Phase5CN cutoff. Before any FALSUM candidate code or inference, this amendment binds the audit to the actual pre-roster main SHA 4c2fe7c6b6055b2a1f317022e52bd7bfe88ae4fc. Inclusion criteria, PR roster, model configuration and external blob hashes are unchanged. The stale reference to the prior Phase5CN cutoff protocol blob was removed; the audit uses the current pre-roster main SHA recorded above."
+  "protocol_amendment": "The initial roster commit referenced the older Phase5CN cutoff. Before any FALSUM candidate code or inference, this amendment binds the audit to the actual pre-roster main SHA 4c2fe7c6b6055b2a1f317022e52bd7bfe88ae4fc. Inclusion criteria, PR roster, model configuration and external blob hashes are unchanged. The stale reference to the prior Phase5CN cutoff protocol blob was removed; the audit uses the current pre-roster main SHA recorded above. The exact carrier PR number (158) is recorded as an operational self-exclusion for the post-merge issue search; the seven source identities and all inclusion criteria remain unchanged."
 }
