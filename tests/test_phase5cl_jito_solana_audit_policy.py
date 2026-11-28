@@ -1,15 +1,52 @@
 import unittest
+from io import BytesIO
+from unittest.mock import patch
 
 from falsum.phase5by_resq_rustsec_advisory_expansion import (
     APPLICABLE, INAPPLICABLE, UNKNOWN, _candidate_status,
 )
 from falsum.phase5cl_jito_solana_audit_policy import (
-    _confusion, load_protocol, parse_affected_functions, parse_clippy_controls,
+    MAX_JITO_SOURCE_BYTES, JitoPolicyError, _confusion, fetch_jito_source_bytes,
+    git_blob, load_protocol, parse_affected_functions, parse_clippy_controls,
     parse_lockfile, parse_policy_ids,
 )
 
 
 class Phase5CLJitoAuditPolicyTests(unittest.TestCase):
+    def test_jito_fetch_accepts_lockfile_larger_than_shared_fixture_cap(self):
+        raw = b"x" * 250_000
+        spec = {
+            "repo": "jito-foundation/jito-solana",
+            "commit": "a" * 40,
+            "path": "Cargo.lock",
+            "blob": git_blob(raw),
+            "key": "Cargo.lock",
+        }
+        url = ("https://raw.githubusercontent.com/" + spec["repo"] + "/" +
+               spec["commit"] + "/" + spec["path"])
+        with patch(
+            "falsum.phase5cl_jito_solana_audit_policy.urlopen",
+            return_value=BytesIO(raw),
+        ) as mocked:
+            self.assertEqual(fetch_jito_source_bytes(spec), raw)
+        mocked.assert_called_once_with(url, timeout=30)
+
+    def test_jito_fetch_rejects_source_above_512_kib(self):
+        raw = b"x" * (MAX_JITO_SOURCE_BYTES + 1)
+        spec = {
+            "repo": "jito-foundation/jito-solana",
+            "commit": "a" * 40,
+            "path": "Cargo.lock",
+            "blob": git_blob(raw),
+            "key": "Cargo.lock",
+        }
+        with patch(
+            "falsum.phase5cl_jito_solana_audit_policy.urlopen",
+            return_value=BytesIO(raw),
+        ):
+            with self.assertRaisesRegex(JitoPolicyError, "bounded 512 KiB limit"):
+                fetch_jito_source_bytes(spec)
+
     def test_frozen_source_roster_counts_and_prior_use(self):
         protocol = load_protocol()
         self.assertEqual(protocol["counts"]["lockfiles"], 4)
