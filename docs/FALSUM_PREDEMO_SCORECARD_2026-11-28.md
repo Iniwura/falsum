@@ -523,3 +523,30 @@ All eight GitHub Actions check runs on exact head `dd353a6c48ba65ddbb49fbaf0317e
 **Score impact: none.** The fixed internal score remains **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). The Phase5CQ result is a negative measurement and does not justify an increase or a decrease to the established evidence/reproducibility point already awarded for Phase5CP's exact prompt reconstruction. Official Evaluators scoring remains separate; no organizer score is assigned.
 
 **Next handoff:** do not tune the adapter, threshold or baseline on these seven PRs, and do not promote the adapter. Obtain genuinely human-reviewed finding-level labels or a separately frozen, appropriately licensed source-disjoint corpus with authentic candidate traces. Any future model comparison must retain the verdict-only baseline, include a stronger context-aware evidence checker, and report all failures and abstentions. Seek independent ResQ/Jito reproduction only through an existing genuine developer channel; external repositories remain read-only to the connected account. Telegraph active-snapshot membership and ranking use remain UNKNOWN.
+
+
+### Phase 5CS — PR Guard fail-closed compatibility (28 November 2026)
+
+[PR #163](https://github.com/Iniwura/falsum/pull/163) merged as [`b95ae94`](https://github.com/Iniwura/falsum/commit/b95ae94ae2beade67469b26cbbd8c09a9c3bd774). It contains a pinned, owner-run compatibility reproducer and a proposed upstream patch for the real Solana PR-review application [PR Guard](https://github.com/anvithagowda098/pr-guard).
+
+The exact PR-head [Phase 5CS run 46200447992](https://github.com/Iniwura/falsum/actions/runs/46200447992) passed. The aggregate before/after [artifact 15285612022](https://github.com/Iniwura/falsum/actions/runs/46200447992/artifacts/15285612022) has SHA-256 `dbe66a4c9ad3b72487517989b4fe45ac5306454839a24fb499451d48ec12e0bc`. The post-merge [Phase 5CS run 46200574231](https://github.com/Iniwura/falsum/actions/runs/46200574231) also passed.
+
+The reproducer pins PR Guard commit `f9c9c3d109fb75c1e2e7fcd61a709867883666a0`, five source blobs and three historical published response fixtures. It runs PR Guard's actual `normalize.js` and `policy.js` before and after applying the patch in a temporary checkout:
+
+| Case | Before patch | After patch |
+|---|---|---|
+| Verity `uncertain`, zero findings, static-only and dependency scan not performed | `none -> SAFE` | `unknown -> CAUTION` |
+| Verity SQLi fixture | 2 exact line/evidence matches; HIGH; CAUTION until local confirmation | unchanged |
+| CodeWire Solidity fixture | 2 CRITICAL findings, source attribution unvalidated; CAUTION while unconfirmed | unchanged |
+
+The first result is a fail-open interpretation: the provider explicitly says no findings do not prove the system secure, yet PR Guard's normalizer maps the indeterminate answer to `none`, which its policy maps to SAFE. The proposed patch changes only `uncertain + empty findings` to `unknown` and updates the upstream regression test.
+
+PR Guard's complete test suite passed **161/161** after the proposed patch. Its `npm ci` reported 7 dependency advisories (2 moderate, 5 high) at the pinned upstream commit. No automatic dependency fix was attempted.
+
+A separate metadata discrepancy is recorded without overclaiming: the two Verity fixture files are stored under `SECURITY_REVIEW_GENERAL`, but their captured request/result intent is `SECURITY_REVIEW`; receipt intents are `FACT_CHECK` and `FACT_CHECK_GENERAL`. This is not asserted to prove misbilling or a canonical-intent response.
+
+**External limit:** the connected GitHub account has read-only access to `anvithagowda098/pr-guard`, and that repository has no existing open issue suitable for the patch. No upstream PR or issue was submitted. The patch is available in [FALSUM's proposed patch file](https://github.com/Iniwura/falsum/blob/main/patches/pr-guard-verity-uncertain-fail-closed.patch). This is an owner-run compatibility result, not independent reproduction, adoption or third-party use.
+
+**Score impact: none.** The repository's latest fixed internal score remains **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). The user-provided earlier handoff said 78; the current main scorecard had already moved to 79 on Phase5CP. Phase5CS adds no points because upstream acceptance and independent reproduction are absent. Official Evaluators scoring remains separate and unassigned.
+
+**Next handoff:** do not claim PR Guard adoption or score improvement. The upstream patch is ready, but submission requires write access or a maintainer-owned review channel; neither is available through the connected account. Continue seeking independent ResQ/Jito reproduction only through existing genuine discussions, without repeated outreach. Telegraph per-row active-snapshot membership and ranking use remain UNKNOWN. The Phase5CQ IronBee adapter remains quarantined after its negative result; do not tune on those seven cases.
