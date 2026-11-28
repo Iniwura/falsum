@@ -21,7 +21,7 @@ jobs:
       TOKENIZERS_PARALLELISM: "false"
       OMP_NUM_THREADS: "2"
       MKL_NUM_THREADS: "2"
-      GITHUB_TOKEN: \${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
       PYTHONPATH: src:telegraph-kit
     steps:
       - name: Checkout FALSUM
@@ -32,10 +32,10 @@ jobs:
       - name: Download quarantined research adapter from its exact training run
         uses: actions/download-artifact@v4
         with:
-          github-token: \${{ github.token }}
+          github-token: ${{ github.token }}
           run-id: 41124535661
           name: QUARANTINED-FALSUM-MODEL-RESEARCH-NOT-SUBMITTABLE
-          path: \${{ runner.temp }}/research-model
+          path: ${{ runner.temp }}/research-model
 
       - name: Checkout pinned Telegraph V2 model kit
         uses: actions/checkout@v4
@@ -87,6 +87,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: PHASE5CQ-IRONBEE-PANEL-RELATIVE-REPORT
-          path: \${{ runner.temp }}/phase5cq/PHASE5CQ-REPORT.json
+          path: ${{ runner.temp }}/phase5cq/PHASE5CQ-REPORT.json
           if-no-files-found: error
           retention-days: 30
