@@ -30,7 +30,7 @@ from .phase5cn_reviewbench_source_disjointness import (
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5co-ironbee-security-ingestion-protocol.json"
-PROTOCOL_BLOB = "f2529ff3b9f89b0ece3fcd225a5380ca0928c916"
+PROTOCOL_BLOB = "12f12fe637abaf25fef82fa71d158b9b8de22e8c"
 DATASET_REPOSITORY = "ironbee-ai/code-review-benchmarks"
 DATASET_COMMIT = "d7300e86b568dad527f501f50510ab5bdbff3bb5"
 RAW_BASE = f"https://raw.githubusercontent.com/{DATASET_REPOSITORY}/{DATASET_COMMIT}/"
