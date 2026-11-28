@@ -15,8 +15,9 @@ import sys
 import tempfile
 import tomllib
 from typing import Any
+from urllib.request import urlopen
 
-from .phase5aj_cross_app_evidence import git_blob, source_bytes
+from .phase5aj_cross_app_evidence import git_blob
 from .phase5bx_cargo_audit_resq_baseline import _cargo_audit_json
 from .phase5by_resq_rustsec_advisory_expansion import (
     APPLICABLE, INAPPLICABLE, UNKNOWN, _candidate_status,
@@ -30,6 +31,7 @@ PROTOCOL_BLOB = "1676002943fa5d351dc825d75ca4667b11ca8a87"
 STATUS = "PHASE5CL_JITO_SOLANA_AUDIT_POLICY_RECONCILIATION"
 REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 VALID = {APPLICABLE, INAPPLICABLE, UNKNOWN}
+MAX_JITO_SOURCE_BYTES = 512 * 1024
 
 
 class JitoPolicyError(RuntimeError):
@@ -39,6 +41,22 @@ class JitoPolicyError(RuntimeError):
 def need(condition: bool, message: str) -> None:
     if not condition:
         raise JitoPolicyError(message)
+
+
+def fetch_jito_source_bytes(spec: dict[str, str]) -> bytes:
+    """Fetch one pinned Jito source with a larger, still bounded lockfile cap.
+
+    The shared cross-app fixture reader intentionally caps sources at 200 KB.
+    Jito's largest frozen Cargo.lock is 326,971 bytes, so this adapter uses a
+    512 KiB cap and continues to verify the exact Git blob in fetch_sources().
+    """
+    url = ("https://raw.githubusercontent.com/" + spec["repo"] + "/" +
+           spec["commit"] + "/" + spec["path"])
+    with urlopen(url, timeout=30) as response:
+        raw = response.read(MAX_JITO_SOURCE_BYTES + 1)
+    need(len(raw) <= MAX_JITO_SOURCE_BYTES,
+         "Jito source exceeds bounded 512 KiB limit: " + spec["key"])
+    return raw
 
 
 def load_protocol(root: Path = ROOT) -> dict[str, Any]:
@@ -119,7 +137,7 @@ def fetch_sources(protocol: dict[str, Any]) -> dict[str, bytes]:
         })
     result = {}
     for spec in specs:
-        raw = source_bytes(spec)
+        raw = fetch_jito_source_bytes(spec)
         need(git_blob(raw) == spec["blob"],
              "Jito source bytes differ from frozen blob: " + spec["key"])
         result[spec["key"]] = raw
