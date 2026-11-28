@@ -94,7 +94,8 @@ dependencies = ["example"]
         self.assertEqual(result["abstentions"], 1)
         self.assertEqual(result["false_acceptance_denominator"], 2)
         self.assertEqual(result["false_rejection_denominator"], 1)
-        self.assertIsNone(result["false_acceptance_rate"] if result["false_acceptances"] else 0)
+        self.assertEqual(result["false_acceptance_rate"], 0.0)
+        self.assertEqual(result["false_rejection_rate"], 0.0)
 
     def test_project_policy_is_not_encoded_as_clean_version_status(self):
         protocol = load_protocol()
