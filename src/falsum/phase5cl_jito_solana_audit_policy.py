@@ -22,7 +22,7 @@ from .phase5by_resq_rustsec_advisory_expansion import (
     APPLICABLE, INAPPLICABLE, UNKNOWN, _candidate_status,
 )
 from .phase5ck_resq_full_lockfile_matrix import (
-    metrics, parse_advisory, semver_reference_statuses,
+    parse_advisory, semver_reference_statuses,
 )
 from .phase5m_real_source_sensitive_model import ROOT
 
