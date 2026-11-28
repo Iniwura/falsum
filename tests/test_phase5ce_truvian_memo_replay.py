@@ -190,6 +190,11 @@ class TruvianDispositionTests(unittest.TestCase):
         self.assertEqual(row["falsum_security_decision"], "CLEAN_CANDIDATE")
         self.assertEqual(row["truvian_security_decision"], "CLEAN_CANDIDATE")
         self.assertTrue(row["exact_agreement"])
+        self.assertTrue(row["telegraph_response_contract_valid"])
+        self.assertTrue(row["telegraph_response_contract_complete"])
+        self.assertTrue(row["telegraph_onchain_projection_valid"])
+        self.assertTrue(row["telegraph_onchain_projection_complete"])
+        self.assertEqual(row["telegraph_onchain_projection_fields"], ["verdict", "vulnerability_count"])
         self.assertNotIn("summary", row)
         self.assertNotIn("token", row)
 
