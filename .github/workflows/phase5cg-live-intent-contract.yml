@@ -59,8 +59,9 @@ jobs:
           assert report['source']['network_write_performed'] is False
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
               summary.write('# Live SECURITY_REVIEW_GENERAL contract\n\n')
-              summary.write(f"- Intent class: **{report['intent']['class']}**\n")
+              summary.write(f"- Intent class/family: **{report['intent']['class']} / {report['intent']['family']}**\n")
               summary.write(f"- Miner count: **{report['intent']['miner_count']}**\n")
+              summary.write(f"- Adapter registration flag: **{report['intent']['adapter_registration_registered']}**; shape: **{json.dumps(report['intent']['adapter_registration_shape'], sort_keys=True)}**\n")
               summary.write(f"- Request parameters: **{', '.join(report['intent']['request_param_names']) or 'none published'}**\n")
               summary.write(f"- Response fields: **{', '.join(report['intent']['response_field_names']) or 'none published'}**\n")
               summary.write(f"- Resolved scorer: **{report['scoring']['scorer']}**\n")
