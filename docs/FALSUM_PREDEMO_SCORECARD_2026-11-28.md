@@ -195,12 +195,12 @@ correction/reproduction, not a claim that ResQ has adopted FALSUM.
 
 ### Updated next actionable handoff — 28 November 2026
 
-1. Phase 5CH's typed contract read is complete. Phase 5CI now validates
-   the live SECURITY_REVIEW_GENERAL shape against seven frozen Truvian
-   same-Intent memo records. Preserve its negative result (2/7 valid and
-   complete; 5/7 invalid) and do not coerce absent/null fields. The
-   SMART_CONTRACT_AUDIT_GENERAL proxy remains a separate, not-yet-opened
-   Intent; do not mislabel the token parameter as a Truvian defect.
+1. Phase 5CH's typed contract read is complete. Phase 5CJ corrected
+   the Phase 5CI accounting against the same seven frozen Truvian memos:
+   4/7 purchases answered, 3/7 were not answered; among answered purchases,
+   2/4 responses were valid and 2/4 invalid. Keep availability separate from
+   schema conformance. The SMART_CONTRACT_AUDIT_GENERAL semantic stand-in
+   remains distinct from canonical SECURITY_REVIEW_GENERAL registration.
 2. Keep the independent benchmark gate blocked until a licensed,
    source-disjoint corpus supplies authentic response/reference records and
    usable adjudication. The current 8-pair Phase 5CD result remains exploratory.
@@ -221,24 +221,58 @@ integrates it into the seven frozen public Truvian memo replay. The exact-head
 7/7 memos and verified 7/7 signatures with zero failures. The aggregate-only
 [artifact 15271163311](https://github.com/Iniwura/falsum/actions/runs/46165391322/artifacts/15271163311) is available.
 
-The result is deliberately negative:
+The original Phase 5CI aggregate reported 2/7 valid and 5/7 invalid.
+That count conflated three failed purchases (`ok: false`, `fields: null`)
+with malformed successful responses. Phase 5CJ corrects that accounting
+without changing the seven memo IDs, live schema hash, or security
+dispositions:
 
-- Off-chain response shape: 2/7 valid and complete; 5/7 invalid.
-- Breakdown: 3 memo purchases have no response object, 2 present an
-  `issues` value that is not a list, and 1 has a `vulnerability_count` that
-  is not a finite JSON number.
-- On-chain projection: 3/7 complete. It projects only `verdict` and
-  `vulnerability_count`; no `issues` or `summary` is represented as
-  on-chain committed.
+- Purchases answered: 4/7; not answered: 3/7.
+- Among answered purchases, off-chain responses valid and complete: 2/4.
+- Among answered purchases, off-chain responses invalid: 2/4.
+- On-chain projections valid among answered objects: 4/4; complete: 3/4.
+- On-chain projection not applicable because no answer was returned: 3/7.
+- The two invalid answered records contain a non-array `issues` field; one
+  also has a non-number `vulnerability_count`.
 
-The three absent `purchase.fields` objects do not prove that the upstream
-HTTP response violated the Intent schema. Response requiredness and nested
-`issues` item structure were not published, so the validator reports missing
-fields separately and does not invent item validation. Present type
-mismatches remain visible. This is a same-Intent owner-run compatibility
-check, not a blind holdout, accuracy result, live evaluator acceptance,
-registration, ranking use, independent reproduction, or adoption.
+The three `ok: false` purchases are availability outcomes, not malformed
+successful responses. The 63zSY25V projection retains a valid verdict but
+omits the invalid count, so it is valid-present-fields but incomplete. The
+same-intent comparison remains 4/7 exact FALSUM/Truvian agreements, zero
+unsafe clean divergences and three restrictive REVIEW divergences.
 
-The fixed internal score remains **78/100**. This protocol integration and its
-negative result improve the precision of the integration handoff, but do not
-justify measured-improvement or ecosystem-adoption points.
+This remains an owner-run compatibility check, not a blind holdout, accuracy
+result, live evaluator acceptance, registration, ranking use, independent
+reproduction, or adoption. The earlier 5/7-invalid aggregate is superseded.
+The fixed internal score remains **78/100**; this correction improves
+measurement honesty but does not justify a score increase.
+
+### Phase 5CJ — distinguish unanswered purchases from invalid responses
+
+[PR #148](https://github.com/Iniwura/falsum/pull/148) corrected the
+Phase 5CI replay accounting. On exact head
+`2472fd53ec1976598bc20ad8dc10b675da0d51cd`, all eight PR workflows passed.
+The dedicated [read-only replay run 46169460773](https://github.com/Iniwura/falsum/actions/runs/46169460773)
+passed 14 live-contract tests and 19 Truvian replay tests, fetched and
+signature-verified all 7 frozen memos, and reported zero fetch or signature
+failures. Its aggregate-only
+[artifact 15272796884](https://github.com/Iniwura/falsum/actions/runs/46169460773/artifacts/15272796884)
+has ZIP SHA-256
+`b7356864164cd4e94d863160e54e9506adb89dd3bdf57426b0fe6f21f3483b47`.
+
+The corrected result is 4 answered purchases and 3 not answered; among the
+four answered purchases, 2 are valid/complete and 2 have invalid present
+field types. Four on-chain projections are applicable and valid, three are
+complete, and three purchases have no projection because no answer was
+returned. The live seven-memo roster contains no failed purchase with retained
+fields. A constructed regression also verifies that an `ok: false` purchase
+with apparently clean partial fields is not assessed as a security answer:
+FALSUM returns REVIEW / NO_VALID_ANSWER. This is a fail-closed safety
+invariant, not a measured live case. The corrected live comparison remains
+unchanged. No accuracy, adoption, or score claim changed.
+
+Next: prioritize authentic independently authored paired response/reference
+material, independent ResQ reproduction, and actual Telegraph snapshot
+membership or maintainer confirmation. Do not re-run the same seven memos
+for points or claim their owner-run compatibility result as independent.
+

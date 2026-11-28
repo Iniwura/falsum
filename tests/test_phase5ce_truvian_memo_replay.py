@@ -2,13 +2,13 @@ import unittest
 
 from falsum.phase5ce_truvian_memo_replay import (
     ReplayError, assess_truvian_fields, canonical_json, memo_digest,
-    load_protocol, parse_json, replay_one, truvian_security_decision, verify_memo,
+    load_protocol, parse_json, replay, replay_one, truvian_security_decision, verify_memo,
 )
 
 WETH = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
 
 
-def memo_fixture(fields, findings=None):
+def memo_fixture(fields, findings=None, purchase_ok=None, memo_id="B4k2AxbY"):
     memo = {
         "version": "truvian-shield-memo/1",
         "kind": "token-preflight",
@@ -18,7 +18,8 @@ def memo_fixture(fields, findings=None):
         "chainReads": {"symbol": "WETH", "name": "Wrapped Ether", "address": WETH},
         "purchases": [{
             "key": "security", "intent": "SECURITY_REVIEW_GENERAL", "params": {"token": WETH},
-            "ok": fields is not None, "fields": fields, "fieldStatus": {},
+            "ok": fields is not None if purchase_ok is None else purchase_ok,
+            "fields": fields, "fieldStatus": {},
             "minerId": "9002", "minerName": "Fixture miner", "costUsd": 0.01,
             "signalHash": "0x" + "1" * 64, "receipt": {
                 "hash": "0x" + "2" * 64, "rail": "escrow", "payer": "0x" + "3" * 40,
@@ -30,7 +31,7 @@ def memo_fixture(fields, findings=None):
     }
     digest = memo_digest(memo)
     return {
-        "id": "B4k2AxbY", "memo": memo, "sha256": digest,
+        "id": memo_id, "memo": memo, "sha256": digest,
         "message": f"Truvian Shield memo sha256:{digest}",
         "signature": "0x" + "4" * 130, "signer": "0x" + "5" * 40,
     }
@@ -195,8 +196,106 @@ class TruvianDispositionTests(unittest.TestCase):
         self.assertTrue(row["telegraph_onchain_projection_valid"])
         self.assertTrue(row["telegraph_onchain_projection_complete"])
         self.assertEqual(row["telegraph_onchain_projection_fields"], ["verdict", "vulnerability_count"])
+        self.assertEqual(row["telegraph_response_state"], "ANSWERED")
+        self.assertTrue(row["telegraph_response_contract_applicable"])
+        self.assertTrue(row["telegraph_onchain_projection_applicable"])
         self.assertNotIn("summary", row)
         self.assertNotIn("token", row)
+
+    def test_failed_purchase_is_not_counted_as_a_malformed_provider_response(self):
+        envelope = memo_fixture(None, purchase_ok=False, findings=[
+            {"rule": "security.unavailable", "severity": "review", "evidence": ["security"]}
+        ])
+        def fetcher(url):
+            self.assertTrue(url.endswith("/api/memo/B4k2AxbY"))
+            return envelope
+        def verifier(url, payload):
+            return {
+                "sha256": envelope["sha256"], "message": envelope["message"],
+                "recoveredSigner": envelope["signer"], "shieldSigner": envelope["signer"],
+                "signedByThisShield": True,
+            }
+        row = replay_one("B4k2AxbY", fetcher=fetcher, verifier=verifier)
+        self.assertEqual(row["telegraph_response_state"], "NOT_ANSWERED")
+        self.assertFalse(row["telegraph_response_contract_applicable"])
+        self.assertIsNone(row["telegraph_response_contract_valid"])
+        self.assertEqual(row["telegraph_response_contract_missing_fields"], [])
+        self.assertEqual(row["telegraph_response_contract_invalid_fields"], {})
+        self.assertFalse(row["telegraph_onchain_projection_applicable"])
+        self.assertIsNone(row["telegraph_onchain_projection_valid"])
+        self.assertFalse(row["security_purchase_ok"])
+
+    def test_successful_purchase_without_object_is_a_malformed_response(self):
+        envelope = memo_fixture(None, purchase_ok=True)
+        def fetcher(url):
+            return envelope
+        def verifier(url, payload):
+            return {
+                "sha256": envelope["sha256"], "message": envelope["message"],
+                "recoveredSigner": envelope["signer"], "shieldSigner": envelope["signer"],
+                "signedByThisShield": True,
+            }
+        row = replay_one("B4k2AxbY", fetcher=fetcher, verifier=verifier)
+        self.assertEqual(row["telegraph_response_state"], "ANSWERED_WITHOUT_OBJECT")
+        self.assertTrue(row["telegraph_response_contract_applicable"])
+        self.assertFalse(row["telegraph_response_contract_valid"])
+        self.assertEqual(row["telegraph_response_contract_invalid_fields"], {"$": "object_required"})
+        self.assertFalse(row["telegraph_onchain_projection_applicable"])
+
+    def test_replay_summary_separates_answered_invalid_and_unanswered(self):
+        good = memo_fixture({
+            "verdict": "Secure", "vulnerability_count": 0, "issues": [],
+            "summary": f"WETH at {WETH}: no issues identified.",
+        }, purchase_ok=True, memo_id="B4k2AxbY")
+        malformed = memo_fixture({
+            "verdict": "Secure", "vulnerability_count": 0, "issues": None,
+            "summary": f"WETH at {WETH}: no issues identified.",
+        }, purchase_ok=True, memo_id="A1234567")
+        unavailable = memo_fixture(None, purchase_ok=False, memo_id="C1234567",
+                                    findings=[{"rule": "security.unavailable", "severity": "review", "evidence": ["security"]}])
+        failed_with_fields = memo_fixture({
+            "verdict": "Secure", "vulnerability_count": 0, "issues": [],
+            "summary": f"WETH at {WETH}: no issues identified.",
+        }, purchase_ok=False, memo_id="D1234567")
+        answered_without_object = memo_fixture(None, purchase_ok=True, memo_id="E1234567")
+        envelopes = {item["id"]: item for item in (
+            good, malformed, unavailable, failed_with_fields, answered_without_object
+        )}
+        protocol = {
+            "protocol_version": 1,
+            "memo_roster": [{"id": key} for key in envelopes],
+            "external_source": {},
+            "api_contract": {},
+        }
+        def fetcher(url):
+            memo_id = url.rsplit("/", 1)[1]
+            return envelopes[memo_id]
+        def verifier(url, payload):
+            envelope = next(item for item in envelopes.values() if item["memo"] == payload["memo"])
+            return {
+                "sha256": envelope["sha256"], "message": envelope["message"],
+                "recoveredSigner": envelope["signer"], "shieldSigner": envelope["signer"],
+                "signedByThisShield": True,
+            }
+        report = replay(protocol=protocol, fetcher=fetcher, verifier=verifier)
+        contract = report["response_contract"]
+        self.assertEqual(report["status"], "PHASE5CE_TRUVIAN_PUBLIC_MEMO_REPLAY")
+        self.assertEqual(contract["purchases_checked"], 5)
+        self.assertEqual(contract["responses_checked"], 3)
+        self.assertEqual(contract["not_answered"], 1)
+        self.assertEqual(contract["failed_with_fields"], 1)
+        self.assertEqual(contract["answered_without_object"], 1)
+        self.assertEqual(contract["offchain_valid"], 1)
+        self.assertEqual(contract["offchain_invalid"], 2)
+        self.assertEqual(contract["onchain_projection_checked"], 2)
+        self.assertEqual(contract["onchain_projection_not_applicable"], 3)
+        self.assertEqual(contract["onchain_projection_valid"], 2)
+        self.assertEqual(contract["onchain_projection_complete"], 2)
+        self.assertEqual(contract["onchain_projection_invalid"], 0)
+        failed_row = next(row for row in report["memos"] if row["memo_id"] == "D1234567")
+        self.assertEqual(failed_row["telegraph_response_state"], "FAILED_WITH_FIELDS")
+        self.assertEqual(failed_row["falsum_security_decision"], "REVIEW")
+        self.assertEqual(failed_row["falsum_reasons"], ["NO_VALID_ANSWER"])
 
 if __name__ == "__main__":
     unittest.main()

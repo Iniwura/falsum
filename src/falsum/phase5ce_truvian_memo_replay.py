@@ -339,11 +339,25 @@ def replay_one(memo_id: str, fetcher=request_json, verifier=request_json) -> dic
     need(type(memo_input.get("token")) is str and ADDRESS_RE.fullmatch(memo_input["token"]),
          "memo input token is not a 20-byte address")
     chain_reads = memo.get("chainReads")
+    purchase_ok = purchase.get("ok") is True
     fields = purchase.get("fields")
-    response_contract = validate_response(fields)
-    onchain_projection = project_onchain_response(fields)
-    onchain_contract = validate_onchain_response(onchain_projection)
-    falsum = assess_truvian_fields(fields, memo_input, chain_reads)
+    if not purchase_ok:
+        # A failed purchase is an availability outcome, not a malformed
+        # successful provider response. Preserve the distinction in evidence.
+        response_state = "FAILED_WITH_FIELDS" if fields is not None else "NOT_ANSWERED"
+        response_contract = None
+        onchain_projection = None
+        onchain_contract = None
+    else:
+        response_state = "ANSWERED" if type(fields) is dict else "ANSWERED_WITHOUT_OBJECT"
+        response_contract = validate_response(fields)
+        if type(fields) is dict:
+            onchain_projection = project_onchain_response(fields)
+            onchain_contract = validate_onchain_response(onchain_projection)
+        else:
+            onchain_projection = None
+            onchain_contract = None
+    falsum = assess_truvian_fields(fields if purchase_ok else None, memo_input, chain_reads)
     truvian, security_findings = truvian_security_decision(memo["findings"])
     exact_agreement = falsum["decision"] == truvian
     unsafe_clean_divergence = (
@@ -370,23 +384,26 @@ def replay_one(memo_id: str, fetcher=request_json, verifier=request_json) -> dic
         "falsum_security_decision": falsum["decision"],
         "falsum_reasons": falsum["reasons"],
         "target_basis": falsum["target_basis"],
-        "telegraph_response_contract_valid": response_contract["valid"],
-        "telegraph_response_contract_complete": response_contract["complete"],
-        "telegraph_response_contract_missing_fields": response_contract["missing_fields"],
-        "telegraph_response_contract_invalid_fields": response_contract["invalid_fields"],
-        "telegraph_response_contract_unknown_fields": response_contract["unknown_fields"],
-        "telegraph_onchain_projection_valid": onchain_contract["valid"],
-        "telegraph_onchain_projection_complete": onchain_contract["complete"],
-        "telegraph_onchain_projection_fields": onchain_contract["present_fields"],
-        "telegraph_onchain_projection_missing_fields": onchain_contract["missing_fields"],
-        "telegraph_onchain_projection_invalid_fields": onchain_contract["invalid_fields"],
+        "telegraph_response_state": response_state,
+        "telegraph_response_contract_applicable": response_contract is not None,
+        "telegraph_response_contract_valid": response_contract["valid"] if response_contract is not None else None,
+        "telegraph_response_contract_complete": response_contract["complete"] if response_contract is not None else None,
+        "telegraph_response_contract_missing_fields": response_contract["missing_fields"] if response_contract is not None else [],
+        "telegraph_response_contract_invalid_fields": response_contract["invalid_fields"] if response_contract is not None else {},
+        "telegraph_response_contract_unknown_fields": response_contract["unknown_fields"] if response_contract is not None else [],
+        "telegraph_onchain_projection_applicable": onchain_contract is not None,
+        "telegraph_onchain_projection_valid": onchain_contract["valid"] if onchain_contract is not None else None,
+        "telegraph_onchain_projection_complete": onchain_contract["complete"] if onchain_contract is not None else None,
+        "telegraph_onchain_projection_fields": onchain_contract["present_fields"] if onchain_contract is not None else [],
+        "telegraph_onchain_projection_missing_fields": onchain_contract["missing_fields"] if onchain_contract is not None else [],
+        "telegraph_onchain_projection_invalid_fields": onchain_contract["invalid_fields"] if onchain_contract is not None else {},
         "truvian_security_decision": truvian,
         "truvian_security_rules": [item.get("rule") for item in security_findings],
         "truvian_security_severities": [item.get("severity") for item in security_findings],
         "exact_agreement": exact_agreement,
         "unsafe_clean_divergence": unsafe_clean_divergence,
         "restrictive_divergence": restrictive_divergence,
-        "security_purchase_ok": purchase.get("ok") is True,
+        "security_purchase_ok": purchase_ok,
         "security_miner_id": purchase.get("minerId"),
         "security_miner_name": purchase.get("minerName"),
         "signal_hash_present": isinstance(signal_hash, str) and HASH_RE.fullmatch(signal_hash) is not None,
@@ -411,25 +428,35 @@ def replay(protocol: dict[str, Any] | None = None, fetcher=request_json, verifie
     signature_count = sum(row["signature_verified"] for row in rows)
     unsafe = sum(row["unsafe_clean_divergence"] for row in rows)
     restrictive = sum(row["restrictive_divergence"] for row in rows)
+    response_checked = [row for row in rows if row["telegraph_response_contract_applicable"]]
+    projection_checked = [row for row in rows if row["telegraph_onchain_projection_applicable"]]
     response_missing = Counter()
     response_invalid = Counter()
     onchain_missing = Counter()
     onchain_invalid = Counter()
-    for row in rows:
+    for row in response_checked:
         response_missing.update(row["telegraph_response_contract_missing_fields"])
         response_invalid.update(row["telegraph_response_contract_invalid_fields"].keys())
+    for row in projection_checked:
         onchain_missing.update(row["telegraph_onchain_projection_missing_fields"])
         onchain_invalid.update(row["telegraph_onchain_projection_invalid_fields"].keys())
     response_contract_summary = {
         "schema_sha256": LIVE_SCHEMA_SHA256,
-        "responses_checked": len(rows),
-        "offchain_valid": sum(row["telegraph_response_contract_valid"] for row in rows),
-        "offchain_complete": sum(row["telegraph_response_contract_complete"] for row in rows),
-        "offchain_invalid": sum(not row["telegraph_response_contract_valid"] for row in rows),
+        "purchases_checked": len(rows),
+        "responses_checked": len(response_checked),
+        "not_answered": sum(row["telegraph_response_state"] == "NOT_ANSWERED" for row in rows),
+        "failed_with_fields": sum(row["telegraph_response_state"] == "FAILED_WITH_FIELDS" for row in rows),
+        "answered_without_object": sum(row["telegraph_response_state"] == "ANSWERED_WITHOUT_OBJECT" for row in rows),
+        "offchain_valid": sum(row["telegraph_response_contract_valid"] is True for row in response_checked),
+        "offchain_complete": sum(row["telegraph_response_contract_complete"] is True for row in response_checked),
+        "offchain_invalid": sum(row["telegraph_response_contract_valid"] is False for row in response_checked),
         "offchain_missing_field_counts": dict(sorted(response_missing.items())),
         "offchain_invalid_field_counts": dict(sorted(response_invalid.items())),
-        "onchain_projection_valid": sum(row["telegraph_onchain_projection_valid"] for row in rows),
-        "onchain_projection_complete": sum(row["telegraph_onchain_projection_complete"] for row in rows),
+        "onchain_projection_checked": len(projection_checked),
+        "onchain_projection_not_applicable": len(rows) - len(projection_checked),
+        "onchain_projection_valid": sum(row["telegraph_onchain_projection_valid"] is True for row in projection_checked),
+        "onchain_projection_complete": sum(row["telegraph_onchain_projection_complete"] is True for row in projection_checked),
+        "onchain_projection_invalid": sum(row["telegraph_onchain_projection_valid"] is False for row in projection_checked),
         "onchain_projection_missing_field_counts": dict(sorted(onchain_missing.items())),
         "onchain_projection_invalid_field_counts": dict(sorted(onchain_invalid.items())),
     }

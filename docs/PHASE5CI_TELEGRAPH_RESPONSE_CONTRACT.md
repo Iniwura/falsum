@@ -71,7 +71,7 @@ automatically invalid because the public schema omitted requiredness. The
 contract hash must be re-read if the public Intent schema changes.
 
 
-## Hosted result — 28 November 2026
+## Initial hosted result — 28 November 2026 (superseded by Phase 5CJ)
 
 The exact-head [Phase 5CE/5CI run](https://github.com/Iniwura/falsum/actions/runs/46165391322) completed successfully on
 `e74c4f0a961a58f9f61989978afbb82f072ae3d9`. Both offline suites passed:
@@ -79,6 +79,12 @@ The exact-head [Phase 5CE/5CI run](https://github.com/Iniwura/falsum/actions/run
 all 7 frozen public memos and verified all 7 signatures, with zero fetch or
 verification failures. The aggregate-only [artifact](https://github.com/Iniwura/falsum/actions/runs/46165391322/artifacts/15271163311) has ZIP
 SHA-256 `b1607e6f103c0f0fa195b4559dbae712a43eb55d2eb3f8466f1550e584d6eed7`.
+
+**Historical accounting only:** this first report counted three `ok: false`,
+`fields: null` purchases as invalid responses. That conflated unavailable
+purchases with malformed successful responses. The corrected 4-answered /
+3-not-answered accounting is recorded in the Phase 5CJ section below and
+supersedes the 5/7-invalid figure.
 
 Against the pinned live schema hash:
 
@@ -104,3 +110,79 @@ The live schema did not expose response requiredness or an item schema for
 fields. This result does not establish evaluator registration, acceptance,
 accuracy, ranking use, independent reproduction, or adoption. No score increase
 is justified.
+
+## Phase 5CJ correction — answer availability is not schema conformance
+
+The first Phase 5CI aggregate treated every `purchase.fields` value as a
+provider response. That conflated a failed purchase (`ok: false`,
+`fields: null`) with a successful response whose payload violates the
+observed shape. Truvian's public memo type explicitly allows `ok` to be
+false and `fields` to be null. Those cases are an availability outcome, not
+a malformed successful response.
+
+This distinction follows the pinned Truvian `Purchase` interface in
+[`src/shield/preflight.ts` at commit `117e90c6`](https://github.com/mrnetwork0001/Truvian/blob/117e90c6b9024e8f96c0406e4b6f66d59d641422/src/shield/preflight.ts)
+(blob `3de968c428b2a305032d498627ce5858f9696111`), which declares `ok: boolean`
+and `fields: Record<string, unknown> | null`.
+
+Phase 5CJ corrects the accounting without changing the frozen seven-memo
+roster or the live schema:
+
+- `ok: false` and `fields: null` → `NOT_ANSWERED`; response and on-chain
+  schema checks are not applicable.
+- `ok: false` with fields → `FAILED_WITH_FIELDS`; preserved as a separate
+  failure state, not counted as a successful provider response. FALSUM does
+  not assess those partial fields as an answer and returns REVIEW.
+- `ok: true` with a non-object payload → `ANSWERED_WITHOUT_OBJECT`; this is
+  a malformed successful response and is checked as such.
+- `ok: true` with an object → validate present off-chain fields and derive
+  the on-chain projection.
+
+The summary now reports purchase count, answered count, not-answered count,
+failed-with-fields count, and schema validity only among answered purchases.
+The on-chain projection count excludes purchases for which no answer object
+exists. A passing projection still means only that its present projected
+fields conform; completeness is reported separately.
+
+This is an accounting correction, not a change to the provider, the live
+Intent schema, FALSUM's security disposition, or the seven-memo results'
+accuracy interpretation. It cannot increase the internal score by itself.
+
+## Hosted Phase 5CJ correction result — 28 November 2026
+
+[PR #148](https://github.com/Iniwura/falsum/pull/148) ran the unchanged
+seven-memo roster on exact head
+`2472fd53ec1976598bc20ad8dc10b675da0d51cd`. The dedicated read-only replay
+[run 46169460773](https://github.com/Iniwura/falsum/actions/runs/46169460773)
+passed, and all eight PR workflows passed. The aggregate-only
+[artifact 15272796884](https://github.com/Iniwura/falsum/actions/runs/46169460773/artifacts/15272796884)
+has ZIP SHA-256
+`b7356864164cd4e94d863160e54e9506adb89dd3bdf57426b0fe6f21f3483b47`.
+
+Corrected accounting:
+
+| Outcome | Result |
+|---|---:|
+| Frozen / fetched / signature verified | 7 / 7 / 7 |
+| Fetch or signature failures | 0 |
+| Purchases with `ok: true` | 4/7 |
+| Purchases with `ok: false`, no fields | 3/7 |
+| Valid, complete off-chain responses among answered purchases | 2/4 |
+| Invalid off-chain responses among answered purchases | 2/4 |
+| Valid on-chain projections among answered objects | 4/4 |
+| Complete on-chain projections | 3/4 |
+| On-chain projection not applicable (no answer) | 3/7 |
+
+The two answered invalid records are FKLfi2qT (non-array `issues`) and
+63zSY25V (non-array `issues` and non-number `vulnerability_count`). The
+three `ok: false` purchases are now reported as not answered, not malformed
+provider responses. The 63zSY25V projection contains a valid verdict but
+omits `vulnerability_count`, so it is valid-present-fields but incomplete.
+
+The security-disposition comparison is unchanged: 4/7 exact
+FALSUM/Truvian agreements, zero unsafe clean divergences and three
+restrictive REVIEW divergences. This remains owner-run compatibility
+evidence, not accuracy or adoption. The earlier 5/7-invalid aggregate is
+superseded because it counted three failed purchases as malformed responses.
+No score increase is justified.
+
