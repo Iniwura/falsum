@@ -31,7 +31,7 @@ The frozen cohort contains:
 
 All 11 IDs and exact Git blob hashes are frozen in the protocol file at data/phase5co-ironbee-security-ingestion-protocol.json.
 
-The raw candidate cohort is one pre-existing configuration and one repeat: claude-sonnet-5.5 / low / r1, seven actual response files, prompt hash 737127e6dd2f1ce2. Its three-model judge panel is Gemini 4 Argon, GPT-6.1 Sol and Grok 4.7. The same panel is used for all seven selected PRs.
+The raw candidate cohort is one pre-existing configuration and one repeat: claude-sonnet-5.5 / low / r1, seven actual response files, each with its own frozen per-PR prompt SHA. Its three-model judge panel is Gemini 4 Argon, GPT-6.1 Sol and Grok 4.7. The same panel is used for all seven selected PRs.
 
 The model configuration was selected from the published full-set report, which includes these PRs. Therefore this is **not** a blind model-selection holdout. The source PR roster is distinct from FALSUM's earlier eight-source ReviewBench roster by repository identity, subject to the bounded historical audit below.
 
@@ -68,7 +68,9 @@ This is bounded evidence, not complete proof. It excludes non-ancestor branches,
 
 This corpus supplies authentic paired candidate traces and human-checked security-category references. Candidate-to-reference matches are still made by a three-model LLM judge panel. The corpus is small (seven PRs, eleven security-category gold comments), only repeat 1 is frozen, and the selected model was ranked on the full benchmark that includes these PRs.
 
-The first run is an ingestion and source-identity validation only. It does not measure FALSUM accuracy, establish independent human adjudication, prove full security recall, or show that FALSUM improved Anjoman or Telegraph rankings.
+The first integration attempt correctly failed closed when it exposed that prompt hashes differ by PR; the protocol now pins each prompt hash separately. The next run must verify this corrected envelope before the source audit can be interpreted.
+
+The first successful run is an ingestion and source-identity validation only. It does not measure FALSUM accuracy, establish independent human adjudication, prove full security recall, or show that FALSUM improved Anjoman or Telegraph rankings.
 
 ## Next handoff
 
