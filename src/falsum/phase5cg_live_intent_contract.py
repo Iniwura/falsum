@@ -55,8 +55,10 @@ def _json_object(raw: bytes, label: str) -> dict[str, Any]:
 # Only schema semantics needed to validate a future adapter are retained. Descriptions,
 # examples, defaults and arbitrary server metadata are deliberately excluded.
 _SCHEMA_KEYS = {
-    "type", "required", "enum", "items", "properties", "nullable", "format",
-    "minimum", "maximum", "minItems", "maxItems", "additionalProperties",
+    "name", "type", "required", "enum", "enum_values", "values", "options", "choices",
+    "items", "item_type", "item_schema", "element_type", "fields", "properties",
+    "nullable", "format", "minimum", "maximum", "minItems", "maxItems",
+    "additionalProperties",
 }
 _MAX_SCHEMA_DEPTH = 6
 _MAX_SCHEMA_ITEMS = 32
@@ -122,6 +124,17 @@ def _field_names(value: object, field: str) -> list[str]:
     return [item["name"] for item in _field_descriptors(value, field)]
 
 
+def _nested_schema_fields(value: object, field: str) -> list[dict[str, Any]]:
+    if value is None:
+        return []
+    if not isinstance(value, dict):
+        raise IntentContractError(f"{field} must be an object or null")
+    for key in ("fields", "params", "properties"):
+        if key in value:
+            return _field_descriptors(value[key], f"{field}.{key}")
+    return []
+
+
 def parse_intent(raw: bytes) -> dict[str, Any]:
     payload = _json_object(raw, "intent")
     need(payload.get("intent_name") == INTENT_NAME, "intent response name does not match")
@@ -162,10 +175,21 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
     )
     request_params = [item["name"] for item in request_param_schema]
     response_fields = [item["name"] for item in response_field_schema]
+    onchain_schema = payload.get("onchain")
+    need(onchain_schema is None or isinstance(onchain_schema, dict),
+         "onchain schema must be an object or null")
+    onchain_request = onchain_schema.get("request") if onchain_schema else None
+    onchain_response = onchain_schema.get("response") if onchain_schema else None
+    need(onchain_request is None or isinstance(onchain_request, dict),
+         "onchain request schema must be an object or null")
+    need(onchain_response is None or isinstance(onchain_response, dict),
+         "onchain response schema must be an object or null")
+    onchain_request_fields = _nested_schema_fields(onchain_request, "onchain.request")
+    onchain_response_fields = _nested_schema_fields(onchain_response, "onchain.response")
     schema_material = {
         "request": request_schema,
         "response": response_schema,
-        "onchain": payload.get("onchain"),
+        "onchain": onchain_schema,
     }
     schema_bytes = json.dumps(
         schema_material, ensure_ascii=False, sort_keys=True, separators=(",", ":")
@@ -185,7 +209,11 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
         "response_schema_present": response_schema is not None,
         "response_field_names": response_fields,
         "response_field_schema": response_field_schema,
-        "onchain_schema_present": payload.get("onchain") is not None,
+        "onchain_schema_present": onchain_schema is not None,
+        "onchain_request_shape": _shape(onchain_request),
+        "onchain_response_shape": _shape(onchain_response),
+        "onchain_request_field_schema": onchain_request_fields,
+        "onchain_response_field_schema": onchain_response_fields,
         "schema_sha256": hashlib.sha256(schema_bytes).hexdigest(),
         "top_level_keys": sorted(payload),
     }
