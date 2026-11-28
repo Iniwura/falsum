@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5CO_IRONBEE_SECURITY_SOURCE_ROSTER_FROZEN",
+  "frozen_at_utc": "2026-11-28",
+  "purpose": "Read-only ingestion of authentic candidate code-review responses and human-checked security-category reference comments from an external MIT-licensed benchmark. This is a source-disjoint corpus preparation artifact, not an accuracy claim about FALSUM.",
+  "dataset": {
+    "repository": "ironbee-ai/code-review-benchmarks",
+    "commit": "d7300e86b568dad527f501f50510ab5bdbff3bb5",
+    "repository_license": "MIT",
+    "license_blob": "c67723749b8df296806bec01f5f0ab9eaf8887b4",
+    "readme_blob": "205b98390aa53ca837949eee1b7bb6386589d402",
+    "martian_source_commit_file": "data/martian/COMMIT",
+    "martian_source_commit_file_blob": "1aae443637f3fba58358550a70174c604992d4ad",
+    "martian_source_commit": "e616e849755441da38f18bf3adba2c9583b03803",
+    "manifest": {
+      "path": "data/sets/full.json",
+      "blob": "f90976e35d6c5fbeb02eb8b3d43b8b81872d1d25"
+    },
+    "goldens": {
+      "path": "results/dataset/goldens.csv",
+      "blob": "a8794b44384a33e121626098c9c676932e21ecc9"
+    },
+    "pr_metadata": {
+      "path": "results/dataset/prs.csv",
+      "blob": "1ea509d9c78cee77b64546b5b4ed2ef4c72a254a"
+    },
+    "published_full_report": {
+      "path": "reports/full-r123/report.md",
+      "blob": "298f02a09fb89532acc2bf2fd552ce6be9539b63"
+    }
+  },
+  "selection": {
+    "rule": "Include every PR in the pinned 50-PR full set that has at least one goldens.csv row with category exactly 'security'. No candidate-output, model-score, or FALSUM-result filtering.",
+    "source_pr_count": 7,
+    "source_repository_count": 5,
+    "security_gold_comment_count": 11,
+    "security_gold_ids": [
+      "cal.com__14740#g0",
+      "discourse-graphite__10#g5",
+      "discourse-graphite__3#g2",
+      "discourse-graphite__4#g0",
+      "discourse-graphite__4#g1",
+      "discourse-graphite__4#g2",
+      "discourse-graphite__4#g3",
+      "discourse-graphite__4#g7",
+      "grafana__103633#g0",
+      "keycloak__37429#g2",
+      "sentry__67876#g1"
+    ],
+    "candidate_output_inspection_before_freeze": "One candidate response (cal.com__14740, Claude Sonnet 5.5 low, repeat 1) was inspected only to verify the published file shape. Inclusion remains derived exclusively from the frozen security-category gold roster. No FALSUM candidate code or inference was run.",
+    "candidate_config": {
+      "model_id": "claude-sonnet-5.5",
+      "tier": "low",
+      "repeat": 1,
+      "prompt_sha": "737127e6dd2f1ce2",
+      "selection_basis": "Published full-set report identifies this as the highest F2 configuration (64.4) among listed configurations."
+    },
+    "judge_panel": [
+      "gemini-4-argon",
+      "gpt-6.1-sol",
+      "grok-4.7"
+    ],
+    "judge_panel_policy": "Three judges from model families outside the candidate model family; the same panel is frozen for all seven selected PRs.",
+    "candidate_runs": [
+      {"pr_id":"cal.com__14740","path":"results/runs/claude-sonnet-5.5/low/cal.com__14740__r1.json","blob":"251c7bcd4c1048759b787d50e7847f92b828f65d"},
+      {"pr_id":"discourse-graphite__10","path":"results/runs/claude-sonnet-5.5/low/discourse-graphite__10__r1.json","blob":"f2abf346bf073aeae20ec38d466225b7fcd5afec"},
+      {"pr_id":"discourse-graphite__3","path":"results/runs/claude-sonnet-5.5/low/discourse-graphite__3__r1.json","blob":"81cad73b27423d13349980b963557cd6e6c3af7b"},
+      {"pr_id":"discourse-graphite__4","path":"results/runs/claude-sonnet-5.5/low/discourse-graphite__4__r1.json","blob":"4140117f88c85e06368c648ca598e3634824b1df"},
+      {"pr_id":"grafana__103633","path":"results/runs/claude-sonnet-5.5/low/grafana__103633__r1.json","blob":"b6ca040d603c4ebceab4f71abe3b10310dd7be55"},
+      {"pr_id":"keycloak__37429","path":"results/runs/claude-sonnet-5.5/low/keycloak__37429__r1.json","blob":"c4410b25f8f3ddc2acbbe517bfa44f2436e482e4"},
+      {"pr_id":"sentry__67876","path":"results/runs/claude-sonnet-5.5/low/sentry__67876__r1.json","blob":"1ac9bd4ec874abb7058c907ecc3aa48f053dab80"}
+    ],
+    "judge_result": {
+      "path": "results/judged/claude-sonnet-5.5__low__r1.json",
+      "blob": "9430fc4f696a97aa25b25ad79ff6bef2c23c4861"
+    },
+    "source_identities": [
+      {
+        "pr_id":"cal.com__14740",
+        "repo":"https://github.com/calcom/cal.com",
+        "pr_number":14740,
+        "base":"b004587262e8221083bafbe9a0c515e7becaa7b3",
+        "head":"92f44dcea7ff19e9123a30c63c167a2938df5a55",
+        "golden_url":"https://github.com/calcom/cal.com/pull/14740",
+        "mirror_pr_url":"https://github.com/code-review-benchmark/cal_dot_com__cal.com__claude__PR14740__20260127/pull/1",
+        "identity_note":"Original repository API returned HTTP 301; frozen base/head were obtained from the benchmark's public mirror PR and are retained as historical source identities."
+      },
+      {
+        "pr_id":"discourse-graphite__10",
+        "repo":"https://github.com/ai-code-review-evaluation/discourse-graphite",
+        "pr_number":10,
+        "base":"913c3d6f636d02b3dd6c2c022ca1af2bec95d752",
+        "head":"d1c69189f3c90ecf56013a8da904da9bff9a8e19",
+        "golden_url":"https://github.com/ai-code-review-evaluation/discourse-graphite/pull/10",
+        "mirror_pr_url":"https://github.com/code-review-benchmark/discourse__discourse-graphite__claude__PR10__20260127/pull/1"
+      },
+      {
+        "pr_id":"discourse-graphite__3",
+        "repo":"https://github.com/ai-code-review-evaluation/discourse-graphite",
+        "pr_number":3,
+        "base":"e25638dab0d4b98f99c8fe8976ccaae8f4fb9db3",
+        "head":"5f8a130277dbddc95d133cd2832be639baf89213",
+        "golden_url":"https://github.com/ai-code-review-evaluation/discourse-graphite/pull/3",
+        "mirror_pr_url":"https://github.com/code-review-benchmark/discourse__discourse-graphite__claude__PR3__20260127/pull/1"
+      },
+      {
+        "pr_id":"discourse-graphite__4",
+        "repo":"https://github.com/ai-code-review-evaluation/discourse-graphite",
+        "pr_number":4,
+        "base":"62db063e1e1abe691313ab42682a68f796d63769",
+        "head":"4f8aed295a29954023b2849c060ef4fb299d1b5d",
+        "golden_url":"https://github.com/ai-code-review-evaluation/discourse-graphite/pull/4",
+        "mirror_pr_url":"https://github.com/code-review-benchmark/discourse__discourse-graphite__claude__PR4__20260127/pull/1"
+      },
+      {
+        "pr_id":"grafana__103633",
+        "repo":"https://github.com/grafana/grafana",
+        "pr_number":103633,
+        "base":"5634ca44f799a82161f0401dadc286452f3bdbf8",
+        "head":"7562f37880367411a62304bcdcdc178bced23906",
+        "golden_url":"https://github.com/grafana/grafana/pull/103633",
+        "mirror_pr_url":"https://github.com/code-review-benchmark/grafana__grafana__claude__PR103633__20260127/pull/1"
+      },
+      {
+        "pr_id":"keycloak__37429",
+        "repo":"https://github.com/keycloak/keycloak",
+        "pr_number":37429,
+        "base":"f3c8e8f3487112f2c99aa78400430cce2d30be39",
+        "head":"02f48f776f43734d1ac8914d3ad6a7115acdcb33",
+        "golden_url":"https://github.com/keycloak/keycloak/pull/37429",
+        "mirror_pr_url":"https://github.com/code-review-benchmark/keycloak__keycloak__claude__PR37429__20260127/pull/1"
+      },
+      {
+        "pr_id":"sentry__67876",
+        "repo":"https://github.com/getsentry/sentry",
+        "pr_number":67876,
+        "base":"344aa102e7818606e29426ebe69d5a680d8727c6",
+        "head":"bb75657fc8f13923c1d7983f422290908a1e7310",
+        "golden_url":"https://github.com/getsentry/sentry/pull/67876",
+        "mirror_pr_url":"https://github.com/code-review-benchmark/sentry__sentry__claude__PR67876__20260127/pull/1"
+      }
+    ]
+  },
+  "source_disjointness": {
+    "prior_falsum_source_roster": "ReviewBench eight-source roster frozen in Phase5CM/Phase5CN.",
+    "history_cutoff_commit": "469482da855783aa3a79c40288f55aec4677cdfa",
+    "history_scan_protocol_blob": "5e05d71764f96e9b69684352c7f87ff3db2ff6a8",
+    "search_scope": "Exact repository path, repository plus PR number, base SHA and head SHA in pre-roster FALSUM Git objects and commit messages; searchable FALSUM issue/PR titles and bodies.",
+    "complete_source_identity_proof_claimed": false,
+    "audit_status": "PENDING"
+  },
+  "licensing_and_privacy": {
+    "dataset_repository_license": "MIT",
+    "source_project_code": "Remains under each original project's license; no PR diff, source file, or full prompt is copied into FALSUM.",
+    "stored_in_falsum": "Only source identities, immutable external paths, Git blob hashes, aggregate counts and bounded judge outcomes; no raw candidate response bodies, source code, payment data or credentials.",
+    "external_response_and_gold_text": "Fetched read-only at the pinned dataset commit for validation; not committed."
+  },
+  "limitations": [
+    "This is an ingestion cohort, not a FALSUM accuracy benchmark and not an Anjoman ranking result.",
+    "The seven PRs are disjoint from the previously frozen FALSUM ReviewBench roster by repository identity, subject to the bounded historical audit; semantic overlap and private Anjoman overlap remain unknown.",
+    "The selected Claude Sonnet 5.5 configuration was ranked on the full 50-PR benchmark that includes this seven-PR subset; this is not a blind model-selection holdout.",
+    "Only repeat 1 is frozen in this ingestion pilot; repeat variance is not measured.",
+    "Reference comments are described by the dataset as human-checked, but the candidate-to-reference matching is decided by a three-model LLM judge panel, not independent human adjudication.",
+    "The dataset's category field is used literally. No gold comment is removed after candidate inspection, including any category label that may merit later external adjudication."
+  ],
+  "candidate_inference_performed": false,
+  "paid_calls_permitted": false,
+  "official_submission_performed": false
+}
