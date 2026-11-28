@@ -84,6 +84,12 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
     )
     need(adapter_registered is None or isinstance(adapter_registered, bool),
          "adapter_registration.registered must be a boolean or absent")
+    adapter_fields: dict[str, str | None] = {}
+    for field in ("module", "register_on", "serves_intent", "tested_as"):
+        value = adapter_registration.get(field) if isinstance(adapter_registration, dict) else None
+        need(value is None or isinstance(value, str),
+             f"adapter_registration.{field} must be a string or absent")
+        adapter_fields[field] = value
 
     request_schema = payload.get("request")
     response_schema = payload.get("response")
@@ -113,6 +119,7 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
         "family": family,
         "miner_count": miner_count,
         "adapter_registration_registered": adapter_registered,
+        "adapter_registration_fields": adapter_fields,
         "adapter_registration_shape": _shape(adapter_registration),
         "lifecycle_shape": _shape(payload.get("lifecycle")),
         "request_schema_present": request_schema is not None,
