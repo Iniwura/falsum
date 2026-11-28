@@ -116,6 +116,9 @@ class LiveIntentContractTests(unittest.TestCase):
             "resolve": {
                 "scorer": "judgment",
                 "served_by": "SECURITY_REVIEW",
+                "class": "judgment",
+                "intent": "SECURITY_REVIEW",
+                "generic_fallback": True,
                 "inherited": True,
                 "routed": True,
                 "opaque": "not copied",
@@ -124,8 +127,11 @@ class LiveIntentContractTests(unittest.TestCase):
         parsed = m.parse_scorer(json.dumps(payload).encode())
         self.assertEqual(parsed["scorer"], "judgment")
         self.assertEqual(parsed["served_by"], "SECURITY_REVIEW")
+        self.assertEqual(parsed["resolver_class"], "judgment")
+        self.assertEqual(parsed["resolved_intent"], "SECURITY_REVIEW")
+        self.assertTrue(parsed["generic_fallback"])
         self.assertEqual(parsed["resolver_shape"]["resolve"]["keys"],
-                         ["inherited", "opaque", "routed", "scorer", "served_by"])
+                         ["class", "generic_fallback", "inherited", "intent", "opaque", "routed", "scorer", "served_by"])
         serialized = json.dumps(parsed)
         self.assertNotIn("not copied", serialized)
 
