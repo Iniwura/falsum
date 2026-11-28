@@ -80,3 +80,23 @@ Truvian's security findings require review or flagging.
   the miner's security claims.
 - CLEAN_CANDIDATE and SCAN_CANDIDATE never grant security clearance or
   authorize a transaction.
+
+## Asset identity gate
+
+Scan facts describe a result; they do not identify the asset that was scanned. FALSUM therefore requires the response summary/issues to contain the exact token address or a non-generic symbol/name from the memo's chain reads. Complete numeric scan facts without that explicit identity remain `REVIEW`. A clean-looking set of percentages must never become a target-bound candidate on its own.
+
+## Hosted replay result — 28 November 2026
+
+[Exact-head workflow run 46149592385](https://github.com/Iniwura/falsum/actions/runs/46149592385) passed the Phase 5CE replay and all eight repository workflow checks. The Phase 5CE job ran 16 unit tests, fetched all 7 frozen public memos, verified all 7 memo signatures, and recorded 0 fetch/integrity failures. Aggregate artifact: [15265340862](https://github.com/Iniwura/falsum/actions/runs/46149592385/artifacts/15265340862), SHA-256 `15b84c95d9808699fee5e2d45d79928072b6f9a3c877d6bd88ae71aa50ce12a7`.
+
+| Measure | Result |
+| --- | ---: |
+| Exact FALSUM / Truvian security-finding agreement | 4/7 |
+| Unsafe clean/scan divergence | 0 |
+| Restrictive REVIEW divergence | 3 |
+| FALSUM dispositions | 7 REVIEW |
+| Truvian security-finding dispositions | 3 CLEAN_CANDIDATE, 4 REVIEW |
+
+Two restrictive divergences are the previously maintainer-confirmed missing-code calibration memos. The third is the published WETH HOLD control: the Truvian security findings include an informational holder-concentration finding and a `security.secure` pass, while FALSUM retains REVIEW because the recorded vulnerability count is not exactly zero. This third difference is unresolved and is not counted as a false rejection.
+
+The comparison remains owner-run compatibility evidence. It is not an accuracy benchmark, independent reproduction, adoption, or Telegraph network improvement. The PR's Vercel check is rate-limited by the free-tier daily deployment cap; no paid upgrade was attempted. No UI changes are included.
