@@ -2,9 +2,12 @@ import hashlib
 import unittest
 
 from falsum.phase5cp_ironbee_prompt_reconstruction import (
+    is_text_path,
     load_protocol,
+    parse_dataset_rules,
     parse_settings,
     reconstruct_prompt,
+    should_fetch_content,
 )
 
 
@@ -96,6 +99,35 @@ class Phase5CPPromptReconstructionTests(unittest.TestCase):
             result["sha256"],
             hashlib.sha256(expected_prompt.encode("utf-8")).hexdigest(),
         )
+
+    def test_pinned_dataset_builder_excludes_lockfiles_and_non_text_paths(self):
+        source = '''
+CONTENT_MAX_BYTES = 1000000
+BINARY_EXT = {".lock", ".snap", ".png"}
+'''
+        protocol = {
+            "dataset": {"dataset_content_max_bytes": 1000000},
+            "reconstruction": {"binary_extensions": [".lock", ".snap", ".png"]},
+        }
+        extensions = parse_dataset_rules(source, protocol)
+        self.assertFalse(is_text_path("Gemfile_rails4.lock", extensions))
+        self.assertTrue(is_text_path("handler.rb", extensions))
+        self.assertFalse(should_fetch_content({
+            "filename": "Gemfile_rails4.lock", "status": "modified",
+            "patch": "@@ -1 +1 @@", "changes": 7, "additions": 7,
+        }, extensions))
+        self.assertFalse(should_fetch_content({
+            "filename": "handler.rb", "status": "removed",
+            "patch": "@@ -1 +0,0 @@", "changes": 1, "additions": 0,
+        }, extensions))
+        self.assertFalse(should_fetch_content({
+            "filename": "handler.rb", "status": "modified",
+            "patch": None, "changes": 5, "additions": 0,
+        }, extensions))
+        self.assertTrue(should_fetch_content({
+            "filename": "handler.rb", "status": "modified",
+            "patch": "@@ -1 +1 @@", "changes": 5, "additions": 1,
+        }, extensions))
 
     def test_unicode_character_budget_uses_codepoints(self):
         pr = {
