@@ -550,3 +550,16 @@ A separate metadata discrepancy is recorded without overclaiming: the two Verity
 **Score impact: none.** The repository's latest fixed internal score remains **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). The user-provided earlier handoff said 78; the current main scorecard had already moved to 79 on Phase5CP. Phase5CS adds no points because upstream acceptance and independent reproduction are absent. Official Evaluators scoring remains separate and unassigned.
 
 **Next handoff:** do not claim PR Guard adoption or score improvement. The upstream patch is ready, but submission requires write access or a maintainer-owned review channel; neither is available through the connected account. Continue seeking independent ResQ/Jito reproduction only through existing genuine discussions, without repeated outreach. Telegraph per-row active-snapshot membership and ranking use remain UNKNOWN. The Phase5CQ IronBee adapter remains quarantined after its negative result; do not tune on those seven cases.
+
+
+### Phase 5CT — Härtel security-review dataset preflight (29 November 2026)
+
+A new candidate corpus has been identified: Johannes Härtel's EASE 2025 security-defect code-review dataset. The Figshare record identifies an MIT-licensed 1.01 GB archive (article DOI 10.6084/m9.figshare.28303904, file ID 54246065). The paper reports 1,298 labeled review items, including 246 security-related items. This is a more directly relevant source than general code-review corpora, but its labels are model-assisted and must not be called independent AppSec gold.
+
+[Phase 5CT preflight protocol](../data/phase5ct-hartel-security-review-protocol.json) freezes the dataset, file ID, labeled-record inclusion criteria, source identity requirements and no-inference gate. The new workflow downloads and hashes the exact archive, inspects only the ZIP central directory and README, and publishes metadata only. It does not upload the 1.01 GB archive or extract review records.
+
+**Status:** archive preflight pending. Exact schema, row identities and source-disjoint subset are not yet verified. No candidate inference has run. No accuracy claim is made.
+
+**Score impact: none.** The conservative internal score remains **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). The earlier 78/100 handoff predates the documented Phase5CP evidence point. No official organizer score is assigned.
+
+**Next handoff:** complete the archive preflight, inspect the README and schema, reconcile the 1,298 / 246 / 1,052 paper-reported counts, freeze exact repository/PR/comment identities, audit source overlap against prior FALSUM corpora, and pre-register the verdict-only, context-aware and unchanged-FALSUM comparison. No inference until those gates pass.
