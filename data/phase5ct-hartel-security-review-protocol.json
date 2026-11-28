@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "phase": "5CT",
+  "status": "FROZEN_DATASET_AND_INCLUSION_CRITERIA__ARCHIVE_PREFLIGHT_PENDING",
+  "frozen_date": "2026-11-29",
+  "dataset": {
+    "title": "Improved Labeling of Security Defects in Code Review by Active Learning with LLMs",
+    "author": "Johannes Härtel",
+    "publication": "EASE 2025",
+    "paper_doi": "10.1145/3756681.3756986",
+    "figshare_article_doi": "10.6084/m9.figshare.28303904",
+    "figshare_article_id": 28303904,
+    "figshare_file_id": 54246065,
+    "article_url": "https://figshare.com/articles/dataset/Improved_Labeling_of_Security_Defects_in_Code_Review_by_Active_Learning_with_LLMs/28303904",
+    "download_url": "https://figshare.com/ndownloader/files/54246065",
+    "license": "MIT",
+    "displayed_archive_size": "1.01 GB",
+    "license_evidence": "Figshare article page, Licence: MIT"
+  },
+  "paper_reported_counts": {
+    "labeled_reviews": 1298,
+    "security_related": 246,
+    "non_security": 1052
+  },
+  "inclusion_criteria": {
+    "include_only_explicitly_labeled_review_records": true,
+    "include_unlabeled_raw_reviews": false,
+    "require_original_review_comment": true,
+    "require_explicit_binary_label": true,
+    "require_repository_identity": true,
+    "require_pull_request_or_commit_identity": true,
+    "deduplicate_by": [
+      "repository_full_name",
+      "pull_request_or_commit",
+      "review_comment_id"
+    ],
+    "retain_only_records_with_recoverable_source_context_for_contextual_comparison": true,
+    "exclude_known_source_overlaps_before_candidate_inference": true
+  },
+  "candidate_inference_allowed": false,
+  "candidate_inference_blockers": [
+    "Download and hash the exact Figshare file",
+    "Inspect the archive README and identify the labeled-record file and schema",
+    "Reconcile the archive's labeled, positive and negative counts with the paper-reported 1,298 / 246 / 1,052",
+    "Freeze exact repository, pull-request, commit and comment identities",
+    "Audit source identities against all previously used FALSUM corpora and exclude overlaps",
+    "Verify source-context availability and freeze the context extraction procedure",
+    "Pre-register the verdict-only and context-aware baseline definitions and all thresholds"
+  ],
+  "planned_comparison": {
+    "methods": [
+      "Verdict-only baseline on the same labeled review inputs",
+      "Context-aware evidence-checking baseline on the same review text and recoverable source context",
+      "FALSUM's unchanged, hash-pinned ModernBERT adapter; no retraining or held-out threshold tuning"
+    ],
+    "required_metrics": [
+      "false_acceptance",
+      "false_rejection",
+      "precision",
+      "recall",
+      "coverage",
+      "abstention",
+      "exact_sample_sizes",
+      "per_repository_results"
+    ],
+    "threshold_policy": "Freeze any calibration procedure on repository-disjoint training/validation partitions before opening the held-out labels; never select a threshold on held-out results."
+  },
+  "limitations": [
+    "The paper describes active-learning and model-assisted labeling; these labels are not independent AppSec gold.",
+    "The dataset is public and may be present in foundation-model pretraining; no blind or contamination-free holdout claim.",
+    "Source-disjointness from known FALSUM corpora is not yet audited; private Anjoman overlap remains UNKNOWN.",
+    "This phase performs archive preflight only and produces no accuracy or adoption claim."
+  ],
+  "safety": {
+    "no_paid_calls": true,
+    "no_model_inference": true,
+    "no_raw_dataset_committed": true,
+    "no_raw_review_text_in_artifact": true,
+    "no_external_submission_or_account_changes": true
+  }
+}
