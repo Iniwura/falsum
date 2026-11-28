@@ -22,7 +22,7 @@ class TelegraphRequestContractTests(unittest.TestCase):
         )
 
     def test_unpaired_surrogate_is_rejected_without_crashing(self):
-        result = validate_request({"target": "\\ud800"}, onchain=True)
+        result = validate_request({"target": chr(0xD800)}, onchain=True)
         self.assertEqual(result["invalid_fields"], {"target": "invalid_unicode"})
 
     def test_onchain_target_uses_utf8_bytes_not_character_count(self):
