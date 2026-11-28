@@ -18,7 +18,7 @@ class AdversarialEvalPairwiseTests(unittest.TestCase):
         self.assertEqual(len(excluded), 1)
         self.assertEqual(excluded[0]["row_number"], 6)
         self.assertEqual(excluded[0]["chosen_claim"], excluded[0]["rejected_claim"])
-        self.assertFalse(protocol["limits"] == [])
+        self.assertTrue(any("private" in item.lower() for item in protocol["limits"]))
         self.assertEqual(protocol["context_aware_baseline"]["function"],
                          "independent_interval_status")
         self.assertEqual(protocol["falsum_implementation"]["function"], "falsum_status")
