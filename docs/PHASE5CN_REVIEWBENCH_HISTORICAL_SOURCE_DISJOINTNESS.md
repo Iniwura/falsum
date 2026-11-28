@@ -5,10 +5,10 @@
 ## Frozen source roster and cutoff
 
 - Dataset: [review-bench/ReviewBench](https://github.com/review-bench/ReviewBench)
-- Pinned dataset commit: \`86b8fd643e7bbcf41d1cdddd54cc450a420075d1\`
+- Pinned dataset commit: `86b8fd643e7bbcf41d1cdddd54cc450a420075d1`
 - Frozen source roster: [Phase 5CM protocol](../data/phase5cm-reviewbench-security-ingestion-protocol.json)
 - Roster was introduced in [PR #151](https://github.com/Iniwura/falsum/pull/151).
-- Exact pre-roster cutoff: [PR #151 base commit \`469482da855783aa3a79c40288f55aec4677cdfa\`](https://github.com/Iniwura/falsum/commit/469482da855783aa3a79c40288f55aec4677cdfa).
+- Exact pre-roster cutoff: [PR #151 base commit `469482da855783aa3a79c40288f55aec4677cdfa`](https://github.com/Iniwura/falsum/commit/469482da855783aa3a79c40288f55aec4677cdfa).
 - Audit protocol: [Phase 5CN history-scan protocol](../data/phase5cn-reviewbench-history-scan-protocol.json).
 
 The cutoff is the exact main-branch base of PR #151, before the frozen ReviewBench source identities and ingestion artifacts were introduced. This avoids counting the roster itself or later audit documentation as historical overlap.
@@ -17,7 +17,7 @@ For each of the eight frozen source PRs, the scan checks four exact identity for
 
 ## Historical Git scan
 
-The workflow uses \`actions/checkout\` with \`fetch-depth: 0\`, then scans all unique Git objects reachable from the frozen cutoff commit:
+The workflow uses `actions/checkout` with `fetch-depth: 0`, then scans all unique Git objects reachable from the frozen cutoff commit:
 
 - Every reachable commit message is searched.
 - Every UTF-8 text blob up to 5,000,000 bytes is searched.
@@ -29,9 +29,9 @@ This covers the main-branch ancestry up to the exact cutoff. It does not include
 
 ## Searchable issue and PR metadata
 
-The runner performs eight authenticated GitHub issue-search queries, one per frozen source identity. GitHub issue search covers searchable issue and pull-request titles/bodies. A truncated result set or \`incomplete_results=true\` marks the audit incomplete. Positive hits require manual classification.
+The runner performs eight authenticated GitHub issue-search queries, one per frozen source identity. GitHub issue search covers searchable issue and pull-request titles/bodies. A truncated result set or `incomplete_results=true` marks the audit incomplete. Positive hits require manual classification.
 
-The earlier 24-query implementation also used GitHub code search. Its exact-head run [46185009934](https://github.com/Iniwura/falsum/actions/runs/46185009934) returned zero reported hits, but \`incomplete_results=true\` for all eight code queries. That run is **not** evidence of no code overlap. The revised scanner does not count those results.
+The earlier 24-query implementation also used GitHub code search. Its exact-head run [46185009934](https://github.com/Iniwura/falsum/actions/runs/46185009934) returned zero reported hits, but `incomplete_results=true` for all eight code queries. That run is **not** evidence of no code overlap. The revised scanner does not count those results.
 
 ## Remaining scope limits
 
@@ -47,9 +47,9 @@ A positive match must be classified manually; a zero-match result only means no 
 
 ## Why the benchmark remains blocked
 
-The pinned ReviewBench tree contains golden records, agent configuration JSON files, the test manifest and a TP-only \`corpus/test/findings.json\` export. It does not publish complete producer-specific raw candidate traces for the selected eight PRs.
+The pinned ReviewBench tree contains golden records, agent configuration JSON files, the test manifest and a TP-only `corpus/test/findings.json` export. It does not publish complete producer-specific raw candidate traces for the selected eight PRs.
 
-The pinned [sync script](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/scripts/sync-test-set.ts) filters golden records to \`tp_fp === "tp"\` and drops producer and label metadata. The exported 25-task findings file is gold-only, not candidate output.
+The pinned [sync script](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/scripts/sync-test-set.ts) filters golden records to `tp_fp === "tp"` and drops producer and label metadata. The exported 25-task findings file is gold-only, not candidate output.
 
 The pinned [judging instructions](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1/docs/JUDGING.md) say the local judge accepts already-produced candidate findings, then invokes a selected LLM for semantic matching and unmatched-finding classification. It does not generate candidate findings, accept precomputed judgments or provide a no-cost independent adjudication route. No API key or paid judge call is authorized.
 
