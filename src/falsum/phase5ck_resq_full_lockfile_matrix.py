@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -173,7 +174,7 @@ def semver_reference_statuses(inputs: list[dict[str, Any]]) -> list[str]:
     """Evaluate full RustSec comparator sets with pinned semver@7.8.6 in one process."""
     if not inputs:
         return []
-    node_path = __import__("os").environ.get("FALSUM_PHASE5BO_NODE_PATH")
+    node_path = os.environ.get("FALSUM_PHASE5BO_NODE_PATH")
     need(bool(node_path), "FALSUM_PHASE5BO_NODE_PATH is required for semver@7.8.6 reference")
     script = r"""
 const fs = require('fs');
@@ -212,7 +213,7 @@ const output = inputs.map((item) => {
 process.stdout.write(JSON.stringify(output));
 """
     env = {
-        **__import__("os").environ,
+        **os.environ,
         "NODE_PATH": str(Path(node_path).resolve()),
     }
     result = subprocess.run(
@@ -279,6 +280,8 @@ def _confusion(rows: list[dict[str, Any]], prediction_key: str,
     covered = total - abstain
     positive = tp + fn
     negative = fp + tn
+    covered_positive = tp + fn
+    covered_negative = fp + tn
     return {
         "sample_size": total,
         "reference_positive": positive,
@@ -294,6 +297,8 @@ def _confusion(rows: list[dict[str, Any]], prediction_key: str,
         "false_rejection_denominator": positive,
         "false_acceptance_rate": (fp / negative) if negative else None,
         "false_rejection_rate": (fn / positive) if positive else None,
+        "covered_false_acceptance_rate": (fp / covered_negative) if covered_negative else None,
+        "covered_false_rejection_rate": (fn / covered_positive) if covered_positive else None,
         "covered_agreement_rate": ((tp + tn) / covered) if covered else None,
     }
 
