@@ -262,8 +262,16 @@ def prior_use_keys(protocol: dict[str, Any]) -> set[tuple[str, str, str]]:
 def _confusion(rows: list[dict[str, Any]], prediction_key: str,
                reference_key: str) -> dict[str, Any]:
     tp = fp = fn = tn = abstain = 0
+    reference_positive = reference_negative = 0
     for row in rows:
         predicted, reference = row[prediction_key], row[reference_key]
+        if reference == APPLICABLE:
+            reference_positive += 1
+        elif reference == INAPPLICABLE:
+            reference_negative += 1
+        else:
+            raise ResQMatrixError("invalid reference status in confusion matrix")
+
         if predicted == UNKNOWN:
             abstain += 1
         elif predicted == APPLICABLE and reference == APPLICABLE:
@@ -276,16 +284,15 @@ def _confusion(rows: list[dict[str, Any]], prediction_key: str,
             tn += 1
         else:
             raise ResQMatrixError("invalid candidate/reference status in confusion matrix")
+
     total = len(rows)
     covered = total - abstain
-    positive = tp + fn
-    negative = fp + tn
     covered_positive = tp + fn
     covered_negative = fp + tn
     return {
         "sample_size": total,
-        "reference_positive": positive,
-        "reference_negative": negative,
+        "reference_positive": reference_positive,
+        "reference_negative": reference_negative,
         "coverage": covered,
         "abstentions": abstain,
         "true_positives": tp,
@@ -293,10 +300,12 @@ def _confusion(rows: list[dict[str, Any]], prediction_key: str,
         "false_rejections": fn,
         "true_negatives": tn,
         "agreement_on_covered": tp + tn,
-        "false_acceptance_denominator": negative,
-        "false_rejection_denominator": positive,
-        "false_acceptance_rate": (fp / negative) if negative else None,
-        "false_rejection_rate": (fn / positive) if positive else None,
+        "false_acceptance_denominator": reference_negative,
+        "false_rejection_denominator": reference_positive,
+        "covered_false_acceptance_denominator": covered_negative,
+        "covered_false_rejection_denominator": covered_positive,
+        "false_acceptance_rate": (fp / reference_negative) if reference_negative else None,
+        "false_rejection_rate": (fn / reference_positive) if reference_positive else None,
         "covered_false_acceptance_rate": (fp / covered_negative) if covered_negative else None,
         "covered_false_rejection_rate": (fn / covered_positive) if covered_positive else None,
         "covered_agreement_rate": ((tp + tn) / covered) if covered else None,
