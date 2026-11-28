@@ -57,8 +57,8 @@ def _json_object(raw: bytes, label: str) -> dict[str, Any]:
 _SCHEMA_KEYS = {
     "name", "type", "required", "enum", "enum_values", "values", "options", "choices",
     "items", "item_type", "item_schema", "element_type", "fields", "properties",
-    "nullable", "format", "minimum", "maximum", "minItems", "maxItems",
-    "additionalProperties",
+    "allowed", "min_bytes", "max_bytes", "nullable", "format", "minimum", "maximum",
+    "minItems", "maxItems", "additionalProperties",
 }
 _MAX_SCHEMA_DEPTH = 6
 _MAX_SCHEMA_ITEMS = 32
@@ -127,8 +127,10 @@ def _field_names(value: object, field: str) -> list[str]:
 def _nested_schema_fields(value: object, field: str) -> list[dict[str, Any]]:
     if value is None:
         return []
+    if isinstance(value, list):
+        return _field_descriptors(value, field)
     if not isinstance(value, dict):
-        raise IntentContractError(f"{field} must be an object or null")
+        return []
     for key in ("fields", "params", "properties"):
         if key in value:
             return _field_descriptors(value[key], f"{field}.{key}")
@@ -184,14 +186,8 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
         onchain_schema.get("response")
         if isinstance(onchain_schema, dict) else None
     )
-    onchain_request_fields = (
-        _nested_schema_fields(onchain_request, "onchain.request")
-        if isinstance(onchain_request, dict) else []
-    )
-    onchain_response_fields = (
-        _nested_schema_fields(onchain_response, "onchain.response")
-        if isinstance(onchain_response, dict) else []
-    )
+    onchain_request_fields = _nested_schema_fields(onchain_request, "onchain.request")
+    onchain_response_fields = _nested_schema_fields(onchain_response, "onchain.response")
     schema_material = {
         "request": request_schema,
         "response": response_schema,
