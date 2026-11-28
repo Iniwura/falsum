@@ -357,7 +357,7 @@ def replay_one(memo_id: str, fetcher=request_json, verifier=request_json) -> dic
         else:
             onchain_projection = None
             onchain_contract = None
-    falsum = assess_truvian_fields(fields, memo_input, chain_reads)
+    falsum = assess_truvian_fields(fields if purchase_ok else None, memo_input, chain_reads)
     truvian, security_findings = truvian_security_decision(memo["findings"])
     exact_agreement = falsum["decision"] == truvian
     unsafe_clean_divergence = (
