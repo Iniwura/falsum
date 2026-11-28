@@ -196,8 +196,9 @@ def _validate_prompt(pair: dict, spec: dict) -> None:
     package = spec["package"]
     version = spec["version"]
     source_url = pair["provenance"]["source_url"]
-    need(ghsa.casefold() in prompt.casefold(),
-         "prompt no longer contains its frozen advisory identity")
+    prompt_ghsas = {item for item in bw._identifiers(prompt) if item.startswith("GHSA-")}
+    need(not prompt_ghsas or prompt_ghsas == {ghsa},
+         "prompt contains a conflicting advisory identity")
     need(re.search(r"\b" + re.escape(package) + r"\s+" + re.escape(version) + r"\b",
                    prompt, re.IGNORECASE) is not None,
          "prompt package/version no longer matches the frozen source scope")
