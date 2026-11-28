@@ -245,6 +245,13 @@ def run_audit(
     dataset = protocol["dataset"]
     require(phase5co["dataset"]["commit"] == dataset["commit"],
             "Phase5CO and Phase5CP dataset commits differ")
+    require(phase5co["dataset"]["repository"] == dataset["repository"],
+            "Phase5CO and Phase5CP dataset repositories differ")
+    require(protocol["reconstruction"]["source_mirror_owner"] == "code-review-benchmark",
+            "source mirror owner differs from the frozen protocol")
+    require(protocol["reconstruction"]["source_file_content_max_bytes_for_full_reconstruction"]
+            == MAX_SOURCE_CONTENT_BYTES,
+            "source content cap differs from the frozen protocol")
 
     pinned_files = dataset["files"]
     fetched = {
@@ -278,7 +285,7 @@ def run_audit(
     identities = phase5co["selection"]["source_identities"]
     require(len(identities) == protocol["source_roster"]["source_pr_count"] == 7,
             "Phase5CP must use exactly the frozen seven-PR Phase5CO roster")
-    require(set(runs_by_pr) == {row["pr_id"] for row in identities},
+    require(len(runs_by_pr) == 7 and set(runs_by_pr) == {row["pr_id"] for row in identities},
             "Phase5CO source identities and candidate runs do not align")
 
     per_pr = []
@@ -312,6 +319,8 @@ def run_audit(
         )
         require(isinstance(file_payload, list), f"mirror PR files response is not a list: {pr_id}")
         expected_file_count = int(metadata["changed_files"])
+        require(pr.get("changed_files") == expected_file_count,
+                f"mirror PR changed-file count differs from pinned metadata: {pr_id}")
         require(len(file_payload) == expected_file_count and len(file_payload) < 100,
                 f"mirror PR changed-file count mismatch or pagination required: {pr_id}")
 
