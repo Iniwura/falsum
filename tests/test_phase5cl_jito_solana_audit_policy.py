@@ -4,7 +4,8 @@ from falsum.phase5by_resq_rustsec_advisory_expansion import (
     APPLICABLE, INAPPLICABLE, UNKNOWN, _candidate_status,
 )
 from falsum.phase5cl_jito_solana_audit_policy import (
-    _confusion, load_protocol, parse_affected_functions, parse_lockfile, parse_policy_ids,
+    _confusion, load_protocol, parse_affected_functions, parse_clippy_controls,
+    parse_lockfile, parse_policy_ids,
 )
 
 
@@ -118,6 +119,19 @@ patched = [">= 2.5.9"]
                 "url::quirks::origin": ["<= 2.5.8"],
             },
         )
+
+
+    def test_clippy_blocks_both_function_scoped_url_calls(self):
+        methods = parse_clippy_controls("""disallowed-methods = [
+  { path = "url::Url::origin", reason = "RUSTSEC-2026-0592" },
+  { path = "url::quirks::origin", reason = "RUSTSEC-2026-0592" },
+]
+""")
+        self.assertEqual(
+            set(methods),
+            {"url::Url::origin", "url::quirks::origin"},
+        )
+        self.assertTrue(all("RUSTSEC-2026-0592" in reason for reason in methods.values()))
 
     def test_project_policy_is_not_encoded_as_clean_version_status(self):
         protocol = load_protocol()
