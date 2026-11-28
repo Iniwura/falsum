@@ -1,0 +1,72 @@
+name: Phase 5CP IronBee exact prompt reconstruction
+
+on:
+  pull_request:
+    paths:
+      - "data/phase5cp-ironbee-prompt-reconstruction-protocol.json"
+      - "src/falsum/phase5cp_ironbee_prompt_reconstruction.py"
+      - "tests/test_phase5cp_ironbee_prompt_reconstruction.py"
+      - "docs/PHASE5CP_IRONBEE_PROMPT_RECONSTRUCTION.md"
+      - ".github/workflows/phase5cp-ironbee-prompt-reconstruction.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "data/phase5cp-ironbee-prompt-reconstruction-protocol.json"
+      - "src/falsum/phase5cp_ironbee_prompt_reconstruction.py"
+      - "tests/test_phase5cp_ironbee_prompt_reconstruction.py"
+      - "docs/PHASE5CP_IRONBEE_PROMPT_RECONSTRUCTION.md"
+      - ".github/workflows/phase5cp-ironbee-prompt-reconstruction.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test exact prompt reconstruction helpers
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_phase5cp_ironbee_prompt_reconstruction.py" -v
+      - name: Reconstruct all seven pinned candidate prompts
+        env:
+          PYTHONPATH: src
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python -m falsum.phase5cp_ironbee_prompt_reconstruction
+          --out /tmp/PHASE5CP-IRONBEE-PROMPT-RECONSTRUCTION.json
+      - name: Publish aggregate-only prompt provenance
+        if: always()
+        run: |
+          if [ -f /tmp/PHASE5CP-IRONBEE-PROMPT-RECONSTRUCTION.json ]; then
+            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          p=json.load(open("/tmp/PHASE5CP-IRONBEE-PROMPT-RECONSTRUCTION.json", encoding="utf-8"))
+          print("# Phase 5CP — exact prompt reconstruction")
+          print()
+          print("| Measure | Result |")
+          print("|---|---:|")
+          print(f"| Status | {p['status']} |")
+          print(f"| Exact prompts | {p['exact_prompt_reconstruction_count']}/{p['source_pr_count']} |")
+          print(f"| Source files reconstructed | {p['source_file_count']} |")
+          print(f"| Candidate inference performed | {p['model_inference_performed']} |")
+          print(f"| Telegraph eligible | {p['telegraph_eligible']} |")
+          PY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5cp-ironbee-prompt-reconstruction
+          path: /tmp/PHASE5CP-IRONBEE-PROMPT-RECONSTRUCTION.json
+          if-no-files-found: ignore
+          retention-days: 90
