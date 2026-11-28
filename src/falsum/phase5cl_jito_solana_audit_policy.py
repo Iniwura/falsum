@@ -206,7 +206,7 @@ def _policy_scope(lockfile_path: str) -> str:
 
 def parse_affected_functions(raw: bytes) -> dict[str, list[str]]:
     text = raw.decode("utf-8", "strict")
-    match = re.search(r"(?s)\\A```toml\\s*\\n(.*?)\\n```", text)
+    match = re.search(r"(?s)\A```toml\s*\n(.*?)\n```", text)
     need(match is not None, "RustSec frontmatter missing while reading affected functions")
     metadata = tomllib.loads(match.group(1))
     affected = metadata.get("affected", {})
@@ -226,7 +226,7 @@ def cargo_audit_version() -> str:
         ["cargo", "audit", "--version"], text=True, capture_output=True, check=False
     )
     version = (result.stdout + " " + result.stderr).strip()
-    need(result.returncode == 0 and re.search(r"\\b0\\.22\\.2\\b", version) is not None,
+    need(result.returncode == 0 and re.search(r"\b0\.22\.2\b", version) is not None,
          "cargo-audit must be exactly 0.22.2; observed: " + version[:200])
     return version
 
