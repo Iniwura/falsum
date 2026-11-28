@@ -212,10 +212,23 @@ def parse_scorer(raw: bytes) -> dict[str, Any]:
 
 def parse_family_module(raw: bytes) -> dict[str, Any]:
     payload = _json_object(raw, "family module")
-    reported_family = payload.get("intent")
-    need(reported_family is None or reported_family == FAMILY_NAME,
-         "family module response does not match SECURITY_REVIEW")
-    champion_raw = payload.get("champion")
+    intents = payload.get("intents")
+    family_entry = intents.get(FAMILY_NAME) if isinstance(intents, dict) else None
+    if family_entry is None and payload.get("intent") == FAMILY_NAME:
+        family_entry = payload
+    need(family_entry is None or isinstance(family_entry, dict),
+         "SECURITY_REVIEW family entry must be an object or absent")
+    if family_entry is None:
+        return {
+            "family": FAMILY_NAME,
+            "family_entry_present": False,
+            "champion": None,
+            "entry_count": 0,
+            "entries": [],
+            "top_level_keys": sorted(payload),
+            "response_sha256": hashlib.sha256(raw).hexdigest(),
+        }
+    champion_raw = family_entry.get("champion")
     need(champion_raw is None or isinstance(champion_raw, dict),
          "family champion must be an object or null")
     champion = None
@@ -231,7 +244,7 @@ def parse_family_module(raw: bytes) -> dict[str, Any]:
             and math.isfinite(eval_score) and 0 <= eval_score <= 1
         ), "champion eval_score must be between zero and one or null")
         champion = {"registration_id": registration_id, "eval_score": eval_score}
-    entries_raw = payload.get("entries", [])
+    entries_raw = family_entry.get("entries", [])
     need(isinstance(entries_raw, list), "family entries must be an array")
     entries: list[dict[str, Any]] = []
     for index, entry in enumerate(entries_raw):
@@ -255,6 +268,7 @@ def parse_family_module(raw: bytes) -> dict[str, Any]:
         })
     return {
         "family": FAMILY_NAME,
+        "family_entry_present": True,
         "champion": champion,
         "entry_count": len(entries),
         "entries": entries,
