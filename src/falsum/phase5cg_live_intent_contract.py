@@ -75,6 +75,15 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
     need(miner_count is None or (
         isinstance(miner_count, int) and not isinstance(miner_count, bool) and miner_count >= 0
     ), "miner_count must be a non-negative integer or null")
+    family = payload.get("family")
+    need(family is None or isinstance(family, str), "family must be a string or null")
+    adapter_registration = payload.get("adapter_registration")
+    adapter_registered = (
+        adapter_registration.get("registered")
+        if isinstance(adapter_registration, dict) else None
+    )
+    need(adapter_registered is None or isinstance(adapter_registered, bool),
+         "adapter_registration.registered must be a boolean or absent")
 
     request_schema = payload.get("request")
     response_schema = payload.get("response")
@@ -101,7 +110,11 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
     return {
         "intent_name": INTENT_NAME,
         "class": intent_class,
+        "family": family,
         "miner_count": miner_count,
+        "adapter_registration_registered": adapter_registered,
+        "adapter_registration_shape": _shape(adapter_registration),
+        "lifecycle_shape": _shape(payload.get("lifecycle")),
         "request_schema_present": request_schema is not None,
         "request_param_names": request_params,
         "response_schema_present": response_schema is not None,
@@ -187,7 +200,10 @@ def build_report(intent_raw: bytes, scorer_raw: bytes, *, observed_utc: str | No
     expected_scorer = "comparator" if intent["class"] == "deterministic" else intent["class"]
     if scorer["scorer"] is None:
         interpretation = "SCORER_UNRESOLVED"
-    elif scorer["scorer"] == expected_scorer:
+    elif (
+        scorer["scorer"] == expected_scorer
+        and (scorer["resolver_class"] is None or scorer["resolver_class"] == intent["class"])
+    ):
         interpretation = "CLASS_AND_RESOLVED_SCORER_MATCH"
     else:
         interpretation = "CLASS_SCORER_DISCREPANCY"
