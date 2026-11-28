@@ -264,8 +264,12 @@ The corrected result is 4 answered purchases and 3 not answered; among the
 four answered purchases, 2 are valid/complete and 2 have invalid present
 field types. Four on-chain projections are applicable and valid, three are
 complete, and three purchases have no projection because no answer was
-returned. This is an accounting correction only. No security decision,
-accuracy, adoption, or score claim changed.
+returned. The live seven-memo roster contains no failed purchase with retained
+fields. A constructed regression also verifies that an `ok: false` purchase
+with apparently clean partial fields is not assessed as a security answer:
+FALSUM returns REVIEW / NO_VALID_ANSWER. This is a fail-closed safety
+invariant, not a measured live case. The corrected live comparison remains
+unchanged. No accuracy, adoption, or score claim changed.
 
 Next: prioritize authentic independently authored paired response/reference
 material, independent ResQ reproduction, and actual Telegraph snapshot
