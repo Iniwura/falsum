@@ -65,8 +65,9 @@ jobs:
               summary.write(f"Frozen memos: {report['sample_sizes']['frozen_memos']}; fetched: {report['sample_sizes']['fetched_memos']}; signature verified: {report['sample_sizes']['signature_verified']}; failures: {report['sample_sizes']['failures']}.\n\n")
               summary.write(f"Exact FALSUM/Truvian security agreements: {report['comparison']['exact_agreements']}; unsafe clean divergences: {report['comparison']['unsafe_clean_divergences']}; restrictive divergences: {report['comparison']['restrictive_divergences']}.\n\n")
               contract = report["response_contract"]
-              summary.write(f"Telegraph off-chain response shape: {contract['offchain_valid']}/{contract['responses_checked']} valid; {contract['offchain_complete']} complete; {contract['offchain_invalid']} invalid; schema {contract['schema_sha256']}.\n\n")
-              summary.write(f"On-chain projection: {contract['onchain_projection_complete']}/{contract['responses_checked']} complete; only verdict and vulnerability_count are projected.\n\n")
+              summary.write(f"Telegraph response outcomes: {contract['responses_checked']}/{contract['purchases_checked']} answered; {contract['not_answered']} not answered; {contract['failed_with_fields']} failed with fields.\n\n")
+              summary.write(f"Off-chain response shape among answered purchases: {contract['offchain_valid']}/{contract['responses_checked']} valid; {contract['offchain_complete']} complete; {contract['offchain_invalid']} invalid; schema {contract['schema_sha256']}.\n\n")
+              summary.write(f"On-chain projection: {contract['onchain_projection_complete']}/{contract['onchain_projection_checked']} checked complete; {contract['onchain_projection_valid']} valid; {contract['onchain_projection_not_applicable']} not applicable; only verdict and vulnerability_count are projected.\n\n")
               summary.write('Read-only GETs and the documented memo-verification POST only. No paid calls, wallet transactions, signing, model inference, or external state mutation. This is compatibility evidence, not an accuracy benchmark or adoption claim.\n')
               if report['failures']:
                   summary.write('\n## External failures\n\n')
