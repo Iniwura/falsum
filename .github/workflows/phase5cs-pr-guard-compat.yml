@@ -10,7 +10,7 @@ on:
       - "tests/test_phase5cs_pr_guard_protocol.py"
       - ".github/workflows/phase5cs-pr-guard-compat.yml"
   push:
-    branches: [main]
+    branches: [main, fix/phase5cs-pr-guard-verity-uncertain-v2]
     paths:
       - "data/phase5cs-pr-guard-protocol.json"
       - "docs/PHASE5CS_PR_GUARD_VERITY_UNCERTAIN.md"
