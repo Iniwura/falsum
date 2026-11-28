@@ -1,6 +1,6 @@
 # Phase 5CP — exact IronBee candidate-prompt reconstruction
 
-**Status:** frozen input-provenance audit; full seven-PR hosted reconstruction pending.
+**Status:** frozen input-provenance audit; full seven-PR rerun pending after correcting the upstream dataset content filter.
 
 ## Purpose
 
@@ -38,10 +38,19 @@ The reconstructed full prompt SHA-256 is `737127e6dd2f1ce281b57d8a3c930d76465bb3
 
 This one-case smoke test is not the full seven-case result. The hosted Phase5CP workflow must independently reproduce all seven.
 
+
+## Upstream source-content availability rule
+
+The first hosted reconstruction attempt exposed one real input-provenance mismatch. Run [46195337323](https://github.com/Iniwura/falsum/actions/runs/46195337323) reconstructed six of seven prompts exactly. The only mismatch was `discourse-graphite__4`: the reconstruction included `Gemfile_rails4.lock` as full text, while the published prompt marked it patch-only. The source mirror contains readable text for that file, but the benchmark's own dataset ingestion code intentionally excludes `.lock` files.
+
+The exact upstream ingestion implementation is now pinned as `crbench/dataset.py`, Git blob `b3996b91cd23b1ca9db285617d793c429342b587`. The reconstruction parses and verifies the upstream `BINARY_EXT` and `CONTENT_MAX_BYTES` literals, and mirrors the additional rule that a file with no patch, positive change count and zero additions has no full content. This includes the `.lock` exclusion; it does not infer file availability from the candidate's expected `patch_only` list.
+
+The first run's mismatch was 210,470 reconstructed characters versus 196,560 published characters, with one rather than two patch-only files. It was a reconstruction defect, not a candidate-model result. The corrected code now applies the pinned dataset-ingestion rules. A new hosted seven-case run is required before claiming exact reconstruction.
+
 ## Implementation and safety
 
 - `src/falsum/phase5cp_ironbee_prompt_reconstruction.py` reimplements the pinned prompt-construction path and verifies the exact prompt hash prefix and prompt metadata.
-- The workflow fetches the source-mirror PR metadata and files read-only. It checks base/head SHAs and the pinned dataset metadata.
+- The workflow fetches the source-mirror PR metadata and files read-only. It checks base/head SHAs, pinned dataset metadata and the upstream dataset.py content-availability rules.
 - Files above 240,000 UTF-8 bytes are safely treated as diff-only: even at four bytes per code point they exceed the upstream 60,000-codepoint full-file limit.
 - Only hashes, IDs, counts and bounded file-path metadata are written to the report. Raw prompts, source code and candidate response bodies are not written.
 - No model inference, paid API call, wallet action or external write is performed.
