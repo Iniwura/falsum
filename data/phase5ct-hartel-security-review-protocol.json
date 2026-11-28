@@ -1,7 +1,7 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "phase": "5CT",
-  "status": "FROZEN_SOURCE_AND_REPOSITORY_SPLIT__SOURCE_ROSTER_AUDIT_PENDING",
+  "status": "PINNED_CORPUS__FINAL_LABEL_RECONCILIATION_AND_SOURCE_OVERLAP_PENDING",
   "frozen_date": "2026-11-29",
   "dataset": {
     "title": "Improved Labeling of Security Defects in Code Review by Active Learning with LLMs",
@@ -30,18 +30,28 @@
         "git_blob_sha1": "bde1118d023a9cbbfbde7cfffd70340c7879a712"
       }
     },
-    "figshare_full_archive": {
+    "figshare_full_archive_preflight": {
       "file_id": 54246065,
-      "displayed_size": "1.01 GB",
-      "used": false,
-      "reason": "The pinned MIT GitHub mirror already contains the 1,298-row labeled final.json/final.csv. The larger archive adds the 6.9M unlabeled review corpus and the published model, neither of which is needed for this preflight."
+      "bytes": 1087114415,
+      "sha256": "605a44f00c9b6976ce2db1b07771b9f8d4d6b3a1f8fbfa420aaf4b185a3880d3",
+      "zip_entry_count": 1838,
+      "declared_uncompressed_bytes": 1331460890,
+      "data_candidate_count": 1804,
+      "readme_entry": "readme.md",
+      "readme_sha256": "fae9c0ecf369a008b7dcf2b8c408a1a8cfed2b99d2af97c99533a765da75d13c",
+      "raw_reviews_zip_bytes": 644301773,
+      "raw_review_count": 6922420,
+      "workflow_run": "https://github.com/Iniwura/falsum/actions/runs/46202051353",
+      "artifact_id": 15285788225,
+      "extracted_or_uploaded_raw_reviews": false,
+      "purpose": "Archive identity and layout only. The small pinned GitHub mirror is used for the labeled subset; the 1.01 GB archive is not downloaded again."
     }
   },
   "paper_reported_counts": {
     "labeled_reviews": 1298,
     "security_related_yes": 246,
     "not_identified_as_security": 1052,
-    "note": "The 1,052 complement is not assumed to be all negative; unclear, language, bot and other post-QA labels must remain distinct."
+    "note": "The 1,052 complement is not assumed to be all negative; unclear, language, bot and other post-QA labels remain distinct."
   },
   "observed_preqa_counts_from_pinned_repo": {
     "rows": 1420,
@@ -138,7 +148,7 @@
     "per_repository_results"
   ],
   "limitations": [
-    "The paper describes one human annotator (the author) and LLM-assisted quality assurance; these labels are not independent multi-expert AppSec gold.",
+    "The paper describes one human annotator (the author) and Claude-assisted quality assurance; these labels are not independent multi-expert AppSec gold.",
     "The dataset is public and may be present in foundation-model pretraining; no blind or contamination-free holdout claim.",
     "The repository-disjoint split is not a substitute for a sealed external holdout.",
     "Source overlap against prior FALSUM corpora is pending; private Anjoman overlap remains UNKNOWN.",
