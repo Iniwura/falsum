@@ -27,7 +27,16 @@ MAX_ONCHAIN_VERDICT_BYTES = 256
 
 
 def _number(value: object) -> bool:
-    return type(value) in (int, float) and math.isfinite(value)
+    if type(value) is int:
+        return True
+    return type(value) is float and math.isfinite(value)
+
+
+def _utf8_size(value: str) -> int | None:
+    try:
+        return len(value.encode("utf-8", "strict"))
+    except UnicodeEncodeError:
+        return None
 
 
 def _report(
@@ -81,7 +90,10 @@ def _verdict(value: object) -> str | None:
 def _onchain_verdict(value: object) -> str | None:
     if type(value) is not str:
         return "string_required"
-    if len(value.encode("utf-8")) > MAX_ONCHAIN_VERDICT_BYTES:
+    size = _utf8_size(value)
+    if size is None:
+        return "invalid_unicode"
+    if size > MAX_ONCHAIN_VERDICT_BYTES:
         return "max_bytes_exceeded"
     if value not in VERDICT_VALUES:
         return "enum_mismatch"
@@ -136,8 +148,12 @@ def validate_request(payload: object, *, onchain: bool = False) -> dict[str, Any
         invalid["target"] = "required"
     elif type(payload["target"]) is not str:
         invalid["target"] = "string_required"
-    elif onchain and len(payload["target"].encode("utf-8")) > MAX_ONCHAIN_TARGET_BYTES:
-        invalid["target"] = "max_bytes_exceeded"
+    elif onchain:
+        size = _utf8_size(payload["target"])
+        if size is None:
+            invalid["target"] = "invalid_unicode"
+        elif size > MAX_ONCHAIN_TARGET_BYTES:
+            invalid["target"] = "max_bytes_exceeded"
 
     unknown = sorted(str(name) for name in payload if name != "target")
     valid = not invalid
