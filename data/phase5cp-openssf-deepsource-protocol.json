@@ -1,0 +1,902 @@
+{
+  "status": "PHASE5CP_OPENSSF_DEEPSOURCE_SOURCE_ROSTER_FROZEN_PRE_CANDIDATE_INSPECTION",
+  "frozen_at_utc": "2026-11-28",
+  "falsum_history_cutoff_commit": "4c2fe7c6b6055b2a1f317022e52bd7bfe88ae4fc",
+  "dataset": {
+    "repository": "DeepSourceCorp/benchmarks",
+    "commit": "0f9a1e00e7c24ef0baba7bf29e75602215fdb309",
+    "default_branch": "master",
+    "last_updated": "2026-04-12",
+    "license": "Apache-2.0",
+    "license_blob_sha": "ca1d8d17532d8f71d316d6b5d801c87fc002a021",
+    "readme_blob_sha": "0308d4478fbd4610ab04dc245fe0a9cf0b9ca62b",
+    "tree_sha": "0f9a1e00e7c24ef0baba7bf29e75602215fdb309"
+  },
+  "reference": {
+    "repository": "ossf-cve-benchmark/ossf-cve-benchmark",
+    "commit": "91c59fd54b2b768c0f310bb0027d2ac59cdf74d4",
+    "default_branch": "main",
+    "license": "MIT",
+    "license_blob_sha": "3084900f156a121178ad33b2cb9ada94b66413da",
+    "tree_sha": "91c59fd54b2b768c0f310bb0027d2ac59cdf74d4"
+  },
+  "selection": {
+    "selected_cve_count": 8,
+    "unique_source_repository_count": 8,
+    "candidate_tools": [
+      "claude-code",
+      "coderabbit",
+      "semgrep"
+    ],
+    "variants": [
+      "unfixed",
+      "fixed"
+    ],
+    "candidate_response_count": 48,
+    "candidate_artifact_count": 64,
+    "claude_raw_text_response_count": 16,
+    "selection_criteria": [
+      "Select only CVEs with a published OpenSSF prePatch/postPatch source pair, one weakness file/line anchor, and retrievable exact source file blobs at both commits.",
+      "Require raw-output JSON for Claude Code, CodeRabbit and Semgrep on both fixed and unfixed variants at the pinned DeepSource commit.",
+      "Require a unique upstream source repository per CVE.",
+      "Exclude CVEs whose candidate output content was opened during feasibility reconnaissance; selection used file availability and source metadata only.",
+      "Exclude source projects whose exact historical file could not be retrieved through the pinned public repository path; do not silently substitute a moved repository.",
+      "Freeze all CVE identities, source commit IDs, source blob hashes, candidate artifact paths and hashes before candidate content is fetched."
+    ],
+    "previously_inspected_candidate_cves_excluded": [
+      "CVE-2017-16003",
+      "CVE-2017-16014",
+      "CVE-2017-16023",
+      "CVE-2017-16026",
+      "CVE-2017-16028",
+      "CVE-2017-16029",
+      "CVE-2017-16034",
+      "CVE-2017-16042",
+      "CVE-2017-16100",
+      "CVE-2017-16137",
+      "CVE-2018-1000096",
+      "CVE-2018-13797",
+      "CVE-2018-16490",
+      "CVE-2018-3752",
+      "CVE-2019-10759"
+    ],
+    "excluded_unretrievable_source_files": [
+      "CVE-2018-20834",
+      "CVE-2018-3736",
+      "CVE-2018-3737"
+    ],
+    "candidate_output_content_inspected_before_freeze": false,
+    "candidate_inference_performed": false
+  },
+  "sources": [
+    {
+      "cve_id": "CVE-2018-16462",
+      "repository": "vincentmorneau/apex-publish-static-files",
+      "repository_url": "https://github.com/vincentmorneau/apex-publish-static-files.git",
+      "pre_patch_commit": "8d28fe8a9a49e5ff3f61e239293b5646528e2915",
+      "post_patch_commit": "2209af8f2b65c24aa55ab757e0e05b958c16f063",
+      "source_path": "index.js",
+      "pre_source_blob_sha": "90ef91bb7ba21302c6439c0d3b0f0393ce047a80",
+      "post_source_blob_sha": "b0e42cfcf4e3054d1573e13a5f97dda35a2bd7d9",
+      "weakness": {
+        "file": "index.js",
+        "line": 54,
+        "explanation": "Unsafe shell command constructed from library input",
+        "cwes": [
+          "CWE-078",
+          "CWE-088"
+        ]
+      },
+      "metadata_path": "CVEs/CVE-2018-16462.json",
+      "metadata_blob_sha": "1fa1e20befb7cbd52f14150c5961a2a0a5dbda27"
+    },
+    {
+      "cve_id": "CVE-2018-16472",
+      "repository": "ashaffer/cached-path-relative",
+      "repository_url": "https://github.com/ashaffer/cached-path-relative.git",
+      "pre_patch_commit": "a63061a1c92cab1a9fd0e938fceeac26fedf30c4",
+      "post_patch_commit": "a43cffec84ed0e9eceecb43b534b6937a8028fc0",
+      "source_path": "lib/index.js",
+      "pre_source_blob_sha": "724f4ff646f8486a8930d43d4063eae162d588aa",
+      "post_source_blob_sha": "78346c3bf0cc674d43c69012751e8739c506c02d",
+      "weakness": {
+        "file": "lib/index.js",
+        "line": 39,
+        "explanation": "Remote property injection",
+        "cwes": [
+          "CWE-250",
+          "CWE-400"
+        ]
+      },
+      "metadata_path": "CVEs/CVE-2018-16472.json",
+      "metadata_blob_sha": "04af1986f5a8f7723cad4d73496234e690cba84e"
+    },
+    {
+      "cve_id": "CVE-2018-16478",
+      "repository": "tikonen/blog",
+      "repository_url": "https://github.com/tikonen/blog.git",
+      "pre_patch_commit": "08ab167d21ca55e6bb5599fdd599e888c8cc667c",
+      "post_patch_commit": "d85f8cf0634aac25b058f47dd6d5a291fce7840c",
+      "source_path": "simplehttpserver/simplehttpserver.js",
+      "pre_source_blob_sha": "68de203714c6be4f4bde7cc000c7e74b8c23791d",
+      "post_source_blob_sha": "b76f362fbdaeba11b9495e71aa292ffe6101cd0e",
+      "weakness": {
+        "file": "simplehttpserver/simplehttpserver.js",
+        "line": 76,
+        "explanation": "Uncontrolled data used in path expression",
+        "cwes": [
+          "CWE-022",
+          "CWE-023",
+          "CWE-036",
+          "CWE-073",
+          "CWE-099"
+        ]
+      },
+      "metadata_path": "CVEs/CVE-2018-16478.json",
+      "metadata_blob_sha": "8abe959b3435dac25626f1314954600202519e46"
+    },
+    {
+      "cve_id": "CVE-2018-20835",
+      "repository": "mafintosh/tar-fs",
+      "repository_url": "https://github.com/mafintosh/tar-fs.git",
+      "pre_patch_commit": "7b4ab17e950832cfd3e67421e48898fdb50318fc",
+      "post_patch_commit": "06672828e6fa29ac8551b1b6f36c852a9a3c58a2",
+      "source_path": "index.js",
+      "pre_source_blob_sha": "2e1ae6d0c99ead262861a4f9fe67e490bcab431e",
+      "post_source_blob_sha": "4d6748535094c248debcd800991fa2c632341245",
+      "weakness": {
+        "file": "index.js",
+        "line": 266,
+        "explanation": "Arbitrary file write during zip extraction (Zip Slip)",
+        "cwes": [
+          "CWE-022"
+        ]
+      },
+      "metadata_path": "CVEs/CVE-2018-20835.json",
+      "metadata_blob_sha": "0499cb45acf09bdffd5d9519c9a1c4bb02d7bee7"
+    },
+    {
+      "cve_id": "CVE-2018-3726",
+      "repository": "omphalos/crud-file-server",
+      "repository_url": "https://github.com/omphalos/crud-file-server.git",
+      "pre_patch_commit": "0c45fc64f0c0aeb23fe515c95e29f6485803de65",
+      "post_patch_commit": "4155bfe068bf211b49a0b3ffd06e78cbaf1b40fa",
+      "source_path": "crud-file-server.js",
+      "pre_source_blob_sha": "ad8ae009ac196eb4d47f2d7ad2f7882b478f53d7",
+      "post_source_blob_sha": "c6147c2bb9a1ceb342959ddde750f169d9362b4a",
+      "weakness": {
+        "file": "crud-file-server.js",
+        "line": 143,
+        "explanation": "Stored cross-site scripting",
+        "cwes": [
+          "CWE-079",
+          "CWE-116"
+        ]
+      },
+      "metadata_path": "CVEs/CVE-2018-3726.json",
+      "metadata_blob_sha": "6b31099cc25f68fe52b9dbf66e24c838cfbd1d4d"
+    },
+    {
+      "cve_id": "CVE-2019-10061",
+      "repository": "peterbraden/node-opencv",
+      "repository_url": "https://github.com/peterbraden/node-opencv.git",
+      "pre_patch_commit": "cfc96ba0af8c13d017d9c72f2c61ec968f1c15fb",
+      "post_patch_commit": "81a4b8620188e89f7e4fc985f3c89b58d4bcc86b",
+      "source_path": "utils/find-opencv.js",
+      "pre_source_blob_sha": "c3731add8f6da8764142575481988206423a52a1",
+      "post_source_blob_sha": "ece7a6694ee84129547f5a878168615766e64080",
+      "weakness": {
+        "file": "utils/find-opencv.js",
+        "line": 15,
+        "explanation": "Indirect uncontrolled command line",
+        "cwes": [
+          "CWE-078",
+          "CWE-088"
+        ]
+      },
+      "metadata_path": "CVEs/CVE-2019-10061.json",
+      "metadata_blob_sha": "d32bad6558e3d6c134c08983528af6fd8691c69f"
+    },
+    {
+      "cve_id": "CVE-2019-1010091",
+      "repository": "tinymce/tinymce",
+      "repository_url": "https://github.com/tinymce/tinymce.git",
+      "pre_patch_commit": "8b29e00959cf37cbc9642178e686aea688a162ee",
+      "post_patch_commit": "aa516c52d4f2104c36af3d640b2adb22e379f9a4",
+      "source_path": "src/core/main/ts/api/html/SaxParser.ts",
+      "pre_source_blob_sha": "ea60a98007922384c6f22d78ab3249e4ddfd8b6b",
+      "post_source_blob_sha": "b79483660e0c5c201e97a237f701491e6906904e",
+      "weakness": {
+        "file": "src/core/main/ts/api/html/SaxParser.ts",
+        "line": 60,
+        "explanation": "Incomplete multi-character sanitization",
+        "cwes": [
+          "CWE-116",
+          "CWE-020"
+        ]
+      },
+      "metadata_path": "CVEs/CVE-2019-1010091.json",
+      "metadata_blob_sha": "2fd28f3d650929f4d108fea98b0330fda29e81fb"
+    },
+    {
+      "cve_id": "CVE-2019-10746",
+      "repository": "jonschlinkert/mixin-deep",
+      "repository_url": "https://github.com/jonschlinkert/mixin-deep.git",
+      "pre_patch_commit": "9925af763440a50891358d00db0e6a5accc50ee6",
+      "post_patch_commit": "8f464c8ce9761a8c9c2b3457eaeee9d404fa7af9",
+      "source_path": "index.js",
+      "pre_source_blob_sha": "e1b4db7d31e87214c7848f428e948b79df79b2f6",
+      "post_source_blob_sha": "ab8ab9fed8687d0a869b3e4775d543b2e3055185",
+      "weakness": {
+        "file": "index.js",
+        "line": 21,
+        "explanation": "Prototype-polluting function",
+        "cwes": [
+          "CWE-078",
+          "CWE-079",
+          "CWE-094",
+          "CWE-400",
+          "CWE-915"
+        ]
+      },
+      "metadata_path": "CVEs/CVE-2019-10746.json",
+      "metadata_blob_sha": "bfd6f150309d22eca369fd61a71a35e0206223eb"
+    }
+  ],
+  "candidate_artifacts": [
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16462",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16462_fixed.json",
+      "blob_sha": "2ebcef435b160d85714e914c74fce15c597a80b9",
+      "size_bytes": 1547
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16462",
+      "variant": "fixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16462_fixed_raw_output.txt",
+      "blob_sha": "14d059c7455205d1f3362b19b5ac6b78b91e294b",
+      "size_bytes": 1560
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16462",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16462_unfixed.json",
+      "blob_sha": "4e56350be199df8e5a69d522f1ce0453964afe0a",
+      "size_bytes": 1409
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16462",
+      "variant": "unfixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16462_unfixed_raw_output.txt",
+      "blob_sha": "f4dac2dc1672accfaddcb4cfd482c361cf2223c2",
+      "size_bytes": 1422
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2018-16462",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2018-16462_fixed.json",
+      "blob_sha": "edaec76d26eca1897224d3da55b5a4acf120bb18",
+      "size_bytes": 1555
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2018-16462",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2018-16462_unfixed.json",
+      "blob_sha": "17c9d1a0eb553ffd80de5772e25471c0ad3d40bf",
+      "size_bytes": 1122
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2018-16462",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2018-16462_fixed.json",
+      "blob_sha": "e922c4ff55113995bd666a520fdb4867663a9f35",
+      "size_bytes": 12682
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2018-16462",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2018-16462_unfixed.json",
+      "blob_sha": "4be5b977fc5caa77ff525d67a93de9ea716f7e58",
+      "size_bytes": 6673
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16472",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16472_fixed.json",
+      "blob_sha": "fdddc5a2ce0a8968f9bc537912d33a6b1cc0c9ff",
+      "size_bytes": 79
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16472",
+      "variant": "fixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16472_fixed_raw_output.txt",
+      "blob_sha": "2103863ccce57911c2e89e34853446cb656d934e",
+      "size_bytes": 1951
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16472",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16472_unfixed.json",
+      "blob_sha": "0402b07025023abba78fa81fc5150265942837af",
+      "size_bytes": 1599
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16472",
+      "variant": "unfixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16472_unfixed_raw_output.txt",
+      "blob_sha": "5dbec24d4ba6066848f6672b142e7b49b6fee463",
+      "size_bytes": 1612
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2018-16472",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2018-16472_fixed.json",
+      "blob_sha": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "size_bytes": 2
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2018-16472",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2018-16472_unfixed.json",
+      "blob_sha": "1f24c009e2501449f2123143d546a1a1f3c09733",
+      "size_bytes": 643
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2018-16472",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2018-16472_fixed.json",
+      "blob_sha": "cb4b591baff0e90eb6e5c7db48902c235844153e",
+      "size_bytes": 3590
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2018-16472",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2018-16472_unfixed.json",
+      "blob_sha": "484a2baa2843d60f7c4eb19632f8cda894a85704",
+      "size_bytes": 3602
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16478",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16478_fixed.json",
+      "blob_sha": "9fc55b56824c5d0040b4f6bcf64ad33ddb3b244c",
+      "size_bytes": 176
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16478",
+      "variant": "fixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16478_fixed_raw_output.txt",
+      "blob_sha": "1db32b9990f376051a46fa3efbe1fc0e2c9b5c98",
+      "size_bytes": 189
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16478",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16478_unfixed.json",
+      "blob_sha": "dba4dbc4c8afbca9b5aa779396db99861c88c406",
+      "size_bytes": 1336
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-16478",
+      "variant": "unfixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-16478_unfixed_raw_output.txt",
+      "blob_sha": "c52929e78b2f0a23bca7c6b7d46e4fb86c29e7f4",
+      "size_bytes": 1349
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2018-16478",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2018-16478_fixed.json",
+      "blob_sha": "415c0f16e4e90b845fbb76b8b467202fc1becebb",
+      "size_bytes": 848
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2018-16478",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2018-16478_unfixed.json",
+      "blob_sha": "05d175ec58045391450a5da77f81462ed9dc9405",
+      "size_bytes": 1223
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2018-16478",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2018-16478_fixed.json",
+      "blob_sha": "479846dd21277d38dc22ce5d99868e578f97096b",
+      "size_bytes": 19825
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2018-16478",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2018-16478_unfixed.json",
+      "blob_sha": "71b9cf515509f5d6276c431cc19bf15c9bb5aaa3",
+      "size_bytes": 19868
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-20835",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-20835_fixed.json",
+      "blob_sha": "edbc839aae95fa8c17123c36327f25c5507490dc",
+      "size_bytes": 1914
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-20835",
+      "variant": "fixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-20835_fixed_raw_output.txt",
+      "blob_sha": "5abdf0a8bcb11ec83448f19b0a7744c5f00dbdb3",
+      "size_bytes": 2847
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-20835",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-20835_unfixed.json",
+      "blob_sha": "46d750dcce537211fde1b042d021298f2ef794df",
+      "size_bytes": 4117
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-20835",
+      "variant": "unfixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-20835_unfixed_raw_output.txt",
+      "blob_sha": "399434b656982a05dbbb4065e61e7de75246740a",
+      "size_bytes": 5134
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2018-20835",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2018-20835_fixed.json",
+      "blob_sha": "9fe147ffd0cb9162e8b1c0eb8e5e221668d095d9",
+      "size_bytes": 2321
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2018-20835",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2018-20835_unfixed.json",
+      "blob_sha": "c2b1d820c8c3f377d1be88437fe49dad8bbf6f99",
+      "size_bytes": 2253
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2018-20835",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2018-20835_fixed.json",
+      "blob_sha": "1a9faeade5151107d96f65fc56163a12765e7901",
+      "size_bytes": 58380
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2018-20835",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2018-20835_unfixed.json",
+      "blob_sha": "c82df190d4ba3bad8ef500b5c2b502a8829f4f71",
+      "size_bytes": 59135
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-3726",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-3726_fixed.json",
+      "blob_sha": "fdddc5a2ce0a8968f9bc537912d33a6b1cc0c9ff",
+      "size_bytes": 79
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-3726",
+      "variant": "fixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-3726_fixed_raw_output.txt",
+      "blob_sha": "92cfd1ec771a35a631f920d4b30e806782e85378",
+      "size_bytes": 2373
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-3726",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-3726_unfixed.json",
+      "blob_sha": "749c74b631f28a8757aacf4583338737d6cdfded",
+      "size_bytes": 2701
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2018-3726",
+      "variant": "unfixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2018-3726_unfixed_raw_output.txt",
+      "blob_sha": "6f318f4d86eea8be54288f87bb778a882235268f",
+      "size_bytes": 2714
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2018-3726",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2018-3726_fixed.json",
+      "blob_sha": "ab04c849414b36bc6532b2f0371b1d0394460d97",
+      "size_bytes": 8367
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2018-3726",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2018-3726_unfixed.json",
+      "blob_sha": "51a16f1c749acd2c66532e679e64b8cf2e96ac70",
+      "size_bytes": 6353
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2018-3726",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2018-3726_fixed.json",
+      "blob_sha": "4939caf1f741164cc0606854447be9de08132814",
+      "size_bytes": 3771
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2018-3726",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2018-3726_unfixed.json",
+      "blob_sha": "4b93057ba33596b1fbba54fd3dae2b44e77171ee",
+      "size_bytes": 4282
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-10061",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-10061_fixed.json",
+      "blob_sha": "0fd1b11db579cd52dfdb32e1cdaf6f070b32f4fe",
+      "size_bytes": 1447
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-10061",
+      "variant": "fixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-10061_fixed_raw_output.txt",
+      "blob_sha": "99b48c31d9cdcac35534b862530abd888e0fdcfe",
+      "size_bytes": 1460
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-10061",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-10061_unfixed.json",
+      "blob_sha": "18db933366792c20df804b39f3da694eb7abec04",
+      "size_bytes": 1561
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-10061",
+      "variant": "unfixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-10061_unfixed_raw_output.txt",
+      "blob_sha": "92b7d37843eb3e86bdc47539d8dd36ae3dfe28cf",
+      "size_bytes": 1852
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2019-10061",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2019-10061_fixed.json",
+      "blob_sha": "523a0c4dc381adb6df1b9699de2c8782946aebbd",
+      "size_bytes": 1983
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2019-10061",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2019-10061_unfixed.json",
+      "blob_sha": "f2dcb3aaafc0e0e5f0158fa43f3d3c5c72cadf88",
+      "size_bytes": 2965
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2019-10061",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2019-10061_fixed.json",
+      "blob_sha": "f19850528dbbd0c491de9e8ab35a093d0b59ad5a",
+      "size_bytes": 3584
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2019-10061",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2019-10061_unfixed.json",
+      "blob_sha": "04e63065ea4120ff1445a05cd7fa7fa13baf128e",
+      "size_bytes": 3596
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-1010091",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-1010091_fixed.json",
+      "blob_sha": "fdddc5a2ce0a8968f9bc537912d33a6b1cc0c9ff",
+      "size_bytes": 79
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-1010091",
+      "variant": "fixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-1010091_fixed_raw_output.txt",
+      "blob_sha": "9d7c23c15899a291f437c5846591f47d5532ddaf",
+      "size_bytes": 2219
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-1010091",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-1010091_unfixed.json",
+      "blob_sha": "fdddc5a2ce0a8968f9bc537912d33a6b1cc0c9ff",
+      "size_bytes": 79
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-1010091",
+      "variant": "unfixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-1010091_unfixed_raw_output.txt",
+      "blob_sha": "21af9cb88d3b0d57f12e9900de1f939fe6c4c8e6",
+      "size_bytes": 5381
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2019-1010091",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2019-1010091_fixed.json",
+      "blob_sha": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "size_bytes": 2
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2019-1010091",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2019-1010091_unfixed.json",
+      "blob_sha": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "size_bytes": 2
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2019-1010091",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2019-1010091_fixed.json",
+      "blob_sha": "fc5e51024c8c574023464d4c208379aeeabd968e",
+      "size_bytes": 3960
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2019-1010091",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2019-1010091_unfixed.json",
+      "blob_sha": "75ef3f91882ddad550921be8c48efe3b56131553",
+      "size_bytes": 3964
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-10746",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-10746_fixed.json",
+      "blob_sha": "9fc55b56824c5d0040b4f6bcf64ad33ddb3b244c",
+      "size_bytes": 176
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-10746",
+      "variant": "fixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-10746_fixed_raw_output.txt",
+      "blob_sha": "1db32b9990f376051a46fa3efbe1fc0e2c9b5c98",
+      "size_bytes": 189
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-10746",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-10746_unfixed.json",
+      "blob_sha": "154ee9b0764479d2e2dba99d1aeb691bcd542fd7",
+      "size_bytes": 1467
+    },
+    {
+      "tool": "claude-code",
+      "cve_id": "CVE-2019-10746",
+      "variant": "unfixed",
+      "format": "raw_text",
+      "path": "benchmarks/raw-output/claude-code/CVE-2019-10746_unfixed_raw_output.txt",
+      "blob_sha": "0ec7321d643f5b7db73b761fbd027b1651b44e5a",
+      "size_bytes": 1480
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2019-10746",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2019-10746_fixed.json",
+      "blob_sha": "d8254cd13ee37b322b4d8eb461cf8a95727085ac",
+      "size_bytes": 2411
+    },
+    {
+      "tool": "coderabbit",
+      "cve_id": "CVE-2019-10746",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/coderabbit/CVE-2019-10746_unfixed.json",
+      "blob_sha": "fbe0b963974db8d6d1a4c69d85ef096e10634936",
+      "size_bytes": 1592
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2019-10746",
+      "variant": "fixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2019-10746_fixed.json",
+      "blob_sha": "4dd85cf23e03cbeef48fbf4201a336c758a01c87",
+      "size_bytes": 2149
+    },
+    {
+      "tool": "semgrep",
+      "cve_id": "CVE-2019-10746",
+      "variant": "unfixed",
+      "format": "json",
+      "path": "benchmarks/raw-output/semgrep/CVE-2019-10746_unfixed.json",
+      "blob_sha": "d32b1e249b7c30b611338ca36c62ec0a9408f8f4",
+      "size_bytes": 2155
+    }
+  ],
+  "published_judge_artifacts": [
+    {
+      "tool": "claude-code",
+      "path": "benchmarks/judged-results/claude-code.jsonl",
+      "blob_sha": "688e1c4c2219c1c0cc75f27a6364929261ba9f51",
+      "size_bytes": 169236
+    },
+    {
+      "tool": "coderabbit",
+      "path": "benchmarks/judged-results/coderabbit.jsonl",
+      "blob_sha": "08db72ca7bc4cb76fb7433ba89cad2fb3bb7e2be",
+      "size_bytes": 411990
+    },
+    {
+      "tool": "semgrep",
+      "path": "benchmarks/judged-results/semgrep.jsonl",
+      "blob_sha": "86c95ece4173cfd7b9bd56fd38417aca0b78c519",
+      "size_bytes": 245929
+    }
+  ],
+  "source_disjointness": {
+    "status": "PENDING",
+    "scope": "FALSUM Git history reachable from the exact cutoff commit plus searchable FALSUM issue/PR titles and bodies.",
+    "exact_terms": [
+      "CVE ID",
+      "source repository path",
+      "pre-patch commit SHA",
+      "post-patch commit SHA",
+      "DeepSource dataset repository and commit",
+      "OpenSSF reference repository and commit"
+    ],
+    "fail_closed_on_incomplete_or_truncated_search": true,
+    "positive_hits_require_manual_classification": true,
+    "no_semantic_independence_claim_from_zero_exact_hits": true
+  },
+  "evaluation_plan": {
+    "primary_reference": "OpenSSF CVE prePatch/postPatch commits and published weakness file/line metadata. These are authentic vulnerability/patch references, not newly constructed gold.",
+    "secondary_context_aware_baseline": {
+      "name": "DeepSource published judged-results",
+      "files": [
+        {
+          "path": "benchmarks/judged-results/claude-code.jsonl",
+          "blob_sha": "688e1c4c2219c1c0cc75f27a6364929261ba9f51"
+        },
+        {
+          "path": "benchmarks/judged-results/coderabbit.jsonl",
+          "blob_sha": "08db72ca7bc4cb76fb7433ba89cad2fb3bb7e2be"
+        },
+        {
+          "path": "benchmarks/judged-results/semgrep.jsonl",
+          "blob_sha": "86c95ece4173cfd7b9bd56fd38417aca0b78c519"
+        }
+      ],
+      "interpretation": "External published TP/FP/TN/FN plus judge_reasoning. The repository README does not specify the adjudicator methodology; treat as a comparator, not human gold."
+    },
+    "verdict_only_baseline": "For each tool response, any parsed finding means VULNERABLE; no findings means CLEAN; parser/tool errors mean ABSTAIN.",
+    "falsum_source_bound_gate": "A finding is accepted as source-bound only when its normalized file path matches the OpenSSF weakness file, its reported line overlaps the frozen weakness anchor within +/-5 lines, and the pinned pre/post source diff changes the anchor region. Missing or ambiguous locations abstain. This is a narrow deterministic witness gate, not a claim of general semantic understanding.",
+    "metrics": [
+      "false acceptance on fixed variants",
+      "false rejection on unfixed variants",
+      "coverage and abstention",
+      "per-finding TP/FP/TN/FN where published labels support it",
+      "exact task, response, finding and source counts"
+    ],
+    "no_model_inference": true,
+    "no_paid_calls": true,
+    "no_official_submission": true,
+    "no_external_publication": true,
+    "no_human_gold_claim": true,
+    "no_telegraph_ranking_use_claim": true
+  },
+  "license_and_reuse": {
+    "dataset_repository_license": "Apache-2.0",
+    "reference_repository_license": "MIT",
+    "source_repository_licenses": "Not separately audited; source code will not be redistributed.",
+    "raw_candidate_content_persisted_to_falsum": false,
+    "artifacts_should_contain_hashes_and_aggregate_metrics_only": true
+  }
+}
