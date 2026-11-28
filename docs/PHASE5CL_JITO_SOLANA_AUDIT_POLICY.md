@@ -4,8 +4,9 @@
 
 ## Frozen sources
 
-Protocol-only freeze commit: `301c64cac730a352f7b3d4942200954642ee75ef`  
-Protocol Git blob: `1676002943fa5d351dc825d75ca4667b11ca8a87`
+Original pair-roster freeze commit (before candidate implementation): `575b18c071d43c63943b98b09a048086966ceb14`  
+Follow-up policy-context extension commit (Clippy source pinned before any candidate inference): `301c64cac730a352f7b3d4942200954642ee75ef`  
+Current protocol Git blob: `1676002943fa5d351dc825d75ca4667b11ca8a87`
 
 - Application repository: [jito-foundation/jito-solana](https://github.com/jito-foundation/jito-solana)
 - Application commit: `7a60412bdd4175b7d2782d3314c95ccd30190566`
