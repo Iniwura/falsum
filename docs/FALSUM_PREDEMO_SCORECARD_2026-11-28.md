@@ -97,7 +97,7 @@ The Season II deadline is **1 December 2026, 23:59 UTC**. No demo below 90/100. 
 
 ### Phase 5CD source-bound AdversarialEval replay
 
-[PR #139](https://github.com/Iniwura/falsum/pull/139) contains a pre-inference protocol, source-bound replay implementation, deterministic tests, and an aggregate-only artifact. [Final reviewed run 46142396868 on PR head 61328e1](https://github.com/Iniwura/falsum/actions/runs/46142396868) passed all three Python 3.11–3.13 contract jobs and the live source replay. The [artifact](https://github.com/Iniwura/falsum/actions/runs/46142633417/artifacts/15262402242) re-authenticated 8 pairs / 16 answers and six GitHub-reviewed advisory blobs.
+[Rebased PR #141](https://github.com/Iniwura/falsum/pull/141) merged as [commit 241da74cac22806a5d172a10bf8f0a519ed5b284](https://github.com/Iniwura/falsum/commit/241da74cac22806a5d172a10bf8f0a519ed5b284). It carries the frozen pre-inference protocol, source-bound replay implementation, deterministic tests, and updated evidence handoff. [Exact-head run 46150142509](https://github.com/Iniwura/falsum/actions/runs/46150142509) passed all three Python 3.11–3.13 contract jobs and the original-source replay. [Artifact 15265565678](https://github.com/Iniwura/falsum/actions/runs/46150142509/artifacts/15265565678) re-authenticated 8 pairs / 16 answers and six GitHub-reviewed advisory blobs. The original PR #139 was closed as superseded after the main branch advanced with Phase 5CE.
 
 - Verdict-only: 6/8 author-preference pairs correct (75.0%); 1 false acceptance, 1 false rejection, 2 abstained answers.
 - Context-aware exact SemVer: 7/8 (87.5%); zero false accepts/rejects, 2 abstained answers.
