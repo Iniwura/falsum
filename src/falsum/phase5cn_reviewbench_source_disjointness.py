@@ -19,6 +19,7 @@ PROTOCOL_PATH = ROOT / "data/phase5cm-reviewbench-security-ingestion-protocol.js
 HISTORY_PROTOCOL_PATH = ROOT / "data/phase5cn-reviewbench-history-scan-protocol.json"
 PROTOCOL_BLOB = "178499dbe6955a575ae771ba1ac5298ede4ec945"
 HISTORY_CUTOFF_SHA = "469482da855783aa3a79c40288f55aec4677cdfa"
+HISTORY_PROTOCOL_BLOB = "5e05d71764f96e9b69684352c7f87ff3db2ff6a8"
 API_ROOT = "https://api.github.com"
 REPOSITORY = "Iniwura/falsum"
 SEARCH_SURFACES = ("issues",)
@@ -57,7 +58,10 @@ def load_protocol() -> dict[str, Any]:
 
 
 def load_history_protocol() -> dict[str, Any]:
-    protocol = json.loads(HISTORY_PROTOCOL_PATH.read_text(encoding="utf-8"))
+    raw = HISTORY_PROTOCOL_PATH.read_bytes()
+    need(git_blob(raw) == HISTORY_PROTOCOL_BLOB,
+         "frozen Phase5CN history-scan protocol Git blob changed")
+    protocol = json.loads(raw.decode("utf-8", "strict"))
     need(protocol.get("status") == "PHASE5CN_PRE_FREEZE_HISTORY_SCAN_FROZEN",
          "unexpected Phase5CN history-scan protocol status")
     need(protocol.get("source_roster_protocol_blob") == PROTOCOL_BLOB,
