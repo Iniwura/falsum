@@ -134,6 +134,27 @@ This is the current concrete blocker to claiming Telegraph evaluation-material i
 
 This is owner-run compatibility evidence, not an accuracy benchmark, independent reproduction, adoption, or Telegraph network improvement. A valid memo signature authenticates the memo envelope, not the truth of its security claims. Vercel's separate deployment check remains rate-limited by the free-tier daily cap; this PR changed no UI and no paid upgrade was attempted. No score increase is justified.
 
+### Phase 5CI Truvian live wire-contract replay
+
+[PR #146](https://github.com/Iniwura/falsum/pull/146) implements the
+precommitted live-contract validator. The original protocol and wire-contract
+snapshot were committed before implementation and remain unchanged. The
+[exact-head Phase 5CI run 46163830248](https://github.com/Iniwura/falsum/actions/runs/46163830248)
+passed its Python 3.11–3.13 contract jobs and read-only seven-memo replay.
+The aggregate-only
+[artifact 15271190331](https://github.com/Iniwura/falsum/actions/runs/46163830248/artifacts/15271190331)
+has SHA-256
+`0acb2bc15b1589e05cdfd3b43bf652e196ef156790554fd7d0efae362c1e58a3`.
+
+- 7/7 precommitted public memos fetched and signature-verified; zero fetch or signature failures.
+- All 7 live request objects use the canonical `target` parameter. The precommitted protocol had incorrectly expected `token`; the pinned Truvian `preflight.ts` source blob `3de968c428b2a305032d498627ce5858f9696111` confirms `target`. The original protocol is preserved and the 7/7 mismatch is explicitly reported.
+- The README's statement that SECURITY_REVIEW_GENERAL stands in for SMART_CONTRACT_AUDIT_GENERAL is a semantic/task limitation, not a token-parameter shape.
+- 2/7 complete response objects pass all four published off-chain field checks; 5/7 are invalid (3 have no response object, 2 have invalid `issues` types, and one of those also has an invalid `vulnerability_count` type).
+- 3/7 local on-chain projections are eligible, each containing only `verdict` and `vulnerability_count`; no transaction or state write occurred.
+- FALSUM and Truvian security-finding decisions agree exactly on 4/7; unsafe clean/scan divergences are 0; restrictive REVIEW divergences are 3. These are compatibility differences, not gold labels or false-rejection claims.
+
+This is a meaningful negative compatibility result. It identifies response-shape failures and corrects a precommitted request-shape assumption. It does not establish miner accuracy, network ranking improvement, an audit-family adapter, independent reproduction, or Truvian adoption. The Phase 5CI result does not raise the fixed internal score.
+
 ### Updated next actionable handoff — 28 November 2026
 
 1. Keep the VADER candidate benchmark blocked until its source owner resolves the Phase 5CA/5CB CSV/workbook integrity differences, or a separately frozen authentic paired corpus is found. Do not repair observed records or change frozen criteria after seeing results.
