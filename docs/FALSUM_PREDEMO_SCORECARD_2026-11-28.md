@@ -11,15 +11,15 @@ The five-category internal rubric remains unchanged. This is a project-readiness
 | Technical quality | 19/20 |
 | Evaluation coverage and originality | 17/20 |
 | Measured improvement | 13/20 |
-| Evidence and reproducibility | 18/20 |
+| Evidence and reproducibility | 19/20 |
 | Ecosystem impact and adoption | 11/20 |
 | **Total** | **79/100** |
 
-**Required pre-demo threshold: 90/100. Gap: 12 points.**
+**Required pre-demo threshold: 90/100. Gap: 11 points.**
 
-No score increase is recorded in this iteration. The RealVuln maintainer's adoption of the order-invariance correction is genuine external benchmark impact, but it does not establish Telegraph evaluator-material acceptance, Solana application adoption, or Telegraph network usage. The ResQ integration adds real Solana application compatibility, but its four measured cases are all positive, its negative controls are previously used calibration cases, and no ResQ maintainer adoption or independent reproduction is verified. The Phase 5CA corpus is authenticated but fails its frozen data-integrity gate and produced no candidate comparison. These results do not justify changing the fixed score.
+One evidence/reproducibility point is added for Phase5CP's exact reconstruction of all seven published prompts across 144 changed source files, with every prompt hash and input-shape field matching. This does not measure FALSUM accuracy or security correctness. The RealVuln maintainer's adoption of the order-invariance correction remains genuine external benchmark impact, but it does not establish Telegraph evaluator-material acceptance, Solana application adoption, or Telegraph network usage. The ResQ integration adds real Solana application compatibility, but its four measured cases are all positive, its negative controls are previously used calibration cases, and no ResQ maintainer adoption or independent reproduction is verified. The Phase 5CA corpus remains failed at its frozen data-integrity gate and produced no candidate comparison.
 
-The separate 84/100 judge-style audit used the Evaluators-specific weighting, but it is not an organizer score and is not the active five-category sprint gate. The 96/100 readiness estimate is a historical internal assessment. Neither replaces this current fixed 78/100 sprint score.
+The separate 84/100 judge-style audit used the Evaluators-specific weighting, but it is not an organizer score and is not the active five-category sprint gate. The 96/100 readiness estimate is a historical internal assessment. Neither replaces this current fixed 79/100 sprint score.
 
 ## Official Season II Evaluators criteria — separate from the internal score
 
