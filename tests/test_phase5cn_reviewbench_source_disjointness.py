@@ -6,6 +6,7 @@ from urllib.error import HTTPError
 
 from falsum.phase5cn_reviewbench_source_disjointness import (
     ReviewBenchDisjointnessError,
+    rate_limit_delay,
     build_queries,
     github_get_json,
     load_protocol,
@@ -117,7 +118,16 @@ class Phase5CNReviewBenchSourceDisjointnessTests(unittest.TestCase):
                                  opener=fake_open, sleep_fn=sleeps.append)
         self.assertEqual(result, payload)
         self.assertEqual(len(attempts), 2)
-        self.assertEqual(sleeps, [0.0])
+        self.assertEqual(sleeps, [60.0])
+
+    def test_zero_retry_after_uses_rate_limit_reset_when_present(self):
+        headers = Message()
+        headers["Retry-After"] = "0"
+        self.assertEqual(rate_limit_delay(headers, 0), 60.0)
+        headers["X-RateLimit-Reset"] = "1005"
+        from unittest.mock import patch
+        with patch("falsum.phase5cn_reviewbench_source_disjointness.time.time", return_value=1000):
+            self.assertEqual(rate_limit_delay(headers, 0), 6.0)
 
     def test_api_rejects_missing_token(self):
         with self.assertRaisesRegex(ReviewBenchDisjointnessError, "GITHUB_TOKEN"):

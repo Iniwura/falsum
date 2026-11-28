@@ -77,19 +77,25 @@ def build_queries(protocol: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def rate_limit_delay(headers: Any, attempt: int) -> float:
+    delays = []
     retry_after = headers.get("Retry-After") if headers else None
-    if retry_after:
+    if retry_after is not None:
         try:
-            return min(120.0, max(0.0, float(retry_after)))
+            delays.append(max(0.0, float(retry_after)))
         except (TypeError, ValueError):
             pass
     reset = headers.get("X-RateLimit-Reset") if headers else None
-    if reset:
+    if reset is not None:
         try:
-            return min(120.0, max(1.0, float(reset) - time.time() + 1.0))
+            delays.append(max(1.0, float(reset) - time.time() + 1.0))
         except (TypeError, ValueError):
             pass
-    return 60.0 if attempt == 0 else min(120.0, 60.0 * (attempt + 1))
+    # A zero Retry-After must not cause a tight retry loop. If no usable reset
+    # accompanies it, wait a conservative minute before retrying.
+    delay = max(delays) if delays else 0.0
+    if delay <= 0.0:
+        delay = 60.0 if attempt == 0 else min(120.0, 60.0 * (attempt + 1))
+    return min(120.0, delay)
 
 
 def github_get_json(
@@ -127,8 +133,12 @@ def github_get_json(
             if rate_limited and attempt < max_retries:
                 sleep_fn(rate_limit_delay(headers, attempt))
                 continue
+            retry_after = headers.get("Retry-After") if headers else None
+            reset = headers.get("X-RateLimit-Reset") if headers else None
             raise ReviewBenchDisjointnessError(
-                f"GitHub API HTTP {exc.code} for {path}; audit is incomplete"
+                f"GitHub API HTTP {exc.code} for {path}; "
+                f"Retry-After={retry_after!r}, X-RateLimit-Reset={reset!r}; "
+                "audit is incomplete"
             ) from exc
         except URLError as exc:
             raise ReviewBenchDisjointnessError(
