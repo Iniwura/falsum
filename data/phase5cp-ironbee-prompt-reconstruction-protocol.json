@@ -38,7 +38,8 @@
     "protocol_path": "data/phase5co-ironbee-security-ingestion-protocol.json",
     "selection_rule": "Reuse exactly the seven frozen source PRs and candidate runs from Phase5CO; no new PR or model selection.",
     "expected_prompt_hash": "Phase5CO candidate_runs[].prompt_sha",
-    "source_identity": "Phase5CO source_identities[].base/head and mirror_pr_url"
+    "source_identity": "Phase5CO source_identities[].base/head and mirror_pr_url",
+    "source_pr_count": 7
   },
   "reconstruction": {
     "algorithm": "Reproduce the pinned crbench.prompt.build_prompt algorithm: exact PR title/body, metadata source_repo/language, base/head SHAs, ordered file table, full file content subject to pinned size budgets, unified diffs, line numbering, and cut markers.",
