@@ -1,6 +1,6 @@
 # Phase 5CP — exact IronBee candidate-prompt reconstruction
 
-**Status:** <badge>not applicable</badge> exact seven-PR prompt reconstruction verified on 28 November 2026.
+**Status:** exact seven-PR prompt reconstruction verified on 28 November 2026.
 
 ## Purpose
 
