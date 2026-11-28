@@ -7,12 +7,16 @@ then the [correct Evaluators rubric and strict assessment](docs/H2_FINAL_STRICT_
 and [submission package](docs/H2_FINAL_SUBMISSION_PACKAGE_2026-11-27.md).
 The fresh public-provider holdout is reproducible with no wallet, token or
 payment: it authenticates a frozen Django 3.2.0 capture and a zero-reference
-lodash 4.18.1 capture selected before response inspection. The current strict
-assessment is **not yet recertified**: an independent judge-style audit assessed
-the entry at **84/100**, while the earlier **96/100** was an internal readiness
-assessment and remains historical evidence only. Independent adoption,
-expert AppSec gold, current paid execution and final owner-controlled form
-actions remain unverified.
+lodash 4.18.1 capture selected before response inspection. The active pre-demo
+gate remains the fixed five-category internal rubric at **78/100**: technical
+19/20, evaluation coverage/originality 17/20, measured improvement 13/20,
+evidence/reproducibility 18/20, and ecosystem impact/adoption 11/20. The
+separate **84/100** judge-style audit uses the Evaluators-specific weighting;
+the earlier **96/100** is a historical readiness assessment. Neither replaces
+the fixed 78/100 sprint score or represents an organizer score. No official
+organizer score is available. See the [current pre-demo scorecard](docs/FALSUM_PREDEMO_SCORECARD_2026-11-28.md).
+Independent adoption, expert AppSec gold, current paid execution and final
+owner-controlled form actions remain unverified.
 Official [bounty #96](https://github.com/telegraphprotocol/bounties/issues/96)
 and [INTENTS.md](https://github.com/telegraphprotocol/bounties/blob/main/docs/INTENTS.md)
 map `SECURITY_REVIEW_GENERAL` to the `SECURITY_REVIEW` family. The new

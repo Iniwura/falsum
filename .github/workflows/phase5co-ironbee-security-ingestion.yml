@@ -1,0 +1,78 @@
+name: Phase 5CO IronBee security response ingestion
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "data/phase5co-ironbee-security-ingestion-protocol.json"
+      - "src/falsum/phase5co_ironbee_security_ingestion.py"
+      - "tests/test_phase5co_ironbee_security_ingestion.py"
+      - "docs/PHASE5CO_IRONBEE_SECURITY_INGESTION.md"
+      - ".github/workflows/phase5co-ironbee-security-ingestion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test frozen protocol and fail-closed record mapping
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_phase5co_ironbee_security_ingestion.py" -v
+      - name: Verify pinned raw candidate traces, human-checked golds and judge panel
+        env:
+          PYTHONPATH: src
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          python -m falsum.phase5co_ironbee_security_ingestion
+          --out /tmp/PHASE5CO-IRONBEE-SECURITY-INGESTION.json
+          --exclude-issue-number "${{ github.event.pull_request.number || 0 }}"
+      - name: Publish bounded ingestion and source-disjointness summary
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          p=json.load(open("/tmp/PHASE5CO-IRONBEE-SECURITY-INGESTION.json", encoding="utf-8"))
+          i=p["ingestion"]
+          s=p["source_disjointness"]
+          h=s["history_scan"]
+          print("# Phase 5CO — IronBee security response ingestion")
+          print()
+          print("| Measure | Result |")
+          print("|---|---:|")
+          print(f"| Overall status | {p['status']} |")
+          print(f"| Source PRs / repositories | {i['source_pr_count']} / {i['source_repository_count']} |")
+          print(f"| Human-checked security-category golds | {i['security_gold_comment_count']} |")
+          print(f"| Raw candidate runs / findings | {i['candidate_run_count']} / {i['candidate_finding_count']} |")
+          print(f"| Candidate findings labelled security | {i['candidate_security_category_finding_count']} |")
+          print(f"| Three-judge security gold coverage | {i['panel_security_gold_coverage']} |")
+          print(f"| Category-only security gold coverage | {i['category_only_security_gold_coverage']} |")
+          print(f"| Security golds matched to non-security categories | {i['category_mismatch_security_gold_matches']} |")
+          print(f"| Three-judge panel security-category false-positive candidates | {i['panel_security_category_false_positive_candidates']} |")
+          print(f"| Source audit status | {s['status']} |")
+          print(f"| Historical commits / Git objects | {h['commit_count']} / {h['git_object_count']} |")
+          print(f"| Eligible UTF-8 text blobs scanned | {h['eligible_text_blobs_scanned']} |")
+          print(f"| Historical exact identity matches | {h['match_count']} |")
+          print(f"| Issue-search queries / hits | {s['issue_query_count']} / {s['issue_search_hit_count_excluding_current_pr']} |")
+          print(f"| Complete source-disjointness proof | {s['complete_source_identity_proof']} |")
+          print()
+          print("This is a read-only ingestion result. It is not a FALSUM accuracy score, independent human adjudication, Anjoman acceptance, or Telegraph ranking-use claim.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5co-ironbee-security-ingestion
+          path: /tmp/PHASE5CO-IRONBEE-SECURITY-INGESTION.json
+          if-no-files-found: error
+          retention-days: 90
