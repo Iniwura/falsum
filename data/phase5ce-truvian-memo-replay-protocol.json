@@ -2,7 +2,7 @@
   "phase": "5CE",
   "status": "PRECOMMITTED_TRUVIAN_PUBLIC_MEMO_ROSTER",
   "protocol_version": 1,
-  "frozen_at_utc": "2026-11-28T12:52:12Z",
+  "frozen_at_utc": "2026-11-28T13:03:37Z",
   "base_commit": "4fb53d4454bbaa5d9c20f10b79a5618cfb2bc198",
   "external_source": {
     "repository": "https://github.com/mrnetwork0001/Truvian",
@@ -140,5 +140,6 @@
     "Published memo preferences and Truvian's own decision are not expert ground truth.",
     "This is integration compatibility, not blind accuracy, vulnerability discovery, source reachability, ranking improvement, or Telegraph network improvement.",
     "A successful owner-run replay is not external adoption."
-  ]
+  ],
+  "timestamp_basis": "GitHub author/committer timestamp of the protocol-only freeze commit 0195a6e1c5631d3fed17191eb702261ec0b34481; the first adapter implementation commit 135f2a045efc9cd2a801131b7b9613021b6f5177 is later at 2026-11-28T13:09:25Z. This is a metadata correction only; the frozen memo roster and selection criteria are unchanged."
 }

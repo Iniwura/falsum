@@ -8,7 +8,6 @@ import json
 import math
 from pathlib import Path
 import re
-import sys
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -16,7 +15,7 @@ from .phase5ar_response_integrity import assess
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5ce-truvian-memo-replay-protocol.json"
-PROTOCOL_GIT_BLOB_SHA = "6ba4deab070495d365c1720ef413b34ec0dfb1f0"
+PROTOCOL_GIT_BLOB_SHA = "9251465a17153e5bb7bbd7ef05c9bc896c909768"
 BASE_URL = "https://truvian.xyz"
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 TIMEOUT_SECONDS = 20
