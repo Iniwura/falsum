@@ -5,6 +5,7 @@ from falsum.phase5cq_ironbee_panel_relative_transfer import (
     pairwise_metrics,
     parse_patch_lines,
     source_context,
+    TransferError,
 )
 
 
@@ -30,7 +31,7 @@ class Phase5CQDiffTests(unittest.TestCase):
         ])
         context = source_context(patch, 2, 1, 1)
         self.assertIn("2: verify_signature(token)", context)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TransferError):
             source_context(patch, 1, 1, 1)
 
     def test_source_context_rejects_missing_line(self):
