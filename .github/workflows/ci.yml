@@ -64,4 +64,3 @@ jobs:
           path: /tmp/PHASE5CO-IRONBEE-SECURITY-INGESTION.json
           if-no-files-found: error
           retention-days: 90
-
