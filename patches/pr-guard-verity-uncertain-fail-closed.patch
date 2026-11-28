@@ -1,7 +1,7 @@
 diff --git a/src/normalize.js b/src/normalize.js
 --- a/src/normalize.js
 +++ b/src/normalize.js
-@@ -273,6 +273,10 @@
+@@ -273,6 +273,11 @@
    "verity-security": (result, vars) => {
      const findings = result?.answer?.findings;
      expect(Array.isArray(findings) && result.verdict !== "rejected", "rejected or no findings list");
