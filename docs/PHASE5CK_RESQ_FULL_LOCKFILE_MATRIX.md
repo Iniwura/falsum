@@ -38,6 +38,12 @@ The new Phase5CK runner:
 
 Missing or malformed version metadata abstains or fails closed. Withdrawn and informational records remain in the frozen output but are excluded from active-vulnerability metrics and counted separately.
 
+## Metric denominator semantics
+
+For each reference, false-acceptance and false-rejection denominators count **all** eligible reference-negative and reference-positive pairs, including pairs where the candidate abstains. An abstention is not silently converted into either error. Coverage and abstention counts are reported separately.
+
+The selective/covered rates use only reference-negative or reference-positive pairs for which the candidate returned a determinate status. Their denominators are emitted separately as `covered_false_acceptance_denominator` and `covered_false_rejection_denominator`. This prevents an abstaining candidate from shrinking the primary reference denominators while making the coverage trade-off explicit.
+
 ## Reproduction
 
 The hosted workflow pins Python 3.11, Node 22, Rust 1.88.0, cargo-audit 0.22.2, semver@7.8.6, the ResQ commit and the RustSec commit. It runs the existing Phase5BU, Phase5BX and Phase5BY tests alongside the Phase5CK tests, then runs the complete source-bound replay.
