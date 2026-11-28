@@ -121,6 +121,8 @@ const report = {
   mode,
   source_repository: protocol.source_repository,
   source_commit: protocol.source_commit,
+  source_file_blob_shas: Object.fromEntries(Object.entries(protocol.source_files).map(([key, value]) => [key, value.git_blob_sha])),
+  fixture_blob_shas: Object.fromEntries(Object.entries(protocol.fixtures).map(([key, value]) => [key, value.git_blob_sha])),
   clean_uncertain_fixture: {
     request_intent: clean.request.payload.intent,
     result_intent: clean.body.result.intent,
@@ -149,6 +151,8 @@ const report = {
     finding_attribution: audit.body.result.finding_attribution,
     source_verification: audit.body.result.source_verification.status,
     finding_validation: audit.body.result.source_verification.finding_validation,
+    audit_input_sha256: audit.body.result.audit_input.sha256,
+    source_preserved: audit.body.result.audit_input.source_preserved,
     normalized_severity: auditNormalized.severity,
     finding_count: auditNormalized.findings.length,
     policy_verdict: auditDecision.verdict,
