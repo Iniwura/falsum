@@ -292,6 +292,10 @@ class TruvianDispositionTests(unittest.TestCase):
         self.assertEqual(contract["onchain_projection_valid"], 2)
         self.assertEqual(contract["onchain_projection_complete"], 2)
         self.assertEqual(contract["onchain_projection_invalid"], 0)
+        failed_row = next(row for row in report["memos"] if row["memo_id"] == "D1234567")
+        self.assertEqual(failed_row["telegraph_response_state"], "FAILED_WITH_FIELDS")
+        self.assertEqual(failed_row["falsum_security_decision"], "REVIEW")
+        self.assertEqual(failed_row["falsum_reasons"], ["NO_VALID_ANSWER"])
 
 if __name__ == "__main__":
     unittest.main()
