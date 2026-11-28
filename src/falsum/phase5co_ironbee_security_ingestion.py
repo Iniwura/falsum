@@ -253,7 +253,7 @@ def run_ingestion(
         response_text = run.get("response_text")
         need(isinstance(response_text, str), f"raw response text missing: {pr_id}")
         response = json.loads(response_text)
-        need(response.get("findings") == findings,
+        need(isinstance(response, dict) and response.get("findings") == findings,
              f"raw response text and normalized findings diverge: {pr_id}")
         run_records[pr_id] = run
         candidate_findings_total += len(findings)
@@ -276,7 +276,6 @@ def run_ingestion(
     panel_security_fn_ids: set[str] = set()
     category_only_matched_security_ids: set[str] = set()
     panel_security_tp_candidate_keys: set[tuple[str, int]] = set()
-    panel_security_fp_candidate_keys: set[tuple[str, int]] = set()
     category_only_tp_candidate_keys: set[tuple[str, int]] = set()
     category_only_fp_candidate_keys: set[tuple[str, int]] = set()
     category_mismatch_tp_ids: set[str] = set()
@@ -299,7 +298,6 @@ def run_ingestion(
         local_tp_security: set[str] = set()
         local_fn_security: set[str] = set()
         local_tp_candidate_keys: set[tuple[str, int]] = set()
-        local_fp_candidate_keys: set[tuple[str, int]] = set()
         local_category_only_gold_ids: set[str] = set()
         local_category_mismatch: set[str] = set()
         local_vote_counts: list[int] = []
@@ -330,9 +328,6 @@ def run_ingestion(
 
         for item in voted.get("false_positives", []):
             candidate_index = _candidate_index(item.get("candidate", ""), findings, "false positive")
-            local_fp_candidate_keys.add((pr_id, candidate_index))
-            if findings[candidate_index].get("category") == "security":
-                category_only_fp_candidate_keys.add((pr_id, candidate_index))
 
         need(local_tp_security.isdisjoint(local_fn_security),
              f"security gold appears as both TP and FN: {pr_id}")
@@ -342,7 +337,6 @@ def run_ingestion(
         panel_security_tp_ids.update(local_tp_security)
         panel_security_fn_ids.update(local_fn_security)
         panel_security_tp_candidate_keys.update(local_tp_candidate_keys)
-        panel_security_fp_candidate_keys.update(local_fp_candidate_keys)
         category_only_matched_security_ids.update(local_category_only_gold_ids)
         category_mismatch_tp_ids.update(local_category_mismatch)
         for count in local_vote_counts:
@@ -356,11 +350,10 @@ def run_ingestion(
         local_security_tp_indices = {
             index for repo_id, index in local_tp_candidate_keys if repo_id == pr_id
         }
-        local_security_fp_indices = {
-            index for repo_id, index in local_fp_candidate_keys if repo_id == pr_id
-        }
-        category_only_fp_count = len(
-            local_category_security_indices - local_security_tp_indices
+        local_category_only_fp_indices = local_category_security_indices - local_security_tp_indices
+        category_only_fp_count = len(local_category_only_fp_indices)
+        category_only_fp_candidate_keys.update(
+            (pr_id, index) for index in local_category_only_fp_indices
         )
         category_only_tp_count = len(
             local_category_security_indices & local_security_tp_indices
@@ -372,9 +365,7 @@ def run_ingestion(
             "candidate_security_category_count": len(security_candidates),
             "panel_security_gold_matches": len(local_tp_security),
             "panel_security_gold_unmatched": len(local_fn_security),
-            "panel_security_candidate_false_positives": len(
-                local_category_security_indices & local_security_fp_indices
-            ),
+            "panel_security_candidate_false_positives": category_only_fp_count,
             "category_only_security_candidate_true_positives": category_only_tp_count,
             "category_only_security_candidate_false_positives": category_only_fp_count,
             "category_only_security_gold_coverage": len(local_category_only_gold_ids),
