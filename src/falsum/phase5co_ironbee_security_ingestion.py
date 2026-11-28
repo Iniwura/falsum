@@ -136,6 +136,32 @@ def _candidate_index(candidate: str, findings: list[dict[str, Any]], label: str)
     return matches[0]
 
 
+def verify_response_findings(
+    response_text: str,
+    normalized_findings: list[dict[str, Any]],
+    label: str,
+) -> dict[str, Any]:
+    try:
+        response = json.loads(response_text)
+    except json.JSONDecodeError as exc:
+        raise IronBeeIngestionError(f"{label}: raw response is not valid JSON") from exc
+    need(isinstance(response, dict)
+         and isinstance(response.get("findings"), list),
+         f"{label}: raw response findings are missing")
+    raw_findings = response["findings"]
+    need(len(raw_findings) == len(normalized_findings),
+         f"{label}: raw and normalized finding counts diverge")
+    for index, (raw, normalized) in enumerate(zip(raw_findings, normalized_findings)):
+        need(isinstance(raw, dict) and isinstance(normalized, dict),
+             f"{label}: malformed raw or normalized finding")
+        need(normalized.get("index") == index,
+             f"{label}: normalized finding index is not deterministic")
+        stripped = {key: value for key, value in normalized.items() if key != "index"}
+        need(stripped == raw,
+             f"{label}: raw response and normalized finding content diverge")
+    return response
+
+
 def _gold_id_for_text(
     text: str,
     rows_by_pr: dict[str, dict[str, dict[str, str]]],
@@ -254,9 +280,7 @@ def run_ingestion(
                  f"malformed candidate finding: {pr_id}")
         response_text = run.get("response_text")
         need(isinstance(response_text, str), f"raw response text missing: {pr_id}")
-        response = json.loads(response_text)
-        need(isinstance(response, dict) and response.get("findings") == findings,
-             f"raw response text and normalized findings diverge: {pr_id}")
+        verify_response_findings(response_text, findings, pr_id)
         run_records[pr_id] = run
         candidate_findings_total += len(findings)
         candidate_security_findings_total += sum(
