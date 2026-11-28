@@ -104,3 +104,35 @@ The live schema did not expose response requiredness or an item schema for
 fields. This result does not establish evaluator registration, acceptance,
 accuracy, ranking use, independent reproduction, or adoption. No score increase
 is justified.
+
+## Phase 5CJ correction — answer availability is not schema conformance
+
+The first Phase 5CI aggregate treated every `purchase.fields` value as a
+provider response. That conflated a failed purchase (`ok: false`,
+`fields: null`) with a successful response whose payload violates the
+observed shape. Truvian's public memo type explicitly allows `ok` to be
+false and `fields` to be null. Those cases are an availability outcome, not
+a malformed successful response.
+
+Phase 5CJ corrects the accounting without changing the frozen seven-memo
+roster or the live schema:
+
+- `ok: false` and `fields: null` → `NOT_ANSWERED`; response and on-chain
+  schema checks are not applicable.
+- `ok: false` with fields → `FAILED_WITH_FIELDS`; preserved as a separate
+  failure state, not counted as a successful provider response.
+- `ok: true` with a non-object payload → `ANSWERED_WITHOUT_OBJECT`; this is
+  a malformed successful response and is checked as such.
+- `ok: true` with an object → validate present off-chain fields and derive
+  the on-chain projection.
+
+The summary now reports purchase count, answered count, not-answered count,
+failed-with-fields count, and schema validity only among answered purchases.
+The on-chain projection count excludes purchases for which no answer object
+exists. A passing projection still means only that its present projected
+fields conform; completeness is reported separately.
+
+This is an accounting correction, not a change to the provider, the live
+Intent schema, FALSUM's security disposition, or the seven-memo results'
+accuracy interpretation. It cannot increase the internal score by itself.
+
