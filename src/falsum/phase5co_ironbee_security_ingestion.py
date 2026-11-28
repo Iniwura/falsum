@@ -30,7 +30,7 @@ from .phase5cn_reviewbench_source_disjointness import (
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5co-ironbee-security-ingestion-protocol.json"
-PROTOCOL_BLOB = "ee5a5d884e5f599e248d208becd52b59cb308e7c"
+PROTOCOL_BLOB = "df4ba0236043f16da25e3cb976764124ac9fb662"
 DATASET_REPOSITORY = "ironbee-ai/code-review-benchmarks"
 DATASET_COMMIT = "d7300e86b568dad527f501f50510ab5bdbff3bb5"
 RAW_BASE = f"https://raw.githubusercontent.com/{DATASET_REPOSITORY}/{DATASET_COMMIT}/"
@@ -83,6 +83,8 @@ def load_protocol(root: Path = ROOT) -> dict[str, Any]:
          "source PR identities are not unique")
     need({row.get("pr_id") for row in runs if isinstance(row, dict)} == set(pr_ids),
          "candidate runs do not cover the frozen source roster")
+    need(all(re.fullmatch(r"[0-9a-f]{16}", row.get("prompt_sha", "")) for row in runs),
+         "each candidate run must pin its own 16-character prompt SHA")
     need(protocol.get("candidate_inference_performed") is False
          and protocol.get("paid_calls_permitted") is False,
          "Phase5CO must remain read-only and unpaid")
@@ -264,7 +266,7 @@ def run_ingestion(
              and run.get("tier") == config["tier"]
              and run.get("repeat") == config["repeat"]
              and run.get("pr_id") == pr_id
-             and run.get("prompt", {}).get("sha") == config["prompt_sha"],
+             and run.get("prompt", {}).get("sha") == source["prompt_sha"],
              f"candidate trace envelope mismatch: {pr_id}")
         need(run.get("run_id") == f'{config["model_id"]}__{config["tier"]}__{pr_id}__r{config["repeat"]}',
              f"candidate run ID mismatch: {pr_id}")
