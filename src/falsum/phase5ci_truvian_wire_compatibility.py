@@ -68,8 +68,22 @@ def load_protocol() -> dict[str, Any]:
     previous = load_phase5ce_protocol()
     previous_ids = [item["id"] for item in previous["memo_roster"]]
     need(roster == previous_ids, "Phase 5CI memo roster differs from the frozen Phase 5CE roster")
-    # Expose the frozen nested roster through a convenient derived key for the replay.
+    previous_files = previous["external_source"]["files"]
+    preflight_source = next(
+        (item for item in previous_files if item["path"] == "src/shield/preflight.ts"),
+        None,
+    )
+    need(type(preflight_source) is dict
+         and preflight_source.get("blob") == "3de968c428b2a305032d498627ce5858f9696111",
+         "pinned Truvian preflight source identity changed")
+    documented_mode = protocol.get("documented_request_mode")
+    need(type(documented_mode) is dict
+         and documented_mode.get("observed_parameter_names") == ["token"],
+         "frozen Phase 5CI request-shape expectation changed")
+    # Expose frozen nested inputs as derived fields; the committed JSON stays untouched.
     protocol["memo_ids"] = list(roster)
+    protocol["source_contract_parameter_names"] = ["target"]
+    protocol["source_contract_blob"] = preflight_source["blob"]
     need(source.get("truvian_commit") == "117e90c6b9024e8f96c0406e4b6f66d59d641422",
          "Truvian source commit changed")
     need(source.get("truvian_readme_blob") == "d50d3375105b495fecff4f730c20594b7f22a51d",
@@ -116,57 +130,61 @@ def _utf8_length(value: str) -> int | None:
         return None
 
 
-def classify_request(params: Any, memo_input: dict[str, Any]) -> dict[str, Any]:
+def classify_request(
+    params: Any,
+    memo_input: dict[str, Any],
+    expected_parameter_names: list[str] | None = None,
+) -> dict[str, Any]:
     if type(params) is not dict:
-        return {
-            "kind": "INCOMPATIBLE_REQUEST",
-            "parameter_names": [],
-            "validation_codes": ["REQUEST_PARAMS_NOT_OBJECT"],
-        }
-    if any(type(key) is not str for key in params):
-        return {
-            "kind": "INCOMPATIBLE_REQUEST",
-            "parameter_names": [],
-            "validation_codes": ["REQUEST_PARAMETER_NAME_NOT_STRING"],
-        }
-    names = sorted(params)
-    if names == ["target"]:
-        target = params["target"]
-        if type(target) is not str or not target.strip():
-            codes = ["TARGET_NOT_NONEMPTY_STRING"]
-        elif _utf8_length(target) is None:
-            codes = ["TARGET_NOT_UTF8_ENCODEABLE"]
-        elif _utf8_length(target) > 256:
-            codes = ["TARGET_EXCEEDS_256_UTF8_BYTES"]
+        names: list[str] = []
+        kind = "INCOMPATIBLE_REQUEST"
+        codes = ["REQUEST_PARAMS_NOT_OBJECT"]
+    elif any(type(key) is not str for key in params):
+        names = []
+        kind = "INCOMPATIBLE_REQUEST"
+        codes = ["REQUEST_PARAMETER_NAME_NOT_STRING"]
+    else:
+        names = sorted(params)
+        if names == ["target"]:
+            target = params["target"]
+            if type(target) is not str or not target.strip():
+                codes = ["TARGET_NOT_NONEMPTY_STRING"]
+            elif _utf8_length(target) is None:
+                codes = ["TARGET_NOT_UTF8_ENCODEABLE"]
+            elif _utf8_length(target) > 256:
+                codes = ["TARGET_EXCEEDS_256_UTF8_BYTES"]
+            else:
+                codes = []
+            kind = "CANONICAL_REQUEST" if not codes else "INCOMPATIBLE_REQUEST"
+        elif names == ["token"]:
+            token = params["token"]
+            memo_token = memo_input.get("token")
+            if (type(token) is str and ADDRESS_RE.fullmatch(token)
+                    and type(memo_token) is str and ADDRESS_RE.fullmatch(memo_token)
+                    and token.lower() == memo_token.lower()):
+                kind = "DOCUMENTED_PROXY_INTENT_REQUEST"
+                codes = ["DOCUMENTED_PROXY_TOKEN_PARAMETER"]
+            else:
+                kind = "INCOMPATIBLE_REQUEST"
+                codes = ["PROXY_TOKEN_DOES_NOT_MATCH_MEMO_INPUT"]
         else:
-            codes = []
-        return {
-            "kind": "CANONICAL_REQUEST" if not codes else "INCOMPATIBLE_REQUEST",
-            "parameter_names": names,
-            "validation_codes": codes,
-        }
-    if names == ["token"]:
-        token = params["token"]
-        memo_token = memo_input.get("token")
-        if (type(token) is str and ADDRESS_RE.fullmatch(token)
-                and type(memo_token) is str and ADDRESS_RE.fullmatch(memo_token)
-                and token.lower() == memo_token.lower()):
-            return {
-                "kind": "DOCUMENTED_PROXY_INTENT_REQUEST",
-                "parameter_names": names,
-                "validation_codes": ["DOCUMENTED_PROXY_TOKEN_PARAMETER"],
-            }
-        return {
-            "kind": "INCOMPATIBLE_REQUEST",
-            "parameter_names": names,
-            "validation_codes": ["PROXY_TOKEN_DOES_NOT_MATCH_MEMO_INPUT"],
-        }
-    return {
-        "kind": "INCOMPATIBLE_REQUEST",
-        "parameter_names": names,
-        "validation_codes": ["REQUEST_PARAMETER_SET_NOT_CANONICAL_OR_DOCUMENTED_PROXY"],
-    }
+            kind = "INCOMPATIBLE_REQUEST"
+            codes = ["REQUEST_PARAMETER_SET_NOT_CANONICAL_OR_DOCUMENTED_PROXY"]
 
+    expectation_match = (
+        expected_parameter_names is None
+        or names == expected_parameter_names
+    )
+    expectation_codes = (
+        [] if expectation_match else ["PRECOMMITTED_REQUEST_SHAPE_EXPECTATION_MISMATCH"]
+    )
+    return {
+        "kind": kind,
+        "parameter_names": names,
+        "validation_codes": codes,
+        "protocol_expectation_match": expectation_match,
+        "protocol_expectation_codes": expectation_codes,
+    }
 
 def _valid_number(value: Any) -> bool:
     if type(value) not in (int, float) or value < 0:
@@ -292,7 +310,11 @@ def replay_one(
     memo = envelope["memo"]
     purchase = _security_purchase(memo)
     memo_input = memo["input"]
-    request = classify_request(purchase.get("params"), memo_input)
+    request = classify_request(
+        purchase.get("params"),
+        memo_input,
+        protocol["documented_request_mode"]["observed_parameter_names"],
+    )
     response = validate_response(purchase.get("fields"))
     falsum = assess_truvian_fields(purchase.get("fields"), memo_input, memo.get("chainReads"))
     truvian, findings = truvian_security_decision(memo["findings"])
@@ -312,6 +334,8 @@ def replay_one(
         "request_kind": request["kind"],
         "request_parameter_names": request["parameter_names"],
         "request_validation_codes": request["validation_codes"],
+        "request_protocol_expectation_match": request["protocol_expectation_match"],
+        "request_protocol_expectation_codes": request["protocol_expectation_codes"],
         "response_schema_status": response["status"],
         "response_schema_valid": response["schema_valid"],
         "response_schema_invalid": response["schema_invalid"],
@@ -357,9 +381,11 @@ def replay(
     request_counts = Counter(row["request_kind"] for row in rows)
     response_counts = Counter(row["response_schema_status"] for row in rows)
     error_codes = Counter()
+    protocol_expectation_codes = Counter()
     for row in rows:
         error_codes.update(row["request_validation_codes"])
         error_codes.update(row["response_validation_codes"])
+        protocol_expectation_codes.update(row["request_protocol_expectation_codes"])
     signature_count = sum(row["signature_verified"] for row in rows)
     valid_projection_count = sum(row["onchain_projection_eligible"] for row in rows)
     complete = (
@@ -381,6 +407,9 @@ def replay(
             "canonical_requests": request_counts["CANONICAL_REQUEST"],
             "documented_proxy_requests": request_counts["DOCUMENTED_PROXY_INTENT_REQUEST"],
             "incompatible_requests": request_counts["INCOMPATIBLE_REQUEST"],
+            "request_protocol_expectation_mismatches": sum(
+                not row["request_protocol_expectation_match"] for row in rows
+            ),
             "response_schema_valid": response_counts["VALID"],
             "response_schema_invalid": response_counts["INVALID"],
             "response_requiredness_unknown_incomplete": response_counts["INCOMPLETE_REQUIREDNESS_UNKNOWN"],
@@ -388,8 +417,17 @@ def replay(
             "onchain_projection_ineligible": len(rows) - valid_projection_count,
         },
         "request_modes": dict(sorted(request_counts.items())),
+        "request_contract": {
+            "precommitted_expected_parameter_names": protocol["documented_request_mode"]["observed_parameter_names"],
+            "pinned_truvian_preflight_parameter_names": protocol["source_contract_parameter_names"],
+            "pinned_truvian_preflight_blob": protocol["source_contract_blob"],
+            "semantic_proxy_intent": protocol["documented_request_mode"]["proxy_intent"],
+            "semantic_proxy_evidence": protocol["documented_request_mode"]["evidence"],
+            "interpretation": "The request wire shape is target; the README separately documents the Intent's semantic stand-in. The precommitted token parameter expectation is contradicted by the pinned application source and all seven live memos.",
+        },
         "response_schema_statuses": dict(sorted(response_counts.items())),
         "validation_code_totals": dict(sorted(error_codes.items())),
+        "protocol_expectation_code_totals": dict(sorted(protocol_expectation_codes.items())),
         "comparison": {
             "exact_falsum_truvian_decision_agreements": sum(row["exact_decision_agreement"] for row in rows),
             "unsafe_clean_divergences": sum(row["unsafe_clean_divergence"] for row in rows),
@@ -412,7 +450,7 @@ def replay(
             "network_write": False,
         },
         "limits": [
-            "The exact token-only Truvian request is a documented proxy for an unavailable SMART_CONTRACT_AUDIT_GENERAL Intent, not canonical SECURITY_REVIEW_GENERAL input.",
+            "The pinned README documents SECURITY_REVIEW_GENERAL as a semantic stand-in for SMART_CONTRACT_AUDIT_GENERAL, but the pinned preflight.ts source and all seven live memos use the canonical target request field. The frozen protocol's token-only request-shape expectation is retained and reported as a 7/7 mismatch rather than rewritten.",
             "The live schema does not publish requiredness for every off-chain response field; missing fields are reported as incomplete with requiredness unknown, not silently declared invalid.",
             "The live issues field has no published item schema; only its list shape and item count are checked.",
             "The on-chain projection contains only verdict and vulnerability_count; this local projection does not prove a transaction or state write.",
@@ -445,6 +483,7 @@ def main(argv: list[str] | None = None) -> int:
             "response_schema_statuses": report["response_schema_statuses"],
             "validation_code_totals": report["validation_code_totals"],
             "comparison": report["comparison"],
+            "request_contract": report["request_contract"],
             "failures": report["failures"],
         }, sort_keys=True, allow_nan=False))
         return 0 if report["status"] == STATUS else 1

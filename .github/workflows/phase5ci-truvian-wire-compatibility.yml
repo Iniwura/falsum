@@ -76,6 +76,9 @@ jobs:
               summary.write(f"Status: **{report['status']}**\n\n")
               summary.write(f"Frozen/fetched/signature-verified/failures: **{sizes['frozen_memos']} / {sizes['fetched_memos']} / {sizes['signature_verified']} / {sizes['failures']}**.\n\n")
               summary.write(f"Requests — canonical: **{sizes['canonical_requests']}**, documented proxy: **{sizes['documented_proxy_requests']}**, incompatible: **{sizes['incompatible_requests']}**.\n\n")
+              summary.write(f"Frozen request-shape expectation mismatches: **{sizes['request_protocol_expectation_mismatches']}**.\n\n")
+              contract = report['request_contract']
+              summary.write(f"Precommitted parameter names: {contract['precommitted_expected_parameter_names']}; pinned Truvian source parameter names: {contract['pinned_truvian_preflight_parameter_names']}. Semantic stand-in: {contract['semantic_proxy_intent']}.\n\n")
               summary.write(f"Responses — valid: **{sizes['response_schema_valid']}**, invalid present fields: **{sizes['response_schema_invalid']}**, incomplete with requiredness unknown: **{sizes['response_requiredness_unknown_incomplete']}**.\n\n")
               summary.write(f"On-chain projection eligible/ineligible: **{sizes['onchain_projection_eligible']} / {sizes['onchain_projection_ineligible']}**.\n\n")
               summary.write(f"Validation codes: {json.dumps(report['validation_code_totals'], sort_keys=True)}.\n\n")

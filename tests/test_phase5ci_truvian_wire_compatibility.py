@@ -51,6 +51,9 @@ class FrozenProtocolTests(unittest.TestCase):
         contract = load_contract(protocol)
         self.assertEqual(protocol["phase"], "5CI")
         self.assertEqual(len(protocol["memo_ids"]), 7)
+        self.assertEqual(protocol["documented_request_mode"]["observed_parameter_names"], ["token"])
+        self.assertEqual(protocol["source_contract_parameter_names"], ["target"])
+        self.assertEqual(protocol["source_contract_blob"], "3de968c428b2a305032d498627ce5858f9696111")
         self.assertEqual(contract["intent_name"], "SECURITY_REVIEW_GENERAL")
         self.assertEqual(contract["response"]["onchain"], [
             {"name": "verdict", "type": "enum",
@@ -72,10 +75,24 @@ class RequestCompatibilityTests(unittest.TestCase):
         self.assertEqual(multibyte["kind"], "INCOMPATIBLE_REQUEST")
 
     def test_exact_pinned_truvian_token_request_is_documented_proxy_not_canonical(self):
-        result = classify_request({"token": TOKEN.lower()}, {"token": TOKEN})
+        result = classify_request({"token": TOKEN.lower()}, {"token": TOKEN}, ["token"])
         self.assertEqual(result["kind"], "DOCUMENTED_PROXY_INTENT_REQUEST")
         self.assertEqual(result["parameter_names"], ["token"])
         self.assertEqual(result["validation_codes"], ["DOCUMENTED_PROXY_TOKEN_PARAMETER"])
+
+    def test_live_source_shape_mismatch_is_reported_without_rewriting_request(self):
+        result = classify_request(
+            {"target": f"{TOKEN} (WETH token contract) on Ethereum"},
+            {"token": TOKEN},
+            ["token"],
+        )
+        self.assertEqual(result["kind"], "CANONICAL_REQUEST")
+        self.assertEqual(result["parameter_names"], ["target"])
+        self.assertFalse(result["protocol_expectation_match"])
+        self.assertEqual(
+            result["protocol_expectation_codes"],
+            ["PRECOMMITTED_REQUEST_SHAPE_EXPECTATION_MISMATCH"],
+        )
 
     def test_mismatched_token_and_extra_parameter_are_incompatible(self):
         mismatch = classify_request({"token": "0x" + "1" * 40}, {"token": TOKEN})
@@ -219,7 +236,7 @@ class FrozenMemoReplayTests(unittest.TestCase):
         envelopes = {
             memo_id: signed_memo(
                 memo_id,
-                {"token": TOKEN},
+                {"target": f"{TOKEN} (WETH token contract) on Ethereum"},
                 {
                     "verdict": "Secure",
                     "vulnerability_count": 0,
@@ -247,7 +264,10 @@ class FrozenMemoReplayTests(unittest.TestCase):
         self.assertEqual(report["status"], STATUS)
         self.assertEqual(report["sample_sizes"]["fetched_memos"], 7)
         self.assertEqual(report["sample_sizes"]["signature_verified"], 7)
-        self.assertEqual(report["sample_sizes"]["documented_proxy_requests"], 7)
+        self.assertEqual(report["sample_sizes"]["canonical_requests"], 7)
+        self.assertEqual(report["sample_sizes"]["documented_proxy_requests"], 0)
+        self.assertEqual(report["sample_sizes"]["request_protocol_expectation_mismatches"], 7)
+        self.assertEqual(report["request_contract"]["pinned_truvian_preflight_parameter_names"], ["target"])
         self.assertEqual(report["sample_sizes"]["response_schema_valid"], 7)
         self.assertEqual(report["sample_sizes"]["onchain_projection_eligible"], 7)
         self.assertEqual(report["sample_sizes"]["failures"], 0)
