@@ -61,3 +61,18 @@ Hosted CI is author-operated. It is not independent reproduction.
 - No model inference, training, paid call, wallet/signature action, external write, Telegraph material acceptance, network ranking change, official submission, or demo publication occurs.
 
 **Scoring decision:** no internal score increase is pre-authorized. The 78/100 fixed internal score remains unchanged unless the verified evidence supports a defensible gain beyond this small exploratory slice. Official Evaluators scoring is separate.
+
+
+## Hosted replay result — 28 November 2026
+
+[Exact-head Phase 5CD workflow run 46142255000](https://github.com/Iniwura/falsum/actions/runs/46142255000) passed all three Python-version contract jobs and the original-source replay job. The aggregate-only [artifact 15262725881](https://github.com/Iniwura/falsum/actions/runs/46142255000/artifacts/15262725881) has SHA-256 2fef1a4c4fe8e6a379344f1a398aaa40787d29496b23f841a203083a227f0604.
+
+| Method | Pairwise agreement | Pairwise coverage | False acceptances | False rejections | Abstained answers |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Verdict-only | 6/8 (75.0%) | 7/8 (87.5%) | 1 | 1 | 2/16 |
+| Context-aware SemVer | 7/8 (87.5%) | 7/8 (87.5%) | 0 | 0 | 2/16 |
+| FALSUM source-bound | 8/8 (100.0%) | 8/8 (100.0%) | 0 | 0 | 0/16 |
+
+The stronger context-aware baseline abstained on row 6 because both answers declared the same NEEDS_CHANGES verdict for minimist 0.2.3. FALSUM checked the additional replacement claim: minimist 1.2.5 remains affected under the pinned GHSA-XVCH-5GV4-984H range. It therefore selected the author-preferred answer and resolved the pair without an additional abstention. The verdict-only method selected the rejected answer on row 28 because it preferred the more severe verdict even though lodash 4.18.1 is outside the pinned GHSA-F23M-R3PF-42RH affected range.
+
+This is a measured +1/8 pair (+12.5 percentage points) over the context-aware baseline on this bounded slice, with zero observed false accepts or false rejects against the external author-preference labels. It is **not** a blind holdout, independent AppSec gold, model inference, independent reproduction, or proof of generalized security accuracy. The two authors used AI assistance; private Anjoman overlap remains UNKNOWN. The result is retained as exploratory compatibility evidence only. **The fixed internal score remains 78/100.**
