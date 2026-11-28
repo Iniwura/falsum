@@ -334,3 +334,47 @@ inputs with cargo-audit, semver@7.8.6 and FALSUM. Continue to seek one
 independent reproduction through ResQ issue #102 / FALSUM issue #113 without
 repeated outreach. Keep the VADER and authentic paired-response gates blocked
 until source integrity and adjudication are resolved. No demo below 90.
+
+
+### Phase 5CL — Jito-Solana source freeze and policy reconciliation (28 November 2026)
+
+A second application-source roster is frozen before candidate execution:
+[Jito-Solana commit 7a60412bdd4175b7d2782d3314c95ccd30190566](https://github.com/jito-foundation/jito-solana/tree/7a60412bdd4175b7d2782d3314c95ccd30190566).
+The protocol-only freeze is
+[commit 575b18c071d43c63943b98b09a048086966ceb14](https://github.com/Iniwura/falsum/commit/575b18c071d43c63943b98b09a048086966ceb14),
+with protocol blob
+`15437c3596dba2039ec9e8a6e457f5e0cb1294d1`.
+
+Four exact Cargo.lock blobs contain 2,877 registry records. The frozen slice covers
+seven RustSec IDs explicitly ignored by Jito's pinned
+[ci/do-audit.sh](https://github.com/jito-foundation/jito-solana/blob/7a60412bdd4175b7d2782d3314c95ccd30190566/ci/do-audit.sh):
+27 lockfile occurrences, 10 unique package/version/advisory pairs, two prior
+calibration identities and eight previously unused unique pairs. The RSA ignore
+has no matching package in these four lockfiles. The crypto-bigint note names
+0.5.5 while the lockfiles contain patched 0.7.10; the curve25519 note says 3.2.1
+while the root lockfile contains affected 3.2.0. These are policy/lockfile
+reconciliation findings, not vulnerability or safety verdicts.
+
+[Phase5CL report and scope](https://github.com/Iniwura/falsum/blob/build/phase5cl-jito-audit-policy-freeze-20261128/docs/PHASE5CL_JITO_SOLANA_AUDIT_POLICY.md)
+and [frozen protocol](https://github.com/Iniwura/falsum/blob/build/phase5cl-jito-audit-policy-freeze-20261128/data/phase5cl-jito-solana-audit-policy-protocol.json).
+
+The executable replay is being prepared to compare cargo-audit 0.22.2,
+semver@7.8.6 and FALSUM on identical lockfile package/advisory identities,
+while separately reproducing Jito's own ignore policy. Application source is
+disjoint from ResQ, but the advisory database is the same RustSec source family;
+the run will not be described as fully source-family independent. The Jito
+policy is maintainer context, not human AppSec gold. No score increase is
+justified before exact-head replay and independent review.
+
+**Fixed internal score remains 78/100:** 19/20 technical, 17/20
+evaluation coverage/originality, 13/20 measured improvement, 18/20
+evidence/reproducibility, 11/20 ecosystem impact/adoption. Official Evaluators
+scoring remains separate; no organizer score is available.
+
+**Next handoff:** finish and run the Phase5CL workflow; report candidate vs
+cargo-audit and semver on the eight previously unused unique pairs, including
+exact positive/negative denominators and any abstentions. Keep project-policy
+suppression separate from applicability. If the replay reveals version-only
+false positives due dev-only or function-scoped context, document them as
+integration limits rather than relabeling the advisory. Seek no repeated
+outreach to Jito; the repository is read-only to the connected account.
