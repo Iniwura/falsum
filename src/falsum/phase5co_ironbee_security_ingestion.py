@@ -302,6 +302,7 @@ def run_ingestion(
         local_all_tp_gold_ids: set[str] = set()
         local_all_fn_gold_ids: set[str] = set()
         local_tp_candidate_keys: set[tuple[str, int]] = set()
+        local_all_tp_candidate_keys: set[tuple[str, int]] = set()
         local_fp_candidate_keys: set[tuple[str, int]] = set()
         local_category_only_gold_ids: set[str] = set()
         local_category_mismatch: set[str] = set()
@@ -320,9 +321,10 @@ def run_ingestion(
                  and set(item.get("judges_yes", [])).issubset(set(expected_judges)),
                  f"true-positive panel vote is not a valid majority: {pr_id}")
             local_all_tp_gold_ids.add(gold_id)
-            candidate_index = 
+            candidate_index = _candidate_index(
                 item.get("matched_candidate", ""), findings, "true positive"
             )
+            local_all_tp_candidate_keys.add((pr_id, candidate_index))
             if item.get("category") == "security":
                 local_tp_security.add(gold_id)
                 local_tp_candidate_keys.add((pr_id, candidate_index))
@@ -339,8 +341,8 @@ def run_ingestion(
                 gold_text, all_gold_text_by_pr, pr_id, "false negative"
             )
             gold_row = all_gold_text_by_pr[pr_id][gold_text]
-            need(item.get("category") == gold_row["category"
-                 ] and item.get("severity") == gold_row["severity"],
+            need(item.get("category") == gold_row["category"]
+                 and item.get("severity") == gold_row["severity"],
                  f"false-negative reference metadata mismatch: {pr_id}")
             need(set(item.get("judges_yes", [])).issubset(set(expected_judges)),
                  f"false-negative panel votes contain an unknown judge: {pr_id}")
@@ -364,7 +366,7 @@ def run_ingestion(
         need(voted.get("total_golden") == len(expected_all_gold_ids)
              and isinstance(voted.get("total_candidates"), int),
              f"judge totals do not match pinned PR data: {pr_id}")
-        need(local_tp_candidate_keys.isdisjoint(local_fp_candidate_keys),
+        need(local_all_tp_candidate_keys.isdisjoint(local_fp_candidate_keys),
              f"candidate is both panel TP and FP: {pr_id}")
         need(local_tp_security.isdisjoint(local_fn_security),
              f"security gold appears as both TP and FN: {pr_id}")
