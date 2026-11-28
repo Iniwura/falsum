@@ -153,9 +153,9 @@ accuracy interpretation. It cannot increase the internal score by itself.
 [PR #148](https://github.com/Iniwura/falsum/pull/148) ran the unchanged
 seven-memo roster on exact head
 `2472fd53ec1976598bc20ad8dc10b675da0d51cd`. The dedicated read-only replay
-[run 46169460773](https://github.com/Iniwura/falsum/actions/runs/46168614969)
+[run 46169460773](https://github.com/Iniwura/falsum/actions/runs/46169460773)
 passed, and all eight PR workflows passed. The aggregate-only
-[artifact 15272796884](https://github.com/Iniwura/falsum/actions/runs/46168614969/artifacts/15272666074)
+[artifact 15272796884](https://github.com/Iniwura/falsum/actions/runs/46169460773/artifacts/15272796884)
 has ZIP SHA-256
 `b7356864164cd4e94d863160e54e9506adb89dd3bdf57426b0fe6f21f3483b47`.
 
