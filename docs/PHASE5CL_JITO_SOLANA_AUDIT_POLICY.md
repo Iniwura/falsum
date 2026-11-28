@@ -4,14 +4,14 @@
 
 ## Frozen sources
 
-Protocol-only freeze commit: `575b18c071d43c63943b98b09a048086966ceb14`  
-Protocol Git blob: `15437c3596dba2039ec9e8a6e457f5e0cb1294d1`
+Protocol-only freeze commit: `301c64cac730a352f7b3d4942200954642ee75ef`  
+Protocol Git blob: `1676002943fa5d351dc825d75ca4667b11ca8a87`
 
 - Application repository: [jito-foundation/jito-solana](https://github.com/jito-foundation/jito-solana)
 - Application commit: `7a60412bdd4175b7d2782d3314c95ccd30190566`
 - RustSec advisory DB commit: `c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd`
 - Project policy: [ci/do-audit.sh](https://github.com/jito-foundation/jito-solana/blob/7a60412bdd4175b7d2782d3314c95ccd30190566/ci/do-audit.sh)
-- Dev-dependency context: [precompiles/Cargo.toml](https://github.com/jito-foundation/jito-solana/blob/7a60412bdd4175b7d2782d3314c95ccd30190566/precompiles/Cargo.toml)
+- Dev-dependency context: [precompiles/Cargo.toml](https://github.com/jito-foundation/jito-solana/blob/7a60412bdd4175b7d2782d3314c95ccd30190566/precompiles/Cargo.toml)\n- Function-use guard: [clippy.toml](https://github.com/jito-foundation/jito-solana/blob/7a60412bdd4175b7d2782d3314c95ccd30190566/clippy.toml)
 
 Four lockfiles are pinned by exact Git blob:
 
