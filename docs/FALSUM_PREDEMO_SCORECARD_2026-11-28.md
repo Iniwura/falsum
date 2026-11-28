@@ -68,10 +68,26 @@ FALSUM's [issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues/68)
 
 The workbook has fewer malformed rows than the CSV, but it is not a clean corrected source. No row was repaired or promoted to gold. No candidate inference or baseline comparison ran. The Phase 5CB result does not raise the 78/100 score. The parser/test failures found on the first PR head were fixed with a standard-library parser helper and dependency-free OOXML fixtures. All eight GitHub Actions workflows passed on exact PR head `db2d4bda4ff2a7d1ad073a9185f196236465def2`; [PR #137](https://github.com/Iniwura/falsum/pull/137) was merged as [commit `53cba9c`](https://github.com/Iniwura/falsum/commit/53cba9c22821494c4a90b8727cfe5a964a4e4146). The Vercel preview status remains rate-limited by its free-tier daily deployment cap; no paid upgrade was attempted.
 
+### Phase 5CC AdversarialEval source-identity correction
+
+[PR #138](https://github.com/Iniwura/falsum/pull/138) merged as [commit `2de36a27799eda951e82e76a913d449f49a833b9`](https://github.com/Iniwura/falsum/commit/2de36a27799eda951e82e76a913d449f49a833b9). The corrected protocol was frozen in [commit `19ea54b`](https://github.com/Iniwura/falsum/commit/19ea54b0966ec1bd50cc18ed61398d7cde318fae) before the implementation. [All eight GitHub Actions workflows passed](https://github.com/Iniwura/falsum/actions/runs/46139692762), and the aggregate-only [source-scope artifact](https://github.com/Iniwura/falsum/actions/runs/46139692762/artifacts/15261342075) is available. The Vercel preview status remains rate-limited by the free-tier daily deployment cap; no paid upgrade was attempted.
+
+The audit found a real classification defect in Phase 5BW: an identifier appearing only in a candidate answer was treated as source provenance. Pair 23's declared source is CWE-601, while GHSA-RV95-896H-C2VC appears only in its rejected answer. Phase 5CC now uses only the prompt and declared provenance URL for source identity.
+
+- 40 external pairs, 2 external authors (20 each), all AI-assisted and author-reviewed; 0 fully human-written.
+- 10 source-anchored identifiers; 1 public-source-overlap pair.
+- 8 public-source-disjoint candidates across 6 GHSA identifiers.
+- 31 unclassified pairs.
+- Pair 23 is correctly unclassified; the historical 9-candidate/30-unclassified Phase 5BW roster is superseded.
+- The 8 candidates are **not blind or eligible heldout cases** because private Anjoman pool overlap remains UNKNOWN.
+- External published adapter arithmetic still replays to 31/40 (77.5%); adapter inference was not rerun.
+
+No FALSUM candidate inference, matched baseline comparison, false-acceptance/rejection, coverage, abstention, or improvement was measured. This is a source-integrity correction, not a score increase. The internal score remains **78/100**.
+
 ## Next actionable handoff
 
 1. Keep the VADER candidate benchmark blocked until the dataset owner resolves the Phase 5CA/5CB CSV and workbook integrity differences, or a separately frozen authentic paired corpus is found. Do not repair observed records or change frozen criteria after seeing results.
-2. Build the next benchmark only on source-disjoint cases with defensible reference answers. Compare verdict-only, context-aware evidence checking, and FALSUM on identical inputs; report false acceptance, false rejection, coverage, abstention, and exact sample sizes.
+2. Use the corrected Phase 5CC roster only for a clearly labelled exploratory pairwise compatibility study unless private-pool overlap can be resolved. Freeze verdict-only, context-aware SemVer evidence checking, and FALSUM policy inputs before candidate inference; report false acceptance, false rejection, coverage, abstention, and exact sample sizes. Do not call the eight public-disjoint candidates blind holdout.
 3. Pursue actual Telegraph material-pool activation only through the authorized Anjoman flow. Do not claim the 20 eligible rows are used by an active five-contributor pool.
 4. Seek independent ResQ or other Solana-app reproduction only through an authorized genuine developer channel. Do not retry blocked write permissions or describe owner-run CI as adoption.
 5. Re-score only when evidence materially changes one of the five fixed internal categories. Keep the 78/100 internal score unchanged; no official organizer score is assigned.
