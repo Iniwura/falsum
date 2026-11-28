@@ -11,6 +11,8 @@ from unittest.mock import patch
 from falsum.phase5cn_reviewbench_source_disjointness import (
     MAX_HISTORY_BLOB_BYTES,
     ReviewBenchDisjointnessError,
+    _find_identity_matches,
+    _identity_terms,
     build_queries,
     github_get_json,
     load_history_protocol,
@@ -78,6 +80,25 @@ class Phase5CNReviewBenchSourceDisjointnessTests(unittest.TestCase):
             self.assertIn(item["base"], item["query"])
             self.assertIn(item["head"], item["query"])
             self.assertIn("repo:Iniwura/falsum", item["query"])
+
+    def test_identity_terms_support_cve_ids_and_git_suffix(self):
+        identity = {
+            "repo": "https://github.com/example/security-repo.git",
+            "cve_id": "CVE-2020-12345",
+            "base": "a" * 40,
+            "head": "b" * 40,
+        }
+        terms = _identity_terms(identity)
+        self.assertIn(b"example/security-repo", terms["repository"])
+        self.assertEqual(terms["cve_id"], b"cve-2020-12345")
+        self.assertEqual(terms["repository_cve"], b"example/security-repo#cve-2020-12345")
+        matches = _find_identity_matches(
+            b"See CVE-2020-12345 in example/security-repo and commit " + b"a" * 40,
+            [identity],
+        )
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["source"], "example/security-repo#CVE-2020-12345")
+        self.assertIn("cve_id", matches[0]["matched_terms"])
 
     def test_git_history_scan_finds_deleted_historical_blob_and_commit_message(self):
         with tempfile.TemporaryDirectory() as directory:
