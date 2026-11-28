@@ -46,7 +46,7 @@ The selective/covered rates use only reference-negative or reference-positive pa
 
 ## Reproduction
 
-The hosted workflow pins Python 3.11, Node 22, Rust 1.88.0, cargo-audit 0.22.2, semver@7.8.6, the ResQ commit and the RustSec commit. It runs the existing Phase5BU, Phase5BX and Phase5BY tests alongside the Phase5CK tests, then runs the complete source-bound replay.
+The hosted workflow pins Python 3.11, Node 22, Rust 1.88.0, cargo-audit 0.22.2, semver@7.8.6, the ResQ commit and the RustSec commit. It runs the existing Phase5BU and Phase5BX tests, the Phase5BY real-source tests against the same pinned RustSec checkout, and the Phase5CK tests, then runs the complete source-bound replay.
 
 Local commands after installing the same pinned tools:
 
