@@ -257,14 +257,24 @@ def parse_family_module(raw: bytes) -> dict[str, Any]:
         status = entry.get("activation_status")
         stage = entry.get("stage")
         adapter_class = entry.get("class")
+        eval_score = entry.get("eval_score")
+        rejection_reason = entry.get("rejection_reason")
         need(status is None or isinstance(status, str), "activation_status must be a string or null")
         need(stage is None or isinstance(stage, str), "stage must be a string or null")
         need(adapter_class is None or isinstance(adapter_class, str), "class must be a string or null")
+        need(eval_score is None or (
+            isinstance(eval_score, (int, float)) and not isinstance(eval_score, bool)
+            and math.isfinite(eval_score) and 0 <= eval_score <= 1
+        ), "entry eval_score must be between zero and one or null")
+        need(rejection_reason is None or isinstance(rejection_reason, str),
+             "rejection_reason must be a string or null")
         entries.append({
             "registration_id": registration_id,
             "activation_status": status,
             "stage": stage,
             "class": adapter_class,
+            "eval_score": eval_score,
+            "rejection_reason": rejection_reason[:300] if rejection_reason else None,
         })
     return {
         "family": FAMILY_NAME,
