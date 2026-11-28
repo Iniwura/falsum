@@ -51,6 +51,7 @@ jobs:
           assert report['intent']['intent_name'] == 'SECURITY_REVIEW_GENERAL'
           assert report['intent']['class'] in {'deterministic', 'hybrid', 'judgment'}
           assert report['family_module']['family'] == 'SECURITY_REVIEW'
+          assert report['family_module']['family_entry_present'] is True
           assert report['interpretation'] in {
               'CLASS_AND_RESOLVED_SCORER_MATCH',
               'CLASS_SCORER_DISCREPANCY',
