@@ -23,16 +23,16 @@ class Phase5CQDiffTests(unittest.TestCase):
         self.assertEqual(lines[12], ("after()", False))
 
     def test_added_code_line_with_leading_plus_is_not_treated_as_header(self):
-        patch = "@@ -0,0 +1,1 @@\\n+++marker"
+        patch = "@@ -0,0 +1,1 @@\n+++marker"
         lines = parse_patch_lines(patch)
         self.assertEqual(lines[1], ("++marker", True))
 
     def test_source_context_requires_added_cited_line(self):
         patch = "\n".join([
             "@@ -1,2 +1,3 @@",
-            "before()",
+            " before()",
             "+verify_signature(token)",
-            "after()",
+            " after()",
         ])
         context = source_context(patch, 2, 1, 1)
         self.assertIn("2: verify_signature(token)", context)
