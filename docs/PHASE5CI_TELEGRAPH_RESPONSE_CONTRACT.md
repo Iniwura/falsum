@@ -136,3 +136,41 @@ This is an accounting correction, not a change to the provider, the live
 Intent schema, FALSUM's security disposition, or the seven-memo results'
 accuracy interpretation. It cannot increase the internal score by itself.
 
+## Hosted Phase 5CJ correction result — 28 November 2026
+
+[PR #148](https://github.com/Iniwura/falsum/pull/148) ran the unchanged
+seven-memo roster on exact head
+`f5515ceaf09be978f436d9b2e49fdea1ba26c677`. The dedicated read-only replay
+[run 46168334690](https://github.com/Iniwura/falsum/actions/runs/46168334690)
+passed, and all eight PR workflows passed. The aggregate-only
+[artifact 15272388627](https://github.com/Iniwura/falsum/actions/runs/46168334690/artifacts/15272388627)
+has ZIP SHA-256
+`bde23989f275abe50dc89983f48dd7e49f5addeb8a0d847cac97e931ca38ca7c`.
+
+Corrected accounting:
+
+| Outcome | Result |
+|---|---:|
+| Frozen / fetched / signature verified | 7 / 7 / 7 |
+| Fetch or signature failures | 0 |
+| Purchases with `ok: true` | 4/7 |
+| Purchases with `ok: false`, no fields | 3/7 |
+| Valid, complete off-chain responses among answered purchases | 2/4 |
+| Invalid off-chain responses among answered purchases | 2/4 |
+| Valid on-chain projections among answered objects | 4/4 |
+| Complete on-chain projections | 3/4 |
+| On-chain projection not applicable (no answer) | 3/7 |
+
+The two answered invalid records are FKLfi2qT (non-array `issues`) and
+63zSY25V (non-array `issues` and non-number `vulnerability_count`). The
+three `ok: false` purchases are now reported as not answered, not malformed
+provider responses. The 63zSY25V projection contains a valid verdict but
+omits `vulnerability_count`, so it is valid-present-fields but incomplete.
+
+The security-disposition comparison is unchanged: 4/7 exact
+FALSUM/Truvian agreements, zero unsafe clean divergences and three
+restrictive REVIEW divergences. This remains owner-run compatibility
+evidence, not accuracy or adoption. The earlier 5/7-invalid aggregate is
+superseded because it counted three failed purchases as malformed responses.
+No score increase is justified.
+
