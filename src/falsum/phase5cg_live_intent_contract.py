@@ -176,16 +176,22 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
     request_params = [item["name"] for item in request_param_schema]
     response_fields = [item["name"] for item in response_field_schema]
     onchain_schema = payload.get("onchain")
-    need(onchain_schema is None or isinstance(onchain_schema, dict),
-         "onchain schema must be an object or null")
-    onchain_request = onchain_schema.get("request") if onchain_schema else None
-    onchain_response = onchain_schema.get("response") if onchain_schema else None
-    need(onchain_request is None or isinstance(onchain_request, dict),
-         "onchain request schema must be an object or null")
-    need(onchain_response is None or isinstance(onchain_response, dict),
-         "onchain response schema must be an object or null")
-    onchain_request_fields = _nested_schema_fields(onchain_request, "onchain.request")
-    onchain_response_fields = _nested_schema_fields(onchain_response, "onchain.response")
+    onchain_request = (
+        onchain_schema.get("request")
+        if isinstance(onchain_schema, dict) else None
+    )
+    onchain_response = (
+        onchain_schema.get("response")
+        if isinstance(onchain_schema, dict) else None
+    )
+    onchain_request_fields = (
+        _nested_schema_fields(onchain_request, "onchain.request")
+        if isinstance(onchain_request, dict) else []
+    )
+    onchain_response_fields = (
+        _nested_schema_fields(onchain_response, "onchain.response")
+        if isinstance(onchain_response, dict) else []
+    )
     schema_material = {
         "request": request_schema,
         "response": response_schema,
@@ -210,6 +216,7 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
         "response_field_names": response_fields,
         "response_field_schema": response_field_schema,
         "onchain_schema_present": onchain_schema is not None,
+        "onchain_schema_shape": _shape(onchain_schema),
         "onchain_request_shape": _shape(onchain_request),
         "onchain_response_shape": _shape(onchain_response),
         "onchain_request_field_schema": onchain_request_fields,
