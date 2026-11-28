@@ -126,7 +126,8 @@ roster or the live schema:
 - `ok: false` and `fields: null` → `NOT_ANSWERED`; response and on-chain
   schema checks are not applicable.
 - `ok: false` with fields → `FAILED_WITH_FIELDS`; preserved as a separate
-  failure state, not counted as a successful provider response.
+  failure state, not counted as a successful provider response. FALSUM does
+  not assess those partial fields as an answer and returns REVIEW.
 - `ok: true` with a non-object payload → `ANSWERED_WITHOUT_OBJECT`; this is
   a malformed successful response and is checked as such.
 - `ok: true` with an object → validate present off-chain fields and derive
