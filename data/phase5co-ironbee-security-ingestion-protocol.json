@@ -52,7 +52,6 @@
       "model_id": "claude-sonnet-5.5",
       "tier": "low",
       "repeat": 1,
-      "prompt_sha": "737127e6dd2f1ce2",
       "selection_basis": "Published full-set report identifies this as the highest F2 configuration (64.4) among listed configurations."
     },
     "judge_panel": [
@@ -65,37 +64,44 @@
       {
         "pr_id": "cal.com__14740",
         "path": "results/runs/claude-sonnet-5.5/low/cal.com__14740__r1.json",
-        "blob": "251c7bcd4c1048759b787d50e7847f92b828f65d"
+        "blob": "251c7bcd4c1048759b787d50e7847f92b828f65d",
+        "prompt_sha": "737127e6dd2f1ce2"
       },
       {
         "pr_id": "discourse-graphite__10",
         "path": "results/runs/claude-sonnet-5.5/low/discourse-graphite__10__r1.json",
-        "blob": "f2abf346bf073aeae20ec38d466225b7fcd5afec"
+        "blob": "f2abf346bf073aeae20ec38d466225b7fcd5afec",
+        "prompt_sha": "8f11679c6ebf320c"
       },
       {
         "pr_id": "discourse-graphite__3",
         "path": "results/runs/claude-sonnet-5.5/low/discourse-graphite__3__r1.json",
-        "blob": "81cad73b27423d13349980b963557cd6e6c3af7b"
+        "blob": "81cad73b27423d13349980b963557cd6e6c3af7b",
+        "prompt_sha": "69d79387ebe62f53"
       },
       {
         "pr_id": "discourse-graphite__4",
         "path": "results/runs/claude-sonnet-5.5/low/discourse-graphite__4__r1.json",
-        "blob": "4140117f88c85e06368c648ca598e3634824b1df"
+        "blob": "4140117f88c85e06368c648ca598e3634824b1df",
+        "prompt_sha": "134647f45cf88f8a"
       },
       {
         "pr_id": "grafana__103633",
         "path": "results/runs/claude-sonnet-5.5/low/grafana__103633__r1.json",
-        "blob": "b6ca040d603c4ebceab4f71abe3b10310dd7be55"
+        "blob": "b6ca040d603c4ebceab4f71abe3b10310dd7be55",
+        "prompt_sha": "e2fe98b0f2909fbf"
       },
       {
         "pr_id": "keycloak__37429",
         "path": "results/runs/claude-sonnet-5.5/low/keycloak__37429__r1.json",
-        "blob": "c4410b25f8f3ddc2acbbe517bfa44f2436e482e4"
+        "blob": "c4410b25f8f3ddc2acbbe517bfa44f2436e482e4",
+        "prompt_sha": "102c2083fcb68471"
       },
       {
         "pr_id": "sentry__67876",
         "path": "results/runs/claude-sonnet-5.5/low/sentry__67876__r1.json",
-        "blob": "1ac9bd4ec874abb7058c907ecc3aa48f053dab80"
+        "blob": "1ac9bd4ec874abb7058c907ecc3aa48f053dab80",
+        "prompt_sha": "7c38d228f2867683"
       }
     ],
     "judge_result": {
@@ -200,5 +206,5 @@
   "candidate_inference_performed": false,
   "paid_calls_permitted": false,
   "official_submission_performed": false,
-  "protocol_amendment": "The initial roster commit referenced the older Phase5CN cutoff. Before any FALSUM candidate code or inference, this amendment binds the audit to the actual pre-roster main SHA 4c2fe7c6b6055b2a1f317022e52bd7bfe88ae4fc. Inclusion criteria, PR roster, model configuration and external blob hashes are unchanged. The stale reference to the prior Phase5CN cutoff protocol blob was removed; the audit uses the current pre-roster main SHA recorded above. The exact carrier PR number (158) is recorded as an operational self-exclusion for the post-merge issue search; the seven source identities and all inclusion criteria remain unchanged."
+  "protocol_amendment": "The initial roster commit referenced the older Phase5CN cutoff. Before any FALSUM candidate code or inference, this amendment binds the audit to the actual pre-roster main SHA 4c2fe7c6b6055b2a1f317022e52bd7bfe88ae4fc. Inclusion criteria, PR roster, model configuration and external blob hashes are unchanged. The stale reference to the prior Phase5CN cutoff protocol blob was removed; the audit uses the current pre-roster main SHA recorded above. The exact carrier PR number (158) is recorded as an operational self-exclusion for the post-merge issue search; the seven source identities and all inclusion criteria remain unchanged. The seven raw runs have distinct per-PR prompt SHA values; each is now frozen on its own candidate-run record instead of assuming a shared prompt hash. No source PR or candidate response was added or removed."
 }
