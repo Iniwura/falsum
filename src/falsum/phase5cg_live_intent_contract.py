@@ -1,0 +1,226 @@
+"""Read-only live contract audit for Telegraph SECURITY_REVIEW_GENERAL.
+
+Compares the public Intent schema class with the node's current scorer resolver.
+It never submits, signs, pays, registers, or writes to Telegraph.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+from urllib.request import Request, urlopen
+
+INTENT_NAME = "SECURITY_REVIEW_GENERAL"
+INTENT_URL = f"https://devnode.telegraphprotocol.com/engine/v1/intents/{INTENT_NAME}"
+SCORER_URL = f"https://devnode.telegraphprotocol.com/api/wasm?resolve={INTENT_NAME}"
+MAX_RESPONSE_BYTES = 256 * 1024
+TIMEOUT_SECONDS = 20
+STATUS = "PHASE5CG_LIVE_INTENT_CONTRACT"
+
+
+class IntentContractError(ValueError):
+    """Raised when a public node contract response is not trustworthy."""
+
+
+def need(condition: bool, message: str) -> None:
+    if not condition:
+        raise IntentContractError(message)
+
+
+def _unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    output: dict[str, object] = {}
+    for key, value in pairs:
+        need(key not in output, "duplicate JSON key")
+        output[key] = value
+    return output
+
+
+def _json_object(raw: bytes, label: str) -> dict[str, Any]:
+    need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_RESPONSE_BYTES,
+         f"{label} response is empty or exceeds the byte cap")
+    try:
+        value = json.loads(raw.decode("utf-8", "strict"), object_pairs_hook=_unique_pairs)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise IntentContractError(f"{label} response is not strict UTF-8 JSON") from exc
+    need(isinstance(value, dict), f"{label} response must be an object")
+    return value
+
+
+def _field_names(value: object, field: str) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, list):
+        names: list[str] = []
+        for index, item in enumerate(value):
+            need(isinstance(item, dict), f"{field}[{index}] must be an object")
+            name = item.get("name")
+            need(isinstance(name, str) and name, f"{field}[{index}].name is missing")
+            names.append(name)
+        return names
+    if isinstance(value, dict):
+        return [str(key) for key in value]
+    raise IntentContractError(f"{field} must be a list, object, or null")
+
+
+def parse_intent(raw: bytes) -> dict[str, Any]:
+    payload = _json_object(raw, "intent")
+    need(payload.get("intent_name") == INTENT_NAME, "intent response name does not match")
+    intent_class = payload.get("class")
+    need(intent_class in {"deterministic", "hybrid", "judgment"},
+         "intent class is missing or unsupported")
+    miner_count = payload.get("miner_count")
+    need(miner_count is None or (
+        isinstance(miner_count, int) and not isinstance(miner_count, bool) and miner_count >= 0
+    ), "miner_count must be a non-negative integer or null")
+
+    request_schema = payload.get("request")
+    response_schema = payload.get("response")
+    need(request_schema is None or isinstance(request_schema, dict),
+         "request schema must be an object or null")
+    need(response_schema is None or isinstance(response_schema, dict),
+         "response schema must be an object or null")
+    request_params = _field_names(
+        request_schema.get("params") if request_schema else None,
+        "request.params",
+    )
+    response_fields = _field_names(
+        response_schema.get("fields") if response_schema else None,
+        "response.fields",
+    )
+    schema_material = {
+        "request": request_schema,
+        "response": response_schema,
+        "onchain": payload.get("onchain"),
+    }
+    schema_bytes = json.dumps(
+        schema_material, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return {
+        "intent_name": INTENT_NAME,
+        "class": intent_class,
+        "miner_count": miner_count,
+        "request_schema_present": request_schema is not None,
+        "request_param_names": request_params,
+        "response_schema_present": response_schema is not None,
+        "response_field_names": response_fields,
+        "onchain_schema_present": payload.get("onchain") is not None,
+        "schema_sha256": hashlib.sha256(schema_bytes).hexdigest(),
+        "top_level_keys": sorted(payload),
+    }
+
+
+def parse_scorer(raw: bytes) -> dict[str, Any]:
+    payload = _json_object(raw, "scorer resolver")
+    scorer = payload.get("scorer")
+    need(scorer is None or isinstance(scorer, str),
+         "resolved scorer must be a string or null")
+    served_by = payload.get("served_by")
+    need(served_by is None or isinstance(served_by, str),
+         "served_by must be a string or null")
+    inherited = payload.get("inherited")
+    routed = payload.get("routed")
+    need(inherited is None or isinstance(inherited, bool),
+         "inherited must be a boolean or null")
+    need(routed is None or isinstance(routed, bool),
+         "routed must be a boolean or null")
+    return {
+        "scorer": scorer,
+        "served_by": served_by,
+        "inherited": inherited,
+        "routed": routed,
+        "top_level_keys": sorted(payload),
+        "response_sha256": hashlib.sha256(raw).hexdigest(),
+    }
+
+
+def build_report(intent_raw: bytes, scorer_raw: bytes, *, observed_utc: str | None = None) -> dict[str, Any]:
+    intent = parse_intent(intent_raw)
+    scorer = parse_scorer(scorer_raw)
+    expected_scorer = "comparator" if intent["class"] == "deterministic" else intent["class"]
+    if scorer["scorer"] is None:
+        interpretation = "SCORER_UNRESOLVED"
+    elif scorer["scorer"] == expected_scorer:
+        interpretation = "CLASS_AND_RESOLVED_SCORER_MATCH"
+    else:
+        interpretation = "CLASS_SCORER_DISCREPANCY"
+    return {
+        "schema_version": 1,
+        "status": STATUS,
+        "observed_utc": observed_utc or datetime.now(timezone.utc).isoformat(),
+        "intent": intent,
+        "scoring": scorer,
+        "interpretation": interpretation,
+        "source": {
+            "intent_endpoint": INTENT_URL,
+            "scorer_endpoint": SCORER_URL,
+            "authenticated": False,
+            "payment_performed": False,
+            "network_write_performed": False,
+            "wallet_or_signature_used": False,
+        },
+        "limits": [
+            "This is a public contract/configuration read, not a miner-quality benchmark.",
+            "A resolved scorer does not prove that the scorer passed a hidden Stage 2 competition or that the Intent was ranked in a particular epoch.",
+            "The read does not expose private evaluation rows, contributor identities, per-row active-snapshot membership, or ranking-use records.",
+        ],
+    }
+
+
+def fetch_bytes(url: str, fetcher=None) -> bytes:
+    if fetcher is not None:
+        raw = fetcher(url)
+        need(isinstance(raw, bytes), "injected fetcher must return bytes")
+        return raw
+    request = Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "FALSUM-phase5cg-live-intent-contract/1.0",
+        },
+    )
+    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        need(response.status == 200, "public node did not return HTTP 200")
+        need(response.geturl() == url, "public node endpoint redirected unexpectedly")
+        raw = response.read(MAX_RESPONSE_BYTES + 1)
+    need(0 < len(raw) <= MAX_RESPONSE_BYTES, "public node response exceeds the byte cap")
+    return raw
+
+
+def write_once(path: Path, report: dict[str, Any]) -> None:
+    need(path.suffix == ".json", "output path must end in .json")
+    need(not path.exists() and not path.is_symlink(), "output must be a new path")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8", newline="\n") as handle:
+        json.dump(report, handle, indent=2, sort_keys=True, allow_nan=False)
+        handle.write("\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        report = build_report(fetch_bytes(INTENT_URL), fetch_bytes(SCORER_URL))
+        write_once(args.out, report)
+        print(json.dumps({
+            "status": report["status"],
+            "intent_class": report["intent"]["class"],
+            "miner_count": report["intent"]["miner_count"],
+            "request_param_names": report["intent"]["request_param_names"],
+            "response_field_names": report["intent"]["response_field_names"],
+            "resolved_scorer": report["scoring"]["scorer"],
+            "served_by": report["scoring"]["served_by"],
+            "inherited": report["scoring"]["inherited"],
+            "routed": report["scoring"]["routed"],
+            "interpretation": report["interpretation"],
+        }, sort_keys=True))
+        return 0
+    except (OSError, TypeError, ValueError, KeyError) as exc:
+        parser.exit(1, "PHASE5CG LIVE INTENT CONTRACT FAILED: " + str(exc)[:300] + "\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
