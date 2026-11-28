@@ -423,9 +423,13 @@ semantic matching/unmatched-classification pipeline requires model calls; none w
 made. No complete independent raw candidate trace per producer was verified.
 No source code from the original PR repositories was copied into FALSUM.
 
-Exact repository-name searches found no matches for the eight selected repositories
-in the Phase5AG, Phase5AZ, Phase5CA and Phase5CD source protocols. This is only a
-partial disjointness audit; a full historical source identity audit remains pending.
+GitHub repository code search returned no exact-name matches for any of the eight
+selected repositories. Exact substring scans also found no matches in 34 historical
+FALSUM data protocol/result files at main commit
+`2f942e3e0202c77ca5d500edeaf383bf700f79a8`. The full checked-file list is frozen in
+the Phase5CM protocol. This remains a partial repository-name audit, not a complete
+source-identity proof: it does not exhaust every historical file, PR/issue body,
+archived artifact, alternate repository alias, or compare source commit/patch hashes.
 No candidate scoring, measured improvement, independent reproduction, adoption,
 Telegraph material acceptance or ranking use is claimed.
 
