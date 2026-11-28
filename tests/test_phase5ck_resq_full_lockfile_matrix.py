@@ -22,6 +22,42 @@ class Phase5CKMatrixTests(unittest.TestCase):
         self.assertEqual(len(prior_use_keys(protocol)), 6)
         self.assertEqual(len(pairs) - len(prior_use_keys(protocol)), 228)
 
+    def test_package_inventory_is_order_independent_but_checksum_exact(self):
+        protocol = {
+            "application": {
+                "packages": [
+                    {"name": "z-crate", "version": "1.0.0", "checksum": "z" * 64},
+                    {"name": "a-crate", "version": "2.0.0", "checksum": "a" * 64},
+                ]
+            }
+        }
+        lock_packages = {
+            ("a-crate", "2.0.0"): [{"checksum": "a" * 64}],
+            ("z-crate", "1.0.0"): [{"checksum": "z" * 64}],
+        }
+        package_inventory(lock_packages, protocol)
+
+        changed = {
+            "application": {
+                "packages": [
+                    {"name": "z-crate", "version": "1.0.0", "checksum": "0" * 64},
+                    {"name": "a-crate", "version": "2.0.0", "checksum": "a" * 64},
+                ]
+            }
+        }
+        with self.assertRaises(ResQMatrixError):
+            package_inventory(lock_packages, changed)
+
+        missing = {
+            "application": {
+                "packages": [
+                    {"name": "a-crate", "version": "2.0.0", "checksum": "a" * 64},
+                ]
+            }
+        }
+        with self.assertRaises(ResQMatrixError):
+            package_inventory(lock_packages, missing)
+
     def test_withdrawn_advisory_is_excluded_from_primary_metrics(self):
         marker = chr(96) * 3
         raw = (
