@@ -50,6 +50,7 @@ jobs:
           assert report['status'] == 'PHASE5CG_LIVE_INTENT_CONTRACT'
           assert report['intent']['intent_name'] == 'SECURITY_REVIEW_GENERAL'
           assert report['intent']['class'] in {'deterministic', 'hybrid', 'judgment'}
+          assert report['family_module']['family'] == 'SECURITY_REVIEW'
           assert report['interpretation'] in {
               'CLASS_AND_RESOLVED_SCORER_MATCH',
               'CLASS_SCORER_DISCREPANCY',
@@ -70,7 +71,9 @@ jobs:
               summary.write(f"- Resolver class/intent: **{report['scoring']['resolver_class']} / {report['scoring']['resolved_intent']}**\n")
               summary.write(f"- Generic fallback: **{report['scoring']['generic_fallback']}**\n")
               summary.write(f"- Routed: **{report['scoring']['routed']}**\n")
-              summary.write(f"- Response bytes (Intent/resolver): **{report['response_bytes']['intent']} / {report['response_bytes']['scorer_resolver']}** (cap {report['response_bytes']['maximum_per_response']})\n")
+              summary.write(f"- Family module champion: **{report['family_module']['champion']}**\n")
+              summary.write(f"- Family registration entries: **{json.dumps(report['family_module']['entries'], sort_keys=True)}**\n")
+              summary.write(f"- Response bytes (Intent/resolver/family): **{report['response_bytes']['intent']} / {report['response_bytes']['scorer_resolver']} / {report['response_bytes']['family_module']}** (cap {report['response_bytes']['maximum_per_response']})\n")
               summary.write(f"- Resolver envelope shape: **{json.dumps(report['scoring']['resolver_shape'], sort_keys=True)}**\n")
               summary.write(f"- Contract interpretation: **{report['interpretation']}**\n\n")
               summary.write('This is a public read-only contract/configuration check. It does not score miners, inspect private evaluation rows, or prove a Stage 2 result or ranking change. No wallet, signature, payment or network write occurred.\n')
