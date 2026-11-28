@@ -1,0 +1,78 @@
+name: Phase 5CT Härtel security-review corpus preflight
+
+on:
+  pull_request:
+    paths:
+      - "data/phase5ct-hartel-security-review-protocol.json"
+      - "src/falsum/phase5ct_hartel_preflight.py"
+      - "tests/test_phase5ct_hartel_preflight.py"
+      - "docs/PHASE5CT_HARTEL_SECURITY_REVIEW_PREFLIGHT.md"
+      - ".github/workflows/phase5ct-hartel-preflight.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  archive-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Test bounded archive inspection
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_phase5ct_hartel_preflight.py" -v
+
+      - name: Download the exact MIT-licensed Figshare file
+        run: |
+          curl --fail --location --silent --show-error \
+            --retry 3 --retry-delay 5 --retry-all-errors \
+            --connect-timeout 30 --max-time 3300 \
+            "https://figshare.com/ndownloader/files/54246065" \
+            --output /tmp/phase5ct-material.zip
+          test -s /tmp/phase5ct-material.zip
+
+      - name: Inspect archive without extracting review records
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m falsum.phase5ct_hartel_preflight \
+            --archive /tmp/phase5ct-material.zip \
+            --out /tmp/phase5ct-manifest.json \
+            --readme-out /tmp/phase5ct-readme.md
+
+      - name: Publish metadata-only summary
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          p=json.load(open("/tmp/phase5ct-manifest.json", encoding="utf-8"))
+          a=p["archive"]
+          print("# Phase 5CT archive preflight")
+          print()
+          print("| Measure | Result |")
+          print("|---|---:|")
+          print(f"| Archive bytes | {a['bytes']} |")
+          print(f"| Archive SHA-256 | {a['sha256']} |")
+          print(f"| ZIP entries | {a['zip_entry_count']} |")
+          print(f"| README | {a['readme_entry_used']} |")
+          print(f"| Candidate data files | {a['data_candidate_count']} |")
+          print()
+          print("No review rows were extracted. No candidate inference or accuracy claim.")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5ct-hartel-archive-preflight
+          path: |
+            /tmp/phase5ct-manifest.json
+            /tmp/phase5ct-readme.md
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove raw dataset archive
+        if: always()
+        run: rm -f /tmp/phase5ct-material.zip
