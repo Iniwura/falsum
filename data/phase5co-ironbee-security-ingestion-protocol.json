@@ -172,7 +172,6 @@
   "source_disjointness": {
     "prior_falsum_source_roster": "ReviewBench eight-source roster frozen in Phase5CM/Phase5CN.",
     "history_cutoff_commit": "4c2fe7c6b6055b2a1f317022e52bd7bfe88ae4fc",
-    "history_scan_protocol_blob": "5e05d71764f96e9b69684352c7f87ff3db2ff6a8",
     "search_scope": "Exact repository path, repository plus PR number, base SHA and head SHA in pre-roster FALSUM Git objects and commit messages; searchable FALSUM issue/PR titles and bodies.",
     "complete_source_identity_proof_claimed": false,
     "audit_status": "PENDING",
@@ -181,7 +180,7 @@
     "history_scan_implementation_blob": "f814ebd0d1455ff4f50ec1ba129f7deb5e73e0d5",
     "max_blob_bytes": 5000000,
     "issue_query_count": 7,
-    "issue_search_policy": "One query per frozen source PR identity; exclude only the current FALSUM carrier PR from results to avoid self-matching."
+    "issue_search_policy": "Search all FALSUM issue/PR titles and bodies. Keep the carrier PR title/body free of the frozen source identity strings; if a carrier hit occurs, exclude it by its exact issue number and record the exclusion."
   },
   "licensing_and_privacy": {
     "dataset_repository_license": "MIT",
@@ -200,5 +199,5 @@
   "candidate_inference_performed": false,
   "paid_calls_permitted": false,
   "official_submission_performed": false,
-  "protocol_amendment": "The initial roster commit referenced the older Phase5CN cutoff. Before any FALSUM candidate code or inference, this amendment binds the audit to the actual pre-roster main SHA 4c2fe7c6b6055b2a1f317022e52bd7bfe88ae4fc. Inclusion criteria, PR roster, model configuration and external blob hashes are unchanged."
+  "protocol_amendment": "The initial roster commit referenced the older Phase5CN cutoff. Before any FALSUM candidate code or inference, this amendment binds the audit to the actual pre-roster main SHA 4c2fe7c6b6055b2a1f317022e52bd7bfe88ae4fc. Inclusion criteria, PR roster, model configuration and external blob hashes are unchanged. The stale reference to the prior Phase5CN cutoff protocol blob was removed; the audit uses the current pre-roster main SHA recorded above."
 }
