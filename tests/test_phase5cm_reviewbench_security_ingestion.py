@@ -19,6 +19,8 @@ class Phase5CMReviewBenchSecurityIngestionTests(unittest.TestCase):
         protocol = load_protocol()
         self.assertEqual(protocol["selection"]["selected_pr_count"], 8)
         self.assertEqual(protocol["expected_counts"]["security_findings"], 52)
+        self.assertEqual(protocol["source_disjointness"]["checked_file_count"], 34)
+        self.assertEqual(protocol["source_disjointness"]["exact_name_matches_found"], 0)
 
     def test_pinned_fetch_accepts_bounded_payload_and_checks_git_blob(self):
         raw = b"x" * 250_000
