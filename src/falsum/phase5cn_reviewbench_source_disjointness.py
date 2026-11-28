@@ -1,10 +1,11 @@
-"""Audit frozen ReviewBench source identities across searchable FALSUM GitHub surfaces."""
+"""Audit frozen ReviewBench source identities against pre-freeze FALSUM Git history and searchable issues."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
 import os
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,11 +16,14 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5cm-reviewbench-security-ingestion-protocol.json"
+HISTORY_PROTOCOL_PATH = ROOT / "data/phase5cn-reviewbench-history-scan-protocol.json"
 PROTOCOL_BLOB = "178499dbe6955a575ae771ba1ac5298ede4ec945"
+HISTORY_CUTOFF_SHA = "469482da855783aa3a79c40288f55aec4677cdfa"
 API_ROOT = "https://api.github.com"
 REPOSITORY = "Iniwura/falsum"
-SEARCH_SURFACES = ("code", "issues", "commits")
+SEARCH_SURFACES = ("issues",)
 MAX_RESPONSE_BYTES = 2_000_000
+MAX_HISTORY_BLOB_BYTES = 5_000_000
 REQUEST_DELAY_SECONDS = 2.5
 MAX_RATE_LIMIT_RETRIES = 4
 
@@ -52,6 +56,21 @@ def load_protocol() -> dict[str, Any]:
     return protocol
 
 
+def load_history_protocol() -> dict[str, Any]:
+    protocol = json.loads(HISTORY_PROTOCOL_PATH.read_text(encoding="utf-8"))
+    need(protocol.get("status") == "PHASE5CN_PRE_FREEZE_HISTORY_SCAN_FROZEN",
+         "unexpected Phase5CN history-scan protocol status")
+    need(protocol.get("source_roster_protocol_blob") == PROTOCOL_BLOB,
+         "history scan is not bound to the frozen source roster")
+    need(protocol.get("history_cutoff_commit") == HISTORY_CUTOFF_SHA,
+         "history cutoff differs from the pre-roster PR base")
+    need(protocol.get("max_blob_bytes") == MAX_HISTORY_BLOB_BYTES,
+         "history blob bound differs from the frozen protocol")
+    need(protocol.get("searchable_issue_queries") == 8,
+         "expected exactly one issue query per frozen source identity")
+    return protocol
+
+
 def build_queries(protocol: dict[str, Any]) -> list[dict[str, Any]]:
     queries = []
     for identity in protocol["selection"]["source_identities"]:
@@ -81,8 +100,8 @@ def rate_limit_delay(headers: Any, attempt: int) -> float:
     remaining = headers.get("X-RateLimit-Remaining") if headers else None
     reset = headers.get("X-RateLimit-Reset") if headers else None
 
-    # GitHub documents Retry-After for secondary limits. Do not wait for the
-    # primary quota reset unless X-RateLimit-Remaining is actually zero.
+    # Honor secondary-limit Retry-After. Consult the primary reset only when
+    # the primary quota is explicitly exhausted.
     if retry_after is not None:
         try:
             delay = max(0.0, float(retry_after))
@@ -102,8 +121,6 @@ def rate_limit_delay(headers: Any, attempt: int) -> float:
         except (TypeError, ValueError):
             pass
 
-    # Missing/zero Retry-After without a usable exhausted-quota reset must
-    # never spin immediately. Increase the bounded fallback on later attempts.
     return min(300.0, 60.0 * (attempt + 1))
 
 
@@ -161,26 +178,188 @@ def github_get_json(
     return payload
 
 
-def sanitize_item(surface: str, item: dict[str, Any]) -> dict[str, Any]:
-    if surface == "code":
-        return {
-            "path": item.get("path"),
-            "sha": item.get("sha"),
-            "html_url": item.get("html_url"),
-        }
-    if surface == "issues":
-        return {
-            "number": item.get("number"),
-            "title": item.get("title"),
-            "html_url": item.get("html_url"),
-            "is_pull_request": "pull_request" in item,
-        }
-    commit = item.get("commit") or {}
-    message = commit.get("message", "")
+def sanitize_issue(item: dict[str, Any]) -> dict[str, Any]:
     return {
-        "sha": item.get("sha"),
-        "subject": message.splitlines()[0] if message else None,
+        "number": item.get("number"),
+        "title": item.get("title"),
         "html_url": item.get("html_url"),
+        "is_pull_request": "pull_request" in item,
+    }
+
+
+def _git_bytes(repo_dir: Path, *args: str) -> bytes:
+    try:
+        completed = subprocess.run(
+            ["git", *args], cwd=repo_dir, check=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ReviewBenchDisjointnessError(
+            f"Git history scan failed for {args[0] if args else 'command'}"
+        ) from exc
+    return completed.stdout
+
+
+def _read_exact(stream: Any, size: int) -> bytes:
+    chunks = []
+    remaining = size
+    while remaining:
+        chunk = stream.read(min(65_536, remaining))
+        need(bool(chunk), "truncated Git object stream")
+        chunks.append(chunk)
+        remaining -= len(chunk)
+    return b"".join(chunks)
+
+
+def _discard_exact(stream: Any, size: int) -> None:
+    remaining = size
+    while remaining:
+        chunk = stream.read(min(65_536, remaining))
+        need(bool(chunk), "truncated Git object stream")
+        remaining -= len(chunk)
+
+
+def _identity_terms(identity: dict[str, Any]) -> dict[str, bytes]:
+    repo_path = urlparse(identity["repo"]).path.strip("/")
+    return {
+        "repository": repo_path.encode("utf-8").lower(),
+        "repository_pr": f'{repo_path}#{identity["pr_number"]}'.encode("utf-8").lower(),
+        "base_sha": identity["base"].encode("ascii").lower(),
+        "head_sha": identity["head"].encode("ascii").lower(),
+    }
+
+
+def _find_identity_matches(data: bytes, identities: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    haystack = data.lower()
+    matches = []
+    for identity in identities:
+        found = [
+            label for label, needle in _identity_terms(identity).items()
+            if needle in haystack
+        ]
+        if found:
+            repo_path = urlparse(identity["repo"]).path.strip("/")
+            matches.append({
+                "source": f'{repo_path}#{identity["pr_number"]}',
+                "matched_terms": found,
+            })
+    return matches
+
+
+def scan_git_history(
+    identities: list[dict[str, Any]],
+    cutoff_sha: str = HISTORY_CUTOFF_SHA,
+    repo_dir: Path = ROOT,
+    max_blob_bytes: int = MAX_HISTORY_BLOB_BYTES,
+) -> dict[str, Any]:
+    """Scan unique text blobs and commit messages reachable from a frozen cutoff."""
+    repo_dir = Path(repo_dir)
+    _git_bytes(repo_dir, "cat-file", "-e", f"{cutoff_sha}^{{commit}}")
+    raw_objects = _git_bytes(repo_dir, "rev-list", "--objects", cutoff_sha)
+    objects: dict[str, str | None] = {}
+    for line in raw_objects.splitlines():
+        oid_raw, separator, path_raw = line.partition(b" ")
+        oid = oid_raw.decode("ascii", "strict")
+        objects.setdefault(
+            oid,
+            path_raw.decode("utf-8", "replace") if separator else None,
+        )
+    need(bool(objects), "frozen Git history contains no reachable objects")
+
+    blob_count = 0
+    scanned_text_blobs = 0
+    skipped_large_blobs = 0
+    skipped_binary_blobs = 0
+    skipped_non_utf8_blobs = 0
+    blob_matches: list[dict[str, Any]] = []
+
+    process = subprocess.Popen(
+        ["git", "cat-file", "--batch"], cwd=repo_dir,
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    try:
+        assert process.stdin is not None and process.stdout is not None
+        for oid, path in objects.items():
+            process.stdin.write(oid.encode("ascii") + b"\n")
+            process.stdin.flush()
+            header = process.stdout.readline()
+            need(header.endswith(b"\n"), "Git cat-file returned a truncated header")
+            parts = header.rstrip(b"\n").split()
+            need(len(parts) == 3, "Git cat-file returned an invalid object header")
+            object_type = parts[1]
+            size = int(parts[2])
+            if object_type == b"blob" and size <= max_blob_bytes:
+                raw = _read_exact(process.stdout, size)
+                terminator = process.stdout.read(1)
+                need(terminator == b"\n", "Git cat-file object terminator is missing")
+                blob_count += 1
+                if b"\0" in raw:
+                    skipped_binary_blobs += 1
+                    continue
+                try:
+                    raw.decode("utf-8", "strict")
+                except UnicodeDecodeError:
+                    skipped_non_utf8_blobs += 1
+                    continue
+                scanned_text_blobs += 1
+                matches = _find_identity_matches(raw, identities)
+                for match in matches:
+                    blob_matches.append({
+                        **match,
+                        "blob_sha": oid,
+                        "path": path,
+                    })
+            else:
+                _discard_exact(process.stdout, size)
+                terminator = process.stdout.read(1)
+                need(terminator == b"\n", "Git cat-file object terminator is missing")
+                if object_type == b"blob":
+                    blob_count += 1
+                    skipped_large_blobs += 1
+    except Exception:
+        if process.poll() is None:
+            process.terminate()
+        raise
+    finally:
+        if process.stdin and not process.stdin.closed:
+            process.stdin.close()
+        process.wait()
+        if process.stdout:
+            process.stdout.close()
+        if process.stderr:
+            process.stderr.close()
+
+    raw_log = _git_bytes(repo_dir, "log", "--format=%H%x00%B%x00", cutoff_sha)
+    chunks = raw_log.split(b"\0")
+    commit_count = 0
+    commit_matches: list[dict[str, Any]] = []
+    for index in range(0, len(chunks) - 1, 2):
+        commit_sha = chunks[index].strip().decode("ascii", "strict")
+        message = chunks[index + 1]
+        if not commit_sha:
+            continue
+        commit_count += 1
+        for match in _find_identity_matches(message, identities):
+            commit_matches.append({
+                **match,
+                "commit_sha": commit_sha,
+            })
+
+    return {
+        "cutoff_commit": cutoff_sha,
+        "commit_count": commit_count,
+        "git_object_count": len(objects),
+        "blob_count": blob_count,
+        "eligible_text_blobs_scanned": scanned_text_blobs,
+        "skipped_large_blobs": skipped_large_blobs,
+        "skipped_binary_blobs": skipped_binary_blobs,
+        "skipped_non_utf8_blobs": skipped_non_utf8_blobs,
+        "blob_match_count": len(blob_matches),
+        "commit_message_match_count": len(commit_matches),
+        "match_count": len(blob_matches) + len(commit_matches),
+        "blob_matches": blob_matches,
+        "commit_message_matches": commit_matches,
+        "scope": "All unique Git objects reachable from the exact pre-roster cutoff commit; UTF-8 text blobs up to the frozen byte bound and commit messages.",
     }
 
 
@@ -190,76 +369,75 @@ def run_audit(
     request_json: Callable[..., dict[str, Any]] = github_get_json,
     sleep_fn: Callable[[float], None] = time.sleep,
     delay_seconds: float = REQUEST_DELAY_SECONDS,
+    history_scanner: Callable[..., dict[str, Any]] = scan_git_history,
+    repo_dir: Path = ROOT,
 ) -> dict[str, Any]:
-    default_branch = request_json(f"/repos/{REPOSITORY}/commits/main", token)
-    default_sha = default_branch.get("sha")
-    need(isinstance(default_sha, str) and len(default_sha) == 40,
-         "could not pin current FALSUM main commit")
-
+    history = history_scanner(
+        protocol["selection"]["source_identities"],
+        cutoff_sha=HISTORY_CUTOFF_SHA,
+        repo_dir=repo_dir,
+        max_blob_bytes=MAX_HISTORY_BLOB_BYTES,
+    )
     queries = build_queries(protocol)
     results: list[dict[str, Any]] = []
     incomplete = False
-    total_hits = 0
-    request_count = 0
+    issue_hits = 0
 
-    for query in queries:
-        for surface in SEARCH_SURFACES:
-            payload = request_json(f"/search/{surface}", token, query=query["query"])
-            count = payload.get("total_count")
-            items = payload.get("items")
-            partial = payload.get("incomplete_results")
-            need(isinstance(count, int) and count >= 0,
-                 f"GitHub {surface} search omitted total_count")
-            need(isinstance(items, list),
-                 f"GitHub {surface} search omitted items")
-            need(isinstance(partial, bool),
-                 f"GitHub {surface} search omitted incomplete_results")
-            truncated = count > len(items)
-            incomplete = incomplete or partial or truncated
-            total_hits += count
-            results.append({
-                "source": query["source"],
-                "surface": surface,
-                "query": query["query"],
-                "total_count": count,
-                "incomplete_results": partial,
-                "truncated": truncated,
-                "items": [sanitize_item(surface, item) for item in items],
-            })
-            request_count += 1
-            if request_count < len(queries) * len(SEARCH_SURFACES):
-                sleep_fn(delay_seconds)
+    for index, query in enumerate(queries):
+        payload = request_json("/search/issues", token, query=query["query"])
+        count = payload.get("total_count")
+        items = payload.get("items")
+        partial = payload.get("incomplete_results")
+        need(isinstance(count, int) and count >= 0,
+             "GitHub issue search omitted total_count")
+        need(isinstance(items, list), "GitHub issue search omitted items")
+        need(isinstance(partial, bool), "GitHub issue search omitted incomplete_results")
+        truncated = count > len(items)
+        incomplete = incomplete or partial or truncated
+        issue_hits += count
+        results.append({
+            "source": query["source"],
+            "query": query["query"],
+            "total_count": count,
+            "incomplete_results": partial,
+            "truncated": truncated,
+            "items": [sanitize_issue(item) for item in items],
+        })
+        if index + 1 < len(queries):
+            sleep_fn(delay_seconds)
 
     if incomplete:
         status = "INCOMPLETE_SEARCH"
-    elif total_hits:
+    elif history["match_count"] or issue_hits:
         status = "MATCHES_REQUIRE_MANUAL_CLASSIFICATION"
     else:
-        status = "NO_EXACT_MATCHES_IN_SEARCHED_SURFACES"
+        status = "NO_EXACT_MATCHES_IN_SCANNED_PRE_FREEZE_HISTORY_OR_SEARCHABLE_ISSUES"
 
     return {
         "status": status,
         "audited_at_utc": datetime.now(timezone.utc).isoformat(),
         "falsum_repository": REPOSITORY,
-        "falsum_default_branch": "main",
-        "falsum_default_branch_sha": default_sha,
         "reviewbench_repository": protocol["dataset"]["repository"],
         "reviewbench_pinned_commit": protocol["dataset"]["commit"],
         "source_roster_count": len(queries),
-        "search_surfaces": list(SEARCH_SURFACES),
-        "query_count": request_count,
-        "search_hit_count_across_surfaces_not_deduplicated": total_hits,
+        "search_surfaces": ["git_history_blobs", "git_history_commit_messages", "issues"],
+        "history_cutoff_commit": HISTORY_CUTOFF_SHA,
+        "history_scan": history,
+        "issue_query_count": len(queries),
+        "issue_search_hit_count": issue_hits,
+        "search_hit_count_across_surfaces_not_deduplicated": history["match_count"] + issue_hits,
         "source_results": results,
         "complete_source_identity_proof": False,
         "candidate_trace_availability": protocol["scoring_gate"]["candidate_traces"],
         "limits": [
-            "Code search covers the current default branch, not every historical branch or deleted ref.",
-            "Issue search covers searchable issue and pull-request titles/bodies, not every review diff or attachment.",
-            "Commit search covers searchable commit messages, not arbitrary commit trees or patch contents.",
-            "Archived workflow artifacts, external aliases, forks, private pool overlap, and source patch hashes are not exhaustively searched.",
-            "Any hit requires manual source-identity classification; zero hits do not prove semantic disjointness.",
+            "Git history is limited to objects reachable from the frozen PR #151 base commit; non-ancestor historical branches and unmerged PR refs are not included.",
+            "Only UTF-8 text blobs up to 5,000,000 bytes are searched; binary, non-UTF-8 and larger blobs are counted but skipped.",
+            "GitHub issue search covers searchable issue and pull-request titles/bodies, not every review comment, review diff, attachment or archived artifact.",
+            "Private Anjoman material, external aliases, forks and semantic similarity are not searched.",
+            "A positive identity hit requires manual classification; zero exact hits do not prove semantic independence.",
+            "GitHub code search returned incomplete_results=true for every query in the prior 8-source run, so those zero-hit responses were discarded rather than used as evidence.",
             "The pinned ReviewBench test export is a TP-only gold projection, not producer-specific candidate output.",
-            "No candidate inference, model call, paid call, accuracy claim, adoption claim, or Telegraph ranking-use claim is made.",
+            "No candidate inference, model call, paid call, accuracy claim, adoption claim or Telegraph ranking-use claim is made.",
         ],
     }
 
@@ -270,17 +448,18 @@ def main() -> int:
     args = parser.parse_args()
     token = os.environ.get("GITHUB_TOKEN", "")
     protocol = load_protocol()
+    load_history_protocol()
     report = run_audit(protocol, token)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({
         "status": report["status"],
-        "falsum_default_branch_sha": report["falsum_default_branch_sha"],
-        "source_roster_count": report["source_roster_count"],
-        "search_surfaces": report["search_surfaces"],
-        "query_count": report["query_count"],
-        "search_hit_count_across_surfaces_not_deduplicated":
-            report["search_hit_count_across_surfaces_not_deduplicated"],
+        "history_cutoff_commit": report["history_cutoff_commit"],
+        "git_object_count": report["history_scan"]["git_object_count"],
+        "eligible_text_blobs_scanned": report["history_scan"]["eligible_text_blobs_scanned"],
+        "history_match_count": report["history_scan"]["match_count"],
+        "issue_query_count": report["issue_query_count"],
+        "issue_search_hit_count": report["issue_search_hit_count"],
         "complete_source_identity_proof": report["complete_source_identity_proof"],
     }, sort_keys=True))
     return 0
