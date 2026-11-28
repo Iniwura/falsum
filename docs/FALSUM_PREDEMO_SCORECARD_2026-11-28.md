@@ -97,7 +97,7 @@ The Season II deadline is **1 December 2026, 23:59 UTC**. No demo below 90/100. 
 
 ### Phase 5CD source-bound AdversarialEval replay
 
-[PR #139](https://github.com/Iniwura/falsum/pull/139) contains a pre-inference protocol, source-bound replay implementation, deterministic tests, and an aggregate-only artifact. [Exact-head run 46142255000](https://github.com/Iniwura/falsum/actions/runs/46142255000) passed all three Python 3.11–3.13 contract jobs and the live source replay. The [artifact](https://github.com/Iniwura/falsum/actions/runs/46142255000/artifacts/15262725881) re-authenticated 8 pairs / 16 answers and six GitHub-reviewed advisory blobs.
+[PR #139](https://github.com/Iniwura/falsum/pull/139) contains a pre-inference protocol, source-bound replay implementation, deterministic tests, and an aggregate-only artifact. [Final reviewed run 46142396868 on PR head 61328e1](https://github.com/Iniwura/falsum/actions/runs/46142396868) passed all three Python 3.11–3.13 contract jobs and the live source replay. The [artifact](https://github.com/Iniwura/falsum/actions/runs/46142255000/artifacts/15262755537) re-authenticated 8 pairs / 16 answers and six GitHub-reviewed advisory blobs.
 
 - Verdict-only: 6/8 author-preference pairs correct (75.0%); 1 false acceptance, 1 false rejection, 2 abstained answers.
 - Context-aware exact SemVer: 7/8 (87.5%); zero false accepts/rejects, 2 abstained answers.
@@ -105,3 +105,17 @@ The Season II deadline is **1 December 2026, 23:59 UTC**. No demo below 90/100. 
 - The +1 pair over the stronger baseline comes from checking the proposed minimist 1.2.5 replacement claim, not merely reading the shared NEEDS_CHANGES verdict.
 
 This is an exploratory eight-pair result using two AI-assisted external authors' preference labels, not independent AppSec gold. The rows are disjoint only from the frozen public inventory; private Anjoman overlap remains UNKNOWN. No blind-holdout, model-inference, network-improvement, or adoption claim is made. The fixed five-category internal score remains **78/100**; no point increase is justified by this sample.
+
+
+### Phase 5CD — pinned Telegraph kit diagnostic remains blocked
+
+The [diagnostic-only data-gate run 46142396866](https://github.com/Iniwura/falsum/actions/runs/46142396866) checked pinned Telegraph V2 kit commit 5fa5d68bbcf76aaa2093c5d0578f53462bc0e36e. It did not run the official gate or submit material.
+
+- Draft material: 12 total cases; 6 train, 4 validation, 2 holdout.
+- Only 6 training pairs; the pinned kit requires at least 50 for its 2% single-negative cap.
+- One rejected answer is reused in 1/6 pairs (16.7%), above the 2% limit.
+- Independently reviewed: 0; identical pairs: 0; tokenizer conformance: not checked.
+- Preflight clear: false; network eligible: false; model training authorized: false; official gate ran: false.
+- The kit's read-only check-data command returned the expected data-quality failure. This is a diagnostic failure, not a successful official evaluation.
+
+This is the current concrete blocker to claiming Telegraph evaluation-material impact. The eight Phase 5CD pairs do not solve it: they are AI-assisted external preference pairs, not independently reviewed training material, and private-pool overlap remains UNKNOWN. Do not pad the 50-pair requirement with constructed labels or treat the 20 eligible-row count as proof of active pool use. The fixed internal score remains 78/100.
