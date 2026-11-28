@@ -276,6 +276,8 @@ class FrozenMemoReplayTests(unittest.TestCase):
         self.assertEqual(report["status"], STATUS)
         self.assertEqual(report["sample_sizes"]["fetched_memos"], 7)
         self.assertEqual(report["sample_sizes"]["signature_verified"], 7)
+        self.assertEqual(report["sample_sizes"]["purchases_ok"], 7)
+        self.assertEqual(report["sample_sizes"]["purchases_not_ok"], 0)
         self.assertEqual(report["sample_sizes"]["canonical_requests"], 7)
         self.assertEqual(report["sample_sizes"]["documented_proxy_requests"], 0)
         self.assertEqual(report["sample_sizes"]["request_protocol_expectation_mismatches"], 7)

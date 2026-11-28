@@ -412,6 +412,7 @@ def replay(
         error_codes.update(row["response_validation_codes"])
         protocol_expectation_codes.update(row["request_protocol_expectation_codes"])
     signature_count = sum(row["signature_verified"] for row in rows)
+    purchase_ok_count = sum(row["purchase_ok"] for row in rows)
     valid_projection_count = sum(row["onchain_projection_eligible"] for row in rows)
     complete = (
         len(rows) == len(protocol["memo_ids"])
@@ -428,6 +429,8 @@ def replay(
             "frozen_memos": len(protocol["memo_ids"]),
             "fetched_memos": len(rows),
             "signature_verified": signature_count,
+            "purchases_ok": purchase_ok_count,
+            "purchases_not_ok": len(rows) - purchase_ok_count,
             "failures": len(failures),
             "canonical_requests": request_counts["CANONICAL_REQUEST"],
             "documented_proxy_requests": request_counts["DOCUMENTED_PROXY_INTENT_REQUEST"],

@@ -75,6 +75,7 @@ jobs:
               summary.write('# Phase 5CI Truvian live wire compatibility\n\n')
               summary.write(f"Status: **{report['status']}**\n\n")
               summary.write(f"Frozen/fetched/signature-verified/failures: **{sizes['frozen_memos']} / {sizes['fetched_memos']} / {sizes['signature_verified']} / {sizes['failures']}**.\n\n")
+              summary.write(f"Purchases with ok=true / ok=false: **{sizes['purchases_ok']} / {sizes['purchases_not_ok']}**.\n\n")
               summary.write(f"Requests — canonical: **{sizes['canonical_requests']}**, documented proxy: **{sizes['documented_proxy_requests']}**, incompatible: **{sizes['incompatible_requests']}**.\n\n")
               summary.write(f"Frozen request-shape expectation mismatches: **{sizes['request_protocol_expectation_mismatches']}**.\n\n")
               contract = report['request_contract']
