@@ -2,7 +2,7 @@ import unittest
 
 from falsum.phase5ce_truvian_memo_replay import (
     ReplayError, assess_truvian_fields, canonical_json, memo_digest,
-    parse_json, truvian_security_decision, verify_memo,
+    load_protocol, parse_json, replay_one, truvian_security_decision, verify_memo,
 )
 
 WETH = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
@@ -151,6 +151,37 @@ class TruvianDispositionTests(unittest.TestCase):
         self.assertTrue(calls[0][0].endswith("/api/memo/verify"))
         self.assertEqual(calls[0][1]["signature"], envelope["signature"])
 
+
+    def test_protocol_roster_is_pinned(self):
+        protocol = load_protocol()
+        self.assertEqual(
+            [item["id"] for item in protocol["memo_roster"]],
+            ["FKLfi2qT", "WOYbyG3x", "63zSY25V", "B4k2AxbY", "-gDEis7Y", "JAdz203v", "x0bwcUae"],
+        )
+
+    def test_replay_one_emits_only_aggregate_memo_fields(self):
+        fields = {"verdict": "Secure", "vulnerability_count": 0, "issues": [],
+                  "summary": f"WETH at {WETH}: no issues identified."}
+        envelope = memo_fixture(fields, findings=[
+            {"rule": "security.secure", "severity": "pass", "evidence": ["security"]}
+        ])
+        def fetcher(url):
+            self.assertTrue(url.endswith("/api/memo/B4k2AxbY"))
+            return envelope
+        def verifier(url, payload):
+            self.assertTrue(url.endswith("/api/memo/verify"))
+            return {
+                "sha256": envelope["sha256"], "message": envelope["message"],
+                "recoveredSigner": envelope["signer"], "shieldSigner": envelope["signer"],
+                "signedByThisShield": True,
+            }
+        row = replay_one("B4k2AxbY", fetcher=fetcher, verifier=verifier)
+        self.assertTrue(row["signature_verified"])
+        self.assertEqual(row["falsum_security_decision"], "CLEAN_CANDIDATE")
+        self.assertEqual(row["truvian_security_decision"], "CLEAN_CANDIDATE")
+        self.assertTrue(row["exact_agreement"])
+        self.assertNotIn("summary", row)
+        self.assertNotIn("token", row)
 
 if __name__ == "__main__":
     unittest.main()

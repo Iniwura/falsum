@@ -16,6 +16,7 @@ from .phase5ar_response_integrity import assess
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5ce-truvian-memo-replay-protocol.json"
+PROTOCOL_GIT_BLOB_SHA = "6ba4deab070495d365c1720ef413b34ec0dfb1f0"
 BASE_URL = "https://truvian.xyz"
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 TIMEOUT_SECONDS = 20
@@ -152,9 +153,12 @@ def request_json(url: str, payload: dict[str, Any] | None = None) -> Any:
 
 def load_protocol() -> dict[str, Any]:
     try:
-        protocol = parse_json(PROTOCOL_PATH.read_bytes())
+        raw = PROTOCOL_PATH.read_bytes()
     except OSError as exc:
         raise ReplayError("frozen Phase 5CE protocol is unavailable") from exc
+    blob_sha = hashlib.sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest()
+    need(blob_sha == PROTOCOL_GIT_BLOB_SHA, "frozen Phase 5CE protocol blob changed")
+    protocol = parse_json(raw)
     need(type(protocol) is dict and protocol.get("status") == "PRECOMMITTED_TRUVIAN_PUBLIC_MEMO_ROSTER",
          "unexpected Phase 5CE protocol")
     need(protocol.get("protocol_version") == 1, "unsupported Phase 5CE protocol version")
@@ -393,6 +397,7 @@ def replay(protocol: dict[str, Any] | None = None, fetcher=request_json, verifie
         "status": STATUS if complete and signature_count == len(rows) else "BLOCKED",
         "protocol_version": protocol["protocol_version"],
         "protocol_sha256": hashlib.sha256(PROTOCOL_PATH.read_bytes()).hexdigest(),
+        "protocol_git_blob_sha": PROTOCOL_GIT_BLOB_SHA,
         "external_source": protocol["external_source"],
         "api_contract": protocol["api_contract"],
         "sample_sizes": {
