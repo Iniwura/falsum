@@ -252,11 +252,11 @@ measurement honesty but does not justify a score increase.
 [PR #148](https://github.com/Iniwura/falsum/pull/148) corrected the
 Phase 5CI replay accounting. On exact head
 `2472fd53ec1976598bc20ad8dc10b675da0d51cd`, all eight PR workflows passed.
-The dedicated [read-only replay run 46169460773](https://github.com/Iniwura/falsum/actions/runs/46168614969)
+The dedicated [read-only replay run 46169460773](https://github.com/Iniwura/falsum/actions/runs/46169460773)
 passed 14 live-contract tests and 19 Truvian replay tests, fetched and
 signature-verified all 7 frozen memos, and reported zero fetch or signature
 failures. Its aggregate-only
-[artifact 15272796884](https://github.com/Iniwura/falsum/actions/runs/46168614969/artifacts/15272666074)
+[artifact 15272796884](https://github.com/Iniwura/falsum/actions/runs/46169460773/artifacts/15272796884)
 has ZIP SHA-256
 `b7356864164cd4e94d863160e54e9506adb89dd3bdf57426b0fe6f21f3483b47`.
 
