@@ -65,32 +65,3 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-  phase5cp-reconstruction:
-    if: github.event_name == 'pull_request'
-    needs: test
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      pull-requests: read
-    env:
-      PYTHONPATH: src
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Reconstruct all seven pinned candidate prompts
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: >-
-          python -m falsum.phase5cp_ironbee_prompt_reconstruction
-          --out /tmp/PHASE5CP-IRONBEE-PROMPT-RECONSTRUCTION.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: phase5cp-ironbee-prompt-reconstruction-pr
-          path: /tmp/PHASE5CP-IRONBEE-PROMPT-RECONSTRUCTION.json
-          if-no-files-found: error
-          retention-days: 90
