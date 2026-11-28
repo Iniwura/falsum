@@ -109,6 +109,40 @@ class LiveIntentContractTests(unittest.TestCase):
                 m.fetch_bytes(m.INTENT_URL)
         self.assertFalse(response.read_called)
 
+    def test_resolver_envelope_extracts_only_allowlisted_configuration(self):
+        payload = {
+            "count": 1,
+            "intents": [{"name": "OTHER", "opaque": "not copied"}],
+            "resolve": {
+                "scorer": "judgment",
+                "served_by": "SECURITY_REVIEW",
+                "inherited": True,
+                "routed": True,
+                "opaque": "not copied",
+            },
+        }
+        parsed = m.parse_scorer(json.dumps(payload).encode())
+        self.assertEqual(parsed["scorer"], "judgment")
+        self.assertEqual(parsed["served_by"], "SECURITY_REVIEW")
+        self.assertEqual(parsed["resolver_shape"]["resolve"]["keys"],
+                         ["inherited", "opaque", "routed", "scorer", "served_by"])
+        serialized = json.dumps(parsed)
+        self.assertNotIn("not copied", serialized)
+
+    def test_resolver_array_selects_only_exact_target_entry(self):
+        payload = {
+            "count": 2,
+            "intents": [
+                {"name": "OTHER", "scorer": "hybrid"},
+                {"name": m.INTENT_NAME, "scorer": "judgment", "served_by": "SECURITY_REVIEW"},
+            ],
+            "resolve": None,
+        }
+        parsed = m.parse_scorer(json.dumps(payload).encode())
+        self.assertEqual(parsed["scorer"], "judgment")
+        self.assertEqual(parsed["served_by"], "SECURITY_REVIEW")
+        self.assertEqual(parsed["resolver_shape"]["intents"]["length"], 2)
+
     def test_invalid_resolver_flags_are_rejected(self):
         payload = scorer_payload()
         payload["routed"] = "true"
