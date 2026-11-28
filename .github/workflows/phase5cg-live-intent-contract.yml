@@ -66,6 +66,7 @@ jobs:
               summary.write(f"- Resolved scorer: **{report['scoring']['scorer']}**\n")
               summary.write(f"- Served by: **{report['scoring']['served_by']}** (inherited={report['scoring']['inherited']})\n")
               summary.write(f"- Routed: **{report['scoring']['routed']}**\n")
+              summary.write(f"- Resolver envelope shape: **{json.dumps(report['scoring']['resolver_shape'], sort_keys=True)}**\n")
               summary.write(f"- Contract interpretation: **{report['interpretation']}**\n\n")
               summary.write('This is a public read-only contract/configuration check. It does not score miners, inspect private evaluation rows, or prove a Stage 2 result or ranking change. No wallet, signature, payment or network write occurred.\n')
           PY
