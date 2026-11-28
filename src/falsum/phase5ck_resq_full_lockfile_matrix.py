@@ -22,7 +22,6 @@ from .phase5by_resq_rustsec_advisory_expansion import (
     UNKNOWN,
     _candidate_status,
     _load_lockfile,
-    _reference_status,
 )
 from .phase5m_real_source_sensitive_model import ROOT
 
@@ -169,6 +168,73 @@ def parse_advisory(raw: bytes, expected_id: str, expected_package: str) -> dict[
     }
 
 
+
+def semver_reference_statuses(inputs: list[dict[str, Any]]) -> list[str]:
+    """Evaluate full RustSec comparator sets with pinned semver@7.8.6 in one process."""
+    if not inputs:
+        return []
+    node_path = __import__("os").environ.get("FALSUM_PHASE5BO_NODE_PATH")
+    need(bool(node_path), "FALSUM_PHASE5BO_NODE_PATH is required for semver@7.8.6 reference")
+    script = r"""
+const fs = require('fs');
+const semver = require('semver');
+if (require('semver/package.json').version !== '7.8.6') {
+  throw new Error('semver reference version mismatch');
+}
+const inputs = JSON.parse(fs.readFileSync(0, 'utf8'));
+const output = inputs.map((item) => {
+  if (!item || typeof item.version !== 'string' || !Array.isArray(item.ranges)
+      || item.ranges.some((value) => typeof value !== 'string')) {
+    return 'INSUFFICIENT_EVIDENCE';
+  }
+  if (item.ranges.length === 0) return 'APPLICABLE';
+  let unsupported = false;
+  let matched = false;
+  for (const requirement of item.ranges) {
+    let range;
+    try {
+      range = semver.validRange(requirement, { includePrerelease: true });
+    } catch (_) {
+      range = null;
+    }
+    if (range === null) {
+      unsupported = true;
+      continue;
+    }
+    if (semver.satisfies(item.version, range, { includePrerelease: true })) {
+      matched = true;
+    }
+  }
+  if (matched) return 'INAPPLICABLE';
+  if (unsupported) return 'INSUFFICIENT_EVIDENCE';
+  return 'APPLICABLE';
+});
+process.stdout.write(JSON.stringify(output));
+"""
+    env = {
+        **__import__("os").environ,
+        "NODE_PATH": str(Path(node_path).resolve()),
+    }
+    result = subprocess.run(
+        ["node", "-e", script],
+        input=json.dumps(inputs),
+        text=True,
+        capture_output=True,
+        env=env,
+        check=False,
+    )
+    need(result.returncode == 0,
+         "semver@7.8.6 full-range reference failed: " + result.stderr[-500:])
+    try:
+        statuses = json.loads(result.stdout)
+    except (TypeError, ValueError) as exc:
+        raise ResQMatrixError("semver@7.8.6 returned invalid JSON") from exc
+    need(isinstance(statuses, list) and len(statuses) == len(inputs),
+         "semver@7.8.6 returned a mismatched result count")
+    need(all(value in VALID_STATUSES for value in statuses),
+         "semver@7.8.6 returned an invalid applicability status")
+    return statuses
+
 def frozen_pairs(protocol: dict[str, Any]) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     by_package: dict[str, list[dict[str, Any]]] = {}
     for advisory in protocol["advisory_database"]["advisories"]:
@@ -311,7 +377,7 @@ def evaluate(protocol: dict[str, Any], db_dir: Path, baseline_report: dict[str, 
             semver = UNKNOWN
         else:
             candidate = _candidate_status(package["version"], parsed["versions"])
-            semver = _reference_status(package["version"], parsed["versions"])
+            semver = UNKNOWN
         need(candidate in VALID_STATUSES or candidate == "NOT_EVALUATED",
              "candidate returned an invalid status")
         need(semver in VALID_STATUSES or semver == "NOT_EVALUATED",
@@ -332,6 +398,20 @@ def evaluate(protocol: dict[str, Any], db_dir: Path, baseline_report: dict[str, 
             "patched_ranges": parsed["versions"]["patched"] if parsed["versions"] else [],
             "unaffected_ranges": parsed["versions"]["unaffected"] if parsed["versions"] else [],
         })
+
+    reference_rows = [
+        row for row in rows
+        if row["primary_metric_eligible"] and row["metadata_valid"]
+    ]
+    reference_inputs = [
+        {
+            "version": row["version"],
+            "ranges": row["patched_ranges"] + row["unaffected_ranges"],
+        }
+        for row in reference_rows
+    ]
+    for row, status in zip(reference_rows, semver_reference_statuses(reference_inputs)):
+        row["semver_reference"] = status
 
     primary = [row for row in rows if row["primary_metric_eligible"]]
     new_primary = [row for row in primary if not row["prior_use_calibration_only"]]
@@ -405,7 +485,8 @@ def evaluate(protocol: dict[str, Any], db_dir: Path, baseline_report: dict[str, 
             "independent_application_adoption": False,
             "telegraph_network_improvement": False,
             "scope": "Source-bound package-version applicability for every matched registry package/advisory pair in one pinned ResQ Solana lockfile.",
-            "baseline": "cargo-audit 0.22.2 and semver@7.8.6 are tool references over the same frozen sources, not human adjudication.",
+            "baseline": "cargo-audit 0.22.2 and full-range semver@7.8.6 are tool references over the same frozen sources, not human adjudication.",
+            "semver_reference_engine": "semver@7.8.6 validRange/satisfies with includePrerelease=true over complete RustSec comparator sets.",
             "citation_only_control": "Always-applicable control is descriptive only and receives no measured-improvement credit.",
         },
     }
