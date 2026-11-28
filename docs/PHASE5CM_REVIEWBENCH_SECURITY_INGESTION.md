@@ -45,11 +45,24 @@ The deduplicated producer counts are preserved in the protocol and emitted by th
 - Artifact ZIP SHA-256: `0cc72faa3ca044a6a58ef65a26434ae7e380ad6757ceffca9573e58b39eeac72`
 - All 19 GitHub Actions check runs on the tested PR head passed. No candidate scoring or model calls were performed.
 
+## Why the published test export is not a candidate trace
+
+The pinned ReviewBench [`scripts/sync-test-set.ts`](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/scripts/sync-test-set.ts)
+(blob `d3c790fcd20994a404d22662c3ecae311d7f33f1`) reads the golden records,
+filters `tp_fp === "tp"`, and exports a reduced finding shape. It deliberately
+drops both `tp_fp` and `producer`. The resulting
+[`corpus/test/findings.json`](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/corpus/test/findings.json)
+(blob `a533d5e6988058e9edbf26bdfab109e57d86a564`) is therefore a TP-only gold
+projection, not raw candidate output. The Phase5CM runner now verifies the pinned
+export and generator, confirms all 25 manifest PR keys, and checks that no
+`tp_fp` or `producer` fields survive. This is the concrete reason the
+published test subset cannot support a leave-producer-out FALSUM comparison as-is.
+
 ## Label provenance and limits
 
 ReviewBench's methodology says the initial TP/FP labels are produced by a Claude Sonnet 5 classifier and then reviewed and corrected by humans. Findings from different producers are deduplicated; the surviving finding retains the label. The authors explicitly caution that per-producer TP rates after deduplication are not standalone producer evaluations. The golden set is not exhaustive.
 
-The official ReviewBench judging pipeline uses model calls for semantic matching and classification of unmatched candidate findings. No model calls or paid calls were made in this phase. The published deduplicated golden records do not provide a verified complete independent raw trace for each producer. Therefore:
+The official ReviewBench judging pipeline uses model calls for semantic matching and classification of unmatched candidate findings. No model calls or paid calls were made in this phase. The published test findings export is derived from gold TP findings, and the deduplicated golden records do not provide a verified complete independent raw trace for each producer. Therefore:
 
 - No FALSUM candidate accuracy or measured improvement is claimed.
 - No per-producer TP rate is treated as standalone accuracy.
