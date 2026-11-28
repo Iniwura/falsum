@@ -69,6 +69,7 @@ jobs:
               summary.write(f"- Request field contract: **{json.dumps(report['intent']['request_param_schema'], sort_keys=True)}**\n")
               summary.write(f"- Response fields: **{', '.join(report['intent']['response_field_names']) or 'none published'}**\n")
               summary.write(f"- Response field contract: **{json.dumps(report['intent']['response_field_schema'], sort_keys=True)}**\n")
+              summary.write(f"- On-chain schema shape: **{json.dumps(report['intent']['onchain_schema_shape'], sort_keys=True)}**\n")
               summary.write(f"- On-chain request contract: **{json.dumps(report['intent']['onchain_request_field_schema'], sort_keys=True)}**\n")
               summary.write(f"- On-chain response contract: **{json.dumps(report['intent']['onchain_response_field_schema'], sort_keys=True)}**\n")
               summary.write(f"- Resolved scorer: **{report['scoring']['scorer']}**\n")
