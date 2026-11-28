@@ -146,6 +146,33 @@ class LiveIntentContractTests(unittest.TestCase):
         with self.assertRaisesRegex(m.IntentContractError, "duplicate field name"):
             m.parse_intent(json.dumps(payload).encode())
 
+    def test_onchain_request_and_response_field_descriptors_are_allowlisted(self):
+        payload = intent_payload()
+        payload["onchain"] = {
+            "request": {
+                "fields": [{"name": "target", "type": "string", "required": True}],
+                "opaque": "do not retain",
+            },
+            "response": {
+                "fields": [
+                    {"name": "verdict", "type": "enum", "values": ["SAFE", "REVIEW"]},
+                    {"name": "issues", "type": "list", "item_type": "object"},
+                ],
+                "opaque": "do not retain",
+            },
+        }
+        parsed = m.parse_intent(json.dumps(payload).encode())
+        self.assertEqual(parsed["onchain_request_field_schema"], [
+            {"name": "target", "type": "string", "required": True},
+        ])
+        self.assertEqual(parsed["onchain_response_field_schema"][0], {
+            "name": "verdict", "type": "enum", "values": ["SAFE", "REVIEW"],
+        })
+        self.assertEqual(parsed["onchain_response_field_schema"][1], {
+            "name": "issues", "type": "list", "item_type": "object",
+        })
+        self.assertNotIn("do not retain", json.dumps(parsed))
+
     def test_wrong_intent_is_rejected(self):
         payload = intent_payload()
         payload["intent_name"] = "CODE_REVIEW_GENERAL"
