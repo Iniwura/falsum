@@ -53,7 +53,7 @@ The official ReviewBench judging pipeline uses model calls for semantic matching
 
 - No FALSUM candidate accuracy or measured improvement is claimed.
 - No per-producer TP rate is treated as standalone accuracy.
-- The eight PR identities have no exact-name match in the checked Phase5AG, Phase5AZ, Phase5CA and Phase5CD source protocols, but a repository-wide historical disjointness audit is still pending.
+- GitHub repository code search returned no exact-name matches for any of the eight selected repositories. Exact substring scans also found no matches in 34 historical FALSUM data protocol/result files at main commit `2f942e3e0202c77ca5d500edeaf383bf700f79a8`. The full checked-file list is frozen in the protocol. This remains a partial repository-name audit, not a complete source-identity proof: it does not exhaust every historical file, PR/issue body, archived artifact, alternate repository alias, or compare source commit/patch hashes.
 - Original PR source code is not copied into FALSUM; the source repositories retain their own licensing terms.
 - No ReviewBench leaderboard submission, maintainer outreach, Telegraph pool acceptance or adoption is claimed.
 
