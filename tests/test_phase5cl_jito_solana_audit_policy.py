@@ -99,7 +99,7 @@ dependencies = ["example"]
 
 
     def test_function_scoped_advisory_metadata_is_preserved(self):
-        raw = b\'''\x60\x60\x60toml
+        raw = b"""\x60\x60\x60toml
 [advisory]
 id = "RUSTSEC-2026-0592"
 package = "url"
@@ -110,8 +110,7 @@ package = "url"
 
 [versions]
 patched = [">= 2.5.9"]
-\x60\x60\x60
-\'''
+\x60\x60\x60"""
         self.assertEqual(
             parse_affected_functions(raw),
             {
