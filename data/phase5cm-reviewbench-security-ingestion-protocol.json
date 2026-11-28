@@ -15,7 +15,16 @@
       "git_blob": "ea313893664db3ecc10742aeb100b08f5a91277c"
     },
     "methodology_path": "docs/METHODOLOGY.md",
-    "judging_contract_path": "docs/JUDGING.md"
+    "judging_contract_path": "docs/JUDGING.md",
+    "test_set_export": {
+      "path": "corpus/test/findings.json",
+      "git_blob": "a533d5e6988058e9edbf26bdfab109e57d86a564",
+      "generator_path": "scripts/sync-test-set.ts",
+      "generator_git_blob": "d3c790fcd20994a404d22662c3ecae311d7f33f1",
+      "behavior": "The pinned script reads each golden record, filters tp_fp == 'tp', then exports finding fields without tp_fp or producer metadata.",
+      "interpretation": "This is a canonical TP-only gold export, not a raw candidate response trace."
+    },
+    "judging_contract_git_blob": "678b30700bba2f25a4387bcfbb55cb6f8e5fd6ac"
   },
   "selection": {
     "universe": "The 25-task published ReviewBench test subset at the pinned commit.",
@@ -158,19 +167,66 @@
   "scoring_gate": {
     "official_semantic_matching": "ReviewBench judging pipeline requires model calls for semantic matching and unmatched-finding classification.",
     "paid_calls_permitted": false,
-    "candidate_traces": "No complete independent raw trace for each producer has been verified outside the deduplicated golden records.",
+    "candidate_traces": "NOT_PUBLISHED_AS_COMPLETE_PRODUCER_SPECIFIC_TRACES",
+    "evidence": "corpus/test/findings.json is generated from golden TP findings by scripts/sync-test-set.ts; it is not candidate output. Golden records are deduplicated across producers and cannot reconstruct complete raw per-producer traces.",
+    "agents_directory": "The pinned agents/ directory contains reviewer configurations, not raw output traces for these eight tasks.",
     "candidate_accuracy_claims_permitted": false,
     "current_status": "INGESTION_ONLY"
   },
   "source_disjointness": {
-    "status": "PARTIAL_CHECK_ONLY",
-    "no_exact_repository_name_match_found_in": [
+    "status": "PARTIAL_HISTORICAL_REPOSITORY_NAME_AUDIT_NO_MATCHES",
+    "checked_at_utc": "2026-11-28",
+    "falsum_main_commit_checked": "2f942e3e0202c77ca5d500edeaf383bf700f79a8",
+    "repository_names_checked": [
+      "PierreJanineh/TechDebtMCP",
+      "simnaut/emdash",
+      "cmik/apilix",
+      "DisciplinedSoftware/Codebase-Conversion",
+      "vanyastaff/nebula",
+      "mheuss/chronicle",
+      "scottlz0310/Mcp-Docker",
+      "Marvell-Consulting/statswales-frontend"
+    ],
+    "checked_files": [
       "data/phase5ag-multiecosystem-reviewed-source-preregistration.json",
       "data/phase5az-realvuln-protocol.json",
       "data/phase5ca-vader-corpus-protocol.json",
-      "data/phase5cd-adversarialeval-source-bound-replay-protocol.json"
+      "data/phase5cd-adversarialeval-source-bound-replay-protocol.json",
+      "data/phase5bm-independent-balanced-holdout-protocol.json",
+      "data/phase5bn-corrected-independent-holdout-protocol.json",
+      "data/phase5bo-ecosystem-semantics-protocol.json",
+      "data/phase5bp-public-answer-quality-protocol.json",
+      "data/phase5bq-anjoman-pair-candidate-packet-v2.json",
+      "data/phase5bw-adversarialeval-ingestion-protocol.json",
+      "data/phase5cc-adversarialeval-source-scope-protocol.json",
+      "data/phase5ck-resq-full-lockfile-matrix-protocol.json",
+      "data/phase5by-resq-rustsec-advisory-expansion-protocol.json",
+      "data/phase5bu-resq-solana-lockfile-protocol.json",
+      "data/phase5cl-jito-solana-audit-policy-protocol.json",
+      "data/phase5aj-cross-app-evidence-protocol.json",
+      "data/phase5ak-external-label-baseline-protocol.json",
+      "data/phase4h-frozen-four-new-source-projects.json",
+      "data/phase4p-three-project-open-review-lock.json",
+      "data/phase4z-flask-new-source-lock.json",
+      "data/phase5ab-original-receipt-comparability-lock.json",
+      "data/phase5bj-fresh-provider-holdout-protocol.json",
+      "data/phase2u-fresh-transfer-cases.json",
+      "data/phase3a-external-source-cases.json",
+      "data/phase5bj-fresh-provider-holdout-result.json",
+      "data/phase5bm-independent-balanced-holdout-result.json",
+      "data/phase5bn-corrected-independent-holdout-result.json",
+      "data/phase5bo-ecosystem-semantics-result.json",
+      "data/phase5bp-public-answer-quality-result-v2.json",
+      "data/phase5bp-public-answer-quality-result.json",
+      "data/phase5bq-anjoman-pair-candidate-packet.json",
+      "data/phase5bq-anjoman-upload-preview-v2.jsonl",
+      "data/phase5cb-vader-xlsx-protocol.json",
+      "data/phase5y-original-reviewed-lodash-six-advisory-protocol.json"
     ],
-    "limitation": "A repository-wide audit of every historical FALSUM source identity remains required before calling this cohort fully source-disjoint."
+    "checked_file_count": 34,
+    "exact_name_matches_found": 0,
+    "method": "GitHub repository code search for each selected repository name, plus exact substring scans of the 34 listed historical FALSUM data protocol/result files at the pinned main commit.",
+    "limitation": "This is not a complete source-identity proof. It does not exhaust every historical file, PR body, issue body, archived artifact, alternate repository alias, or compare source commit/patch hashes. Keep the status partial and do not call the cohort fully source-disjoint."
   },
   "restrictions": [
     "Do not copy original PR source code into FALSUM; source repositories have their own licenses.",

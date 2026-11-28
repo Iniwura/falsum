@@ -37,23 +37,41 @@ The deduplicated producer counts are preserved in the protocol and emitted by th
 
 ## Exact-head ingestion result
 
-- Workflow: [Phase 5CM ReviewBench security ingestion, run 46181325772](https://github.com/Iniwura/falsum/actions/runs/46181325772)
-- Tested commit: `2e1cfe8b414b511f2024471d7eeec49b1550be79`
+- Workflow: [Phase 5CM ReviewBench security ingestion, run 46182012810](https://github.com/Iniwura/falsum/actions/runs/46182012810)
+- Tested code/protocol head: `e1f4a8e03155463092ed4180c0441d3658f9ac1f`
 - Unit tests: 4 passed.
 - Exact source replay: 8 PR identities, 8 repositories, 52 security findings, 27 TP and 25 FP.
-- Artifact: [phase5cm-reviewbench-security-ingestion](https://github.com/Iniwura/falsum/actions/runs/46181325772/artifacts/15277543406)
-- Artifact ZIP SHA-256: `0cc72faa3ca044a6a58ef65a26434ae7e380ad6757ceffca9573e58b39eeac72`
-- All 19 GitHub Actions check runs on the tested PR head passed. No candidate scoring or model calls were performed.
+- Published test export: 25 PR keys and 342 TP-only gold findings; the export contains neither `tp_fp` nor `producer` fields and is not a candidate trace.
+- Historical source-name audit: 34 prior FALSUM data protocol/result files checked, zero exact repository-name matches; this remains partial, not a complete source-identity proof.
+- Artifact: [phase5cm-reviewbench-security-ingestion](https://github.com/Iniwura/falsum/actions/runs/46182012810/artifacts/15277943940)
+- Artifact ZIP SHA-256: `0456937eae678575c4fe8c67e5477550ce81369de592fabfd2a4b6791098fb47`
+- All 19 GitHub Actions check runs on the tested code/protocol head passed. No candidate scoring or model calls were performed.
+
+## Why the published test export is not a candidate trace
+
+The pinned ReviewBench [`scripts/sync-test-set.ts`](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/scripts/sync-test-set.ts)
+(blob `d3c790fcd20994a404d22662c3ecae311d7f33f1`) reads the golden records,
+filters `tp_fp === "tp"`, and exports a reduced finding shape. It deliberately
+drops both `tp_fp` and `producer`. The resulting
+[`corpus/test/findings.json`](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/corpus/test/findings.json)
+(blob `a533d5e6988058e9edbf26bdfab109e57d86a564`) is therefore a TP-only gold
+projection, not raw candidate output. The Phase5CM runner now verifies the pinned
+export and generator, confirms all 25 manifest PR keys, and checks that no
+`tp_fp` or `producer` fields survive. This is the concrete reason the
+published test subset cannot support a leave-producer-out FALSUM comparison as-is.
 
 ## Label provenance and limits
 
 ReviewBench's methodology says the initial TP/FP labels are produced by a Claude Sonnet 5 classifier and then reviewed and corrected by humans. Findings from different producers are deduplicated; the surviving finding retains the label. The authors explicitly caution that per-producer TP rates after deduplication are not standalone producer evaluations. The golden set is not exhaustive.
 
-The official ReviewBench judging pipeline uses model calls for semantic matching and classification of unmatched candidate findings. No model calls or paid calls were made in this phase. The published deduplicated golden records do not provide a verified complete independent raw trace for each producer. Therefore:
+The official ReviewBench judging pipeline uses model calls for semantic matching and classification of unmatched candidate findings. No model calls or paid calls were made in this phase.
+
+An existing [ReviewBench issue #118](https://github.com/review-bench/ReviewBench/issues/118) reports grader/verifier concerns in a Harbor Hub public-task copy. A maintainer acknowledged it on 20 November and said a fix was planned. The report targets a copied task revision; its applicability to the pinned `review-bench/ReviewBench` commit is not established. The pinned evaluator does include candidate/golden deduplication and producer exclusion, but no independent reproduction was performed. The connected GitHub account has read-only access to ReviewBench (`pull=true`, `push=false`), so no comment or outreach was made.
+ The published test findings export is derived from gold TP findings, and the deduplicated golden records do not provide a verified complete independent raw trace for each producer. Therefore:
 
 - No FALSUM candidate accuracy or measured improvement is claimed.
 - No per-producer TP rate is treated as standalone accuracy.
-- The eight PR identities have no exact-name match in the checked Phase5AG, Phase5AZ, Phase5CA and Phase5CD source protocols, but a repository-wide historical disjointness audit is still pending.
+- GitHub repository code search returned no exact-name matches for any of the eight selected repositories. Exact substring scans also found no matches in 34 historical FALSUM data protocol/result files at main commit `2f942e3e0202c77ca5d500edeaf383bf700f79a8`. The full checked-file list is frozen in the protocol. This remains a partial repository-name audit, not a complete source-identity proof: it does not exhaust every historical file, PR/issue body, archived artifact, alternate repository alias, or compare source commit/patch hashes.
 - Original PR source code is not copied into FALSUM; the source repositories retain their own licensing terms.
 - No ReviewBench leaderboard submission, maintainer outreach, Telegraph pool acceptance or adoption is claimed.
 

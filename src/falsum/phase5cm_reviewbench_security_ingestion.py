@@ -12,7 +12,7 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5cm-reviewbench-security-ingestion-protocol.json"
-PROTOCOL_BLOB = "9d1a2d9abaf35b2eb081f6b52ba4efb87ccb07fb"
+PROTOCOL_BLOB = "178499dbe6955a575ae771ba1ac5298ede4ec945"
 MAX_SOURCE_BYTES = 1_000_000
 
 
@@ -43,6 +43,11 @@ def load_protocol() -> dict[str, Any]:
          "ReviewBench selected PR roster changed")
     need(len({x["repo"] for x in protocol["selection"]["source_identities"]}) == 8,
          "ReviewBench source repositories are not unique")
+    disjointness = protocol["source_disjointness"]
+    need(disjointness.get("status") == "PARTIAL_HISTORICAL_REPOSITORY_NAME_AUDIT_NO_MATCHES"
+         and disjointness.get("checked_file_count") == len(disjointness.get("checked_files", [])) == 34
+         and disjointness.get("exact_name_matches_found") == 0,
+         "ReviewBench historical source-name audit metadata changed")
     need(protocol["expected_counts"] == {
         "security_findings": 52,
         "security_true_positives": 27,
@@ -50,6 +55,12 @@ def load_protocol() -> dict[str, Any]:
         "prs_with_security_tp": 8,
         "repositories": 8,
     }, "ReviewBench expected security counts changed")
+    export_spec = protocol["dataset"]["test_set_export"]
+    need(protocol["scoring_gate"]["candidate_traces"] ==
+         "NOT_PUBLISHED_AS_COMPLETE_PRODUCER_SPECIFIC_TRACES"
+         and export_spec["interpretation"] ==
+         "This is a canonical TP-only gold export, not a raw candidate response trace.",
+         "ReviewBench raw candidate-trace limitation changed")
     return protocol
 
 
@@ -69,6 +80,52 @@ def fetch_pinned(protocol: dict[str, Any], path: str, expected_blob: str) -> byt
     need(git_blob(raw) == expected_blob,
          f"ReviewBench Git blob mismatch: {path}")
     return raw
+
+
+def validate_test_set_export(
+    protocol: dict[str, Any], manifest: list[dict[str, Any]]
+) -> dict[str, Any]:
+    spec = protocol["dataset"]["test_set_export"]
+    export_raw = fetch_pinned(protocol, spec["path"], spec["git_blob"])
+    export = json.loads(export_raw.decode("utf-8", "strict"))
+    need(isinstance(export, dict) and len(export) == 25,
+         "ReviewBench test findings export must contain 25 PR keys")
+
+    expected_keys = set()
+    for entry in manifest:
+        repo_key = entry["repo"].replace("https://github.com/", "").replace("/", "_")
+        expected_keys.add(f"{repo_key}_{entry['pr_number']}-{entry['head'][:8]}")
+    need(set(export) == expected_keys,
+         "ReviewBench findings export keys differ from the frozen 25-PR manifest")
+
+    total_findings = 0
+    for key, findings in export.items():
+        need(isinstance(findings, list), f"ReviewBench export findings are not an array: {key}")
+        for item in findings:
+            need(isinstance(item, dict), f"ReviewBench export finding is not an object: {key}")
+            need("tp_fp" not in item and "producer" not in item,
+                 f"ReviewBench export unexpectedly contains candidate/label metadata: {key}")
+            total_findings += 1
+
+    generator_raw = fetch_pinned(
+        protocol, spec["generator_path"], spec["generator_git_blob"]
+    )
+    generator = generator_raw.decode("utf-8", "strict")
+    need('.filter((finding) => finding.tp_fp === "tp")' in generator
+         and ".map(exportFinding)" in generator,
+         "ReviewBench test export generator no longer proves TP-only gold projection")
+
+    return {
+        "path": spec["path"],
+        "git_blob": spec["git_blob"],
+        "generator_path": spec["generator_path"],
+        "generator_git_blob": spec["generator_git_blob"],
+        "pr_keys": len(export),
+        "exported_findings": total_findings,
+        "tp_fp_fields_present": False,
+        "producer_fields_present": False,
+        "is_raw_candidate_trace": False,
+    }
 
 
 def _producer_summary(findings: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
@@ -104,6 +161,7 @@ def ingest(protocol: dict[str, Any]) -> dict[str, Any]:
     picks = picks_raw.decode("utf-8", "strict")
     need("PRs with ≥1 security TP finding**: 8" in picks,
          "ReviewBench security-TP selection note changed")
+    export_summary = validate_test_set_export(protocol, manifest)
 
     selected = protocol["selection"]["source_identities"]
     all_security: list[dict[str, Any]] = []
@@ -209,11 +267,21 @@ def ingest(protocol: dict[str, Any]) -> dict[str, Any]:
             "fp": total_fp,
         },
         "deduplicated_producer_counts_not_standalone_accuracy": producer_counts,
+        "published_test_export": export_summary,
+        "candidate_trace_availability": protocol["scoring_gate"]["candidate_traces"],
+        "source_disjointness_audit": {
+            "status": protocol["source_disjointness"]["status"],
+            "falsum_main_commit_checked": protocol["source_disjointness"]["falsum_main_commit_checked"],
+            "historical_data_files_checked": protocol["source_disjointness"]["checked_file_count"],
+            "exact_repository_name_matches": protocol["source_disjointness"]["exact_name_matches_found"],
+            "complete_source_identity_proof": False,
+        },
         "evaluation_status": "INGESTION_ONLY_NO_CANDIDATE_SCORING",
         "limits": [
             "Labels are classifier-assisted and human-reviewed, not wholly independent AppSec gold.",
             "Golden findings are deduplicated across producers; per-producer counts are not standalone producer accuracy.",
-            "No complete raw candidate trace per producer has been verified.",
+            "The published findings.json is a TP-only gold projection generated from golden records, not a raw candidate trace.",
+            "No complete raw candidate trace per producer is published for this subset.",
             "ReviewBench semantic matching and unmatched-finding classification require model calls; none were made.",
             "Source disjointness against all historical FALSUM cohorts is not yet fully established.",
             "No FALSUM accuracy, measured improvement, adoption or Telegraph network impact is claimed.",

@@ -388,21 +388,82 @@ coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility
 11/20 ecosystem impact/adoption. This result does not justify a score increase.
 Official Evaluators scoring remains separate; no organizer score is available.
 
-### Candidate external corpus — ReviewBench security subset (research only)
+### Phase 5CM — ReviewBench security subset ingestion (28 November 2026)
 
-A promising source for a later ingestion-only harness is
-[GitHub's ReviewBench](https://github.com/review-bench/ReviewBench), pinned at
+[PR #151](https://github.com/Iniwura/falsum/pull/151) merged at
+[commit 2f942e3e0202c77ca5d500edeaf383bf700f79a8](https://github.com/Iniwura/falsum/commit/2f942e3e0202c77ca5d500edeaf383bf700f79a8).
+
+The source is [ReviewBench](https://github.com/review-bench/ReviewBench), pinned at
 [commit 86b8fd643e7bbcf41d1cdddd54cc450a420075d1](https://github.com/review-bench/ReviewBench/commit/86b8fd643e7bbcf41d1cdddd54cc450a420075d1).
-Its repository license is MIT. The published 25-PR test subset includes eight PRs
-with at least one security true-positive finding. Inspection of those eight golden
-records yielded 52 security-category findings: 27 TP and 25 FP across eight repositories.
-This is a real external code-review corpus, not yet a FALSUM benchmark.
+The repository is MIT-licensed. A preregistered selection of eight PRs across eight
+repositories was taken from its published 25-task test subset. Exact golden-record
+paths and Git blobs are frozen in
+[data/phase5cm-reviewbench-security-ingestion-protocol.json](../data/phase5cm-reviewbench-security-ingestion-protocol.json).
 
-Important limits from ReviewBench's own methodology:
-- Initial TP/FP labels are produced by a Claude Sonnet 5 classifier and then reviewed/corrected by humans; they are not wholly independent expert gold.
-- Findings are deduplicated across producers. The published per-producer TP rates are explicitly not standalone producer evaluations.
-- Its official semantic matching and unmatched-finding pipeline requires model calls. No paid calls were made.
-- The public golden records do not by themselves provide a clean independent candidate trace for a leave-producer-out FALSUM comparison.
-- The eight repository identities still need a formal disjointness check against all prior FALSUM cohorts.
+**Exact-head ingestion:** [workflow run 46182012810](https://github.com/Iniwura/falsum/actions/runs/46182012810)
+on code/protocol head `e1f4a8e03155463092ed4180c0441d3658f9ac1f`. Four ingestion
+unit tests passed; the pinned-source replay validated eight PR identities and eight
+repositories. The runner also verified ReviewBench's 25-key test export and confirmed
+that its 342 exported findings are TP-only gold projections without `tp_fp` or
+`producer` fields. All 19 GitHub Actions check runs on this exact code/protocol head
+passed. The separate Vercel deployment status remains rate-limited and is not a
+code-test failure.
+[Result artifact](https://github.com/Iniwura/falsum/actions/runs/46182012810/artifacts/15277943940),
+ZIP SHA-256 `0456937eae678575c4fe8c67e5477550ce81369de592fabfd2a4b6791098fb47`.
 
-Next handoff: build a bounded, source-pinned ingestion/identity harness for the eight security PRs and their golden records. Preserve producer, source, TP/FP, justification, PR base/head SHA and category; do not infer candidate accuracy from the deduplicated per-producer counts. Only proceed to matched-input scoring if raw candidate traces and a permitted no-cost adjudication path are available. Keep VADER's frozen source-integrity gate separate. No score increase or demo is justified.
+| Ingested security subset | Result |
+|---|---:|
+| PRs / repositories | 8 / 8 |
+| Security-category findings | 52 |
+| TP labels | 27 |
+| FP labels | 25 |
+| Gold-only test export | 25 PR keys / 342 TP findings |
+| Historical files name-checked | 34, zero exact matches |
+
+This is a validated source-ingestion artifact, **not a FALSUM accuracy benchmark**.
+ReviewBench's initial labels are produced by a Claude Sonnet 5 classifier and then
+reviewed/corrected by humans. Its golden records are deduplicated across producers;
+the published per-producer TP counts are not standalone accuracy. The official
+semantic matching/unmatched-classification pipeline requires model calls; none were
+made. The pinned [ReviewBench sync script](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/scripts/sync-test-set.ts)
+(blob `d3c790fcd20994a404d22662c3ecae311d7f33f1`) filters the golden records to
+`tp_fp === "tp"` and drops `tp_fp` and `producer`. Its
+[`corpus/test/findings.json`](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/corpus/test/findings.json)
+(blob `a533d5e6988058e9edbf26bdfab109e57d86a564`) is a TP-only gold projection,
+not a raw candidate trace. The Phase5CM runner now verifies this generator/export
+and the 25 PR keys. No complete independent raw candidate trace per producer is
+published for this subset. No source code from the original PR repositories was
+copied into FALSUM.
+
+An existing [ReviewBench issue #118](https://github.com/review-bench/ReviewBench/issues/118)
+reports grader/verifier concerns in a Harbor Hub public-task copy. A maintainer
+acknowledged it on 20 November and said a fix was planned. The report targets a copied
+task revision; its applicability to the pinned repository commit is not established.
+The pinned evaluator includes candidate/golden deduplication and producer exclusion,
+but no independent reproduction was performed. The connected GitHub account is
+read-only on ReviewBench (`pull=true`, `push=false`), so no comment or outreach was
+made.
+
+GitHub repository code search returned no exact-name matches for any of the eight
+selected repositories. Exact substring scans also found no matches in 34 historical
+FALSUM data protocol/result files at main commit
+`2f942e3e0202c77ca5d500edeaf383bf700f79a8`. The full checked-file list is frozen in
+the Phase5CM protocol. This remains a partial repository-name audit, not a complete
+source-identity proof: it does not exhaust every historical file, PR/issue body,
+archived artifact, alternate repository alias, or compare source commit/patch hashes.
+No candidate scoring, measured improvement, independent reproduction, adoption,
+Telegraph material acceptance or ranking use is claimed.
+
+The fixed internal score remains **78/100**: 19/20 technical, 17/20 evaluation
+coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility,
+11/20 ecosystem impact/adoption. This ingestion does not justify a score increase.
+Official Evaluators scoring remains separate; no organizer score is available.
+
+**Next handoff:** finish the full historical source-disjointness audit for the eight
+ReviewBench PRs. Determine whether complete producer-specific candidate traces can
+be obtained under the dataset's terms and whether an independently adjudicated,
+no-cost comparison path exists. Do not infer per-producer accuracy from deduplicated
+golden counts or construct synthetic answer pairs. Continue to seek genuine
+independent ResQ/Truvian reproduction only through existing discussions, without
+repeated outreach. No demo below 90.
+
