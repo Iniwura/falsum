@@ -11,15 +11,15 @@ The five-category internal rubric remains unchanged. This is a project-readiness
 | Technical quality | 19/20 |
 | Evaluation coverage and originality | 17/20 |
 | Measured improvement | 13/20 |
-| Evidence and reproducibility | 18/20 |
+| Evidence and reproducibility | 19/20 |
 | Ecosystem impact and adoption | 11/20 |
-| **Total** | **78/100** |
+| **Total** | **79/100** |
 
-**Required pre-demo threshold: 90/100. Gap: 12 points.**
+**Required pre-demo threshold: 90/100. Gap: 11 points.**
 
-No score increase is recorded in this iteration. The RealVuln maintainer's adoption of the order-invariance correction is genuine external benchmark impact, but it does not establish Telegraph evaluator-material acceptance, Solana application adoption, or Telegraph network usage. The ResQ integration adds real Solana application compatibility, but its four measured cases are all positive, its negative controls are previously used calibration cases, and no ResQ maintainer adoption or independent reproduction is verified. The Phase 5CA corpus is authenticated but fails its frozen data-integrity gate and produced no candidate comparison. These results do not justify changing the fixed score.
+One evidence/reproducibility point is added for Phase5CP's exact reconstruction of all seven published prompts across 144 changed source files, with every prompt hash and input-shape field matching. This does not measure FALSUM accuracy or security correctness. The RealVuln maintainer's adoption of the order-invariance correction remains genuine external benchmark impact, but it does not establish Telegraph evaluator-material acceptance, Solana application adoption, or Telegraph network usage. The ResQ integration adds real Solana application compatibility, but its four measured cases are all positive, its negative controls are previously used calibration cases, and no ResQ maintainer adoption or independent reproduction is verified. The Phase 5CA corpus remains failed at its frozen data-integrity gate and produced no candidate comparison.
 
-The separate 84/100 judge-style audit used the Evaluators-specific weighting, but it is not an organizer score and is not the active five-category sprint gate. The 96/100 readiness estimate is a historical internal assessment. Neither replaces this current fixed 78/100 sprint score.
+The separate 84/100 judge-style audit used the Evaluators-specific weighting, but it is not an organizer score and is not the active five-category sprint gate. The 96/100 readiness estimate is a historical internal assessment. Neither replaces this current fixed 79/100 sprint score.
 
 ## Official Season II Evaluators criteria — separate from the internal score
 
@@ -470,7 +470,7 @@ The exact main-branch [run 46189877369](https://github.com/Iniwura/falsum/action
 
 This materially improves the source-history audit, but it does not establish semantic independence or accuracy. Non-ancestor branches, unmerged PR refs, review/issue comments, review diffs, archived artifacts, private Anjoman material, aliases and semantic overlap remain outside scope. The one oversized blob was not scanned. The ReviewBench subset still lacks complete producer-specific candidate traces. No candidate inference, baseline comparison, independent AppSec gold labels, external reproduction, adoption, Telegraph ranking-use claim or score increase is made.
 
-The fixed internal score remains **78/100**: 19/20 technical, 17/20 evaluation coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility and 11/20 ecosystem impact/adoption. Official Evaluators scoring remains separate; no organizer score is assigned.
+The fixed internal score is now **79/100**: 19/20 technical, 17/20 evaluation coverage/originality, 13/20 measured improvement, 19/20 evidence/reproducibility and 11/20 ecosystem impact/adoption. The single evidence point is justified by the exact seven-of-seven prompt reconstruction; no performance or adoption points were added. Official Evaluators scoring remains separate; no organizer score is assigned.
 
 
 ### Phase 5CO — IronBee security-response corpus ingestion (28 November 2026)
@@ -484,3 +484,16 @@ The model configuration was selected on the full 50-PR benchmark that includes t
 This resolves the earlier absence of complete producer-specific candidate traces for this small corpus, but does not yet supply a FALSUM-vs-baseline comparison. The next gate is exact prompt reconstruction from the pinned source PRs and prompt-builder inputs, followed by a separately frozen test of whether FALSUM's source-bound file/line/context policy can be applied fairly to these same responses. If prompt reconstruction or source binding fails, preserve that negative result rather than force a score.
 
 The fixed internal score remains **78/100**: 19/20 technical, 17/20 evaluation coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility and 11/20 ecosystem impact/adoption. No score increase is justified by ingestion or external judge-panel results. Official Evaluators scoring remains separate; no organizer score is assigned.
+
+
+### Phase 5CP — exact IronBee prompt reconstruction (28 November 2026)
+
+[PR #159](https://github.com/Iniwura/falsum/pull/159) reconstructed the exact published candidate prompt for all seven frozen Phase5CO source PRs. Final exact-head [run 46195626407](https://github.com/Iniwura/falsum/actions/runs/46195626407) passed; its aggregate-only [artifact 15283915520](https://github.com/Iniwura/falsum/actions/runs/46195626407/artifacts/15283915520) has ZIP SHA-256 `3ca452c40fd7c375e26e1ad0d5e0c98ca4b76d72831c62b9f68d076b78002475`.
+
+All seven prompt SHA-256 prefixes, character counts, patch-only lists, cut-patch lists and changed-file counts match the published run metadata. The audit reconstructed 144 changed source files and verified all seven immutable base/head pairs. It pins the upstream prompt builder, templates, run settings, PR metadata and dataset content-filter implementation.
+
+The first reconstruction attempt was 6/7 because the upstream dataset ingestion deliberately omits `.lock` files from full content. That mismatch was diagnosed against the pinned `crbench/dataset.py` and corrected without using the expected patch-only list to decide what to omit. The final 7/7 run is the acceptance evidence.
+
+This is an exact input-provenance/reproducibility result, not a FALSUM accuracy result. The candidate model configuration was selected on the full 50-PR benchmark that includes these cases, only repeat 1 is frozen, the judge panel is LLM-based, and private Anjoman overlap remains unknown. No FALSUM model inference, paid call, Telegraph eligibility claim or independent developer adoption is recorded.
+
+The evidence/reproducibility criterion increases by one point, from 18/20 to 19/20, because the previously pinned candidate traces now have independently reconstructed exact prompts. The other four rubric categories remain unchanged. The internal score is **79/100**, still below the strict 90/100 pre-demo gate. Official organizer scoring remains separate and unassigned.
