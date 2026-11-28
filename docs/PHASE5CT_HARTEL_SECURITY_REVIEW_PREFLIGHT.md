@@ -16,7 +16,9 @@ The labeled files are small and pinned by Git blob SHA:
 - data/final.csv: CSV, 1,443,127 bytes, blob 3087bef17584c8da88ce7f9052268d5258dd42de
 - data/preqa.json: JSONL, 671,984 bytes, blob bde1118d023a9cbbfbde7cfffd70340c7879a712
 
-The 1.01 GB Figshare archive is not used. The GitHub mirror contains the labeled subset; the larger archive adds the unlabeled 6.9M review corpus and the published model. The published model is excluded because the paper's training script sets split=1.0 and trains on the full labeled set, which would make evaluation in-sample.
+The full Figshare archive was successfully preflighted once: 1,087,114,415 bytes, SHA-256 605a44f00c9b6976ce2db1b07771b9f8d4d6b3a1f8fbfa420aaf4b185a3880d3, 1,838 ZIP entries and 1,804 data candidates. Its README identifies data/reviews.zip as a 6,922,420-review unlabeled corpus. The raw archive and its review rows were not extracted or uploaded. The small pinned GitHub mirror is used for the labeled subset, avoiding repeated 1.01 GB downloads.
+
+The published Härtel model is excluded because the training script sets split=1.0 and trains on the full labeled set, which would make evaluation in-sample.
 
 ## Observed pre-QA data
 
@@ -38,7 +40,7 @@ The protocol freezes a repository-only SHA-256 split. Every review from one repo
 
 The split uses only the normalized repository name, not labels or model scores. The source roster records repository, PR number, review-comment ID, public URL, pre/post-QA labels, repository split, iteration and a SHA-256 of the review body. It does not contain the raw review text.
 
-The workflow verifies the exact upstream commit and Git blob IDs, reconciles final JSONL/CSV, and uploads only the manifest and source roster. It does not fetch code context or run candidate inference.
+The workflow verifies the exact upstream commit and Git blob IDs, reconciles final JSONL/CSV and the pre-QA URL subset, and uploads only the manifest and source roster. It does not fetch code context or run candidate inference.
 
 ## Planned matched-input evaluation
 
