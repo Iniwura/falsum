@@ -497,3 +497,29 @@ The first reconstruction attempt was 6/7 because the upstream dataset ingestion 
 This is an exact input-provenance/reproducibility result, not a FALSUM accuracy result. The candidate model configuration was selected on the full 50-PR benchmark that includes these cases, only repeat 1 is frozen, the judge panel is LLM-based, and private Anjoman overlap remains unknown. No FALSUM model inference, paid call, Telegraph eligibility claim or independent developer adoption is recorded.
 
 The evidence/reproducibility criterion increases by one point, from 18/20 to 19/20, because the previously pinned candidate traces now have independently reconstructed exact prompts. The other four rubric categories remain unchanged. The internal score is **79/100**, still below the strict 90/100 pre-demo gate. Official organizer scoring remains separate and unassigned.
+
+
+### Phase 5CQ — IronBee local-context transfer result (28 November 2026)
+
+[PR #160](https://github.com/Iniwura/falsum/pull/160) adds a frozen, executable comparison over the seven Phase5CO/5CP IronBee cases. The exact PR-head [Phase5CQ run 46197924230](https://github.com/Iniwura/falsum/actions/runs/46197924230) completed successfully. Its aggregate-only [artifact 15283979787](https://github.com/Iniwura/falsum/actions/runs/46197924230/artifacts/15283979787) has ZIP SHA-256 `7169d6f24a6e9310f6ddc294eb5ecde9db49b59b2cd2dc606baf7bb37b39b7db`.
+
+The result is negative for the quarantined FALSUM adapter:
+
+| Method | Pair equivalents | Micro concordance | Macro PR concordance | Candidate coverage |
+|---|---:|---:|---:|---:|
+| Verdict-only category | 38/46 | 0.826087 | 0.683333 | 46/46 |
+| Context-aware BM25 | 17/46 | 0.369565 | 0.275714 | 46/46 |
+| FALSUM context | 17/46 | 0.369565 | 0.348333 | 45/46 |
+| FALSUM answer-only ablation | 17/46 | 0.369565 | 0.393571 | 46/46 |
+
+Five PRs contribute the 46 positive/negative pairs; two PRs have no panel-positive candidate and contribute no ranking pairs. FALSUM context abstained on one negative candidate because its rendered input was 761 tokens, exceeding the frozen 512-token cap. Only 1/6 frozen counterfactual context families was correct.
+
+FALSUM tied BM25 on micro concordance and was substantially below the literal category-only baseline. Its context score did not beat the answer-only ablation. No false-acceptance or false-rejection rate is reported because no independent threshold was calibrated. These are panel-relative ranking metrics, not accuracy against independent human AppSec gold.
+
+The adapter is pinned to training run 41124535661 / artifact 15283594558, but its training provenance is unverified. It was trained on 52 synthetic pairs with zero human reviews and remains quarantined and network-ineligible. The candidate model configuration was selected on the full 50-PR benchmark including these cases; this is not a blind model-selection holdout. Private Anjoman overlap remains UNKNOWN. The source-disjointness audit is bounded, not complete.
+
+All eight GitHub Actions check runs on exact head `dd353a6c48ba65ddbb49fbaf0317ef463bf16ee9` passed, including the dedicated Phase5CQ inference workflow. The separate Vercel status failed because the free-tier deployment limit had been reached; it is not a test failure. No independent review or external reproduction is recorded. PR #160 remains draft pending independent technical review.
+
+**Score impact: none.** The fixed internal score remains **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). The Phase5CQ result is a negative measurement and does not justify an increase or a decrease to the established evidence/reproducibility point already awarded for Phase5CP's exact prompt reconstruction. Official Evaluators scoring remains separate; no organizer score is assigned.
+
+**Next handoff:** do not tune the adapter, threshold or baseline on these seven PRs, and do not promote the adapter. Obtain genuinely human-reviewed finding-level labels or a separately frozen, appropriately licensed source-disjoint corpus with authentic candidate traces. Any future model comparison must retain the verdict-only baseline, include a stronger context-aware evidence checker, and report all failures and abstentions. Seek independent ResQ/Jito reproduction only through an existing genuine developer channel; external repositories remain read-only to the connected account. Telegraph active-snapshot membership and ranking use remain UNKNOWN.
