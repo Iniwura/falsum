@@ -509,7 +509,7 @@ def evaluate(protocol: dict[str, Any], db_dir: Path, baseline_report: dict[str, 
 def run(db_dir: Path, root: Path = ROOT) -> tuple[dict[str, Any], dict[str, Any]]:
     protocol = load_protocol(root)
     verified_blobs = verify_database(db_dir, protocol)
-    lock_bytes, lock_packages = _load_lockfile(root)
+    lock_bytes, lock_packages = _load_lockfile(root, protocol)
     need(git_blob(lock_bytes) == protocol["application"]["lockfile_git_blob"],
          "downloaded ResQ Cargo.lock differs from frozen protocol")
     package_inventory(lock_packages, protocol)
