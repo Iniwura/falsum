@@ -1,0 +1,28 @@
+diff --git a/src/normalize.js b/src/normalize.js
+--- a/src/normalize.js
++++ b/src/normalize.js
+@@ -273,6 +273,11 @@
+   "verity-security": (result, vars) => {
+     const findings = result?.answer?.findings;
+     expect(Array.isArray(findings) && result.verdict !== "rejected", "rejected or no findings list");
++    // An uncertain empty scan is not a clean verdict. Verity explicitly says
++    // that no findings do not prove the system is secure; fail closed.
++    if (result.verdict === "uncertain" && findings.length === 0) {
++      return { severity: "unknown", findings: [] };
++    }
+     const mapped = findings.map((f) => {
+       // Line numbers count the text sent: the diff, then any impact context.
+       const at = (vars.diff ? diffLineLocation(vars.diff, f.line) : null) ?? (vars.review ? contextLineLocation(vars.review, f.line) : null);
+diff --git a/test/normalize.test.js b/test/normalize.test.js
+--- a/test/normalize.test.js
++++ b/test/normalize.test.js
+@@ -138,5 +138,7 @@
+-test("Verity: clean diff is none ('uncertain', no findings); unusable input is unknown", () => {
++test("Verity: uncertain clean diff is unknown and CAUTION; unusable input is unknown", () => {
+   const clean = newNet("5530-review-clean-diff-200-paid.json");
+-  assert.deepEqual(normalize("verity-security", clean.body.result, { diff: clean.request.payload.input.code }), { severity: "none", findings: [] });
++  const normalized = normalize("verity-security", clean.body.result, { diff: clean.request.payload.input.code });
++  assert.deepEqual(normalized, { severity: "unknown", findings: [] });
++  assert.equal(decide([{ check: "diff", target: "src/routes/user.js", status: "ok", calls: [], ...normalized, confirmed: false, disagreement: false }]).verdict, "CAUTION");
+   assert.equal(normalize("verity-security", newNet("5530-input-as-string-rejected-200-paid.json").body.result, {}).severity, "unknown");
+ });
