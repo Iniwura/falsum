@@ -1,6 +1,6 @@
 # Phase 5CI — Telegraph SECURITY_REVIEW response compatibility
 
-**Status:** implementation and hosted replay pending review. This phase is a
+**Status:** implemented and replayed on the exact PR head; see hosted result below. This phase is a
 local, read-only adapter compatibility check. It does not register an
 evaluator, submit material, call a miner, sign, pay, or write to Telegraph.
 
@@ -69,3 +69,38 @@ A complete, valid memo response establishes compatibility with the observed
 field shape only. It is not an accuracy result. A missing field is not
 automatically invalid because the public schema omitted requiredness. The
 contract hash must be re-read if the public Intent schema changes.
+
+
+## Hosted result — 28 November 2026
+
+The exact-head [Phase 5CE/5CI run](https://github.com/Iniwura/falsum/actions/runs/46165391322) completed successfully on
+`e74c4f0a961a58f9f61989978afbb82f072ae3d9`. Both offline suites passed:
+14 live-contract tests and 16 existing Truvian replay tests. The replay fetched
+all 7 frozen public memos and verified all 7 signatures, with zero fetch or
+verification failures. The aggregate-only [artifact](https://github.com/Iniwura/falsum/actions/runs/46165391322/artifacts/15271163311) has ZIP
+SHA-256 `b1607e6f103c0f0fa195b4559dbae712a43eb55d2eb3f8466f1550e584d6eed7`.
+
+Against the pinned live schema hash:
+
+- Off-chain response shape: **2/7 valid and complete; 5/7 invalid**.
+- Invalid breakdown: 3 memo purchases had no response object; 2 had a
+  non-array `issues` field; 1 had a non-number `vulnerability_count`.
+- The three absent objects account for three missing occurrences of each of
+  the four off-chain fields.
+- The on-chain projection was complete for **3/7**. No invalid present values
+  remained after projection; missing `verdict` and `vulnerability_count`
+  occurrences are reported separately. The projection contains only those
+  two fields.
+
+This is a **negative compatibility result**, not a pass for the Truvian
+provider or FALSUM adapter. The absent `purchase.fields` objects do not prove
+that the upstream HTTP response itself violated the Intent schema. The two
+present-field type mismatches are concrete incompatibilities in the memo
+records. The replay preserves them instead of coercing nulls or inventing
+defaults.
+
+The live schema did not expose response requiredness or an item schema for
+`issues`; missing fields therefore remain separate from invalid present
+fields. This result does not establish evaluator registration, acceptance,
+accuracy, ranking use, independent reproduction, or adoption. No score increase
+is justified.
