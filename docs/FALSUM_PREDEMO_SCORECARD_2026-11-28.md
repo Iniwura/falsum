@@ -157,3 +157,55 @@ Two existing read-only GitHub Actions jobs were rerun against the live public no
 - Bounty #96's closure was a migration to mission issues, not a decision on FALSUM's earlier submission. Mission #202 (Web3 Native & DeFi) is the closest current coordination thread for the ResQ Solana compatibility work; [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113) remains the independent-reproduction request.
 
 This new live readback does not change the fixed internal score: **78/100**. It improves currency of the evidence, not proof of expert labels, per-row ranking use, or outside adoption.
+
+
+### Phase 5CH — typed live SECURITY_REVIEW wire contract (28 November 2026)
+
+The exact-head [Phase 5CH run 46157461899](https://github.com/Iniwura/falsum/actions/runs/46157461899)
+passed the contract tests and bounded public GET reads. Artifact
+[15268750270](https://github.com/Iniwura/falsum/actions/runs/46157461899/artifacts/15268750270)
+records live schema hash
+`5aa601520e854dafbf822e1fda4d227a699b55423a2c189e1a5d6ef64b1aadf0`:
+
+- Request: required `target` string; on-chain maximum 256 UTF-8 bytes.
+- Response: `verdict` enum `Secure | Needs changes | Insecure`,
+  `vulnerability_count` number, `issues` list, `summary` string.
+- On-chain response contains only `verdict` and `vulnerability_count`;
+  `issues` and `summary` are not proven on-chain.
+- Intent class and resolved scorer are both `judgment`, but the live
+  resolver still serves `GENERIC` with inherited fallback. The
+  SECURITY_REVIEW family has no champion and its five historical entries
+  remain superseded/rejected/deregistered.
+
+This closes a protocol-description gap only. It does not train, register or
+activate FALSUM, and it does not demonstrate hidden evaluation or ranking use.
+The internal score remains **78/100**.
+
+### External Solana reproduction channel — ResQ issue #102
+
+A single, source-pinned compatibility report was opened in the actual ResQ
+Programs repository:
+[resq-software/programs#102](https://github.com/resq-software/programs/issues/102).
+It includes the exact ResQ commit and Cargo.lock blob, RustSec database
+commit, `cargo-audit 0.22.2`, four package/advisory pairs, and the FALSUM
+hosted replay link. The report explicitly limits the result to package-version
+compatibility and does not claim reachability, exploitability, independent
+reproduction or adoption. This is a legitimate request for maintainer
+correction/reproduction, not a claim that ResQ has adopted FALSUM.
+
+### Updated next actionable handoff — 28 November 2026
+
+1. Finish Phase 5CH after exact-head CI and review, then build a local
+   SECURITY_REVIEW request/response validator from the typed live contract.
+   Integrate it into the existing seven-memo Truvian replay. Preserve the
+   documented proxy use of SECURITY_REVIEW_GENERAL for the not-yet-opened
+   SMART_CONTRACT_AUDIT_GENERAL; do not mislabel the token parameter as a
+   Truvian defect.
+2. Keep the independent benchmark gate blocked until a licensed,
+   source-disjoint corpus supplies authentic response/reference records and
+   usable adjudication. The current 8-pair Phase 5CD result remains exploratory.
+3. Seek one independent ResQ reproduction through issue #102 and existing
+   FALSUM issue #113; do not repeat outreach while there is no response.
+4. Keep the fixed internal score at **78/100**. Phase 5CH and the ResQ
+   compatibility report do not justify measured-improvement or adoption
+   points. No demo below 90.

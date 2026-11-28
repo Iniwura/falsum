@@ -73,3 +73,44 @@ This is protocol-configuration evidence, not a miner-quality benchmark. It does 
 Treat this as a judgment Intent. Continue with authentic, balanced preference-pair material and a MiniCheck-compatible adapter path only after its data and model compatibility gates pass. The existing 14-pair V2 packet is generated/unverified, not human-adjudicated, and is insufficient for a credible adapter. The aggregate pool is active with 1,379 eligible rows from 11 submitters; the documented five-contributor rule is met. The node's live minimum is three, also met. FALSUM's own 20 rows are eligible, but the public API does not prove their inclusion in the active snapshot or their use in ranking.
 
 Do not register an adapter, sign or upload material, spend the bond, or claim network use. First obtain independent source-disjoint human adjudication or a properly licensed paired corpus, and resolve the conflicting 25 November training page against the current 28 November MiniCheck manifest and kit.
+
+
+## Typed wire contract read — 28 November 2026 (Phase 5CH)
+
+The existing read-only workflow now preserves the live field types and bounded
+on-chain constraints instead of recording field names alone.
+
+[Exact-head run 46157461899](https://github.com/Iniwura/falsum/actions/runs/46157461899)
+passed the deterministic contract suite and live public GET reads.
+[Aggregate artifact 15268750270](https://github.com/Iniwura/falsum/actions/runs/46157461899/artifacts/15268750270)
+was generated at 2026-11-28 14:59:38 UTC. The live Intent schema SHA-256 was
+`5aa601520e854dafbf822e1fda4d227a699b55423a2c189e1a5d6ef64b1aadf0`.
+
+| Layer | Field | Live contract |
+|---|---|---|
+| Request | `target` | required string |
+| On-chain request | `target` | string, maximum 256 bytes |
+| Response | `verdict` | enum: `Secure`, `Needs changes`, `Insecure` |
+| Response | `vulnerability_count` | number |
+| Response | `issues` | list |
+| Response | `summary` | string |
+| On-chain response | `verdict` | same three allowed values, maximum 256 bytes |
+| On-chain response | `vulnerability_count` | number |
+
+The live off-chain response contract exposes four fields, while the on-chain
+response schema exposes only `verdict` and `vulnerability_count`. An adapter
+must not claim that the issue list or summary is on-chain committed merely
+because those fields appear in the off-chain response schema. The schema did
+not expose a nested item contract for `issues` or a required flag for each
+response field; those details remain unknown.
+
+The Intent remains class `judgment`, resolved scorer `judgment`, served by
+`GENERIC` with inherited generic fallback. The family module has no champion.
+Five historical entries remain two superseded, two rejected and one
+deregistered. This is not an active FALSUM adapter or a miner-quality result.
+
+Phase 5CH retains only allowlisted schema semantics (type, requiredness,
+enum/allowed values, bounded nested fields and byte caps). It excludes
+descriptions, examples, defaults and arbitrary server metadata. It rejects
+duplicate field names and bounds recursion/list sizes. The suite passed on the
+exact PR head; this adds no benchmark accuracy or network-use claim.

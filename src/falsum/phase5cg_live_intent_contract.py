@@ -52,20 +52,89 @@ def _json_object(raw: bytes, label: str) -> dict[str, Any]:
     return value
 
 
+# Only schema semantics needed to validate a future adapter are retained. Descriptions,
+# examples, defaults and arbitrary server metadata are deliberately excluded.
+_SCHEMA_KEYS = {
+    "name", "type", "required", "enum", "enum_values", "values", "options", "choices",
+    "items", "item_type", "item_schema", "element_type", "fields", "properties",
+    "allowed", "min_bytes", "max_bytes", "nullable", "format", "minimum", "maximum",
+    "minItems", "maxItems", "additionalProperties",
+}
+_MAX_SCHEMA_DEPTH = 6
+_MAX_SCHEMA_ITEMS = 32
+
+
+def _safe_schema_value(value: object, depth: int = 0) -> Any:
+    if depth > _MAX_SCHEMA_DEPTH:
+        return {"truncated": True}
+    if value is None or isinstance(value, (bool, int, float)):
+        return value
+    if isinstance(value, str):
+        return value[:80]
+    if isinstance(value, list):
+        return [_safe_schema_value(item, depth + 1) for item in value[:_MAX_SCHEMA_ITEMS]]
+    if isinstance(value, dict):
+        output: dict[str, Any] = {}
+        for key in sorted(value):
+            if key == "properties" and isinstance(value[key], dict):
+                output[key] = {
+                    str(name)[:80]: _safe_schema_value(spec, depth + 1)
+                    for name, spec in list(value[key].items())[:_MAX_SCHEMA_ITEMS]
+                }
+            elif key in _SCHEMA_KEYS:
+                output[key] = _safe_schema_value(value[key], depth + 1)
+        return output
+    return {"unsupported_type": type(value).__name__}
+
+
+def _field_descriptors(value: object, field: str) -> list[dict[str, Any]]:
+    if value is None:
+        return []
+    descriptors: list[dict[str, Any]] = []
+    if isinstance(value, list):
+        source = []
+        for index, item in enumerate(value):
+            need(isinstance(item, dict), f"{field}[{index}] must be an object")
+            source.append((item.get("name"), item))
+    elif isinstance(value, dict):
+        source = list(value.items())
+    else:
+        raise IntentContractError(f"{field} must be a list, object, or null")
+
+    seen: set[str] = set()
+    for index, (raw_name, raw_spec) in enumerate(source):
+        need(isinstance(raw_name, str) and raw_name and len(raw_name) <= 120,
+             f"{field}[{index}].name is missing or invalid")
+        need(raw_name not in seen, f"{field} contains duplicate field name {raw_name!r}")
+        seen.add(raw_name)
+        descriptor: dict[str, Any] = {"name": raw_name}
+        if isinstance(raw_spec, dict):
+            for key in sorted(_SCHEMA_KEYS):
+                if key in raw_spec:
+                    descriptor[key] = _safe_schema_value(raw_spec[key])
+        elif isinstance(raw_spec, str):
+            descriptor["type"] = raw_spec[:80]
+        elif raw_spec is not None:
+            descriptor["descriptor_shape"] = _shape(raw_spec)
+        descriptors.append(descriptor)
+    return descriptors
+
+
 def _field_names(value: object, field: str) -> list[str]:
+    return [item["name"] for item in _field_descriptors(value, field)]
+
+
+def _nested_schema_fields(value: object, field: str) -> list[dict[str, Any]]:
     if value is None:
         return []
     if isinstance(value, list):
-        names: list[str] = []
-        for index, item in enumerate(value):
-            need(isinstance(item, dict), f"{field}[{index}] must be an object")
-            name = item.get("name")
-            need(isinstance(name, str) and name, f"{field}[{index}].name is missing")
-            names.append(name)
-        return names
-    if isinstance(value, dict):
-        return [str(key) for key in value]
-    raise IntentContractError(f"{field} must be a list, object, or null")
+        return _field_descriptors(value, field)
+    if not isinstance(value, dict):
+        return []
+    for key in ("fields", "params", "properties"):
+        if key in value:
+            return _field_descriptors(value[key], f"{field}.{key}")
+    return []
 
 
 def parse_intent(raw: bytes) -> dict[str, Any]:
@@ -98,18 +167,31 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
          "request schema must be an object or null")
     need(response_schema is None or isinstance(response_schema, dict),
          "response schema must be an object or null")
-    request_params = _field_names(
+    request_param_schema = _field_descriptors(
         request_schema.get("params") if request_schema else None,
         "request.params",
     )
-    response_fields = _field_names(
+    response_field_schema = _field_descriptors(
         response_schema.get("fields") if response_schema else None,
         "response.fields",
     )
+    request_params = [item["name"] for item in request_param_schema]
+    response_fields = [item["name"] for item in response_field_schema]
+    onchain_schema = payload.get("onchain")
+    onchain_request = (
+        onchain_schema.get("request")
+        if isinstance(onchain_schema, dict) else None
+    )
+    onchain_response = (
+        onchain_schema.get("response")
+        if isinstance(onchain_schema, dict) else None
+    )
+    onchain_request_fields = _nested_schema_fields(onchain_request, "onchain.request")
+    onchain_response_fields = _nested_schema_fields(onchain_response, "onchain.response")
     schema_material = {
         "request": request_schema,
         "response": response_schema,
-        "onchain": payload.get("onchain"),
+        "onchain": onchain_schema,
     }
     schema_bytes = json.dumps(
         schema_material, ensure_ascii=False, sort_keys=True, separators=(",", ":")
@@ -125,9 +207,16 @@ def parse_intent(raw: bytes) -> dict[str, Any]:
         "lifecycle_shape": _shape(payload.get("lifecycle")),
         "request_schema_present": request_schema is not None,
         "request_param_names": request_params,
+        "request_param_schema": request_param_schema,
         "response_schema_present": response_schema is not None,
         "response_field_names": response_fields,
-        "onchain_schema_present": payload.get("onchain") is not None,
+        "response_field_schema": response_field_schema,
+        "onchain_schema_present": onchain_schema is not None,
+        "onchain_schema_shape": _shape(onchain_schema),
+        "onchain_request_shape": _shape(onchain_request),
+        "onchain_response_shape": _shape(onchain_response),
+        "onchain_request_field_schema": onchain_request_fields,
+        "onchain_response_field_schema": onchain_response_fields,
         "schema_sha256": hashlib.sha256(schema_bytes).hexdigest(),
         "top_level_keys": sorted(payload),
     }

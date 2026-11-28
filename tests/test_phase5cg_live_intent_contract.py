@@ -85,6 +85,124 @@ class LiveIntentContractTests(unittest.TestCase):
         )
         self.assertEqual(report["interpretation"], "CLASS_SCORER_DISCREPANCY")
 
+    def test_live_field_descriptors_preserve_types_required_and_enum_only(self):
+        payload = intent_payload()
+        payload["request"]["params"] = [{
+            "name": "target",
+            "type": "string",
+            "required": True,
+            "description": "do not retain this descriptive payload",
+        }]
+        payload["response"]["fields"] = [
+            {
+                "name": "verdict",
+                "type": "string",
+                "required": True,
+                "enum": ["ALLOW", "REVIEW"],
+                "description": "do not retain this description",
+            },
+            {"name": "vulnerability_count", "type": "integer", "required": True},
+            {
+                "name": "issues",
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "severity": {"type": "string"},
+                        "line": {"type": "integer"},
+                    },
+                },
+            },
+            {"name": "summary", "type": "string"},
+        ]
+        parsed = m.parse_intent(json.dumps(payload).encode())
+        self.assertEqual(parsed["request_param_schema"], [
+            {"name": "target", "type": "string", "required": True},
+        ])
+        self.assertEqual(parsed["response_field_schema"][0], {
+            "name": "verdict",
+            "type": "string",
+            "required": True,
+            "enum": ["ALLOW", "REVIEW"],
+        })
+        self.assertEqual(parsed["response_field_schema"][2]["items"]["properties"], {
+            "severity": {"type": "string"},
+            "line": {"type": "integer"},
+        })
+        serialized = json.dumps(parsed)
+        self.assertNotIn("do not retain", serialized)
+
+    def test_field_descriptor_map_form_and_duplicate_names(self):
+        payload = intent_payload()
+        payload["request"]["params"] = {"target": {"type": "string", "required": True}}
+        parsed = m.parse_intent(json.dumps(payload).encode())
+        self.assertEqual(parsed["request_param_schema"], [
+            {"name": "target", "type": "string", "required": True},
+        ])
+        payload["response"]["fields"] = [
+            {"name": "verdict", "type": "string"},
+            {"name": "verdict", "type": "integer"},
+        ]
+        with self.assertRaisesRegex(m.IntentContractError, "duplicate field name"):
+            m.parse_intent(json.dumps(payload).encode())
+
+    def test_onchain_request_and_response_field_descriptors_are_allowlisted(self):
+        payload = intent_payload()
+        payload["onchain"] = {
+            "request": {
+                "fields": [{"name": "target", "type": "string", "required": True}],
+                "opaque": "do not retain",
+            },
+            "response": {
+                "fields": [
+                    {"name": "verdict", "type": "enum", "values": ["SAFE", "REVIEW"]},
+                    {"name": "issues", "type": "list", "item_type": "object"},
+                ],
+                "opaque": "do not retain",
+            },
+        }
+        parsed = m.parse_intent(json.dumps(payload).encode())
+        self.assertEqual(parsed["onchain_request_field_schema"], [
+            {"name": "target", "type": "string", "required": True},
+        ])
+        self.assertEqual(parsed["onchain_response_field_schema"][0], {
+            "name": "verdict", "type": "enum", "values": ["SAFE", "REVIEW"],
+        })
+        self.assertEqual(parsed["onchain_response_field_schema"][1], {
+            "name": "issues", "type": "list", "item_type": "object",
+        })
+        self.assertNotIn("do not retain", json.dumps(parsed))
+
+    def test_array_form_onchain_contract_preserves_allowed_values_and_byte_caps(self):
+        payload = intent_payload()
+        payload["onchain"] = {
+            "request": [{"name": "target", "type": "string", "max_bytes": 4096}],
+            "response": [
+                {"name": "verdict", "type": "enum", "allowed": ["SAFE", "REVIEW", "BLOCK"]},
+                {"name": "vulnerability_count", "type": "uint64"},
+            ],
+        }
+        parsed = m.parse_intent(json.dumps(payload).encode())
+        self.assertEqual(parsed["onchain_request_field_schema"], [
+            {"name": "target", "type": "string", "max_bytes": 4096},
+        ])
+        self.assertEqual(parsed["onchain_response_field_schema"][0], {
+            "name": "verdict", "type": "enum", "allowed": ["SAFE", "REVIEW", "BLOCK"],
+        })
+        self.assertEqual(parsed["onchain_response_field_schema"][1], {
+            "name": "vulnerability_count", "type": "uint64",
+        })
+
+    def test_non_object_onchain_schema_is_reported_without_assumptions(self):
+        payload = intent_payload()
+        payload["onchain"] = ["opaque-public-schema-entry"]
+        parsed = m.parse_intent(json.dumps(payload).encode())
+        self.assertTrue(parsed["onchain_schema_present"])
+        self.assertEqual(parsed["onchain_schema_shape"]["type"], "array")
+        self.assertEqual(parsed["onchain_request_field_schema"], [])
+        self.assertEqual(parsed["onchain_response_field_schema"], [])
+        self.assertNotIn("opaque-public-schema-entry", json.dumps(parsed))
+
     def test_wrong_intent_is_rejected(self):
         payload = intent_payload()
         payload["intent_name"] = "CODE_REVIEW_GENERAL"
