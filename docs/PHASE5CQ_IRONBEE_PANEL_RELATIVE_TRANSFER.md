@@ -7,7 +7,7 @@
 
 Phase 5CO ingested seven MIT-licensed IronBee code-review tasks, seven published Claude Sonnet 5.5 low-tier response traces, eleven human-checked security-category reference comments and the published three-model judge panel. Phase 5CP independently reconstructed all seven candidate prompts from pinned source mirrors.
 
-The original prompts are much larger than FALSUM's pinned 512-token ModernBERT scorer budget. This experiment therefore does **not** claim full-prompt replay. It freezes a separate, smaller task: score each candidate finding against the exact five-line local unified-diff window around its cited new-file line.
+The original prompts are much larger than FALSUM's pinned 512-token ModernBERT scorer budget. This experiment therefore does **not** claim full-prompt replay. It freezes a separate, smaller task: score each candidate finding against the up-to-five-line local unified-diff window around its cited new-file line.
 
 The local source excerpt, repository, PR title, file and line are supplied to FALSUM and the BM25 baseline. The candidate finding is identical across methods. The verdict-only baseline uses the same candidate finding but ignores source context.
 
