@@ -54,6 +54,23 @@ class Phase5CXRealSourceTests(unittest.TestCase):
         self.assertEqual(len(roster["sha256"]), 64)
         self.assertTrue(all(len(row["advisory_blob"]) == 40 for row in roster["pairs"]))
 
+    def test_pinned_cargo_audit_artifact_matches_the_frozen_application_and_tool(self):
+        raw_path = os.environ.get("FALSUM_PHASE5CX_BASELINE_REPORT")
+        if not raw_path:
+            raise unittest.SkipTest("Requires the exact prior cargo-audit artifact")
+        report, baseline, digest = m._load_baseline_report(
+            Path(raw_path), m._load_protocol()
+        )
+        self.assertEqual(digest, m.BASELINE_REPORT_SHA256)
+        self.assertEqual(baseline["tool"], "cargo-audit")
+        self.assertEqual(baseline["version"], "0.22.2")
+        self.assertEqual(baseline["lockfile_dependency_count"], 805)
+        self.assertEqual(baseline["full_lockfile_vulnerability_count"], 4)
+        self.assertEqual(
+            report["execution"]["working_directory"],
+            "temporary directory outside the pinned application repository",
+        )
+
     def test_prior_phase5by_cases_are_marked_calibration_not_new_holdout(self):
         pairs = {
             (row["package"], row["version"], row["advisory_id"]): row["prior_used_calibration"]
