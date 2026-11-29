@@ -1,0 +1,188 @@
+name: Phase5DL - ResQ production-source SolSec integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/phase5dl-resq-solsec-source-scan-protocol.json"
+      - "src/falsum/phase5dl_resq_solsec_scan.py"
+      - "src/falsum/phase5cy_solsec_telegraph_adapter.py"
+      - "src/falsum/phase5ci_telegraph_response_contract.py"
+      - "tests/test_phase5cy_solsec_telegraph_adapter.py"
+      - ".github/workflows/phase5dl-resq-solsec-source-scan.yml"
+      - "docs/PHASE5DL_RESQ_SOLSEC_SOURCE_SCAN.md"
+  push:
+    branches: [main]
+    paths:
+      - "data/phase5dl-resq-solsec-source-scan-protocol.json"
+      - "src/falsum/phase5dl_resq_solsec_scan.py"
+      - "src/falsum/phase5cy_solsec_telegraph_adapter.py"
+      - "src/falsum/phase5ci_telegraph_response_contract.py"
+      - "tests/test_phase5cy_solsec_telegraph_adapter.py"
+      - ".github/workflows/phase5dl-resq-solsec-source-scan.yml"
+      - "docs/PHASE5DL_RESQ_SOLSEC_SOURCE_SCAN.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase5dl-resq-solsec-source-scan-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Scan pinned ResQ production source and validate Telegraph responses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: "1"
+      CARGO_TERM_COLOR: always
+      RESQ_COMMIT: 76ac2d3765b7d5defa403c1b141e898782b4c923
+      SOLSEC_COMMIT: 98df9dda6f5c1572c0cb785b3e2048b6a1be52da
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate existing SolSec adapter and Phase5DL module
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest tests.test_phase5cy_solsec_telegraph_adapter -v
+          python -m py_compile src/falsum/phase5dl_resq_solsec_scan.py
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Fetch and authenticate exact ResQ source and production roster
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESQ_DIR="$RUNNER_TEMP/resq-programs"
+          git init "$RESQ_DIR"
+          git -C "$RESQ_DIR" remote add origin https://github.com/resq-software/programs.git
+          git -C "$RESQ_DIR" fetch --quiet --depth 1 origin "$RESQ_COMMIT"
+          git -C "$RESQ_DIR" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$RESQ_DIR" rev-parse HEAD)" = "$RESQ_COMMIT"
+          test "$(git -C "$RESQ_DIR" hash-object LICENSE)" = "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+          grep -q "Apache License" "$RESQ_DIR/LICENSE"
+          python -m falsum.phase5dl_resq_solsec_scan \
+            --protocol data/phase5dl-resq-solsec-source-scan-protocol.json \
+            --source-root "$RESQ_DIR" \
+            --verify-only
+          printf '%s\n' "$RESQ_DIR" > "$RUNNER_TEMP/resq-root.txt"
+
+      - name: Fetch and authenticate pinned SolSec CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$RUNNER_TEMP/solsec"
+          git init "$SOLSEC_DIR"
+          git -C "$SOLSEC_DIR" remote add origin https://github.com/hasip-timurtas/solsec.git
+          git -C "$SOLSEC_DIR" fetch --quiet --depth 1 origin "$SOLSEC_COMMIT"
+          git -C "$SOLSEC_DIR" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$SOLSEC_DIR" rev-parse HEAD)" = "$SOLSEC_COMMIT"
+          test "$(git -C "$SOLSEC_DIR" hash-object LICENSE)" = "b9991e2225a2f3319b77d96650164262c555ca93"
+          test "$(git -C "$SOLSEC_DIR" hash-object Cargo.toml)" = "b1ea065a85250eb6a8fa77896aea7165465c1f2b"
+          grep -q '^MIT License' "$SOLSEC_DIR/LICENSE"
+          printf '%s\n' "$SOLSEC_DIR" > "$RUNNER_TEMP/solsec-root.txt"
+
+      - name: Build the exact SolSec 0.2.1 CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/solsec-root.txt")"
+          cargo build --locked --manifest-path "$SOLSEC_DIR/Cargo.toml"
+          test -x "$SOLSEC_DIR/target/debug/solsec"
+          "$SOLSEC_DIR/target/debug/solsec" --version | grep -F "0.2.1"
+
+      - name: Scan each frozen ResQ production program source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESQ_DIR="$(cat "$RUNNER_TEMP/resq-root.txt")"
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/solsec-root.txt")"
+          OUT="$RUNNER_TEMP/phase5dl-evidence"
+          mkdir -p "$OUT"
+          run_scan() {
+            local program="$1"
+            local status
+            set +e
+            "$SOLSEC_DIR/target/debug/solsec" scan "$RESQ_DIR/$program/src" \
+              --json-only --output "$OUT/$program-report.json" --no-open
+            status=$?
+            set -e
+            # SolSec exits 1 after writing a report when its critical-finding
+            # gate fires. The report is still validated; other exit codes fail.
+            if [ "$status" -gt 1 ]; then
+              return "$status"
+            fi
+            test -s "$OUT/$program-report.json"
+            python -m json.tool "$OUT/$program-report.json" >/dev/null
+            printf '%s=%s\n' "$program" "$status" >> "$OUT/exit-codes.txt"
+          }
+          run_scan resq-airspace
+          run_scan resq-delivery
+          run_scan resq-gating
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path(__import__("os").environ["RUNNER_TEMP"]) / "phase5dl-evidence"
+          values = {}
+          for line in (root / "exit-codes.txt").read_text().splitlines():
+              key, value = line.split("=", 1)
+              values[key] = int(value)
+          (root / "exit-codes.json").write_text(json.dumps(values, sort_keys=True) + "\n")
+          PY
+          printf '%s\n' "$OUT" > "$RUNNER_TEMP/phase5dl-evidence-root.txt"
+
+      - name: Validate real reports through FALSUM and build aggregate-only artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESQ_DIR="$(cat "$RUNNER_TEMP/resq-root.txt")"
+          OUT="$(cat "$RUNNER_TEMP/phase5dl-evidence-root.txt")"
+          python -m falsum.phase5dl_resq_solsec_scan \
+            --protocol data/phase5dl-resq-solsec-source-scan-protocol.json \
+            --source-root "$RESQ_DIR" \
+            --report-dir "$OUT" \
+            --exit-codes "$OUT/exit-codes.json" \
+            --output "$OUT/summary.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "phase5dl-evidence"
+          data = json.loads((root / "summary.json").read_text())
+          assert data["status"] == "PHASE5DL_RESQ_SOLSEC_SOURCE_SCAN_COMPLETED"
+          assert data["source"]["production_rust_source_file_count"] == 20
+          assert data["all_verdicts_fail_closed"] is True
+          assert data["all_offchain_contracts_complete"] is True
+          assert data["all_onchain_contracts_complete"] is True
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+              stream.write("## Phase5DL ResQ production-source SolSec integration\n\n")
+              stream.write(f"- Pinned ResQ production Rust files: {data['source']['production_rust_source_file_count']}\n")
+              stream.write(f"- Total unverified tool findings: {data['total_findings']}\n")
+              stream.write(f"- Severity counts: {data['severity_counts']}\n")
+              stream.write(f"- Rule counts: {data['rule_counts']}\n")
+              for name, result in data["programs"].items():
+                  stream.write(
+                      f"- **{name}**: {result['finding_count']} findings; "
+                      f"SolSec exit {result['solsec_exit_code']}; "
+                      f"verdict {result['verdict']}; "
+                      f"off-chain/on-chain contracts complete.\n"
+                  )
+              stream.write("\nFindings are unverified static-analysis output, not adjudicated vulnerabilities.\n")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5dl-resq-solsec-source-scan-aggregate
+          path: ${{ runner.temp }}/phase5dl-evidence/summary.json
+          if-no-files-found: error
+          retention-days: 30
