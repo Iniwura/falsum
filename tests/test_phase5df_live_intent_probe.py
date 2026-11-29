@@ -16,6 +16,10 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
                 {"intent_name": "VULNERABILITY_TRIAGE_GENERAL", "canonical": True},
                 {"intent_name": "SECURITY_REVIEW_GENERAL", "canonical": True},
                 {"intent_name": "SMART_CONTRACT_AUDIT_SOLANA", "canonical": True},
+                {"intent_name": "WASH_TRADING_DETECTION", "canonical": True},
+                {"intent_name": "ONCHAIN_METRIC_VERIFY", "canonical": True},
+                {"intent_name": "EVENT_OUTCOME_RESOLUTION_GENERAL", "canonical": True},
+                {"intent_name": "CRYPTO_TRANSFER_VERIFY_GENERAL", "canonical": True},
                 {"intent_name": "WEATHER_FORECAST_GENERAL", "canonical": True},
                 {"intent_name": "VULNERABILITY_TRIAGE_GENERAL", "canonical": False},
                 {"intent_name": None},
@@ -28,6 +32,10 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
                 "VULNERABILITY_TRIAGE_GENERAL",
                 "SECURITY_REVIEW_GENERAL",
                 "SMART_CONTRACT_AUDIT_SOLANA",
+                "WASH_TRADING_DETECTION",
+                "ONCHAIN_METRIC_VERIFY",
+                "EVENT_OUTCOME_RESOLUTION_GENERAL",
+                "CRYPTO_TRANSFER_VERIFY_GENERAL",
             ],
         )
 
