@@ -88,7 +88,8 @@ class ContributorRowReadbackTests(unittest.TestCase):
     def test_mixed_states_and_provenance_are_counted_without_promoting_them(self):
         rows = make_rows(1, status="eligible", provenance="unverified")
         rows += make_rows(1, status="admitted", provenance="attested")
-        rows += make_rows(1, status="quarantine", provenance="missing")
+        rows += make_rows(1, status="quarantine")
+        rows[-1].pop("provenance_class")
         rows += make_rows(1, status="rejected", provenance="vendor-unknown")
         for index, row in enumerate(rows):
             row["row_hash"] = f"{index + 101:064x}"
