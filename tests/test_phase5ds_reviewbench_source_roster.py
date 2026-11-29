@@ -51,6 +51,7 @@ class Phase5DSReviewBenchSourceRosterTests(unittest.TestCase):
         self.assertEqual(first, split_for_repo("example/service", protocol))
         self.assertEqual(first, split_for_repo("Example/Service", protocol))
         self.assertIn(first, {"train", "development", "test"})
+        self.assertEqual(canonical_repo("https://github.com/Example/Service.git"), "example/service")
 
     def test_security_rows_keep_hashes_and_labels_but_not_raw_text(self):
         document = {
@@ -110,8 +111,11 @@ class Phase5DSReviewBenchSourceRosterTests(unittest.TestCase):
 
     def test_git_blob_matches_git_object_format(self):
         raw = b"phase5ds frozen bytes\n"
-        self.assertEqual(len(git_blob(raw)), 40)
-        self.assertEqual(git_blob(raw), "blob " + "x" if False else git_blob(raw))
+        expected = subprocess.run(
+            ["git", "hash-object", "--stdin"], input=raw, check=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        ).stdout.decode("ascii").strip()
+        self.assertEqual(git_blob(raw), expected)
 
 
 if __name__ == "__main__":
