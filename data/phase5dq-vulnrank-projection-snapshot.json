@@ -1,0 +1,369 @@
+{
+  "cases": [
+    {
+      "cve_id": "CVE-2026-136716",
+      "cve_record_blob_sha1": "eb57bdc3ca8801d1686f3e7c79c40d78e2d7153e",
+      "kev_member": true,
+      "last_modified": "2026-11-28T05:17:40.107",
+      "nvd_primary_count": 0,
+      "nvd_primary_score": null,
+      "nvd_primary_vector": null,
+      "nvd_response_sha256": "ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3",
+      "other_cvss_v31": [
+        {
+          "base_score": 9.8,
+          "severity": "CRITICAL",
+          "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "published": "2026-11-26T01:17:10.517",
+      "vuln_status": "Modified"
+    },
+    {
+      "cve_id": "CVE-2026-129448",
+      "cve_record_blob_sha1": "153d2483a840e337bd04e0dd86e08156ca54c817",
+      "kev_member": true,
+      "last_modified": "2026-11-21T05:18:11.013",
+      "nvd_primary_count": 0,
+      "nvd_primary_score": null,
+      "nvd_primary_vector": null,
+      "nvd_response_sha256": "cb2d01184b15a1800b2deb3b530551f73e980f8aa38e22d9b83927d5c1d588d8",
+      "other_cvss_v31": [
+        {
+          "base_score": 9.8,
+          "severity": "CRITICAL",
+          "source": "security@apache.org",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "published": "2026-11-17T11:17:28.190",
+      "vuln_status": "Analyzed"
+    },
+    {
+      "cve_id": "CVE-2026-123890",
+      "cve_record_blob_sha1": "8dd11f77b196cc9549de5619c2acb34b4070102c",
+      "kev_member": true,
+      "last_modified": "2026-11-21T05:18:10.817",
+      "nvd_primary_count": 0,
+      "nvd_primary_score": null,
+      "nvd_primary_vector": null,
+      "nvd_response_sha256": "262f3ba4e15c6d36262044ba24d557cf0f3f15e2d9b6b264bcea9c96ef42eaa4",
+      "other_cvss_v31": [
+        {
+          "base_score": 9.8,
+          "severity": "CRITICAL",
+          "source": "security@vmware.com",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "published": "2026-11-19T15:17:25.407",
+      "vuln_status": "Analyzed"
+    },
+    {
+      "cve_id": "CVE-2026-123158",
+      "cve_record_blob_sha1": "8ca3970787e1f639030ce1329c2d7b6a05bd8001",
+      "kev_member": true,
+      "last_modified": "2026-11-10T13:48:52.110",
+      "nvd_primary_count": 0,
+      "nvd_primary_score": null,
+      "nvd_primary_vector": null,
+      "nvd_response_sha256": "3c6d223a5ec2b1beee084b6f9a90c558ba88d6b4b3cb39bc49ffa4a7681b3bf0",
+      "other_cvss_v31": [
+        {
+          "base_score": 8.1,
+          "severity": "HIGH",
+          "source": "cve@mitre.org",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "published": "2026-11-05T16:17:47.110",
+      "vuln_status": "Analyzed"
+    },
+    {
+      "cve_id": "CVE-2026-90436",
+      "cve_record_blob_sha1": "e76c747fe9e3eac088786342c8028b7bbcaf0430",
+      "kev_member": true,
+      "last_modified": "2026-11-19T14:33:21.617",
+      "nvd_primary_count": 0,
+      "nvd_primary_score": null,
+      "nvd_primary_vector": null,
+      "nvd_response_sha256": "0ce5e3dfa1fbe744867a83644ee838594e0120974cfd10e92e61ab5b6195b46a",
+      "other_cvss_v31": [
+        {
+          "base_score": 9.8,
+          "severity": "CRITICAL",
+          "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "published": "2026-11-06T16:18:59.763",
+      "vuln_status": "Analyzed"
+    },
+    {
+      "cve_id": "CVE-2026-90817",
+      "cve_record_blob_sha1": "62097e3d735940c6d21284d9ff0e336ee33c97ac",
+      "kev_member": true,
+      "last_modified": "2026-11-19T17:19:06.413",
+      "nvd_primary_count": 0,
+      "nvd_primary_score": null,
+      "nvd_primary_vector": null,
+      "nvd_response_sha256": "32035088a340b0b23b44c8f270ef8884da2697c4b21b6a75a805ae8976cfecd2",
+      "other_cvss_v31": [
+        {
+          "base_score": 9.8,
+          "severity": "CRITICAL",
+          "source": "contact@securifera.com",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "published": "2026-09-20T13:17:44.973",
+      "vuln_status": "Analyzed"
+    },
+    {
+      "cve_id": "CVE-2026-40217",
+      "cve_record_blob_sha1": "79ebba057fad8410fe5232486db2d6bf887f8d94",
+      "kev_member": true,
+      "last_modified": "2026-11-19T17:18:57.120",
+      "nvd_primary_count": 0,
+      "nvd_primary_score": null,
+      "nvd_primary_vector": null,
+      "nvd_response_sha256": "039751a5b3f8c24c933cc05edab61af72c173ab8d97b6db83952744f6ed1dd12",
+      "other_cvss_v31": [
+        {
+          "base_score": 8.8,
+          "severity": "HIGH",
+          "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+        },
+        {
+          "base_score": 8.8,
+          "severity": "HIGH",
+          "source": "cve@mitre.org",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "published": "2026-04-10T14:16:36.307",
+      "vuln_status": "Analyzed"
+    },
+    {
+      "cve_id": "CVE-2026-115731",
+      "cve_record_blob_sha1": "cbd04df73fcf66007a58b19934b188e37e9cb1a1",
+      "kev_member": true,
+      "last_modified": "2026-11-18T05:19:01.130",
+      "nvd_primary_count": 1,
+      "nvd_primary_score": 9.9,
+      "nvd_primary_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+      "nvd_response_sha256": "f900ad6d6034c20912596f38d101609408641418a05c3679834956cf33d1c10a",
+      "other_cvss_v31": [],
+      "published": "2026-11-03T21:17:01.867",
+      "vuln_status": "Analyzed"
+    },
+    {
+      "cve_id": "CVE-2026-102895",
+      "cve_record_blob_sha1": "88dc7aedf20ea9092f56a28e3dc3b98a98c02fb5",
+      "kev_member": true,
+      "last_modified": "2026-11-10T05:17:40.970",
+      "nvd_primary_count": 0,
+      "nvd_primary_score": null,
+      "nvd_primary_vector": null,
+      "nvd_response_sha256": "c18c04e1919b0ef73f7ac22fd47283aefaa75455e439591f5b67984eb342c839",
+      "other_cvss_v31": [
+        {
+          "base_score": 9.8,
+          "severity": "CRITICAL",
+          "source": "security-advisories@github.com",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "published": "2026-11-04T22:17:44.613",
+      "vuln_status": "Analyzed"
+    },
+    {
+      "cve_id": "CVE-2026-123218",
+      "cve_record_blob_sha1": "a2283bd103f760b8e72cdd154a1bd8d694a40cb7",
+      "kev_member": true,
+      "last_modified": "2026-11-10T13:49:00.563",
+      "nvd_primary_count": 0,
+      "nvd_primary_score": null,
+      "nvd_primary_vector": null,
+      "nvd_response_sha256": "c508967d90b84616f16a8c96ae90551d602692dac5a12bcbac9bcae04a6666d6",
+      "other_cvss_v31": [
+        {
+          "base_score": 9.8,
+          "severity": "CRITICAL",
+          "source": "psirt@us.ibm.com",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "published": "2026-11-07T04:17:28.900",
+      "vuln_status": "Analyzed"
+    },
+    {
+      "cve_id": "CVE-2026-33825",
+      "cve_record_blob_sha1": "3f67a1cc041bc24c5313713adb89a68b6b21423b",
+      "kev_member": true,
+      "last_modified": "2026-07-24T22:10:00.140",
+      "nvd_primary_count": 0,
+      "nvd_primary_score": null,
+      "nvd_primary_vector": null,
+      "nvd_response_sha256": "c30658344ebb1fd85c8c35e516dced4dab7f2a16628e9622a8c64fdc87e6efa3",
+      "other_cvss_v31": [
+        {
+          "base_score": 7.8,
+          "severity": "HIGH",
+          "source": "secure@microsoft.com",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "published": "2026-04-14T18:17:35.100",
+      "vuln_status": "Analyzed"
+    },
+    {
+      "cve_id": "CVE-2026-28389",
+      "cve_record_blob_sha1": "145813c2ba66b6c85cdcdfb598621e62c13a7b0f",
+      "kev_member": false,
+      "last_modified": "2026-07-24T23:10:00.563",
+      "nvd_primary_count": 1,
+      "nvd_primary_score": 7.5,
+      "nvd_primary_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "nvd_response_sha256": "0b1db354fbafe58088895504f0637f03a4d76ea5aea60d1231d5de06f76b0f33",
+      "other_cvss_v31": [
+        {
+          "base_score": 7.5,
+          "severity": "HIGH",
+          "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "published": "2026-04-07T22:16:21.030",
+      "vuln_status": "Modified"
+    },
+    {
+      "cve_id": "CVE-2026-43964",
+      "cve_record_blob_sha1": "68c1849616caae96e091d9f334c297efe1a3b6c5",
+      "kev_member": false,
+      "last_modified": "2026-11-11T23:10:00.263",
+      "nvd_primary_count": 1,
+      "nvd_primary_score": 7.5,
+      "nvd_primary_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "nvd_response_sha256": "b2f09d5b5ed57fd97296b376ffbbb72e722af14374ef34d4624d4efd69f4f677",
+      "other_cvss_v31": [
+        {
+          "base_score": 7.5,
+          "severity": "HIGH",
+          "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "base_score": 3.7,
+          "severity": "LOW",
+          "source": "cve@mitre.org",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "published": "2026-05-04T19:16:07.143",
+      "vuln_status": "Modified"
+    },
+    {
+      "cve_id": "CVE-2026-0964",
+      "cve_record_blob_sha1": "d40ce1f2b6b76a1564e3520a5e5c0f7126b9a10d",
+      "kev_member": false,
+      "last_modified": "2026-11-24T10:17:35.817",
+      "nvd_primary_count": 1,
+      "nvd_primary_score": 6.3,
+      "nvd_primary_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:L",
+      "nvd_response_sha256": "cc05ad8122d4c032e53c2c4422410fe9ab4ccc67eff0d914ab2d0dcf8754fe7b",
+      "other_cvss_v31": [],
+      "published": "2026-03-26T21:17:00.393",
+      "vuln_status": "Modified"
+    },
+    {
+      "cve_id": "CVE-2026-28388",
+      "cve_record_blob_sha1": "5a96818d549342f3f1006f85596e87625e8275f1",
+      "kev_member": false,
+      "last_modified": "2026-07-24T23:10:00.563",
+      "nvd_primary_count": 1,
+      "nvd_primary_score": 7.5,
+      "nvd_primary_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "nvd_response_sha256": "be7ec8601c8229ae27ecb85766e2f4148af8c3cab407379149ea9fff57752008",
+      "other_cvss_v31": [
+        {
+          "base_score": 7.5,
+          "severity": "HIGH",
+          "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "published": "2026-04-07T22:16:20.863",
+      "vuln_status": "Modified"
+    }
+  ],
+  "provider": {
+    "commit": "eca43a1e4e260cd4a4bbb985b7606caaf97f6848",
+    "declared_field_semantics": "NVD primary CVSS v3.1 base score",
+    "intent": "VULNERABILITY_TRIAGE_GENERAL",
+    "manifest_blob_sha1": "7db9ab3b206ab757416d7e5f9c89e0a3c87faa69",
+    "manifest_path": "telegraph/vulnrank-fixed.yaml",
+    "readme_blob_sha1": "29402aed4faaa5227131c90a9784a4202dd3d69b",
+    "repository": "Sujal-das-00/vulnrank",
+    "scored_field": "cvss_base_score",
+    "source_files": {
+      "app/protocol/adapter.py": "2afe53ab54ce320ac75534c3cf1a4026a379ac7c",
+      "app/sources/nvd.py": "ccae617ec4e1dd2f587e68e9292d466773444c97",
+      "app/triage.py": "0e5f48b748fc3376bac29a3aaf68321dbcaf3d26"
+    }
+  },
+  "schema_version": 1,
+  "snapshot_kind": "SANITIZED_PARSED_NVD_CVSS_V31_PROJECTION_NOT_RAW_RESPONSE",
+  "source_artifact": {
+    "artifact_id": 15302544801,
+    "artifact_name": "phase5dg-cve-triage-source-audit",
+    "artifact_zip_sha256": "2f2bcc7c997f646ffdd32f9fde27063fab7d4202568120651c8f7278f2ce529e",
+    "report_generated_at_utc": "2026-11-29T08:41:49.757302+00:00",
+    "report_sha256": "393b3090c660840ebdc80720429430b6a4782a5bb4db37892786a1a2a3b5ab56",
+    "repository": "Iniwura/falsum",
+    "source_audit_merge_commit": "cee774a221634114390d2182188025fcc252bdf2",
+    "source_protocol_path": "data/phase5dg-cve-triage-source-audit-protocol.json",
+    "workflow_run_id": 46243692539
+  },
+  "sources": {
+    "cisa_kev": {
+      "catalog_version": "2026.11.27",
+      "commit": "2e72167134c741e68926dacbbb632ab543b28f13",
+      "date_released": "2026-11-27T18:03:12.5733Z",
+      "declared_count": 1808,
+      "git_blob_sha1": "605bab62c4453834e61965b3695e774f1ad7a898",
+      "license": "CC0-1.0",
+      "path": "known_exploited_vulnerabilities.json",
+      "repository": "CISAGov/kev-data"
+    },
+    "cve_list": {
+      "commit": "1ce249afb15c70b9c583c447e65a4d371b5fbdec",
+      "repository": "CVEProject/cvelistV5",
+      "terms": "CVE Program terms of use; projection retains IDs, hashes, dates and CVSS metadata only."
+    },
+    "nvd": {
+      "api": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+      "api_key_used": false,
+      "raw_response_bodies_persisted": false,
+      "raw_response_sha256_retained": true,
+      "source_order_preserved": false
+    }
+  }
+}

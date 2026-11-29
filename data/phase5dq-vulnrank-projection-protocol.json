@@ -1,0 +1,96 @@
+{
+  "claim_limits": {
+    "blind_holdout": false,
+    "exact_raw_response_replay": false,
+    "external_adoption": false,
+    "false_acceptance_rate": null,
+    "false_rejection_rate": null,
+    "provider_accuracy": false,
+    "raw_nvd_response_bodies_retained": false,
+    "source_metric_order_preserved": false,
+    "telegraph_ranking_improvement": false
+  },
+  "cohort": {
+    "cisa_kev_members": 11,
+    "cve_ids": [
+      "CVE-2026-136716",
+      "CVE-2026-129448",
+      "CVE-2026-123890",
+      "CVE-2026-123158",
+      "CVE-2026-90436",
+      "CVE-2026-90817",
+      "CVE-2026-40217",
+      "CVE-2026-115731",
+      "CVE-2026-102895",
+      "CVE-2026-123218",
+      "CVE-2026-33825",
+      "CVE-2026-28389",
+      "CVE-2026-43964",
+      "CVE-2026-0964",
+      "CVE-2026-28388"
+    ],
+    "expected_score_invariant_under_metric_permutation": true,
+    "expected_source_identity_ambiguous_cases": 1,
+    "no_nvd_primary_cases": 10,
+    "non_kev_controls": 4,
+    "nvd_primary_cases": 5,
+    "source_cohort_reused": "Phase5DG 15-case cohort; not a new blind holdout",
+    "source_order_preserved": false,
+    "total_cases": 15
+  },
+  "frozen_at_utc": "2026-11-29T22:12:18.503Z",
+  "method": {
+    "compare": "VulnRank adapter cvss_base_score against strict NVD-primary v3.1 projection from the saved parsed metric set",
+    "execute_pinned_functions": [
+      "parse_nvd",
+      "select_cvss",
+      "to_telegraph_answer"
+    ],
+    "manifest_declares_provenance_flag": false,
+    "manifest_scored_field": "cvss_base_score",
+    "no_current_nvd_fetch": true,
+    "no_paid_inference": true,
+    "no_provider_endpoint": true,
+    "no_telegraph_ask": true
+  },
+  "prior_exact_replay": {
+    "decision": "SOURCE_DRIFT_OR_REPLAY_UNAVAILABLE",
+    "expected_raw_sha256": "ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3",
+    "first_case": "CVE-2026-136716",
+    "observed_raw_sha256": "3e2a6729af62e992bd1e40c76a57f11bc1b2eba5860f2e7e4c94d70e6a5cddf3",
+    "pr": 184,
+    "workflow_run_id": 46250796401
+  },
+  "protocol": "PHASE5DQ_VULNRANK_CVSS_PARSED_PROJECTION_REPLAY",
+  "provider": {
+    "commit": "eca43a1e4e260cd4a4bbb985b7606caaf97f6848",
+    "declared_field_semantics": "NVD primary CVSS v3.1 base score",
+    "intent": "VULNERABILITY_TRIAGE_GENERAL",
+    "manifest_blob_sha1": "7db9ab3b206ab757416d7e5f9c89e0a3c87faa69",
+    "manifest_path": "telegraph/vulnrank-fixed.yaml",
+    "readme_blob_sha1": "29402aed4faaa5227131c90a9784a4202dd3d69b",
+    "repository": "Sujal-das-00/vulnrank",
+    "scored_field": "cvss_base_score",
+    "source_files": {
+      "app/protocol/adapter.py": "2afe53ab54ce320ac75534c3cf1a4026a379ac7c",
+      "app/sources/nvd.py": "ccae617ec4e1dd2f587e68e9292d466773444c97",
+      "app/triage.py": "0e5f48b748fc3376bac29a3aaf68321dbcaf3d26"
+    }
+  },
+  "schema_version": 1,
+  "snapshot_kind": "SANITIZED_PARSED_NVD_CVSS_V31_PROJECTION_NOT_RAW_RESPONSE",
+  "snapshot_path": "data/phase5dq-vulnrank-projection-snapshot.json",
+  "snapshot_sha256": "dcd33f275b9ea748c2922bb1597db11bf22ab846556c2d12efc40cc6a92f1d61",
+  "source_artifact": {
+    "artifact_id": 15302544801,
+    "artifact_name": "phase5dg-cve-triage-source-audit",
+    "artifact_zip_sha256": "2f2bcc7c997f646ffdd32f9fde27063fab7d4202568120651c8f7278f2ce529e",
+    "report_generated_at_utc": "2026-11-29T08:41:49.757302+00:00",
+    "report_sha256": "393b3090c660840ebdc80720429430b6a4782a5bb4db37892786a1a2a3b5ab56",
+    "repository": "Iniwura/falsum",
+    "source_audit_merge_commit": "cee774a221634114390d2182188025fcc252bdf2",
+    "source_protocol_path": "data/phase5dg-cve-triage-source-audit-protocol.json",
+    "workflow_run_id": 46243692539
+  },
+  "status": "FROZEN_BEFORE_IMPLEMENTATION"
+}

@@ -398,3 +398,14 @@ This is a versioned compatibility conflict, not a maintainer-confirmed bug. It s
 
 **Next handoff:** continue the licensed, source-disjoint same-Intent provider-response gate. The 80-pair PR Guard corpus remains excluded pending explicit permission; the one request is in [issue #113](https://github.com/Iniwura/falsum/issues/113#issuecomment-7259780929), with no response as of this update. Do not repeat outreach. No independent Solana developer reproduction has arrived through [issue #113](https://github.com/Iniwura/falsum/issues/113). The upstream class patch remains blocked by read-only Telegraph repository permissions; do not use another identity. Preserve the Phase5E dataset/model failures and all negative benchmark results. No demo below 90.
 
+
+
+### Phase5DQ — VulnRank CVSS parsed-projection replay (29 November 2026)
+
+- [PR #200](https://github.com/Iniwura/falsum/pull/200) executes the pinned VulnRank parser, selector and Telegraph adapter at `eca43a1e4e260cd4a4bbb985b7606caaf97f6848` against the sanitized parsed CVSS projection preserved from Phase5DG.
+- The 15-case cohort is reused, not a new blind holdout. Original NVD response bodies and metric order were not retained; the prior exact raw replay in [PR #184](https://github.com/Iniwura/falsum/pull/184) remains blocked by a re-fetch digest mismatch.
+- [Exact-head Phase5DQ run 46316807740](https://github.com/Iniwura/falsum/actions/runs/46316807740) completed successfully. Result: 5/5 cases with an NVD-primary metric conform to the declared field; 10/10 cases without an NVD-primary metric emit a secondary/CNA value in `cvss_base_score`, while the adapter emits `cvss_is_nvd_primary=false`. Numeric selection is invariant under all retained metric permutations in 15/15 cases; source/type identity is ambiguous in 1/15.
+- This is a source-pinned field-contract compatibility finding, not a claim that CNA scores are incorrect. The manifest describes `cvss_base_score` as NVD-primary but does not map the additive provenance flag. It is not a provider HTTP response, accuracy benchmark, blind holdout, Telegraph ranking result or adoption claim.
+- [Reproduction report](PHASE5DQ_VULNRANK_PROJECTION_REPLAY.md). The connected VulnRank repository is read-only; no public upstream issue or patch was opened and no alternate identity was used.
+
+**Score impact: none.** Preserve the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Official Evaluators scoring remains separate; no organizer score is assigned.
