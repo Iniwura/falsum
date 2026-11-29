@@ -254,6 +254,218 @@ def _declared_program_id(source_text: str, source_path: str) -> tuple[str, int, 
     return program_id, line_number, source_line
 
 
+def audit_workspace_texts(
+    anchor_text: str,
+    source_texts: dict[str, str],
+    workspace_spec: dict[str, Any],
+) -> dict[str, Any]:
+    """Compare each configured cluster entry with its explicitly pinned source."""
+    parsed = tomllib.loads(anchor_text)
+    program_tables = parsed.get("programs")
+    if type(program_tables) is not dict:
+        raise ValueError("Anchor.toml must contain [programs.<cluster>] tables")
+
+    clusters = workspace_spec.get("clusters")
+    programs = workspace_spec.get("programs")
+    if type(clusters) is not list or not clusters or any(type(item) is not str for item in clusters):
+        raise ValueError("manifest clusters must be a non-empty string array")
+    if type(programs) is not list or not programs:
+        raise ValueError("manifest programs must be a non-empty array")
+
+    expected_clusters = set(clusters)
+    if set(program_tables) != expected_clusters:
+        raise ValueError(
+            f"Anchor.toml cluster tables differ from frozen roster: "
+            f"expected {sorted(expected_clusters)}, got {sorted(program_tables)}"
+        )
+
+    program_specs: dict[str, dict[str, str]] = {}
+    for item in programs:
+        if type(item) is not dict:
+            raise ValueError("manifest program entries must be objects")
+        name = item.get("anchor_name")
+        source_path = item.get("source_path")
+        if type(name) is not str or not name or type(source_path) is not str or not source_path:
+            raise ValueError("each manifest program needs anchor_name and source_path")
+        if name in program_specs:
+            raise ValueError(f"duplicate program in frozen roster: {name}")
+        program_specs[name] = {"source_path": source_path}
+
+    expected_names = set(program_specs)
+    line_map = _parse_anchor_line_map(anchor_text)
+    mismatches: list[dict[str, Any]] = []
+    matching_entries = 0
+    mismatched_entries = 0
+
+    for cluster in clusters:
+        table = program_tables[cluster]
+        if type(table) is not dict or set(table) != expected_names:
+            actual_names = sorted(table) if type(table) is dict else []
+            raise ValueError(
+                f"[programs.{cluster}] entries differ from frozen roster: "
+                f"expected {sorted(expected_names)}, got {actual_names}"
+            )
+
+    if set(source_texts) != expected_names:
+        raise ValueError(
+            f"source text keys differ from frozen program roster: "
+            f"expected {sorted(expected_names)}, got {sorted(source_texts)}"
+        )
+
+    for program_name, program_spec in program_specs.items():
+        source_path = program_spec["source_path"]
+        declared_id, source_line, source_line_text = _declared_program_id(
+            source_texts[program_name], source_path
+        )
+        declared_bytes = decoded_base58_length(declared_id)
+        program_mismatch_entries: list[dict[str, Any]] = []
+
+        for cluster in clusters:
+            configured_id = program_tables[cluster][program_name]
+            if type(configured_id) is not str or not configured_id:
+                raise ValueError(f"[programs.{cluster}].{program_name} must be a non-empty string")
+            line_info = line_map.get((cluster, program_name))
+            if line_info is None:
+                raise ValueError(f"cannot locate [programs.{cluster}].{program_name} in Anchor.toml")
+            config_line, config_line_text = line_info
+            configured_bytes = decoded_base58_length(configured_id)
+            matches = (
+                configured_id == declared_id
+                and configured_bytes == 32
+                and declared_bytes == 32
+            )
+            if matches:
+                matching_entries += 1
+            else:
+                mismatched_entries += 1
+                program_mismatch_entries.append(
+                    {
+                        "cluster": cluster,
+                        "configured_id": configured_id,
+                        "configured_decoded_bytes": configured_bytes,
+                        "config_line": config_line,
+                        "config_line_text": config_line_text,
+                        "declared_id": declared_id,
+                        "declared_decoded_bytes": declared_bytes,
+                        "source_path": source_path,
+                        "source_line": source_line,
+                        "source_line_text": source_line_text,
+                    }
+                )
+
+        if program_mismatch_entries:
+            mismatches.append(
+                {
+                    "program": program_name,
+                    "source_path": source_path,
+                    "declared_id": declared_id,
+                    "declared_decoded_bytes": declared_bytes,
+                    "mismatched_clusters": [item["cluster"] for item in program_mismatch_entries],
+                    "entries": program_mismatch_entries,
+                }
+            )
+
+    entry_count = len(program_specs) * len(clusters)
+    if matching_entries + mismatched_entries != entry_count:
+        raise ValueError("internal accounting error in program/cluster comparison")
+
+    return {
+        "workspace": workspace_spec["name"],
+        "repository": workspace_spec["repository"],
+        "commit": workspace_spec["commit"],
+        "license": workspace_spec["license"],
+        "status": "MISMATCHES_FOUND" if mismatches else "CONSISTENT",
+        "program_count": len(program_specs),
+        "clusters": list(clusters),
+        "program_cluster_entries": entry_count,
+        "matching_entries": matching_entries,
+        "mismatched_entries": mismatched_entries,
+        "mismatched_programs": len(mismatches),
+        "mismatches": mismatches,
+    }
+
+
+def telegraph_response_for_workspace(
+    workspace_report: dict[str, Any],
+    workspace_spec: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Project static config mismatches as REVIEW findings, never a security verdict."""
+    if not workspace_report["mismatches"]:
+        return None
+
+    issues: list[dict[str, Any]] = []
+    for mismatch in workspace_report["mismatches"]:
+        entries = mismatch["entries"]
+        first = entries[0]
+        related = [
+            {
+                "cluster": item["cluster"],
+                "line": item["config_line"],
+                "evidence": item["config_line_text"],
+            }
+            for item in entries
+        ]
+        clusters = ", ".join(mismatch["mismatched_clusters"])
+        issues.append(
+            {
+                "rule": "anchor_program_id_mismatch",
+                "severity": "medium",
+                "file": workspace_spec["anchor_path"],
+                "line": first["config_line"],
+                "column": 1,
+                "description": (
+                    f"{mismatch['program']} has an Anchor.toml program ID that does not "
+                    f"match the pinned Rust declare_id! value in cluster(s): {clusters}. "
+                    "This is a static configuration inconsistency, not an adjudicated "
+                    "security vulnerability or confirmed deployment failure."
+                ),
+                "evidence": first["config_line_text"],
+                "related_evidence": related,
+                "recommendation": (
+                    "Ask the project maintainer to confirm the intended program address, "
+                    "then align each affected Anchor.toml cluster entry with the source "
+                    "declaration and rebuild/regenerate program artifacts before deployment. "
+                    "Do not infer the intended address from string length alone."
+                ),
+                "verification": "pinned_static_configuration_mismatch",
+                "source": {
+                    "repository": workspace_spec["repository"],
+                    "commit": workspace_spec["commit"],
+                    "anchor_blob_sha1": workspace_spec["anchor_blob_sha1"],
+                    "program": mismatch["program"],
+                    "source_path": mismatch["source_path"],
+                    "source_blob_sha1": next(
+                        item["source_blob_sha1"]
+                        for item in workspace_spec["programs"]
+                        if item["anchor_name"] == mismatch["program"]
+                    ),
+                    "declared_id": mismatch["declared_id"],
+                    "declared_decoded_bytes": mismatch["declared_decoded_bytes"],
+                },
+            }
+        )
+
+    response = {
+        "verdict": "Needs changes",
+        "vulnerability_count": len(issues),
+        "issues": issues,
+        "summary": (
+            f"Static Anchor configuration audit found {len(issues)} program-level "
+            "program-ID inconsistency finding(s) in a pinned source tree. The result "
+            "covers Anchor.toml-to-declare_id! consistency only; it does not assess "
+            "program logic, exploitability, runtime reachability, deployment state, "
+            "or overall application security. Maintainer confirmation is required."
+        ),
+    }
+    offchain = validate_response(response)
+    if not offchain["valid"] or not offchain["complete"]:
+        raise ValueError(f"generated response failed the live off-chain contract: {offchain}")
+    onchain = validate_onchain_response(project_onchain_response(response))
+    if not onchain["valid"] or not onchain["complete"]:
+        raise ValueError(f"generated response failed the live on-chain contract: {onchain}")
+    return response
+
+
 def audit_workspace(root: Path, workspace_spec: dict[str, Any]) -> dict[str, Any]:
     root = Path(root).resolve(strict=True)
     expected_commit = workspace_spec.get("commit")
