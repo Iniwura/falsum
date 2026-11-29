@@ -86,6 +86,9 @@ def verify_toolchain() -> dict[str, str]:
         raise Phase5DMError("Solana CLI is not exactly 2.1.0")
     if not versions["cargo_build_sbf"].startswith("solana-cargo-build-sbf 2.1.0"):
         raise Phase5DMError("cargo-build-sbf is not exactly 2.1.0")
+    platform_match = re.search(r"platform-tools v([0-9.]+)", versions["cargo_build_sbf"])
+    if not platform_match or platform_match.group(1) != "1.43":
+        raise Phase5DMError("SBF platform-tools is not exactly 1.43")
 
     expected_env = {
         "FALSUM_ANCHOR_CLI_BUILD_RUST": ANCHOR_CLI_BUILD_RUST,
@@ -102,7 +105,7 @@ def verify_toolchain() -> dict[str, str]:
     versions["anchor_cli_source_commit"] = expected_env["FALSUM_ANCHOR_CLI_SOURCE_COMMIT"]
     versions["anchor_cli_installer_time_dependency"] = expected_env["FALSUM_ANCHOR_CLI_TIME_VERSION"]
     versions["anchor_cli_cargo_lock_sha256"] = lock_sha
-    versions["sbf_platform_tools"] = "1.43"
+    versions["sbf_platform_tools"] = platform_match.group(1)
     return versions
 
 
@@ -247,9 +250,7 @@ def classify(original: dict[str, Any], id_only: dict[str, Any], combined: dict[s
         return "ID_ONLY_RESULT_CHANGED_OR_INCONCLUSIVE"
     if combined["build_succeeded"]:
         return "WORKSPACE_MEMBERS_BUILD_SUCCEEDED"
-    if combined["program_build_attempted"] and combined["first_error_category"] in {
-        "TOOLCHAIN_MISMATCH", "DEPENDENCY_OR_COMPILER"
-    }:
+    if combined["program_build_attempted"]:
         return "PROGRAM_BUILD_REACHED_BUT_BLOCKED"
     if combined["cargo_metadata_preflight"]["exit_code"] not in (0,):
         return "HOST_CARGO_METADATA_BLOCKED"
