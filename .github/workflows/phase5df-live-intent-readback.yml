@@ -9,6 +9,8 @@ on:
       - ".github/workflows/phase5df-live-intent-readback.yml"
       - "src/falsum/phase5df_live_intent_probe.py"
       - "tests/test_phase5df_live_intent_probe.py"
+      - "data/phase5bq-anjoman-pair-candidate-packet-v2.json"
+      - "data/phase5bq-anjoman-upload-preview-v2.jsonl"
       - "docs/PHASE5DF_LIVE_INTENT_READBACK.md"
   pull_request:
     branches: [main]
