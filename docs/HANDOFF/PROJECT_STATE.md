@@ -2,7 +2,7 @@
 
 **Snapshot date:** 29 November 2026  
 **Project code/evidence snapshot:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
-**Current main after handoff merge:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d` (docs-only merge)  
+**Handoff merge commit:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d` (docs-only merge; later commits only refresh handoff metadata). Always inspect live main before acting.  
 **Last main commit:** `Phase5DL-DN: preserve ResQ Anchor build compatibility findings`
 
 ## Product and architecture
