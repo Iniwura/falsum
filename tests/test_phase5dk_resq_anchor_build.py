@@ -59,6 +59,16 @@ class Phase5DKClassificationTests(unittest.TestCase):
         after = observation(None, "TIMEOUT", signature="timeout")
         self.assertEqual(m.classify(before, after), "INCONCLUSIVE")
 
+    def test_unknown_after_error_is_not_called_a_cleared_build_blocker(self):
+        before = observation(1, "MALFORMED_PROGRAM_ID", malformed=True, signature="bad id")
+        after = observation(1, "OTHER", signature="unclassified failure")
+        self.assertEqual(m.classify(before, after), "INCONCLUSIVE")
+
+    def test_missing_binary_after_zero_exit_is_not_called_a_cleared_build_blocker(self):
+        before = observation(1, "MALFORMED_PROGRAM_ID", malformed=True, signature="bad id")
+        after = observation(1, "BUILD_OUTPUT_MISSING", signature="no binary")
+        self.assertEqual(m.classify(before, after), "INCONCLUSIVE")
+
     def test_malformed_program_id_patterns_are_narrow(self):
         self.assertTrue(m.ID_ERROR_RE.search("Error: failed to parse program id"))
         self.assertTrue(m.ID_ERROR_RE.search("invalid base58 public key"))
