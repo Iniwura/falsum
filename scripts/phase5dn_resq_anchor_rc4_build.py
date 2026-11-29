@@ -85,6 +85,18 @@ def verify_toolchain() -> dict[str, str]:
     return versions
 
 
+def classify(combined: dict[str, Any]) -> str:
+    if combined["build_succeeded"]:
+        return "WORKSPACE_MEMBERS_BUILD_SUCCEEDED"
+    if combined["program_build_attempted"]:
+        return "PROGRAM_BUILD_REACHED_BUT_BLOCKED"
+    if combined["cargo_metadata_preflight"]["exit_code"] not in (0,):
+        return "HOST_CARGO_METADATA_BLOCKED"
+    if combined["first_error_category"] == "BUILD_OUTPUT_MISSING":
+        return "NO_PROGRAM_OUTPUT_AFTER_MEMBERS"
+    return "INCONCLUSIVE"
+
+
 def run_experiment(id_patch: Path, workspace_patch: Path, output: Path) -> dict[str, Any]:
     if hashlib.sha256(id_patch.read_bytes()).hexdigest() != ID_PATCH_SHA256:
         raise Phase5DNError("frozen Phase5DK ID-only patch SHA-256 mismatch")
@@ -113,7 +125,7 @@ def run_experiment(id_patch: Path, workspace_patch: Path, output: Path) -> dict[
         dl._apply_combined_patch(combined_repo, workspace_patch)
         combined = dm._observe(combined_repo, work_root, env)
 
-        classification = dm.classify(original, id_only, combined)
+        classification = classify(combined)
         report = {
             "status": "PHASE5DN_RESQ_ANCHOR_RC4_EXPERIMENT_COMPLETED",
             "protocol": PROTOCOL_PATH,
