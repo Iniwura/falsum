@@ -49,6 +49,13 @@ The [repository manifest](REPOSITORY_MANIFEST.json) records all **1,002 Git tree
 - [Phase5DC ResQ source replay](../PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md), [Phase5DD Anchor ID audit](../PHASE5DD_ANCHOR_PROGRAM_ID_AUDIT.md), [Phase5DL workspace build](../PHASE5DL_RESQ_ANCHOR_WORKSPACE_BUILD.md), [Phase5DN RC4 build](../PHASE5DN_RESQ_ANCHOR_RC4_BUILD.md): preserve all inconclusive outcomes.
 - [Phase5DI VulnRank NVD replay](https://github.com/Iniwura/falsum/blob/phase5di-vulnrank-nvd-response-replay-20261129/docs/PHASE5DI_VULNRANK_NVD_RESPONSE_REPLAY.md) exists on PR #184, not on main at handoff. Open the PR branch to inspect it.
 
+## Model and runtime artifacts that are not checked into Git
+
+- A quarantined ModernBERT/LoRA research artifact is referenced by the historical Phase5CQ workflow and downloaded from GitHub Actions run [41124535661](https://github.com/Iniwura/falsum/actions/runs/41124535661), artifact name `QUARANTINED-FALSUM-MODEL-RESEARCH-NOT-SUBMITTABLE`.
+- The historical pilot used 52 synthetic/unreviewed pairs and has zero human reviews. It is not a validated production model, not human-gold trained, and not eligible for network submission.
+- The artifact is not a normal source-tree file. Do not copy it into Git or treat it as an approved evaluator. Its use in Phase5CQ was solely for a negative transfer experiment.
+- Other temporary model weights, provider responses, downloaded build outputs and workflow artifacts remain outside the repository unless a phase explicitly commits a public-safe snapshot. Follow each report's exact artifact name, SHA-256 and claim boundary.
+
 ## External references
 
 ### Official Telegraph / Anjoman
