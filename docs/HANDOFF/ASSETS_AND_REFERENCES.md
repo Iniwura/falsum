@@ -43,7 +43,7 @@ This is an index of the assets already in the repository. Do not duplicate the e
 - [Phase5DG contributor row readback](../PHASE5DG_CONTRIBUTOR_ROW_READBACK.md): per-contributor state/provenance readback; historical result only.
 - [Phase5CX ResQ full lockfile scan](../PHASE5CX_RESQ_FULL_LOCKFILE_SCAN.md): 160 non-calibration pairs; SemVer decided more cases than FALSUM.
 - [Phase5DC ResQ source replay](../PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md), [Phase5DD Anchor ID audit](../PHASE5DD_ANCHOR_PROGRAM_ID_AUDIT.md), [Phase5DL workspace build](../PHASE5DL_RESQ_ANCHOR_WORKSPACE_BUILD.md), [Phase5DN RC4 build](../PHASE5DN_RESQ_ANCHOR_RC4_BUILD.md): preserve all inconclusive outcomes.
-- [Phase5DI VulnRank NVD replay](../PHASE5DI_VULNRANK_NVD_RESPONSE_REPLAY.md) exists on PR #184, not on main at handoff. Open the PR branch to inspect it.
+- [Phase5DI VulnRank NVD replay](https://github.com/Iniwura/falsum/blob/phase5di-vulnrank-nvd-response-replay-20261129/docs/PHASE5DI_VULNRANK_NVD_RESPONSE_REPLAY.md) exists on PR #184, not on main at handoff. Open the PR branch to inspect it.
 
 ## External references
 
@@ -61,8 +61,8 @@ This is an index of the assets already in the repository. Do not duplicate the e
 - [VulnRank](https://github.com/Sujal-das-00/vulnrank)
 - [SolSec](https://github.com/hasip-timurtas/solsec)
 - [Real-Vuln-Benchmark](https://github.com/kolega-ai/Real-Vuln-Benchmark)
-- [ReviewBench](https://github.com/)
-- [IronBee](https://github.com/)
+- [ReviewBench ingestion report](../PHASE5CM_REVIEWBENCH_SECURITY_INGESTION.md)
+- [IronBee ingestion report](../PHASE5CO_IRONBEE_SECURITY_INGESTION.md)
 
 Competitor statements on public bounty threads are self-reported unless independently reproduced. Do not copy their claims as facts about FALSUM.
 
