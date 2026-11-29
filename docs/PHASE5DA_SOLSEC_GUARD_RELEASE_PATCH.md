@@ -8,7 +8,9 @@ The pinned SolSec 0.2.1 `ReentrancyRule` scans the ten source lines after each `
 
 The vulnerable fixture has four actual post-call balance/counter mutations. The baseline CLI reports four `reentrancy` findings on each fixture, plus five `unchecked_account` findings on each.
 
-The frozen scope is in [phase5da-solsec-guard-release-patch-protocol.json](../data/phase5da-solsec-guard-release-patch-protocol.json).
+The original ten-line policy is preserved in [protocol v1](../data/phase5da-solsec-guard-release-patch-protocol.json). Its first implementation attempt failed on the fourth secure fixture function: `config.is_locked = true` is at line 126, while `invoke_signed` is at line 140. The ten-line lookback therefore left one secure guard-release finding. [Exact failed run 46225449157](https://github.com/Iniwura/falsum/actions/runs/46225449157) records that negative result. No candidate result or score credit was claimed.
+
+The corrected, frozen policy is [protocol v2](../data/phase5da-solsec-guard-release-patch-protocol-v2.json). It uses a 20-line backward window and stops at the preceding function declaration, so it can recognize the line-126 guard without matching an assignment from another function.
 
 ## Proposed narrow correction
 
@@ -19,7 +21,7 @@ The frozen scope is in [phase5da-solsec-guard-release-patch-protocol.json](../da
 - Version: 0.2.1
 - License: MIT
 
-It suppresses only a post-call assignment whose right-hand side is exactly `false`, whose left-hand side ends in `.is_locked` or `.is_processing`, and whose same left-hand side was assigned `true` within the ten lines preceding that external call. It does not suppress post-call balance, counter, timestamp or other state mutations. The script checks the exact upstream commit and requires every source anchor to occur exactly once; it refuses to patch a changed source tree.
+It suppresses only a post-call assignment whose right-hand side is exactly `false`, whose left-hand side ends in `.is_locked` or `.is_processing`, and whose same left-hand side was assigned `true` within the preceding 20 lines in the same function. The search stops at the nearest function declaration. It does not suppress post-call balance, counter, timestamp or other state mutations. The script checks the exact upstream commit and requires every source anchor to occur exactly once; it refuses to patch a changed source tree.
 
 This is a narrow textual heuristic, not a control-flow analysis or proof that a guard is correct.
 
