@@ -1,0 +1,273 @@
+name: Phase5E multi-cluster source-disjoint adapter replay
+
+on:
+  push:
+    branches:
+      - feat/phase5e-multicluster-holdout-20261129
+    paths:
+      - "data/phase5e-expanded-source-disjoint-protocol.json"
+      - "src/falsum/phase5e_current_adapter_data.py"
+      - "tests/test_phase5e_current_adapter_data.py"
+      - "scripts/phase5e_build_multicluster_realvuln_adapter_data.py"
+      - "docs/PHASE5E_MULTICLUSTER_HOLDOUT.md"
+      - ".github/workflows/phase5e-multicluster-adapter-replay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      KIT: "${{ runner.temp }}/telegraph-wasm-baseline"
+      DATA_DIR: "${{ runner.temp }}/phase5e-multicluster"
+      OUT_DIR: "${{ runner.temp }}/phase5e-model"
+      EVIDENCE_DIR: "${{ runner.temp }}/phase5e-evidence"
+      TOKENIZERS_PARALLELISM: "false"
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.7"
+
+      - name: Checkout exact official adapter kit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$KIT"
+          git -C "$KIT" remote add origin https://github.com/telegraphprotocol/telegraph-wasm-baseline.git
+          git -C "$KIT" fetch --depth=1 origin a2f02cd52bff4e2969d5db01658806a2daa22cf5
+          git -C "$KIT" checkout --detach FETCH_HEAD
+          test "$(git -C "$KIT" rev-parse HEAD)" = "a2f02cd52bff4e2969d5db01658806a2daa22cf5"
+
+      - name: Install pinned kit dependencies with CPU PyTorch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install "torch==2.7.1+cpu" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r "$KIT/requirements.txt"
+          python - <<'PY'
+          import torch
+          assert torch.__version__.startswith("2.7.1")
+          assert not torch.cuda.is_available()
+          print({"torch": torch.__version__, "device": "cpu"})
+          PY
+
+      - name: Run FALSUM cohort and split tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python -m unittest tests.test_phase5e_current_adapter_data -v
+
+      - name: Build frozen 26-repository corpus
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/phase5e_build_multicluster_realvuln_adapter_data.py --out-dir "$DATA_DIR"
+          mkdir -p "$EVIDENCE_DIR"
+          cp "$DATA_DIR/manifest.json" "$EVIDENCE_DIR/data-manifest.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = json.loads(Path(os.environ["EVIDENCE_DIR"], "data-manifest.json").read_text())
+          a = p["audit"]
+          assert len(a["source_repositories"]) == 26
+          assert a["source_owner_split_disjoint"] is True
+          assert a["splits"]["train"] > 0 and a["splits"]["validation"] > 0 and a["splits"]["holdout"] > 0
+          assert p["provenance_policy"]["anjoman_eligible"] is False
+          print({
+              "rows": a["rows"],
+              "splits": a["splits"],
+              "repositories": len(a["source_repositories"]),
+              "owners_by_split": a["source_owners_by_split"],
+              "source_owner_split_disjoint": a["source_owner_split_disjoint"],
+              "human_authored_answers": a["human_authored_answers"],
+              "anjoman_eligible": a["anjoman_eligible"],
+          })
+          PY
+
+      - name: Run official MiniCheck dataset gate
+        id: dataset_gate
+        shell: bash
+        run: |
+          set +e
+          cd "$KIT"
+          python -m float_runtime.train_adapter \
+            --intent SECURITY_REVIEW_GENERAL \
+            --data "$DATA_DIR/train.jsonl" \
+            --val-data "$DATA_DIR/validation.jsonl" \
+            --test-data "$DATA_DIR/holdout.jsonl" \
+            --check-data > "${{ runner.temp }}/dataset-gate.log" 2>&1
+          rc=$?
+          set -e
+          echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+          cat "${{ runner.temp }}/dataset-gate.log"
+          cp "${{ runner.temp }}/dataset-gate.log" "$EVIDENCE_DIR/dataset-gate.log"
+          exit 0
+
+      - name: Train default MiniCheck adapter and evaluate frozen holdout
+        id: train
+        if: steps.dataset_gate.outputs.exit_code == '0'
+        shell: bash
+        run: |
+          set +e
+          cd "$KIT"
+          python -m float_runtime.train_adapter \
+            --intent SECURITY_REVIEW_GENERAL \
+            --data "$DATA_DIR/train.jsonl" \
+            --val-data "$DATA_DIR/validation.jsonl" \
+            --test-data "$DATA_DIR/holdout.jsonl" \
+            --out "$OUT_DIR" > "${{ runner.temp }}/train.log" 2>&1
+          rc=$?
+          set -e
+          echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+          tail -n 160 "${{ runner.temp }}/train.log"
+          if [ "$rc" -gt 1 ]; then
+            echo "Training failed before a completed evaluation (exit $rc)."
+            exit 0
+          fi
+          test -f "$OUT_DIR/result.json"
+          test -f "$OUT_DIR/adapter/adapter_model.safetensors"
+          cp "$OUT_DIR/result.json" "$EVIDENCE_DIR/model-result.json"
+
+      - name: Run official Go tests and build adapter validator
+        if: steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$KIT"
+          go test ./...
+          go build -o "${{ runner.temp }}/adapterbuild" ./cmd/adapterbuild
+
+      - name: Download and verify released 512-token foundation
+        if: steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$KIT"
+          bash scripts/download-foundation.sh foundation
+
+      - name: Export the trained adapter with the registered hybrid class
+        if: steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$KIT"
+          python tools/minicheck/export_adapter.py \
+            --peft "$OUT_DIR/adapter" \
+            --manifest foundation/foundation.json \
+            --class hybrid \
+            --intent SECURITY_REVIEW_GENERAL \
+            --max-tokens 512 \
+            --out "$OUT_DIR/SECURITY_REVIEW_GENERAL.safetensors"
+
+      - name: Validate and score the exact hybrid package with the released foundation
+        if: steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$KIT"
+          "${{ runner.temp }}/adapterbuild" lora \
+            --intent SECURITY_REVIEW_GENERAL \
+            --class hybrid \
+            --package "$OUT_DIR/SECURITY_REVIEW_GENERAL.safetensors" \
+            --foundation foundation/foundation.json \
+            --score \
+            --engine foundation/foundation_engine.wasm \
+            --engine-hash 7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8 \
+            > "$EVIDENCE_DIR/package-validation.json"
+
+      - name: Write aggregate-only replay summary
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["EVIDENCE_DIR"])
+          def load(name):
+              p = root / name
+              return json.loads(p.read_text()) if p.exists() else None
+          data = load("data-manifest.json")
+          model = load("model-result.json")
+          package = load("package-validation.json")
+          summary = {
+              "protocol": data.get("protocol") if data else None,
+              "corpus": data.get("audit") if data else None,
+              "dataset_gate_exit_code": "${{ steps.dataset_gate.outputs.exit_code }}",
+              "adapter_gate_exit_code": "${{ steps.train.outputs.exit_code }}",
+              "adapter": ({
+                  "verdict": model.get("verdict"),
+                  "accuracy": model.get("accuracy"),
+                  "length_baseline": model.get("length_baseline"),
+                  "gate_split": model.get("gate_split"),
+                  "train_pairs": model.get("train_pairs"),
+                  "fail_reason": model.get("fail_reason"),
+                  "hyperparameters": model.get("hyperparameters"),
+              } if model else None),
+              "package": ({
+                  "intent": package.get("intent"),
+                  "class": package.get("class"),
+                  "keccak256": package.get("keccak256"),
+                  "sha256": package.get("sha256"),
+                  "bytes": package.get("bytes"),
+                  "score_hex": package.get("score_hex"),
+              } if package else None),
+              "claims": {
+                  "provider_responses": False,
+                  "human_authored_answers": False,
+                  "anjoman_eligible": False,
+                  "publisher_independent": False,
+                  "telegraph_ranking_improvement": False,
+              },
+          }
+          (root / "replay-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+          print(json.dumps(summary, indent=2, sort_keys=True))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("# Phase5E multi-cluster adapter replay\n\n")
+              f.write("Aggregate-only evidence. No generated prompts, source snippets, checkpoints or packages are uploaded.\n\n")
+              f.write(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+          PY
+
+      - name: Upload aggregate-only evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5e-multicluster-aggregate
+          path: "${{ runner.temp }}/phase5e-evidence/replay-summary.json"
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Enforce dataset, adapter and package gates
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${{ steps.dataset_gate.outputs.exit_code }}" = "0"
+          test "${{ steps.train.outputs.exit_code }}" = "0"
+          test -s "$EVIDENCE_DIR/package-validation.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = json.loads(Path(os.environ["EVIDENCE_DIR"], "package-validation.json").read_text())
+          assert p["class"] == "hybrid", p
+          assert p["intent"] == "SECURITY_REVIEW_GENERAL", p
+          assert 0 < p["bytes"] <= 64 * 1024 * 1024, p
+          assert p.get("score_hex"), p
+          print("Official hybrid class, size and released-foundation score checks passed.")
+          PY
