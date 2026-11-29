@@ -93,7 +93,7 @@ class Phase5DMClassificationTests(unittest.TestCase):
 
     def test_diagnostic_tail_is_bounded_to_eight_lines(self):
         root = Path("/tmp/phase5dm")
-        output = "\\n".join(f"error: diagnostic {index}" for index in range(12))
+        output = "\n".join(f"error: diagnostic {index}" for index in range(12))
         lines = m._diagnostics(output, root)
         self.assertEqual(len(lines), m.DIAGNOSTIC_LIMIT)
         self.assertLessEqual(max(map(len, lines)), m.DIAGNOSTIC_LINE_LIMIT)
