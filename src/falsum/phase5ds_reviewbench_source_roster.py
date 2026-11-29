@@ -8,7 +8,7 @@ import os
 import re
 import subprocess
 import time
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -93,7 +93,7 @@ def load_protocol(root: Path = ROOT) -> dict[str, Any]:
          and dataset.get("full_manifest_git_blob_sha1") == MANIFEST_BLOB
          and dataset.get("license_git_blob_sha1") == LICENSE_BLOB,
          "Phase5DS external dataset pin changed")
-    need(protocol["selection"]["license_allowlist"] == sorted(LICENSE_ALLOWLIST),
+    need(set(protocol["selection"]["license_allowlist"]) == LICENSE_ALLOWLIST,
          "Phase5DS source license allowlist changed")
     return protocol
 
@@ -271,7 +271,6 @@ def _source_identity_audit(tasks: list[dict[str, Any]], token: str, root: Path,
             "truncated": total > len(items),
             "items": [{
                 "number": item.get("number"),
-                "title": item.get("title"),
                 "html_url": item.get("html_url"),
                 "is_pull_request": "pull_request" in item,
             } for item in items],
@@ -296,6 +295,7 @@ def _source_identity_audit(tasks: list[dict[str, Any]], token: str, root: Path,
         "issue_search_hit_count": sum(row["total_count"] for row in issue_results),
         "issue_results": issue_results,
         "repositories_with_exact_identity_hits": sorted(matched_repos),
+        "status": ("EXACT_IDENTITY_MATCHES_EXCLUDED" if matched_repos else "NO_EXACT_MATCHES_IN_SCANNED_PRE_FREEZE_HISTORY_OR_SEARCHABLE_ISSUES"),
         "complete_source_identity_proof": False,
         "private_anjoman_overlap": "UNKNOWN",
         "semantic_alias_or_fork_overlap": "NOT_PROVEN",
@@ -447,7 +447,7 @@ def build_roster(dataset_dir: Path, token: str, root: Path = ROOT) -> dict[str, 
     counts = {
         "full_manifest_tasks": len(manifest),
         "full_manifest_repositories": len({row["nwo"] for row in manifest}),
-        "security_prs_before_exclusions": sum(bool(tasks_by_repo.get(canonical_repo(row["nwo"]))) for row in manifest),
+        "security_prs_before_exclusions": sum(len(tasks) for tasks in tasks_by_repo.values()),
         "security_repositories_before_exclusions": len(tasks_by_repo),
         "security_findings_before_exclusions": sum(
             len(task["findings"]) for tasks in tasks_by_repo.values() for task in tasks
