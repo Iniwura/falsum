@@ -52,7 +52,7 @@ test "$(git -C "$KIT" rev-parse HEAD:pkg/scoring/catalog/catalog.go)" = "36b4030
 test "$(git -C "$KIT" rev-parse HEAD:pkg/adapterbuild/class.go)" = "583e3fe4c9f3806cc07e19cda493453b1e185998"
 test "$(git -C "$KIT" rev-parse HEAD:pkg/adapterbuild/class_test.go)" = "e8cce71bba72315061b3aa5a8c9d1cce9ea4a651"
 
-EXPECTED="9e7d6eadfb26597497bd2ccac35db201bb3b771eb553214d0b50eda0eea9d202"
+EXPECTED="2ed8e30114502f382f4ae4d3e0a9953b60a8ffab3cf22145fb0982f74d364a97"
 ACTUAL="$(sha256sum "$PATCH" | cut -d' ' -f1)"
 test "$ACTUAL" = "$EXPECTED"
 git -C "$KIT" apply --check "$PATCH"
