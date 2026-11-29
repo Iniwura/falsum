@@ -152,6 +152,8 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
                         "submitters": 4,
                         "eligible_submitters": 3,
                         "min_submitters": 3,
+                        "snapshot": {"corpus_version": "v1", "rows": 16, "submitters": 4, "activation_epoch": 72},
+                        "active_snapshot": {"corpus_version": "v1", "rows": 16, "submitters": 4, "activation_epoch": 72},
                         "epoch": 72,
                     },
                 }
