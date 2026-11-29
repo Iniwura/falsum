@@ -30,7 +30,7 @@ from .phase5do_vulntriage_source_ingest import (
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PROTOCOL = ROOT / "data/phase5dp-resq-solana-triage-evidence-protocol.json"
 PROTOCOL_BLOB = "31bb117e7b44133b979865eb131d267b88355dbf"
-FRONTMATTER = re.compile(r"(?s)\A\`{3}toml\s*\n(.*?)\n\`{3}\s*(?:\n|\Z)")
+FRONTMATTER = re.compile(r"(?s)\A```toml\s*\n(.*?)\n```\s*(?:\n|\Z)")
 SEMVER = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?\Z")
 
 
@@ -56,6 +56,49 @@ def _load_protocol(path: Path = DEFAULT_PROTOCOL) -> dict[str, Any]:
     _require(protocol.get("selection", {}).get("baseline_dependent_filtering") is False,
              "baseline-dependent selection is forbidden")
     return protocol
+
+
+def _verify_baseline_protocols(protocol: dict[str, Any]) -> dict[str, str]:
+    baseline = protocol["baseline"]
+    by_path = {
+        baseline["phase5by_protocol_path"]: baseline["phase5by_protocol_git_blob_sha1"],
+        baseline["full_lockfile_protocol_path"]: baseline["full_lockfile_protocol_git_blob_sha1"],
+    }
+    loaded = {}
+    for relative, expected_blob in by_path.items():
+        raw = (ROOT / relative).read_bytes()
+        _require(_git_blob_sha1(raw) == expected_blob, f"pinned baseline protocol blob changed: {relative}")
+        loaded[relative] = _json_object(raw, relative)
+
+    by_protocol = loaded[baseline["phase5by_protocol_path"]]
+    cx_protocol = loaded[baseline["full_lockfile_protocol_path"]]
+    expected = {x["id"]: x for x in protocol["advisory_database"]["primary_findings"]}
+    observed = {x["id"]: x for x in by_protocol["advisory_database"]["new_advisories"]}
+    _require(set(observed) == set(expected), "Phase5BY positive advisory roster differs from Phase5DP")
+    for advisory_id, frozen in expected.items():
+        row = observed[advisory_id]
+        _require(
+            row.get("package") == frozen["package"]
+            and row.get("version") == frozen["locked_version"]
+            and row.get("cargo_audit_status") == "APPLICABLE",
+            f"Phase5BY baseline positive differs from Phase5DP: {advisory_id}",
+        )
+    app = protocol["application"]
+    _require(
+        by_protocol["application"]["commit"] == app["commit"]
+        and by_protocol["application"]["lockfile_git_blob"] == app["files"]["Cargo.lock"]["git_blob_sha1"],
+        "Phase5BY ResQ source identity differs from Phase5DP",
+    )
+    _require(
+        cx_protocol["application"]["commit"] == app["commit"]
+        and cx_protocol["application"]["lockfile_git_blob"] == app["files"]["Cargo.lock"]["git_blob_sha1"]
+        and cx_protocol["advisory_database"]["commit"] == protocol["advisory_database"]["commit"],
+        "Phase5CX source identity differs from Phase5DP",
+    )
+    expected_ids = set(expected) | set(protocol["advisory_database"]["prior_calibration_controls"])
+    _require(set(cx_protocol["prior_used_advisory_ids"]) == expected_ids,
+             "Phase5CX calibration roster differs from Phase5DP")
+    return by_path
 
 
 def _read_verified(app_dir: Path, spec: dict[str, str]) -> bytes:
@@ -264,6 +307,7 @@ def _parse_rustsec(raw: bytes, expected: dict) -> dict:
         "aliases": aliases,
         "patched": patched,
         "license": advisory.get("license") or metadata.get("license"),
+        "source_blob_sha1": expected["git_blob_sha1"],
     }
 
 
@@ -316,6 +360,7 @@ def _fetch_kev_and_epss(protocol: dict, cve_ids: list[str]) -> tuple[dict[str, d
     _require(isinstance(rows, list) and len(rows) == kev_source["declared_count"],
              "CISA KEV vulnerability count mismatch")
     kev_by_id = {row.get("cveID"): row for row in rows if isinstance(row, dict)}
+    _require(len(kev_by_id) == len(rows), "CISA KEV catalog contains duplicate CVE IDs")
     kev_result = {}
     for cve_id in cve_ids:
         row = kev_by_id.get(cve_id)
@@ -356,6 +401,7 @@ def _fetch_kev_and_epss(protocol: dict, cve_ids: list[str]) -> tuple[dict[str, d
 
 def build_report(app_dir: Path, rustsec_dir: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[str, Any]:
     protocol = _load_protocol(protocol_path)
+    baseline_protocol_blobs = _verify_baseline_protocols(protocol)
     app_dir = app_dir.resolve()
     rustsec_dir = rustsec_dir.resolve()
     _require(app_dir.is_dir() and (app_dir / ".git").exists(), "ResQ must be a pinned Git checkout")
@@ -458,6 +504,7 @@ def build_report(app_dir: Path, rustsec_dir: Path, protocol_path: Path = DEFAULT
                 "provider_call_made": False,
             }
 
+    member_by_lib = {value["lib_name"]: value for value in member_data.values()}
     return {
         "status": "PHASE5DP_RESQ_SOLANA_TRIAGE_EVIDENCE_COMPLETED",
         "decision": "EVIDENCE_VECTOR_ONLY_REQUIRES_CALLER_ASSET_CONTEXT",
@@ -493,11 +540,14 @@ def build_report(app_dir: Path, rustsec_dir: Path, protocol_path: Path = DEFAULT
             "cargo_lock_git_blob_sha1": app["files"]["Cargo.lock"]["git_blob_sha1"],
             "rustsec_commit": rustsec["commit"],
             "cve_program_commit": cve_source["commit"],
+            "phase5dp_protocol_git_blob_sha1": PROTOCOL_BLOB,
+            "baseline_protocol_blobs": baseline_protocol_blobs,
+            "rustsec_advisory_blobs": {x["id"]: x["git_blob_sha1"] for x in rustsec["primary_findings"]},
             **source_meta,
         },
         "program_closures": {
             name: {
-                "package_name": member_data[next(k for k,v in member_data.items() if v["lib_name"] == name)]["package_name"],
+                "package_name": member_by_lib[name]["package_name"],
                 "runtime_build_package_count": len(closures[name]["runtime_build"]),
                 "dev_package_count": len(closures[name]["dev"]),
             }
