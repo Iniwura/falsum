@@ -11,7 +11,7 @@ The audit pins two public repositories before reading any classification:
 - [Telegraph bounties commit `d0789fe`](https://github.com/telegraphprotocol/bounties/commit/d0789fe004372341bf53121e9468ee66bd8bd0b2), whose commit message says the catalogue was resynced from the node. Its `catalog/intents.json` blob is `e1b2e6e46494d1911f4d607c9fa9d7770d715a27`.
 - [Telegraph adapter kit commit `a2f02cd`](https://github.com/telegraphprotocol/telegraph-wasm-baseline/commit/a2f02cd52bff4e2969d5db01658806a2daa22cf5), the latest commit on the kit's `main` branch at the time of this audit.
 
-The source identities are frozen in [the protocol](../data/phase5e-classification-drift-protocol.json). The workflow verifies both commit IDs and every listed Git blob before parsing.
+The source identities are frozen in [the protocol](../data/phase5e-classification-drift-protocol.json). The workflow verifies both commit IDs and every listed Git blob before parsing. The protocol records a 29 November interpretation correction: non-whitelisted families are out of adapter scope, not class drift.
 
 The bounties repository's [CONTRIBUTING.md](https://github.com/telegraphprotocol/bounties/blob/d0789fe004372341bf53121e9468ee66bd8bd0b2/CONTRIBUTING.md) says the catalogue and `tb intent` output are generated from the node and show the kind the network actually scores. It also says an adapter is registered on the parent family and that every Intent has the same kind as its family.
 
@@ -25,15 +25,15 @@ The source-pinned comparison covers every on-network family in the catalogue:
 |---|---:|
 | On-network families | 134 |
 | Node-derived catalogue classes | 124 judgment, 4 hybrid, 6 deterministic |
-| Families in the kit's adapter map | 31 |
+| Kit adapter whitelist (11 judgment + 20 hybrid) | 31 |
 | Families in the kit's compiled-hybrid map | 20 |
-| Adapter families whose class agrees | 13 of 128 |
-| Explicit class mismatches | 18 |
-| Judgment/hybrid families missing from the kit map | 97 |
-| Deterministic families correctly absent from the kit map | 6 |\n| All on-network families with no finding (13 adapter matches + 6 deterministic) | 19 of 134 |\n| Child/family class mismatches inside the catalogue | 0 |
+| Adapter families whose class agrees | 13 of 31 |
+| Adapter-family class mismatches | 18 of 31 |
+| Judgment/hybrid families outside the kit adapter whitelist (not treated as mismatches) | 97 |
+| Deterministic families outside the kit adapter whitelist | 6 |\n| Child/family class mismatches inside the catalogue | 0 |\n| Kit-only adapter families absent from the node catalogue | 0 |
 | Kit-only adapter families absent from the node-derived catalogue | 0 |
 
-All 18 explicit class mismatches are catalogue **judgment** versus kit **hybrid**. The 97 missing families are node-catalogue judgment/hybrid families that the offline kit does not list at all. Only 13 of the 128 current judgment/hybrid families agree with the offline kit map. Six deterministic families are also correctly absent from the adapter map, so the report counts 19 of all 134 on-network families with no finding.
+All 18 explicit class mismatches are catalogue **judgment** versus kit **hybrid**. The kit's own `catalog.go` comment defines `judgmentOrHybrid` as the adapter-carrying whitelist (11 judgment plus 20 hybrid families), not as an exhaustive list of all node judgment/hybrid families. The 97 current judgment/hybrid families outside that whitelist are therefore reported as out of adapter scope, not as missing or erroneous. Among the 31 whitelisted families, 13 classes agree and 18 conflict.
 
 Two directly relevant cases:
 
