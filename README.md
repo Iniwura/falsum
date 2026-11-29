@@ -1,5 +1,7 @@
 # FALSUM
 
+> **Account handoff:** start with the [complete FALSUM handoff](docs/HANDOFF/README.md). It records the current project state, assets, design references, agent prompts and exact next steps. Read [AGENTS.md](AGENTS.md) before using a coding agent.
+
 ## Reopened Evaluators excellence sprint — 27 November 2026
 
 Use the [final judge experience](docs/H2_FINAL_JUDGE_EXPERIENCE_2026-11-27.md),
