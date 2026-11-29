@@ -19,6 +19,8 @@ The pinned ResQ source commit `76ac2d3765b7d5defa403c1b141e898782b4c923` has a s
 
 The Anchor RC4 source is pinned to commit `750b9338820ee5708e21034df3c2ff0864a4936c`. This is a closer toolchain-family match for the ResQ `anchor-lang` pin than the README/flake's legacy CLI 0.30.1 and Solana 2.1.0 pair. It is not proof that RC4 is the correct production toolchain.
 
+The Anchor RC4 CLI source also confirms why the workspace-members patch is substantive. In [`cli/src/config.rs` lines 183–206](https://github.com/otter-sec/anchor/blob/750b9338820ee5708e21034df3c2ff0864a4936c/cli/src/config.rs#L183-L206), `get_rust_program_list` uses `[workspace].members` when supplied; otherwise it searches a `programs/*` directory beside `Anchor.toml`. The pinned ResQ repository places its three program manifests at root-level `resq-delivery`, `resq-airspace`, and `resq-gating`, and has no `programs/` directory. Therefore an empty Anchor workspace list does not discover these programs under the RC4 CLI; the three explicit members in the frozen patch match the actual source layout.
+
 The official [Anchor 1.0.0 release notes](https://www.anchor-lang.com/docs/updates/release-notes/1-0-0) recommend Solana 3.1.10 for stable Anchor 1.0 and state that Solana 2.x projects must upgrade. RC4 is a pre-release, so this run is a compatibility experiment, not a claim of official support.
 
 ## Frozen protocol
