@@ -409,3 +409,16 @@ This is a versioned compatibility conflict, not a maintainer-confirmed bug. It s
 - [Reproduction report](PHASE5DQ_VULNRANK_PROJECTION_REPLAY.md). The connected VulnRank repository is read-only; no public upstream issue or patch was opened and no alternate identity was used.
 
 **Score impact: none.** Preserve the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Official Evaluators scoring remains separate; no organizer score is assigned.
+
+## Phase5DR — published external adapter baseline (29 November 2026)
+
+- [PR #201](https://github.com/Iniwura/falsum/pull/201), exact verified head `1d866d1f95b32eb8c311ecea63c918b4067d52fe`; [detailed report](PHASE5DR_PUBLISHED_ADAPTER_BASELINE.md); [frozen protocol](../data/phase5dr-adversarialeval-published-adapter-protocol.json).
+- The same eight Phase5CC/Phase5CD pairs (16 answers, six GHSA IDs) were compared across four methods. Verdict-only: 6/8 (75%, 87.5% answer coverage, 1 false acceptance, 1 false rejection, 1 abstained pair); context-aware SemVer: 7/8 (87.5%, 87.5% coverage, no false accepts/rejects, 1 abstained pair); FALSUM source-bound: 8/8 (100%, full coverage, no false accepts/rejects); published external adapter: 6/8 (75%, full coverage, 2 false accepts and 2 false rejects).
+- FALSUM's bounded preference agreement is +25 percentage points over the published external adapter and +12.5 points over context-aware SemVer on this exact slice. The external model's inference was not rerun; its immutable raw-score arithmetic was reauthenticated. FALSUM's Phase5CD decisions were reused unchanged.
+- [Exact-head workflow 46321983349](https://github.com/Iniwura/falsum/actions/runs/46321983349) passed; [aggregate artifact 15334123142](https://github.com/Iniwura/falsum/actions/runs/46321983349/artifacts/15334123142), ZIP digest `sha256:0abe4aa55c56d30e74c2cb27e337ea5e66cc3e994e0c5e10b1c04c51d4d02bb9`. All eight PR-triggered GitHub Actions workflows passed on the exact head. Vercel preview remained blocked by the free-tier daily deployment cap; no payment was made.
+- The eight pairs are disjoint only from the frozen four-file public FALSUM inventory; private Anjoman overlap is UNKNOWN and this is not a blind holdout. The two authors used AI assistance and reviewed their preferences; no independent AppSec expert gold exists. This is a narrow package/version preference-agreement result, not generalized accuracy or a Telegraph ranking improvement.
+
+**Score impact: none.** Preserve the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Official Evaluators scoring remains separate; no organizer score is assigned.
+
+**Next handoff:** seek a larger licensed, same-intent, source-disjoint response/reference corpus and independent reproduction. The 80-pair PR Guard material remains excluded pending permission in [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113); do not repeat outreach. Keep the Phase5E dataset/model failures and all negative results visible. No demo below 90.
+

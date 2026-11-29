@@ -1,0 +1,136 @@
+name: Phase 5DR - published adapter baseline comparison
+
+on:
+  push:
+    branches:
+      - main
+      - feat/phase5dr-published-adapter-baseline-20261129
+    paths:
+      - 'src/falsum/phase5dr_published_adapter_baseline.py'
+      - 'src/falsum/phase5bw_adversarialeval_ingestion.py'
+      - 'src/falsum/phase5cc_adversarialeval_source_scope.py'
+      - 'src/falsum/phase5cd_adversarialeval_source_bound_replay.py'
+      - 'src/falsum/osv.py'
+      - 'data/phase5dr-adversarialeval-published-adapter-protocol.json'
+      - 'data/phase5bw-adversarialeval-ingestion-protocol.json'
+      - 'data/phase5cc-adversarialeval-source-scope-protocol.json'
+      - 'data/phase5cd-adversarialeval-source-bound-replay-protocol.json'
+      - 'tests/test_phase5dr_published_adapter_baseline.py'
+      - 'docs/PHASE5DR_PUBLISHED_ADAPTER_BASELINE.md'
+      - 'docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md'
+      - '.github/workflows/phase5dr-published-adapter-baseline.yml'
+  pull_request:
+    paths:
+      - 'src/falsum/phase5dr_published_adapter_baseline.py'
+      - 'src/falsum/phase5bw_adversarialeval_ingestion.py'
+      - 'src/falsum/phase5cc_adversarialeval_source_scope.py'
+      - 'src/falsum/phase5cd_adversarialeval_source_bound_replay.py'
+      - 'src/falsum/osv.py'
+      - 'data/phase5dr-adversarialeval-published-adapter-protocol.json'
+      - 'data/phase5bw-adversarialeval-ingestion-protocol.json'
+      - 'data/phase5cc-adversarialeval-source-scope-protocol.json'
+      - 'data/phase5cd-adversarialeval-source-bound-replay-protocol.json'
+      - 'tests/test_phase5dr_published_adapter_baseline.py'
+      - 'docs/PHASE5DR_PUBLISHED_ADAPTER_BASELINE.md'
+      - 'docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md'
+      - '.github/workflows/phase5dr-published-adapter-baseline.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-contracts:
+    name: Baseline join contracts / Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Run Phase 5DR deterministic contracts
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -m unittest discover -s tests -p 'test_phase5dr_published_adapter_baseline.py' -v
+
+  published-baseline-replay:
+    name: Re-authenticate and compare the published adapter on the same eight pairs
+    needs: unit-contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Replay four matched-input methods
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p phase5dr-evidence
+          python -m falsum.phase5dr_published_adapter_baseline --out phase5dr-evidence/PHASE5DR-PUBLISHED-ADAPTER-BASELINE.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('phase5dr-evidence/PHASE5DR-PUBLISHED-ADAPTER-BASELINE.json').read_text())
+          assert report['status'] == 'PHASE5DR_PUBLISHED_ADAPTER_BASELINE_COMPARISON'
+          assert report['candidate_sample']['pairs'] == 8
+          assert report['candidate_sample']['answers'] == 16
+          assert report['candidate_sample']['distinct_ghsa_identifiers'] == 6
+          assert report['candidate_sample']['blind_holdout'] is False
+          assert report['candidate_sample']['private_anjoman_overlap'] == 'UNKNOWN'
+          assert report['candidate_sample']['independent_human_appsec_gold'] is False
+          assert report['external_baseline']['raw_score_arithmetic_reauthenticated'] is True
+          assert report['external_baseline']['model_inference_reproduced'] is False
+          assert report['methods']['published_external_adapter']['pairs'] == 8
+          assert report['methods']['published_external_adapter']['candidate_answers'] == 16
+          assert report['methods']['published_external_adapter']['pairwise_correct'] == 6
+          assert report['methods']['published_external_adapter']['pairwise_accuracy_including_abstentions'] == 0.75
+          assert report['methods']['published_external_adapter']['coverage'] == 1.0
+          assert report['methods']['published_external_adapter']['false_acceptances_rejected_answers'] == 2
+          assert report['methods']['published_external_adapter']['false_rejections_chosen_answers'] == 2
+          assert report['methods']['falsum_source_bound']['pairwise_correct'] == 8
+          assert report['methods']['falsum_source_bound']['pairwise_accuracy_including_abstentions'] == 1.0
+          assert report['methods']['falsum_source_bound']['coverage'] == 1.0
+          assert report['methods']['falsum_source_bound']['false_acceptances_rejected_answers'] == 0
+          assert report['methods']['falsum_source_bound']['false_rejections_chosen_answers'] == 0
+          assert report['comparison']['falsum_minus_published_adapter_pairwise_accuracy'] == 0.25
+          assert report['interpretation']['matched_inputs_across_all_four_methods'] is True
+          assert report['interpretation']['falsum_candidate_decisions_reused_unchanged_from_phase5cd'] is True
+          assert report['interpretation']['blind_holdout'] is False
+          assert report['interpretation']['private_anjoman_overlap'] == 'UNKNOWN'
+          assert report['interpretation']['telegraph_material_acceptance'] is False
+          assert report['interpretation']['telegraph_ranking_change'] is False
+          assert report['interpretation']['official_submission'] is False
+          for row in report['per_pair']:
+              assert 'chosen' not in row and 'rejected' not in row
+              assert 'chosen_score' not in row and 'rejected_score' not in row
+          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('## Phase 5DR: four-arm matched-input preference replay\n\n')
+              summary.write('The external MIT corpus, all 40 published score rows, the Phase5CC source roster, and six pinned advisory records were re-authenticated. The comparison uses the same eight pairs / sixteen answers across four methods.\n\n')
+              for name, metrics in report['methods'].items():
+                  summary.write(f"### {name}\n\n")
+                  summary.write(f"- Pairwise preference agreement: {metrics['pairwise_accuracy_including_abstentions']:.1%}\n")
+                  summary.write(f"- Pairwise coverage: {metrics['pairwise_coverage']:.1%}\n")
+                  summary.write(f"- False acceptances / false rejections: {metrics['false_acceptances_rejected_answers']} / {metrics['false_rejections_chosen_answers']}\n")
+                  summary.write(f"- Abstained answers: {metrics['abstentions']} / 16\n\n")
+              summary.write('FALSUM reuses the unchanged Phase5CD source-bound decisions. The published external adapter inference was not rerun; its immutable raw-score arithmetic was reauthenticated. These are author-preference agreement metrics, not AppSec gold or blind-holdout accuracy. Private Anjoman overlap remains UNKNOWN. No Telegraph material acceptance, network ranking change, or official submission is claimed.\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5dr-published-adapter-baseline
+          path: phase5dr-evidence/
+          retention-days: 90
+          if-no-files-found: error
