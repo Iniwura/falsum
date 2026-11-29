@@ -7,6 +7,7 @@ on:
       - "data/phase5dk-resq-anchor-build-protocol.json"
       - "data/phase5dk-resq-anchor-build-protocol-amendment.json"
       - "data/phase5dk-resq-anchor-build-provisioning-amendment.json"
+      - "data/phase5dk-resq-anchor-build-provisioning-amendment-v3.json"
       - "patches/phase5dc-resq-airspace-program-id.patch"
       - "scripts/phase5dk_resq_anchor_build.py"
       - "tests/test_phase5dk_resq_anchor_build.py"
@@ -71,11 +72,28 @@ jobs:
 
           sh -c "$(curl -sSfL https://release.anza.xyz/v2.1.0/install)"
 
-          cargo install \
-            --git https://github.com/coral-xyz/anchor \
-            --tag v0.30.1 \
-            --root "$RUNNER_TEMP/anchor-cli" \
-            anchor-cli
+          ANCHOR_SOURCE="$RUNNER_TEMP/anchor-source"
+          git clone --quiet --depth 1 --branch v0.30.1 https://github.com/coral-xyz/anchor.git "$ANCHOR_SOURCE"
+          test "$(git -C "$ANCHOR_SOURCE" rev-parse HEAD)" = "e6d7dafe12da661a36ad1b4f3b5970e8986e5321"
+
+          cargo update --manifest-path "$ANCHOR_SOURCE/cli/Cargo.toml" -p time --precise 0.3.36
+          test "$(git -C "$ANCHOR_SOURCE" diff --name-only)" = "Cargo.lock"
+          git -C "$ANCHOR_SOURCE" diff --check
+          cargo tree --manifest-path "$ANCHOR_SOURCE/cli/Cargo.toml" -i time@0.3.36
+
+          ANCHOR_LOCK_SHA="$(sha256sum "$ANCHOR_SOURCE/Cargo.lock" | cut -d' ' -f1)"
+          ANCHOR_TIME_VERSION="$(awk '/name = "time"/ { getline; gsub(/"/, "", $3); print $3; exit }' "$ANCHOR_SOURCE/Cargo.lock")"
+          test "$ANCHOR_TIME_VERSION" = "0.3.36"
+          echo "FALSUM_ANCHOR_CLI_SOURCE_COMMIT=e6d7dafe12da661a36ad1b4f3b5970e8986e5321" >> "$GITHUB_ENV"
+          echo "FALSUM_ANCHOR_CLI_TIME_VERSION=$ANCHOR_TIME_VERSION" >> "$GITHUB_ENV"
+          echo "FALSUM_ANCHOR_CLI_LOCK_SHA256=$ANCHOR_LOCK_SHA" >> "$GITHUB_ENV"
+          {
+            echo "Anchor CLI source commit: e6d7dafe12da661a36ad1b4f3b5970e8986e5321"
+            echo "Anchor CLI installer time dependency: $ANCHOR_TIME_VERSION"
+            echo "Temporary Anchor Cargo.lock SHA-256: $ANCHOR_LOCK_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          cargo install --path "$ANCHOR_SOURCE/cli" --locked --root "$RUNNER_TEMP/anchor-cli"
 
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
           echo "$RUNNER_TEMP/anchor-cli/bin" >> "$GITHUB_PATH"
