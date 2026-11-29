@@ -1,0 +1,111 @@
+{
+  "protocol": "FALSUM Phase5DM ResQ Anchor host Rust 1.100.1 experiment",
+  "version": 1,
+  "frozen_date_utc": "2026-11-29",
+  "precommitted_before_runner_implementation": true,
+  "parent_experiment": {
+    "phase": "Phase5DL",
+    "pr": 189,
+    "run_id": 46275650742,
+    "run_head": "cc364bede2b0525638abf0a9930fa829ccfaf3b2",
+    "classification": "INCONCLUSIVE",
+    "reason": "The combined ID-plus-workspace arm corrected the Anchor workspace list but cargo metadata failed before program compilation; no .so was produced."
+  },
+  "purpose": "Test whether the Phase5DL pre-compilation Cargo metadata failure changes when the host Rust/Cargo toolchain is updated from 1.79.0 to 1.100.1, without changing the ResQ source, configuration arms, Anchor CLI release, Solana CLI release, or build command.",
+  "source": {
+    "repository": "resq-software/programs",
+    "commit": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+    "verified_blobs": {
+      "Anchor.toml": "cb1fabc6461f2d2e440569cfeb16f92a657a9bb8",
+      "Cargo.toml": "3bf709a937ed11bce023282cb7a2b86dde826374",
+      "Cargo.lock": "73f06efd4b385fb1629ccf06d2e1f540d42c47d7",
+      "flake.nix": "b3dd6e4fda99c48c330e4a4ed64d698623a0ae28",
+      "README.md": "05251a1a0a2984ab91242b13869a0971f06496f5",
+      "AGENTS.md": "f0eb2fe9cf53ddc65e8f0af9cb16b88a135a36eb",
+      "resq-airspace/src/lib.rs": "c12f50a6e601adee057383a9a7f4d4852ddbf9a5",
+      "resq-delivery/src/lib.rs": "317aef920f0a53f307c8407273cf5ff580c6e0b9",
+      "resq-gating/src/lib.rs": "6e8e763840803aa73e8da0e3927e41cebf7b73d3"
+    }
+  },
+  "patches": {
+    "id_only": {
+      "path": "patches/phase5dc-resq-airspace-program-id.patch",
+      "sha256": "4b1f254cc33d7168dc4dfb21ab604e3585d4b9fd3c617b498fdde2fc3f31a2b8",
+      "changes": ["Two Anchor.toml airspace ID replacements only"]
+    },
+    "id_plus_workspace_members": {
+      "path": "patches/phase5dl-resq-anchor-workspace-members.patch",
+      "sha256": "d3e099315e447612370f1333a91aa5a093aaee9cc66e2d58a69632d65892ee82",
+      "changed_paths": ["Anchor.toml"],
+      "changes": [
+        "Add the three root-level Anchor workspace members declared by Cargo.toml",
+        "Correct both airspace IDs to the source declare_id! value"
+      ]
+    }
+  },
+  "toolchain": {
+    "host_rustc_for_anchor_cli_install": "1.79.0",
+    "host_cargo_for_anchor_cli_install": "1.79.0",
+    "host_rustc_for_experiment": "1.100.1",
+    "host_cargo_for_experiment": "1.100.1",
+    "anchor_cli": "0.30.1",
+    "anchor_cli_source_commit": "e6d7dafe12da661a36ad1b4f3b5970e8986e5321",
+    "anchor_cli_installer_time_dependency": "0.3.36",
+    "solana_cli": "2.1.0",
+    "cargo_build_sbf": "2.1.0",
+    "platform_tools": "1.43"
+  },
+  "experiment": {
+    "runner": "ubuntu-24.04",
+    "command": "anchor build",
+    "timeout_seconds_per_arm": 3600,
+    "arms": [
+      {"id": "original", "description": "Fresh exact-source clone with no configuration patch."},
+      {"id": "id_only", "description": "Fresh exact-source clone with the previously frozen Phase5DK ID-only patch."},
+      {"id": "id_plus_workspace_members", "description": "Fresh exact-source clone with the previously frozen Phase5DL combined patch."}
+    ],
+    "controls": [
+      "Authenticate all nine pinned source blobs in every fresh clone before executing commands.",
+      "Use the same runner, environment, Anchor CLI, Solana CLI, SBF platform tools, command and timeout for all arms.",
+      "Install the Anchor CLI binary under Rust 1.79.0, then switch the active host Rust/Cargo to exactly 1.100.1 before the three-arm experiment; this isolates the host toolchain used by Anchor's child Cargo commands.",
+      "Record rustc, cargo, rustup active toolchain, Anchor CLI, Solana CLI and cargo-build-sbf versions from the actual experiment process.",
+      "Run cargo metadata --no-deps --format-version 1 as a manifest-only preflight for each arm, then run anchor build.",
+      "Capture only at most eight sanitized error lines per command, each at most 240 characters; never upload raw logs, registry URLs, credentials, environment dumps, or build output.",
+      "Treat exit code zero without at least one target/deploy/*.so as a non-build.",
+      "Keep temporary clones, keypair paths, target trees and full logs inside a temporary directory and remove them on exit.",
+      "Preserve Phase5DL's original INCONCLUSIVE result; this is a new host-toolchain experiment, not a retroactive relabel."
+    ]
+  },
+  "hypotheses": {
+    "H1": "Host Cargo 1.100.1 can parse/resolve the pinned source and advances the combined arm beyond the Phase5DL pre-compilation metadata failure.",
+    "H0": "The same pre-compilation failure persists, or the newer host toolchain exposes a different blocker.",
+    "note": "Neither hypothesis is treated as a result until the exact-head hosted experiment completes."
+  },
+  "interpretation": {
+    "manifest_preflight_failure": "Report the exact sanitized Cargo diagnostic; do not claim the Anchor workspace members caused or fixed it.",
+    "combined_arm_reaches_program_build_but_fails": "Report the exact toolchain/dependency/compiler blocker; no successful build is claimed.",
+    "combined_arm_produces_program_binary": "Report build-only compatibility for this pinned source/toolchain; do not infer runtime correctness, security, deployment readiness, or maintainer adoption.",
+    "all_arms_fail_before_program_build": "Classify as INCONCLUSIVE or HOST_CARGO_METADATA_BLOCKED according to the observed diagnostics."
+  },
+  "safety": {
+    "external_repository_modified": false,
+    "external_writes": false,
+    "rpc_requests": false,
+    "deployment": false,
+    "transactions": false,
+    "wallet_or_signature": false,
+    "paid_services": false,
+    "raw_build_logs_uploaded": false,
+    "generated_keypairs_uploaded": false,
+    "only_aggregate_json_uploaded": true,
+    "temporary_clones_and_build_outputs_removed": true
+  },
+  "claims_not_permitted": [
+    "Independent developer reproduction",
+    "ResQ maintainer adoption",
+    "Program correctness or runtime safety",
+    "Deployment readiness",
+    "Telegraph evaluation-material acceptance or ranking impact",
+    "Measured AppSec accuracy improvement"
+  ]
+}

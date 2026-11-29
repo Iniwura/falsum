@@ -1,0 +1,138 @@
+name: Phase5DM - ResQ Anchor host Rust 1.100.1 build
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/phase5dm-resq-anchor-rust100-protocol.json"
+      - "patches/phase5dc-resq-airspace-program-id.patch"
+      - "patches/phase5dl-resq-anchor-workspace-members.patch"
+      - "scripts/phase5dk_resq_anchor_build.py"
+      - "scripts/phase5dl_resq_anchor_workspace_build.py"
+      - "scripts/phase5dm_resq_anchor_rust100_build.py"
+      - "tests/test_phase5dm_resq_anchor_rust100_build.py"
+      - ".github/workflows/phase5dm-resq-anchor-rust100-build.yml"
+      - "docs/PHASE5DM_RESQ_ANCHOR_RUST100_BUILD.md"
+  push:
+    branches: [main]
+    paths:
+      - "data/phase5dm-resq-anchor-rust100-protocol.json"
+      - "patches/phase5dc-resq-airspace-program-id.patch"
+      - "patches/phase5dl-resq-anchor-workspace-members.patch"
+      - "scripts/phase5dk_resq_anchor_build.py"
+      - "scripts/phase5dl_resq_anchor_workspace_build.py"
+      - "scripts/phase5dm_resq_anchor_rust100_build.py"
+      - "tests/test_phase5dm_resq_anchor_rust100_build.py"
+      - ".github/workflows/phase5dm-resq-anchor-rust100-build.yml"
+      - "docs/PHASE5DM_RESQ_ANCHOR_RUST100_BUILD.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase5dm-resq-anchor-rust100-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  matched-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify harness syntax and classification/privacy contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/phase5dm_resq_anchor_rust100_build.py
+          python3 -m unittest discover -s tests -p 'test_phase5dm_resq_anchor_rust100_build.py' -v
+
+      - name: Install documented native build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            pkg-config \
+            libudev-dev \
+            libssl-dev \
+            llvm \
+            clang \
+            libclang-dev \
+            protobuf-compiler \
+            cmake
+
+      - name: Install Solana CLI and build the pinned Anchor CLI under Rust 1.79.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.79.0 --profile minimal
+          rustup default 1.79.0
+
+          sh -c "$(curl -sSfL https://release.anza.xyz/v2.1.0/install)"
+
+          ANCHOR_SOURCE="$RUNNER_TEMP/anchor-source"
+          git clone --quiet --depth 1 --branch v0.30.1 https://github.com/coral-xyz/anchor.git "$ANCHOR_SOURCE"
+          test "$(git -C "$ANCHOR_SOURCE" rev-parse HEAD)" = "e6d7dafe12da661a36ad1b4f3b5970e8986e5321"
+
+          cargo update --manifest-path "$ANCHOR_SOURCE/cli/Cargo.toml" -p time --precise 0.3.36
+          test "$(git -C "$ANCHOR_SOURCE" diff --name-only)" = "Cargo.lock"
+          git -C "$ANCHOR_SOURCE" diff --check
+          cargo tree --manifest-path "$ANCHOR_SOURCE/cli/Cargo.toml" -i time@0.3.36
+
+          ANCHOR_LOCK_SHA="$(sha256sum "$ANCHOR_SOURCE/Cargo.lock" | cut -d' ' -f1)"
+          ANCHOR_TIME_VERSION="$(awk '/name = "time"/ { getline; gsub(/"/, "", $3); print $3; exit }' "$ANCHOR_SOURCE/Cargo.lock")"
+          test "$ANCHOR_TIME_VERSION" = "0.3.36"
+
+          cargo install --path "$ANCHOR_SOURCE/cli" --locked --root "$RUNNER_TEMP/anchor-cli"
+
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/anchor-cli/bin" >> "$GITHUB_PATH"
+          echo "FALSUM_ANCHOR_CLI_BUILD_RUST=1.79.0" >> "$GITHUB_ENV"
+          echo "FALSUM_ANCHOR_CLI_SOURCE_COMMIT=e6d7dafe12da661a36ad1b4f3b5970e8986e5321" >> "$GITHUB_ENV"
+          echo "FALSUM_ANCHOR_CLI_TIME_VERSION=$ANCHOR_TIME_VERSION" >> "$GITHUB_ENV"
+          echo "FALSUM_ANCHOR_CLI_LOCK_SHA256=$ANCHOR_LOCK_SHA" >> "$GITHUB_ENV"
+
+          {
+            echo "Anchor CLI source commit: e6d7dafe12da661a36ad1b4f3b5970e8986e5321"
+            echo "Anchor CLI build host Rust: 1.79.0"
+            echo "Anchor CLI installer time dependency: $ANCHOR_TIME_VERSION"
+            echo "Temporary Anchor Cargo.lock SHA-256: $ANCHOR_LOCK_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Switch host Rust and Cargo to exactly 1.100.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+          rustc --version
+          cargo --version
+          rustup show active-toolchain
+
+      - name: Run the frozen three-arm exact-source experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/share/solana/install/active_release/bin:$RUNNER_TEMP/anchor-cli/bin:$PATH"
+          python3 scripts/phase5dm_resq_anchor_rust100_build.py \
+            --id-only-patch patches/phase5dc-resq-airspace-program-id.patch \
+            --workspace-patch patches/phase5dl-resq-anchor-workspace-members.patch \
+            --output "$RUNNER_TEMP/phase5dm-resq-anchor-rust100.json" \
+            | tee "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload aggregate-only experiment result
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5dm-resq-anchor-rust100-aggregate
+          path: ${{ runner.temp }}/phase5dm-resq-anchor-rust100.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary Anchor installer source and binary
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "$RUNNER_TEMP/anchor-source" "$RUNNER_TEMP/anchor-cli"

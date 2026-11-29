@@ -1,0 +1,101 @@
+{
+  "protocol": "FALSUM Phase5DN ResQ Anchor CLI 1.0.0-rc.4 and Solana 3.1.10 compatibility experiment",
+  "version": 1,
+  "frozen_date_utc": "2026-11-29",
+  "precommitted_before_runner_implementation": true,
+  "purpose": "Test the toolchain family that matches the pinned ResQ anchor-lang 1.0.0-rc.4 source instead of the README/flake/AGENTS-documented legacy Anchor 0.30.1 and Solana 2.1.0 pair.",
+  "source": {
+    "repository": "resq-software/programs",
+    "commit": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+    "verified_blobs": {
+      "Anchor.toml": "cb1fabc6461f2d2e440569cfeb16f92a657a9bb8",
+      "Cargo.toml": "3bf709a937ed11bce023282cb7a2b86dde826374",
+      "Cargo.lock": "73f06efd4b385fb1629ccf06d2e1f540d42c47d7",
+      "flake.nix": "b3dd6e4fda99c48c330e4a4ed64d698623a0ae28",
+      "README.md": "05251a1a0a2984ab91242b13869a0971f06496f5",
+      "AGENTS.md": "f0eb2fe9cf53ddc65e8f0af9cb16b88a135a36eb",
+      "resq-airspace/src/lib.rs": "c12f50a6e601adee057383a9a7f4d4852ddbf9a5",
+      "resq-delivery/src/lib.rs": "317aef920f0a53f307c8407273cf5ff580c6e0b9",
+      "resq-gating/src/lib.rs": "6e8e763840803aa73e8da0e3927e41cebf7b73d3"
+    }
+  },
+  "patches": {
+    "id_only": {
+      "path": "patches/phase5dc-resq-airspace-program-id.patch",
+      "sha256": "4b1f254cc33d7168dc4dfb21ab604e3585d4b9fd3c617b498fdde2fc3f31a2b8"
+    },
+    "id_plus_workspace_members": {
+      "path": "patches/phase5dl-resq-anchor-workspace-members.patch",
+      "sha256": "d3e099315e447612370f1333a91aa5a093aaee9cc66e2d58a69632d65892ee82"
+    }
+  },
+  "toolchain": {
+    "host_rust": "1.100.1",
+    "anchor_cli": "1.0.0-rc.4",
+    "anchor_cli_repository": "otter-sec/anchor",
+    "anchor_cli_tag": "v1.0.0-rc.4",
+    "anchor_cli_source_commit": "750b9338820ee5708e21034df3c2ff0864a4936c",
+    "solana_cli": "3.1.10",
+    "sbf_platform_tools": "record_exact_installed_version_and_require_same_for_all_arms"
+  },
+  "source_toolchain_findings": {
+    "resq_root_anchor_lang": "1.0.0-rc.4",
+    "resq_root_anchor_client": "1.0.0-rc.2",
+    "resq_readme_anchor_cli": "0.30.1",
+    "resq_readme_solana_cli": "2.1.0",
+    "resq_flake_anchor_cli": "0.30.1",
+    "resq_flake_solana_cli": "stable (no pinned version)",
+    "resq_agents_anchor_framework": "0.30",
+    "anchor_cli_rc4_workspace_anchor_lang": "1.0.0-rc.4",
+    "anchor_cli_rc4_workspace_anchor_client": "1.0.0-rc.4",
+    "anchor_cli_rc4_solana_client": "3.0.0",
+    "note": "This is a source-backed toolchain mismatch, not proof of the root cause of Phase5DL/DM build failure. The older ResQ PR #34 migration note predates the pinned November source and is not used as current version truth."
+  },
+  "experiment": {
+    "runner": "ubuntu-24.04",
+    "command": "anchor build",
+    "timeout_seconds_per_arm": 3600,
+    "arms": [
+      {"id": "original", "description": "Fresh exact-source clone with no configuration patch."},
+      {"id": "id_only", "description": "Fresh exact-source clone with the frozen Phase5DK ID-only patch."},
+      {"id": "id_plus_workspace_members", "description": "Fresh exact-source clone with the frozen Phase5DL combined patch."}
+    ],
+    "controls": [
+      "Authenticate all nine pinned ResQ source blobs in every fresh clone.",
+      "Use identical host Rust, Cargo, Anchor CLI, Solana CLI, SBF platform-tools, runner, environment, command and timeout for all arms.",
+      "Install the Anchor CLI from the exact v1.0.0-rc.4 tag and verify commit 750b9338820ee5708e21034df3c2ff0864a4936c.",
+      "Verify anchor-cli reports 1.0.0-rc.4, Solana CLI reports 3.1.10, and record the exact SBF platform-tools version.",
+      "Run cargo metadata --no-deps --format-version 1 --locked before anchor build in each arm.",
+      "Capture at most eight sanitized diagnostic lines per command, each capped at 240 characters; never upload raw logs, URLs, credentials, environment dumps, or build output.",
+      "Require at least one actual target/deploy/*.so before treating exit code zero as build success.",
+      "Preserve Phase5DL and Phase5DM results; this is a new toolchain-family experiment, not a retroactive relabel.",
+      "Remove temporary clones, target trees, build logs and generated keypair paths on exit."
+    ]
+  },
+  "interpretation": {
+    "combined_arm_produces_program_binary": "Build-only compatibility under Anchor CLI 1.0.0-rc.4 and Solana CLI 3.1.10; not runtime correctness, deployment readiness, independent reproduction, or maintainer adoption.",
+    "combined_arm_fails_before_program_compilation": "Report exact sanitized diagnostic and retain INCONCLUSIVE or the observed blocker.",
+    "combined_arm_reaches_program_compilation_but_fails": "Report the exact compiler/dependency blocker; do not claim build success.",
+    "all_arms_fail": "Preserve all three observed results and do not infer the config patch fixed the build."
+  },
+  "safety": {
+    "external_repository_modified": false,
+    "external_writes": false,
+    "rpc_requests": false,
+    "deployment": false,
+    "transactions": false,
+    "wallet_or_signature": false,
+    "paid_services": false,
+    "raw_build_logs_uploaded": false,
+    "only_sanitized_diagnostics_uploaded": true,
+    "temporary_clones_and_build_outputs_removed": true
+  },
+  "claims_not_permitted": [
+    "Independent developer reproduction",
+    "ResQ maintainer adoption",
+    "Program correctness or runtime safety",
+    "Deployment readiness",
+    "Telegraph material acceptance or ranking impact",
+    "Measured AppSec accuracy improvement"
+  ]
+}

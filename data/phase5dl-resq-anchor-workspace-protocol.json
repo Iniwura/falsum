@@ -1,0 +1,119 @@
+{
+  "protocol": "FALSUM Phase5DL ResQ Anchor workspace-member discovery",
+  "version": 1,
+  "frozen_date_utc": "2026-11-29",
+  "purpose": "Resolve the Phase5DK zero-exit/no-binary outcome with a separately hashed combined Anchor.toml patch. Preserve Phase5DK's original INCONCLUSIVE result.",
+  "source": {
+    "repository": "resq-software/programs",
+    "commit": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+    "verified_blobs": {
+      "Anchor.toml": "cb1fabc6461f2d2e440569cfeb16f92a657a9bb8",
+      "Cargo.toml": "3bf709a937ed11bce023282cb7a2b86dde826374",
+      "Cargo.lock": "73f06efd4b385fb1629ccf06d2e1f540d42c47d7",
+      "flake.nix": "b3dd6e4fda99c48c330e4a4ed64d698623a0ae28",
+      "README.md": "05251a1a0a2984ab91242b13869a0971f06496f5",
+      "AGENTS.md": "f0eb2fe9cf53ddc65e8f0af9cb16b88a135a36eb",
+      "resq-airspace/src/lib.rs": "c12f50a6e601adee057383a9a7f4d4852ddbf9a5",
+      "resq-delivery/src/lib.rs": "317aef920f0a53f307c8407273cf5ff580c6e0b9",
+      "resq-gating/src/lib.rs": "6e8e763840803aa73e8da0e3927e41cebf7b73d3"
+    }
+  },
+  "patches": {
+    "id_only": {
+      "path": "patches/phase5dc-resq-airspace-program-id.patch",
+      "sha256": "4b1f254cc33d7168dc4dfb21ab604e3585d4b9fd3c617b498fdde2fc3f31a2b8",
+      "changes": [
+        "Anchor.toml airspace ID in localnet and devnet only"
+      ]
+    },
+    "combined": {
+      "path": "patches/phase5dl-resq-anchor-workspace-members.patch",
+      "sha256": "d3e099315e447612370f1333a91aa5a093aaee9cc66e2d58a69632d65892ee82",
+      "changed_paths": [
+        "Anchor.toml"
+      ],
+      "numstat": {
+        "insertions": 9,
+        "deletions": 2
+      },
+      "changes": [
+        "Add [workspace].members with the three exact root-level Anchor program manifests from Cargo.toml",
+        "Correct the two Anchor.toml airspace IDs to the existing 44-character declare_id! and AIRSPACE_PROGRAM_ID value"
+      ]
+    }
+  },
+  "expected_configuration": {
+    "workspace_members": [
+      "resq-delivery",
+      "resq-airspace",
+      "resq-gating"
+    ],
+    "program_ids": {
+      "resq_delivery": "DeL1v3ry111111111111111111111111111111111111",
+      "resq_airspace": "A1rSpAcE111111111111111111111111111111111111",
+      "resq_gating": "GaT1ngA1rSpAcE111111111111111111111111111111"
+    },
+    "localnet_and_devnet_must_match_source_declare_id": true
+  },
+  "experiment": {
+    "runner": "ubuntu-24.04",
+    "command": "anchor build",
+    "timeout_seconds": 3600,
+    "toolchain": {
+      "host_rust": "1.79.0",
+      "anchor_cli": "0.30.1",
+      "anchor_source_commit": "e6d7dafe12da661a36ad1b4f3b5970e8986e5321",
+      "anchor_installer_time_dependency": "0.3.36",
+      "solana_cli": "2.1.0",
+      "cargo_build_sbf": "2.1.0"
+    },
+    "arms": [
+      {
+        "id": "original",
+        "description": "Fresh exact-source clone; no patch."
+      },
+      {
+        "id": "id_only",
+        "description": "Fresh exact-source clone; apply the previously frozen Phase5DK two-line program-ID patch."
+      },
+      {
+        "id": "id_plus_workspace_members",
+        "description": "Fresh exact-source clone; apply the new Phase5DL combined patch."
+      }
+    ],
+    "controls": [
+      "Authenticate all nine source blobs in each fresh clone before building.",
+      "Use identical toolchain, environment, runner, command, and timeout for all three arms.",
+      "Require an actual target/deploy/*.so before treating exit code zero as build success.",
+      "Record config/source ID agreement and Anchor workspace member agreement for each arm.",
+      "Preserve original Phase5DK artifact and classification; this is a new three-arm experiment, not a retroactive relabel."
+    ]
+  },
+  "interpretation": {
+    "String is the wrong size": "Classify as MALFORMED_PROGRAM_ID only when the authenticated pre-build config audit independently confirms an Anchor.toml/source declare_id mismatch.",
+    "zero exit without .so": "BUILD_OUTPUT_MISSING, never success.",
+    "combined patch produces compiler errors": "Report the exact later toolchain/dependency blocker; do not claim a successful build.",
+    "combined patch produces .so": "Build-only compatibility result; not runtime safety, deployment readiness, exploitability, maintainer adoption, or Telegraph impact."
+  },
+  "safety": {
+    "external_repository_modified": false,
+    "external_writes": false,
+    "rpc_requests": false,
+    "transactions": false,
+    "deployment": false,
+    "wallet_or_signature": false,
+    "paid_services": false,
+    "generated_keypairs_uploaded": false,
+    "raw_build_logs_uploaded": false,
+    "only_aggregate_json_uploaded": true,
+    "temporary_clones_and_build_outputs_removed": true
+  },
+  "claims_not_permitted": [
+    "Independent developer reproduction",
+    "ResQ maintainer adoption",
+    "Program correctness or runtime safety",
+    "Deployment readiness",
+    "Telegraph material acceptance or ranking impact",
+    "Measured AppSec accuracy improvement"
+  ]
+}
