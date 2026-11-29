@@ -1,0 +1,92 @@
+{
+  "protocol": "FALSUM Phase5DH VulnRank CVSS provenance compatibility",
+  "protocol_version": 1,
+  "frozen_at_utc": "2026-11-29T09:02:00Z",
+  "base_repository": "Iniwura/falsum",
+  "base_commit": "61851676e1559ecf162724a0521b15ca0d531ff3",
+  "purpose": "Reproduce one source-bound compatibility path in a public same-intent miner implementation without calling its endpoint, paying for inference, or claiming an independent provider response.",
+  "external_provider": {
+    "repository": "Sujal-das-00/vulnrank",
+    "default_branch": "main",
+    "commit": "eca43a1e4e260cd4a4bbb985b7606caaf97f6848",
+    "intent": "VULNERABILITY_TRIAGE_GENERAL",
+    "declared_scored_field": "cvss_base_score",
+    "declared_field_semantics": "NVD primary CVSS v3.1 base score",
+    "manifest_path": "telegraph/vulnrank-fixed.yaml",
+    "manifest_blob_sha1": "7db9ab3b206ab757416d7e5f9c89e0a3c87faa69",
+    "readme_blob_sha1": "29402aed4faaa5227131c90a9784a4202dd3d69b",
+    "source_files": {
+      "app/sources/nvd.py": "ccae617ec4e1dd2f587e68e9292d466773444c97",
+      "app/triage.py": "0e5f48b748fc3376bac29a3aaf68321dbcaf3d26",
+      "app/protocol/adapter.py": "2afe53ab54ce320ac75534c3cf1a4026a379ac7c"
+    }
+  },
+  "source_case": {
+    "phase5dg_workflow_run": 46243692539,
+    "phase5dg_artifact_id": 15302544801,
+    "phase5dg_artifact_zip_sha256": "2f2bcc7c997f646ffdd32f9fde27063fab7d4202568120651c8f7278f2ce529e",
+    "phase5dg_report_sha256": "393b3090c660840ebdc80720429430b6a4782a5bb4db37892786a1a2a3b5ab56",
+    "cve_id": "CVE-2026-123158",
+    "cve_list_repository": "CVEProject/cvelistV5",
+    "cve_list_commit": "1ce249afb15c70b9c583c447e65a4d371b5fbdec",
+    "cve_record_git_blob_sha1": "8ca3970787e1f639030ce1329c2d7b6a05bd8001",
+    "nvd_response_sha256": "3c6d223a5ec2b1beee084b6f9a90c558ba88d6b4b3cb39bc49ffa4a7681b3bf0",
+    "nvd_primary_count": 0,
+    "nvd_primary_score": null,
+    "other_cvss_v31": {
+      "score": 8.1,
+      "severity": "HIGH",
+      "source": "cve@mitre.org",
+      "type": "Secondary",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    },
+    "cisa_kev_member": true,
+    "cisa_kev_catalogue_version": "2026.11.27",
+    "cisa_kev_repository": "CISAGov/kev-data",
+    "cisa_kev_commit": "2e72167134c741e68926dacbbb632ab543b28f13",
+    "cisa_kev_blob_sha1": "605bab62c4453834e61965b3695e774f1ad7a898"
+  },
+  "fixture": {
+    "kind": "minimal reconstructed NVD API response",
+    "derived_from": "The source-bound Phase5DG aggregate case above. The raw NVD response was deliberately not retained by the source-audit workflow.",
+    "cve_id": "CVE-2026-123158",
+    "vuln_status": "Analyzed",
+    "cvss_metric_v31": [
+      {
+        "type": "Secondary",
+        "source": "cve@mitre.org",
+        "cvss_data": {
+          "base_score": 8.1,
+          "base_severity": "HIGH",
+          "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      }
+    ]
+  },
+  "expected_reproduction": {
+    "selected_score": 8.1,
+    "selected_version": "3.1",
+    "selected_source": "cve@mitre.org",
+    "selected_type": "Secondary",
+    "selected_authoritative": false,
+    "telegraph_cvss_base_score": 8.1,
+    "telegraph_cvss_is_nvd_primary": false,
+    "decision": "PROVISIONAL_SCORE_PROJECTED_INTO_PRIMARY_FIELD"
+  },
+  "official_context": {
+    "intent_catalogue_repository": "telegraphprotocol/bounties",
+    "intent_catalogue_commit": "d0789fe004372341bf53121e9468ee66bd8bd0b2",
+    "intent_catalogue_blob_sha1": "d3afba8ad9cc95695e59357d895e02e4cda5b5a6",
+    "live_readback_run": 46236376524,
+    "live_request_field": "cve_id",
+    "live_scored_response_field": "cvss_base_score",
+    "mapping_observed": "The provider manifest maps cvss_base_score only for this intent; cvss_is_nvd_primary is an additive field, not part of that mapping."
+  },
+  "limitations": [
+    "This is one source-bound code-path reproduction, not a provider HTTP response or an independent reproduction.",
+    "The provider README states it has not yet been exercised against the live Telegraph node; registration and active routing are unverified.",
+    "No endpoint request, Telegraph /ask, paid inference, wallet action, signature, transaction, or external write is made by this protocol.",
+    "The Phase5DG artifact retains NVD response digests and extracted metric metadata, not raw NVD response bodies; the test fixture is explicitly reconstructed.",
+    "No accuracy, false-acceptance, false-rejection, provider adoption, evaluator ranking, or competition score improvement is inferred."
+  ]
+}
