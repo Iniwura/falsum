@@ -97,7 +97,7 @@ jobs:
               "frozen_paths": sorted(frozen),
           }
 
-          marker_re = re.compile(r"BUG VOLUTO|CONTRATTO PULITO|pub\\s+mod\\s+(?:vulnerable|clean)_", re.I)
+          marker_re = re.compile(r"BUG VOLUTO|CONTRATTO PULITO|pub\s+mod\s+(?:vulnerable|clean)_", re.I)
           roster = []
           for rel, expected_blob in sorted(frozen.items()):
               actual_blob = git_blob(rel)
@@ -129,7 +129,7 @@ jobs:
               "clean_group_count": 7,
               "source_disjoint_from_solsec_fixtures": True,
               "samples": roster,
-          }, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+          }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           PY
 
       - name: Fetch and authenticate pinned SolSec
@@ -331,7 +331,7 @@ jobs:
               ),
           }
           (root / "summary.json").write_text(
-              json.dumps(summary, indent=2, sort_keys=True) + "\\n",
+              json.dumps(summary, indent=2, sort_keys=True) + "\n",
               encoding="utf-8",
           )
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
