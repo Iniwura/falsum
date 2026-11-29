@@ -101,11 +101,13 @@ jobs:
             --report "$OUT/vulnerable-report.json" \
             --source-root "$SOLSEC_DIR/examples/reentrancy" \
             --source-commit "$SOLSEC_COMMIT" \
+            --expected-file "$SOLSEC_DIR/examples/reentrancy/vulnerable.rs" \
             --output "$OUT/vulnerable-response.json"
           python -m falsum.phase5cy_solsec_telegraph_adapter \
             --report "$OUT/secure-report.json" \
             --source-root "$SOLSEC_DIR/examples/reentrancy" \
             --source-commit "$SOLSEC_COMMIT" \
+            --expected-file "$SOLSEC_DIR/examples/reentrancy/secure.rs" \
             --output "$OUT/secure-response.json"
           python - <<'PY'
           import hashlib
@@ -138,7 +140,10 @@ jobs:
               raw = json.loads(report_path.read_text(encoding="utf-8"))
               response = json.loads(response_path.read_text(encoding="utf-8"))
               replayed = convert_report(
-                  raw, solsec_root / "examples" / "reentrancy", commit
+                  raw,
+                  solsec_root / "examples" / "reentrancy",
+                  commit,
+                  expected_file=solsec_root / "examples" / "reentrancy" / f"{name}.rs",
               )
               assert replayed == response
               offchain = validate_response(response)

@@ -74,7 +74,10 @@ class SolSecTelegraphAdapterTests(unittest.TestCase):
         for severity in ("high", "critical"):
             with self.subTest(severity=severity):
                 response = convert_report(
-                    self.report([self.finding(severity=severity)]), self.root, SOURCE_COMMIT
+                    self.report([self.finding(severity=severity)]),
+                    self.root,
+                    SOURCE_COMMIT,
+                    expected_file=self.source,
                 )
                 self.assertEqual(response["verdict"], "Needs changes")
                 self.assertNotEqual(response["verdict"], "Insecure")
@@ -92,10 +95,47 @@ class SolSecTelegraphAdapterTests(unittest.TestCase):
         self.assertEqual(response["verdict"], "Needs changes")
 
     def test_empty_static_scan_never_maps_to_secure(self) -> None:
-        response = convert_report(self.report([]), self.root, SOURCE_COMMIT)
+        response = convert_report(
+            self.report([]), self.root, SOURCE_COMMIT, expected_file=self.source
+        )
         self.assertEqual(response["verdict"], "Needs changes")
         self.assertEqual(response["vulnerability_count"], 0)
         self.assertIn("absence of findings is not proof of security", response["summary"])
+
+
+    def test_rejects_code_snippet_that_does_not_match_anchored_source_line(self) -> None:
+        finding = self.finding()
+        finding["code_snippet"] = "balance -= amount;"
+        with self.assertRaisesRegex(ValueError, "does not match the pinned source line"):
+            convert_report(self.report([finding]), self.root, SOURCE_COMMIT)
+
+    def test_rejects_code_snippet_without_line_number(self) -> None:
+        finding = self.finding(line=None)
+        with self.assertRaisesRegex(ValueError, "requires a line_number"):
+            convert_report(self.report([finding]), self.root, SOURCE_COMMIT)
+
+    def test_rejects_column_outside_anchored_source_line(self) -> None:
+        finding = self.finding()
+        finding["column"] = 999
+        with self.assertRaisesRegex(ValueError, "column is outside the pinned source line"):
+            convert_report(self.report([finding]), self.root, SOURCE_COMMIT)
+
+    def test_rejects_finding_from_other_in_root_file_when_target_is_bound(self) -> None:
+        other = self.root / "secure.rs"
+        other.write_text("pub fn secure() {}\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "does not match the expected scan target"):
+            convert_report(
+                self.report([self.finding(path=other)]),
+                self.root,
+                SOURCE_COMMIT,
+                expected_file=self.source,
+            )
+
+    def test_rejects_expected_file_outside_source_root(self) -> None:
+        outside = self.base / "outside.rs"
+        outside.write_text("pub fn outside() {}\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "inside source_root"):
+            convert_report(self.report([]), self.root, SOURCE_COMMIT, expected_file=outside)
 
     def test_rejects_path_escape(self) -> None:
         outside = self.base / "outside.rs"

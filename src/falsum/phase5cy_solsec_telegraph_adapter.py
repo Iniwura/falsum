@@ -60,14 +60,18 @@ def _source_file(raw_path: object, root: Path) -> tuple[str, Path, list[str]]:
     return relative.as_posix(), resolved, lines
 
 
-def _validate_finding(raw: object, root: Path) -> tuple[dict[str, Any], str]:
+def _validate_finding(
+    raw: object, root: Path, expected_file: Path | None = None
+) -> tuple[dict[str, Any], str]:
     finding = _mapping(raw, "analysis_results[]")
     rule = _string(finding.get("rule_name"), "analysis_results[].rule_name")
     severity = _string(finding.get("severity"), "analysis_results[].severity")
     if severity not in SEVERITIES:
         raise ValueError(f"unsupported SolSec severity: {severity}")
     message = _string(finding.get("message"), "analysis_results[].message")
-    relative_path, _, source_lines = _source_file(finding.get("file_path"), root)
+    relative_path, resolved_path, source_lines = _source_file(finding.get("file_path"), root)
+    if expected_file is not None and resolved_path != expected_file:
+        raise ValueError("finding path does not match the expected scan target")
 
     line_number = finding.get("line_number")
     if line_number is not None:
@@ -78,10 +82,19 @@ def _validate_finding(raw: object, root: Path) -> tuple[dict[str, Any], str]:
     column = finding.get("column")
     if column is not None:
         column = _integer(column, "analysis_results[].column", minimum=1)
+        if line_number is None:
+            raise ValueError("analysis_results[].column requires a line_number")
+        if column > len(source_lines[line_number - 1]) + 1:
+            raise ValueError("analysis_results[].column is outside the pinned source line")
 
     code_snippet = finding.get("code_snippet")
-    if code_snippet is not None and type(code_snippet) is not str:
-        raise ValueError("analysis_results[].code_snippet must be a string or null")
+    if code_snippet is not None:
+        if type(code_snippet) is not str or not code_snippet.strip():
+            raise ValueError("analysis_results[].code_snippet must be a non-empty string or null")
+        if line_number is None:
+            raise ValueError("analysis_results[].code_snippet requires a line_number for source anchoring")
+        if code_snippet.strip() != source_lines[line_number - 1].strip():
+            raise ValueError("analysis_results[].code_snippet does not match the pinned source line")
     suggestion = finding.get("suggestion")
     if suggestion is not None and type(suggestion) is not str:
         raise ValueError("analysis_results[].suggestion must be a string or null")
@@ -145,7 +158,12 @@ def _validate_report_accounting(
     return version, str(metadata.get("scan_target", ""))
 
 
-def convert_report(report: object, source_root: Path, source_commit: str) -> dict[str, Any]:
+def convert_report(
+    report: object,
+    source_root: Path,
+    source_commit: str,
+    expected_file: Path | None = None,
+) -> dict[str, Any]:
     """Validate a real SolSec report and produce a complete Telegraph response.
 
     No finding is independently confirmed here. An empty static-analysis result
@@ -157,6 +175,16 @@ def convert_report(report: object, source_root: Path, source_commit: str) -> dic
     if not root.is_dir():
         raise ValueError("source_root must be an existing directory")
 
+    expected = None
+    if expected_file is not None:
+        try:
+            expected = Path(expected_file).resolve(strict=True)
+            expected.relative_to(root)
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise ValueError("expected_file must resolve to an existing file inside source_root") from exc
+        if not expected.is_file() or expected.suffix != ".rs":
+            raise ValueError("expected_file must be an existing Rust source file")
+
     payload = _mapping(report, "SolSec report")
     raw_results = payload.get("analysis_results")
     if type(raw_results) is not list:
@@ -165,7 +193,7 @@ def convert_report(report: object, source_root: Path, source_commit: str) -> dic
     normalized: list[dict[str, Any]] = []
     raw_paths: list[str] = []
     for item in raw_results:
-        finding, raw_path = _validate_finding(item, root)
+        finding, raw_path = _validate_finding(item, root, expected)
         normalized.append(finding)
         raw_paths.append(raw_path)
 
@@ -216,12 +244,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report", type=Path, required=True, help="SolSec JSON report")
     parser.add_argument("--source-root", type=Path, required=True, help="Pinned source directory containing reported Rust files")
     parser.add_argument("--source-commit", required=True, help="Exact 40-character source repository commit")
+    parser.add_argument("--expected-file", type=Path, default=None, help="Optional exact file scanned; every finding must resolve to this file")
     parser.add_argument("--output", type=Path, default=None, help="Output path; stdout when omitted")
     args = parser.parse_args(argv)
 
     try:
         report = json.loads(args.report.read_text(encoding="utf-8"))
-        response = convert_report(report, args.source_root, args.source_commit)
+        response = convert_report(
+            report, args.source_root, args.source_commit, expected_file=args.expected_file
+        )
         serialized = json.dumps(response, ensure_ascii=False, indent=2) + "\n"
         if args.output is None:
             sys.stdout.write(serialized)

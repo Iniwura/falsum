@@ -48,8 +48,9 @@ src/falsum/phase5cy_solsec_telegraph_adapter.py accepts the actual SolSec JSON r
 - report metadata and version;
 - issue list, rule, severity, message and optional evidence fields;
 - exact agreement between the report's summary counters and analysis_results;
-- every finding path resolves to an existing Rust file inside the pinned fixture root;
+- every finding path resolves to an existing Rust file inside the pinned fixture root and, in the hosted replay, to the exact fixture passed to the CLI;
 - every non-null line number is a valid 1-based line in that source file;
+- every non-null code snippet is non-empty, requires a line number, and matches that exact pinned source line after trimming; optional columns must fit the anchored line;
 - the generated off-chain response and bounded on-chain projection pass the existing live contract validator.
 
 Protocol v1 was frozen before the first scan. Its critical/high-to-Insecure mapping produced Insecure for both fixtures, including the README-labeled secure fixture. That is an unsafe overstatement for unadjudicated static output.
@@ -62,7 +63,7 @@ Protocol v2 therefore supersedes the v1 verdict mapping as a safety correction, 
 | No findings | Needs changes |
 | Independent adjudication | Outside this adapter; only then can a separate evaluator choose Secure or Insecure |
 
-The adapter never emits Secure or Insecure from this finite static analyzer alone. An empty scan is not a clean bill of health. Every issue is marked unverified_tool_finding and includes the pinned SolSec source revision. The issue count is a count of tool findings, not confirmed vulnerabilities.
+The adapter never emits Secure or Insecure from this finite static analyzer alone. An empty scan is not a clean bill of health. Every issue is marked unverified_tool_finding and includes the pinned SolSec source revision. The issue count is a count of tool findings, not confirmed vulnerabilities. Phase5CZ additionally binds each reported snippet to its exact source line and binds each hosted report to the one fixture file actually passed to the CLI; see [the frozen source-anchor amendment](../data/phase5cz-solsec-source-anchor-protocol.json).
 
 The v2 policy was replayed successfully on both published fixtures: [exact workflow run 46224064347](https://github.com/Iniwura/falsum/actions/runs/46224064347) and [aggregate-only artifact 15295191933](https://github.com/Iniwura/falsum/actions/runs/46224064347/artifacts/15295191933). Both responses remain Needs changes with 9 unadjudicated findings; both off-chain and on-chain contract checks are complete. The artifact records the identical rule-count and severity-count profiles and five shared occurrences of the unchecked_account rule/message.
 
@@ -93,10 +94,22 @@ PYTHONPATH=src python -m falsum.phase5cy_solsec_telegraph_adapter \
   --report /tmp/solsec-vulnerable.json \
   --source-root /tmp/solsec/examples/reentrancy \
   --source-commit 98df9dda6f5c1572c0cb785b3e2048b6a1be52da \
+  --expected-file /tmp/solsec/examples/reentrancy/vulnerable.rs \
   --output /tmp/telegraph-vulnerable.json
+
+cargo run --locked --manifest-path /tmp/solsec/Cargo.toml -- \
+  scan /tmp/solsec/examples/reentrancy/secure.rs \
+  --json-only --output /tmp/solsec-secure.json --no-open
+
+PYTHONPATH=src python -m falsum.phase5cy_solsec_telegraph_adapter \
+  --report /tmp/solsec-secure.json \
+  --source-root /tmp/solsec/examples/reentrancy \
+  --source-commit 98df9dda6f5c1572c0cb785b3e2048b6a1be52da \
+  --expected-file /tmp/solsec/examples/reentrancy/secure.rs \
+  --output /tmp/telegraph-secure.json
 ~~~
 
-Repeat the scan and adapter command for secure.rs. The hosted workflow runs both published fixtures and uploads only aggregate counts, finding locations/messages and hashes plus contract-validation results; it does not upload raw source snippets or raw SolSec reports.
+The expected-file option prevents a report for one fixture from being relabeled as the other. The adapter also rejects a snippet that does not match its exact pinned source line. The hosted workflow runs both published fixtures and uploads only aggregate counts, finding locations/messages and hashes plus contract-validation results; it does not upload raw source snippets or raw SolSec reports.
 
 ## Interpretation limits and external blocker
 
