@@ -226,32 +226,52 @@ def version_status(record: dict, ecosystem: str, package: str, version: str) -> 
     - PyPI: PEP 440
     - Maven and RubyGems: stable numeric dotted versions only
 
-    Maven/RubyGems qualifiers and unsupported range types deliberately return
-    unknown. A clean result requires complete, supported range evidence.
+    Malformed OSV structures and unsupported range semantics never establish a
+    clean result. A positive exact-version or range match may still establish
+    affected, but malformed sibling evidence prevents an unaffected verdict.
     """
+    if not all(isinstance(value, str) and value for value in (ecosystem, package, version)):
+        raise SourceError("ecosystem/package/version required")
+    if not isinstance(record, dict) or not isinstance(record.get("affected"), list):
+        return "unknown"
+
     found = False
     affected_positive = False
     complete = False
     undecidable = False
     eco = ecosystem.casefold()
     normalized_version = version[1:] if eco == "go" and version.startswith("v") else version
-    for affected in record.get("affected", []):
-        pkg = affected.get("package", {})
+
+    for affected in record["affected"]:
+        if not isinstance(affected, dict):
+            return "unknown"
+        pkg = affected.get("package") or {}
+        if not isinstance(pkg, dict):
+            return "unknown"
         if pkg.get("ecosystem", "").casefold() != eco:
             continue
         if pkg.get("name", "").casefold() != package.casefold():
             continue
+
         found = True
         versions = affected.get("versions", [])
-        if isinstance(versions, list) and (
-            version in versions or normalized_version in versions
-        ):
+        if not isinstance(versions, list):
+            undecidable = True
+        elif version in versions or normalized_version in versions:
             affected_positive = True
-        ranges = affected.get("ranges", [])
+
+        ranges = affected.get("ranges") or []
+        if not isinstance(ranges, list):
+            undecidable = True
+            continue
         if not ranges:
             undecidable = True
             continue
+
         for item in ranges:
+            if not isinstance(item, dict):
+                undecidable = True
+                continue
             kind = item.get("type")
             comparator = _ecosystem_comparator(ecosystem, kind)
             if comparator is None:
@@ -266,13 +286,14 @@ def version_status(record: dict, ecosystem: str, package: str, version: str) -> 
             complete = True
             if matched:
                 affected_positive = True
+
     if not found:
         return "unknown"
     if affected_positive:
         return "affected"
-    if complete and not undecidable:
-        return "unaffected"
-    return "unknown"
+    if undecidable or not complete:
+        return "unknown"
+    return "unaffected"
 
 def verify_snapshot(path: Path, advisory_id: str) -> tuple[dict, dict]:
     path = Path(path)
