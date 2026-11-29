@@ -263,3 +263,18 @@ This is a material provenance limitation, not a reason to relabel rows or infer 
 5. Keep the Phase5DI raw-body drift as a failed replay, not a benchmark result. The next useful work is a separately frozen source-disjoint same-intent provider-response corpus or a genuinely independent Solana application reproduction, if a licensed source and permitted channel become available. Do not keep expanding the same CVE cohort or claim CVSS-only schema coverage satisfies Mission #202's broader active-exploitation and asset-criticality workflow.
 
 **Score impact: none.** Preserve 78/100 exactly. No demo, official submission, external publication, paid request, wallet/signature action, or account-setting change occurred. No recording capability has been established. The Season II deadline remains **1 December 2026, 23:59 UTC**; if the score is still below 90 at that time, stop hackathon-specific work unless new permission is given.
+
+
+### Phase5DK — exact-source ResQ Anchor build result (29 November 2026)
+
+- [PR #188](https://github.com/Iniwura/falsum/pull/188) implements the frozen two-arm build harness.
+- Exact PR head at execution: `8bc6c6784705904aaaee5b168fc949115ad212bf`.
+- [Exact Phase5DK run 46265135554](https://github.com/Iniwura/falsum/actions/runs/46265135554); aggregate artifact [15311742579](https://github.com/Iniwura/falsum/actions/runs/46265135554/artifacts/15311742579), ZIP SHA-256 `ac2698ca5f43f9948d0b3ffa87f164ccf5c7a5fb29e4dc4b198d58e0df102012`.
+- All nine PR-triggered workflows passed. These are owner-run checks, not independent reproduction.
+- The original build exited 1 with sanitized excerpt `Error: String is the wrong size`, no `.so`. The patched build exited 0 but created no `target/deploy` directory and no `.so`. The frozen classifier therefore reports **INCONCLUSIVE**; it does not claim a successful build or confirmed ID-error clearance.
+- The exact source confirms the configured airspace ID is 45 base58 characters / 33 bytes, while the declared ID is 44 characters / 32 bytes. The first error is consistent with a Pubkey length failure, but the frozen classifier did not match its exact wording.
+- A second source-backed possibility is that `Anchor.toml` omits `[workspace].members` while the three program crates live at root-level paths. Anchor's [configuration reference](https://www.anchor-lang.com/docs/references/anchor-toml#members) documents explicit program manifest paths. This explanation is **not yet verified**.
+- Next: precommit a separate three-arm experiment (original, ID-only, ID plus explicit root-level Anchor workspace members) with a new patch hash. Require actual `.so` output and preserve the current inconclusive result.
+- No ResQ upstream write, independent reproduction, maintainer adoption, runtime/deployment test, Telegraph material acceptance, or ranking impact is claimed.
+
+**Score impact: none.** Keep the user's fixed internal score at **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. The score already records the distinct RealVuln v4.0.0 upstream matcher adoption; this ResQ build result adds no points. Official Evaluators scoring remains separate; no organizer score is assigned.
