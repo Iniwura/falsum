@@ -101,16 +101,157 @@ def _parse_anchor_line_map(text: str) -> dict[tuple[str, str], tuple[int, str]]:
     return entries
 
 
+def _rust_tokens(source_text: str) -> list[tuple[str, str, int]]:
+    """Tokenize enough Rust syntax to ignore comments and string contents.
+
+    This deliberately is not a Rust parser. It recognizes identifiers,
+    punctuation, ordinary strings, raw strings, and nested comments so text
+    inside comments/literals cannot masquerade as a declare_id! invocation.
+    """
+    tokens: list[tuple[str, str, int]] = []
+    index = 0
+    line = 1
+    length = len(source_text)
+
+    while index < length:
+        char = source_text[index]
+        if char.isspace():
+            if char == "\n":
+                line += 1
+            index += 1
+            continue
+
+        if source_text.startswith("//", index):
+            newline = source_text.find("\n", index + 2)
+            index = length if newline < 0 else newline
+            continue
+
+        if source_text.startswith("/*", index):
+            depth = 1
+            cursor = index + 2
+            while cursor < length and depth:
+                if source_text.startswith("/*", cursor):
+                    depth += 1
+                    cursor += 2
+                elif source_text.startswith("*/", cursor):
+                    depth -= 1
+                    cursor += 2
+                else:
+                    if source_text[cursor] == "\n":
+                        line += 1
+                    cursor += 1
+            if depth:
+                raise ValueError("unterminated Rust block comment")
+            index = cursor
+            continue
+
+        # Rust raw strings: r"...", r#"..."#, br#"..."#, and cr#"..."#.
+        raw_prefix = 0
+        if source_text.startswith(("br", "cr"), index):
+            raw_prefix = 2
+        elif char == "r":
+            raw_prefix = 1
+        if raw_prefix:
+            cursor = index + raw_prefix
+            while cursor < length and source_text[cursor] == "#":
+                cursor += 1
+            if cursor < length and source_text[cursor] == '"':
+                hashes = source_text[index + raw_prefix:cursor]
+                terminator = '"' + hashes
+                end = source_text.find(terminator, cursor + 1)
+                if end < 0:
+                    raise ValueError("unterminated Rust raw string literal")
+                value = source_text[cursor + 1:end]
+                tokens.append(("raw_string", value, line))
+                line += value.count("\n")
+                index = end + len(terminator)
+                continue
+
+        string_kind = "string"
+        quote_index = index
+        if char in "bc" and index + 1 < length and source_text[index + 1] == '"':
+            string_kind = "byte_string" if char == "b" else "c_string"
+            quote_index = index + 1
+        elif char != '"':
+            quote_index = -1
+
+        if quote_index >= 0:
+            start_line = line
+            cursor = quote_index + 1
+            content_start = cursor
+            while cursor < length:
+                current = source_text[cursor]
+                if current == "\\":
+                    if cursor + 1 >= length:
+                        raise ValueError("unterminated Rust string escape")
+                    if source_text[cursor + 1] == "\n":
+                        line += 1
+                    cursor += 2
+                    continue
+                if current == '"':
+                    value = source_text[content_start:cursor]
+                    tokens.append((string_kind, value, start_line))
+                    index = cursor + 1
+                    break
+                if current == "\n":
+                    raise ValueError("unescaped newline in Rust string literal")
+                cursor += 1
+            else:
+                raise ValueError("unterminated Rust string literal")
+            continue
+
+        if char == "_" or ("a" <= char <= "z") or ("A" <= char <= "Z"):
+            cursor = index + 1
+            while cursor < length:
+                current = source_text[cursor]
+                if current == "_" or ("a" <= current <= "z") or ("A" <= current <= "Z") or ("0" <= current <= "9"):
+                    cursor += 1
+                else:
+                    break
+            tokens.append(("ident", source_text[index:cursor], line))
+            index = cursor
+            continue
+
+        tokens.append(("punct", char, line))
+        index += 1
+
+    return tokens
+
+
 def _declared_program_id(source_text: str, source_path: str) -> tuple[str, int, str]:
-    matches = list(DECLARE_ID_RE.finditer(source_text))
+    tokens = _rust_tokens(source_text)
+    matches: list[tuple[str, int]] = []
+    for index, token in enumerate(tokens):
+        if token[:2] != ("ident", "declare_id"):
+            continue
+        following = tokens[index + 1:index + 4]
+        if not following or following[0][:2] != ("punct", "!"):
+            continue
+        if len(following) < 2 or following[1][:2] != ("punct", "("):
+            raise ValueError(f"{source_path}: malformed declare_id! invocation")
+        if len(following) < 3 or following[2][0] != "string":
+            raise ValueError(
+                f"{source_path}: declare_id! must use one plain string literal"
+            )
+        closing = tokens[index + 4:index + 5]
+        if not closing or closing[0][:2] != ("punct", ")"):
+            raise ValueError(
+                f"{source_path}: declare_id! must contain exactly one string literal"
+            )
+        program_id, line_number = following[2][1], token[2]
+        if not program_id or "\\" in program_id:
+            raise ValueError(
+                f"{source_path}: declare_id! string must be an unescaped Base58 literal"
+            )
+        matches.append((program_id, line_number))
+
     if len(matches) != 1:
         raise ValueError(
             f"{source_path}: expected exactly one declare_id! invocation, found {len(matches)}"
         )
-    match = matches[0]
-    line_number = source_text.count("\n", 0, match.start()) + 1
+    program_id, line_number = matches[0]
     source_line = source_text.splitlines()[line_number - 1].strip()
-    return match.group(1), line_number, source_line
+    return program_id, line_number, source_line
 
 
 def audit_workspace_texts(
