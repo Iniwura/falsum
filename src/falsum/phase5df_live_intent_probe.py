@@ -103,6 +103,8 @@ def select_mission_intents(catalogue: Any) -> list[dict[str, Any]]:
         if not isinstance(entry, dict):
             continue
         name = entry.get("intent_name")
+        if entry.get("canonical") is not True:
+            continue
         if not isinstance(name, str) or not name:
             continue
         if any(name == family or name.startswith(family + "_") for family in MISSION_FAMILIES):
@@ -154,8 +156,8 @@ def _schema_summary(name: str, response: dict[str, Any]) -> dict[str, Any]:
         params = request_schema.get("params") if isinstance(request_schema, dict) else None
         fields = response_schema.get("fields") if isinstance(response_schema, dict) else None
         identity_matches = returned_name == name
-        params_present = isinstance(params, list)
-        fields_present = isinstance(fields, list)
+        params_present = isinstance(params, list) and bool(params)
+        fields_present = isinstance(fields, list) and bool(fields)
         if not identity_matches:
             state = "INTENT_IDENTITY_MISMATCH"
         elif not params_present or not fields_present:
