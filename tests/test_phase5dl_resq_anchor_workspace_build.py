@@ -1,4 +1,7 @@
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 
 from scripts import phase5dl_resq_anchor_workspace_build as m
 
@@ -12,6 +15,19 @@ def observation(category, *, succeeded=False, attempted=False):
 
 
 class Phase5DLClassificationTests(unittest.TestCase):
+    def test_cli_help_imports_shared_harness_when_executed_by_path(self):
+        script = Path(m.__file__).resolve()
+        result = subprocess.run(
+            [sys.executable, str(script), "--help"],
+            cwd=script.parents[1],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("three-arm", result.stdout)
+
     def test_original_id_parse_failure_and_id_only_no_output_reach_combined_arm(self):
         original = observation("MALFORMED_PROGRAM_ID")
         id_only = observation("BUILD_OUTPUT_MISSING")
