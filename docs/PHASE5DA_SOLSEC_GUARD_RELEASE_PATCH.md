@@ -89,3 +89,21 @@ The hosted replay is [Phase 5DA workflow](../.github/workflows/phase5da-solsec-g
 - No FALSUM score increase is awarded for an owner-run patch proposal or CI.
 
 **Next external action:** if a SolSec maintainer or independent Solana developer engages through the existing [FALSUM Solana reproduction discussion](https://github.com/Iniwura/falsum/issues/113), provide the exact patch and ask for review of the narrow guard-release condition. Do not retry external writes or send repeated outreach while the account remains read-only.
+
+
+## Verified Phase 5DA v2 result — 29 November 2026
+
+The first ten-line v1 attempt failed on the fourth secure function: its matching `config.is_locked = true` is at line 126, 14 lines before `invoke_signed` at line 140. The failure is preserved in [run 46225449157](https://github.com/Iniwura/falsum/actions/runs/46225449157). The v1 policy was superseded before the revised implementation.
+
+[Protocol v2](../data/phase5da-solsec-guard-release-patch-protocol-v2.json) froze a 20-line backward search that stops at the preceding function declaration. The revised exact-commit replay passed: [run 46225690367](https://github.com/Iniwura/falsum/actions/runs/46225690367), head `a6bdb5ae686f6bf8e634a0df08bbf0771f85b8bc`.
+
+The upstream ReentrancyRule tests passed 2/2, including both actual published fixtures. On identical inputs:
+
+| Fixture | Baseline reentrancy | Patched reentrancy | Unchecked-account baseline → patched |
+|---|---:|---:|---:|
+| vulnerable.rs | 4 | 4 | 5 → 5 |
+| secure.rs | 4 | 0 | 5 → 5 |
+
+The patch preserves all four vulnerable-fixture reentrancy findings and all ten unchecked-account findings across the pair, while removing four secure guard-release findings. Aggregate-only artifact: [15295512718](https://github.com/Iniwura/falsum/actions/runs/46225690367/artifacts/15295512718), SHA-256 `66c81720952cd2c5a9242ea10af545b8f41368d5c0322165015e5838ee01d1d5`.
+
+This is an owner-run patch proposal on two maintainer-authored fixtures. It is not independent AppSec gold, a general accuracy estimate, or upstream adoption. The connected account remains read-only on SolSec. No score increase is awarded.
