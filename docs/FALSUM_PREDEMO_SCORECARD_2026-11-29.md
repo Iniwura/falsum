@@ -65,6 +65,20 @@ Official sources: [Season II rules](https://hackathon.telegraphprotocol.com/rule
 
 [Phase 5CF readback](PHASE5CF_ANJOMAN_CURRENT_READBACK_2026-11-28.md) records 20/20 currently eligible rows for the operator-reported address and an active aggregate pool of 1,379 rows / 11 submitters at epoch 72. The public endpoints do not expose per-row active-snapshot membership or ranking use. No maintainer acceptance or canonical live SECURITY_REVIEW adapter registration is verified. Eligibility is not network impact.
 
+
+
+### Phase 5CZ — SolSec source-anchor integrity (29 November 2026)
+
+[Phase 5CZ protocol](../data/phase5cz-solsec-source-anchor-protocol.json) was frozen before implementation. [PR #170](https://github.com/Iniwura/falsum/pull/170) now binds each non-null SolSec snippet to the exact pinned source line, rejects unanchored snippets and invalid columns, and binds each hosted report to the exact fixture passed to the CLI.
+
+- Exact head: `48f97648efe226908c5545043c048efc84c6a7da`.
+- [Exact integration run 46224874351](https://github.com/Iniwura/falsum/actions/runs/46224874351): 13 adapter tests passed; pinned SolSec 0.2.1 rebuilt; both published fixtures scanned; all 18 findings passed exact source-line and expected-file binding; off-chain and bounded on-chain Telegraph contracts passed.
+- All eight PR-triggered workflows on the exact head passed. The separate Vercel status remains rate-limited by its free-tier build cap.
+- Aggregate-only artifact [15295451632](https://github.com/Iniwura/falsum/actions/runs/46224874351/artifacts/15295451632), SHA-256 `99fbe05cd299689dbc768df2d23e30107e06f5250ffa4bc4cd260f8f9e13e7a3`.
+- The two fixtures still produce 9 findings each, with identical 4 high reentrancy / 5 medium unchecked-account profiles. This is a negative fixture-separation result; the README labels are maintainer-authored, not independent gold.
+
+**Score impact: none.** The exact user-provided internal score remains 78/100 (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Owner-run compatibility and CI do not establish independent adoption, measurement improvement, accepted material, or ranking use.
+
 ## Current blockers
 
 1. No licensed, authentic, same-intent paired security-response corpus with independently authored, source-disjoint held-out references has passed the frozen inclusion gate.

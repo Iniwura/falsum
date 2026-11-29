@@ -131,3 +131,24 @@ No candidate model inference, training, threshold tuning, paid calls, external r
 No score increase is assigned from this owner-run integration or the negative fixture result. The conservative internal score remains below the user's 90/100 pre-demo gate. Official Evaluators scoring remains separate and no organizer score is assigned.
 
 **Next actionable handoff:** obtain one independent Solana developer replay of the exact pinned commands and aggregate result through the existing FALSUM Solana reproduction discussion. Do not call the owner-run workflow independent, and do not claim SolSec adoption without a maintainer response.
+
+
+## Phase 5CZ — exact source-anchor binding (29 November 2026)
+
+The source-anchor policy was frozen in [phase5cz-solsec-source-anchor-protocol.json](../data/phase5cz-solsec-source-anchor-protocol.json) before implementation.
+
+The adapter now:
+- requires every non-null `code_snippet` to be non-empty, to have a 1-based line number, and to match that exact pinned source line after trimming;
+- rejects a supplied column outside the anchored source line;
+- accepts an optional `--expected-file` and rejects any finding attributed to another file;
+- binds the two hosted reports to the exact `vulnerable.rs` and `secure.rs` paths passed to the pinned CLI.
+
+The pinned upstream analyzer at commit `98df9dda6f5c1572c0cb785b3e2048b6a1be52da` uses `line.trim()` for all 15 `code_snippet` assignments, so the exact trimmed-line comparison matches its published implementation rather than a guessed report convention.
+
+**Exact-head verification:** [Phase 5CY run 46224874351](https://github.com/Iniwura/falsum/actions/runs/46224874351), head `48f97648efe226908c5545043c048efc84c6a7da). The 13 adapter boundary tests passed. The workflow rebuilt the pinned SolSec 0.2.1 CLI, scanned both published fixtures, converted all 18 findings, checked all snippets against their exact source lines, bound each report to its scanned fixture, and validated both off-chain and on-chain Telegraph response contracts. All eight PR-triggered GitHub Actions workflows on this exact head passed: [Foundation](https://github.com/Iniwura/falsum/actions/runs/46224878303), [Windows line-ending replay](https://github.com/Iniwura/falsum/actions/runs/46224878256), [SolSec integration](https://github.com/Iniwura/falsum/actions/runs/46224878191), [source contract](https://github.com/Iniwura/falsum/actions/runs/46224878193), [independent-reviewer replay](https://github.com/Iniwura/falsum/actions/runs/46224878200), [Playwright/accessibility](https://github.com/Iniwura/falsum/actions/runs/46224878212), [Telegraph data gate](https://github.com/Iniwura/falsum/actions/runs/46224878223), and [counterfactual benchmark diagnostics](https://github.com/Iniwura/falsum/actions/runs/46224878227).
+
+Aggregate-only artifact: [15295451632](https://github.com/Iniwura/falsum/actions/runs/46224874351/artifacts/15295451632), API digest `sha256:99fbe05cd299689dbc768df2d23e30107e06f5250ffa4bc4cd260f8f9e13e7a3`. No raw report or source snippets were uploaded.
+
+**Observed compatibility result remains negative:** vulnerable and README-labeled secure fixtures each emit 9 findings (4 high `reentrancy`, 5 medium `unchecked_account`). Both responses are `Needs changes`. The README expectations are maintainer-authored, not independent gold. The result is not a false-positive rate, detection-accuracy estimate, or proof of SolSec adoption.
+
+The GitHub Actions workflows passed. The separate Vercel check still reports its free-tier build-rate limit; no payment or upgrade was attempted. Phase 5CZ does not change the internal score.
