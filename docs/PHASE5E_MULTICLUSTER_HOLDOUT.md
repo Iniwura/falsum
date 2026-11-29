@@ -119,3 +119,22 @@ No adapter training, validation scoring, holdout evaluation or package export ra
 The same run exposed a workflow evidence-path bug: `EVIDENCE_DIR` was relative, but the gate step changes its working directory to the pinned adapter kit before copying the log. The copy therefore failed, and the first aggregate artifact did not contain the full dataset-gate log. [Commit d0f2e83](https://github.com/Iniwura/falsum/commit/d0f2e83bf565dc0b00ead760234dd34822783542) changes the evidence directory to an absolute runner-temp path and uploads the entire aggregate evidence directory, with missing artifacts treated as an error. The corrected workflow rerun must preserve the gate log even if the dataset remains blocked.
 
 This negative result reinforces the existing limitations: the answers are FALSUM-generated rather than human-authored or provider responses, the labels come from one publisher, and the corpus is not Anjoman-eligible. **No score increase is warranted.**
+
+
+## Corrected evidence-path replay — verified (29 November 2026)
+
+[Workflow run 46302205408](https://github.com/Iniwura/falsum/actions/runs/46302205408) ran on exact head `ccafa90d03dd03ebe5d5e0284d2df604fe8fedd3`. The absolute runner-temp evidence directory was exported by the first shell step. The workflow then staged the evidence in a non-hidden workspace directory, and the aggregate artifact uploaded successfully:
+
+- [Artifact 15326726385](https://github.com/Iniwura/falsum/actions/runs/46302205408/artifacts/15326726385)
+- Artifact SHA-256: `c5b5265dafb343b910c6709f0164861ac1e8234b0d7c0b24ba1fbe96e15eb0b5`
+- Contents: `data-manifest.json`, `dataset-gate.log`, `replay-summary.json` only (8,990 uncompressed bytes). No prompts, source snippets, checkpoints or model packages.
+
+The exact-head job completed with the intended negative outcome:
+
+- Frozen cohort construction and source-owner split tests: passed.
+- Official kit Go tests and adapter-validator build: passed.
+- Dataset gate: failed, exit code 1. The captured log confirms 103 train, 34 validation and 19 holdout pairs; surface probe **66.7%** against the pinned 65% maximum. Unique rejected answers 100%, length shortcut 50%, held-out leakage 0%, and mean answer length 386/386 characters.
+- Training, foundation download, adapter export and package validation: correctly skipped after the dataset gate failed.
+- Final enforcement: failed only because the dataset gate did not pass.
+
+This verifies the artifact-path correction and fail-closed workflow. It does not change the dataset-quality result. The source-owner split is genuinely disjoint, but the answers remain FALSUM-generated, prompts are not unique, labels come from one publisher, and the cohort is not eligible for Anjoman submission. **No adapter score, provider accuracy, Telegraph ranking improvement or internal-score increase is claimed.**
