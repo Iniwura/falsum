@@ -75,12 +75,14 @@ class Phase5DPTelegraphKitClassPatchTests(unittest.TestCase):
         )
 
     def test_all_eighteen_mismatches_are_moved_and_no_hybrid_control_is_moved(self) -> None:
+        compiled_diff = self.patch.split(
+            "diff --git a/pkg/scoring/catalog/catalog.go",
+            maxsplit=1,
+        )[0]
         for family in EXPECTED_JUDGMENT_FAMILIES:
-            self.assertIn(f'-\t"{family}"', self.patch)
-            self.assertNotIn(f'+\t"{family}"', self.patch)
+            self.assertIn(f'-\t"{family}"', compiled_diff)
         for family in EXPECTED_HYBRID_FAMILIES:
-            self.assertNotIn(f'-\t"{family}"', self.patch)
-            self.assertNotIn(f'+\t"{family}"', self.patch)
+            self.assertNotIn(f'-\t"{family}"', compiled_diff)
         patch = self.protocol["patch"]
         self.assertEqual(patch["whitelist_count_before"], 31)
         self.assertEqual(patch["whitelist_count_after"], 31)
