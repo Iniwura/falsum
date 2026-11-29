@@ -199,6 +199,47 @@ class TestOSV(unittest.TestCase):
             self.assertEqual(main(params[:]) , 0)
 
 
+class TestMalformedVersionStatus(unittest.TestCase):
+    def test_invalid_version_status_arguments_raise_source_error(self):
+        for args in (
+            (record(), "", "fixture-lib", "1.0.0"),
+            (record(), "npm", "", "1.0.0"),
+            (record(), "npm", "fixture-lib", ""),
+        ):
+            with self.subTest(args=args), self.assertRaises(SourceError):
+                version_status(*args)
+
+    def test_malformed_roots_and_affected_entries_return_unknown(self):
+        self.assertEqual(version_status({}, "npm", "fixture-lib", "1.0.0"), "unknown")
+        self.assertEqual(version_status({"affected": {}}, "npm", "fixture-lib", "1.0.0"), "unknown")
+        self.assertEqual(version_status({"affected": [None]}, "npm", "fixture-lib", "1.0.0"), "unknown")
+        self.assertEqual(
+            version_status(
+                {"affected": [{"package": None, "ranges": [{"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "2.0.0"}]}]}]},
+                "npm", "fixture-lib", "1.0.0",
+            ),
+            "unknown",
+        )
+
+    def test_malformed_versions_cannot_produce_unaffected(self):
+        value = record()
+        value["affected"][0]["versions"] = "not-a-list"
+        # The valid range says this version is clean. The malformed sibling
+        # versions field must prevent that clean conclusion.
+        self.assertEqual(
+            version_status(value, "npm", "fixture-lib", "1.2.0"),
+            "unknown",
+        )
+
+    def test_malformed_ranges_and_range_entries_return_unknown(self):
+        value = record()
+        value["affected"][0]["ranges"] = {"type": "SEMVER"}
+        self.assertEqual(version_status(value, "npm", "fixture-lib", "1.2.0"), "unknown")
+        value = record()
+        value["affected"][0]["ranges"] = [None]
+        self.assertEqual(version_status(value, "npm", "fixture-lib", "1.2.0"), "unknown")
+
+
 class TestAdditionalOSVEcosystems(unittest.TestCase):
     @staticmethod
     def ranged(ecosystem, package, fixed, range_type='ECOSYSTEM'):
