@@ -280,13 +280,19 @@ This is a material provenance limitation, not a reason to relabel rows or infer 
 **Score impact: none.** Keep the user's fixed internal score at **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. The score already records the distinct RealVuln v4.0.0 upstream matcher adoption; this ResQ build result adds no points. Official Evaluators scoring remains separate; no organizer score is assigned.
 
 
-### Phase5DL — three-arm ResQ Anchor workspace experiment precommitted (29 November 2026)
+### Phase5DL — three-arm ResQ Anchor workspace experiment completed (29 November 2026)
 
-- [Frozen protocol](../data/phase5dl-resq-anchor-workspace-protocol.json).
-- [Combined patch](../patches/phase5dl-resq-anchor-workspace-members.patch), SHA-256 `d3e099315e447612370f1333a91aa5a093aaee9cc66e2d58a69632d65892ee82`.
-- [Runner](../scripts/phase5dl_resq_anchor_workspace_build.py), [unit tests](../tests/test_phase5dl_resq_anchor_workspace_build.py), [hosted workflow](../.github/workflows/phase5dl-resq-anchor-workspace-build.yml), and [reproduction note](PHASE5DL_RESQ_ANCHOR_WORKSPACE_BUILD.md).
-- The frozen three-arm comparison uses the same ResQ commit, nine source blobs, toolchain and `anchor build` command: original, ID-only, and ID plus explicit root-level Anchor workspace members.
-- The combined patch changes only `Anchor.toml`, adding the three root-level Cargo workspace programs and aligning both airspace config IDs with the existing 44-character source declaration.
-- Exact hosted result is pending. The Phase5DK INCONCLUSIVE result is preserved; this new experiment does not retroactively relabel it.
+- [Frozen protocol](../data/phase5dl-resq-anchor-workspace-protocol.json) and [combined patch](../patches/phase5dl-resq-anchor-workspace-members.patch), SHA-256 `d3e099315e447612370f1333a91aa5a093aaee9cc66e2d58a69632d65892ee82`.
+- [PR #189](https://github.com/Iniwura/falsum/pull/189), corrected exact head `cc364bede2b0525638abf0a9930fa829ccfaf3b2).
+- [Exact Phase5DL run 46275650742](https://github.com/Iniwura/falsum/actions/runs/46275650742) completed; aggregate artifact [15316650582](https://github.com/Iniwura/falsum/actions/runs/46275650742/artifacts/15316650582), ZIP SHA-256 `68d525cb3c98c0eeec73e88d89c94d0a774fccd876314c018a0ead38aa9efb82`.
+- All nine PR-triggered workflows passed on the corrected head. The initial script-path import failure at [run 46270633235](https://github.com/Iniwura/falsum/actions/runs/46270633235) was fixed by adding the repository root to `sys.path` and adding a direct-execution regression test.
+- Original arm: malformed 45-character airspace ID, exit 1, zero binaries. ID-only arm: exit 0, zero binaries. ID + workspace-members arm: all three Anchor members matched Cargo, but `cargo metadata` failed while updating the crates.io index before any program build; exit 1, zero binaries.
+- The workspace-members hypothesis is confirmed as a configuration correction, **not** as a successful build fix. The exact underlying Cargo metadata stderr was not retained, so no root cause is assigned.
 
-**Score impact: none pending the actual build and review.** Keep the user's fixed internal score at **78/100** (19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate; no organizer score is assigned.
+The pinned ResQ root Cargo.toml declares Anchor 1.0.0-rc.4 / anchor-client 1.0.0-rc.2 and Solana 3.x/4.x crates, while README/AGENTS/flake still say Anchor 0.30.1 / Solana 2.1.0. Upstream CI uses Rust stable. Phase5DL used Rust 1.79.0. This is a plausible toolchain confounder, not a proven cause. [Rust 1.100.1](https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/) was the current stable release on 29 November.
+
+### Next actionable handoff: Phase5DM
+
+Run the same three exact-source configuration arms with host Rust 1.100.1, retaining the documented Anchor 0.30.1 / Solana 2.1.0 pair. Preserve the Phase5DL result, record exact tool versions, and capture only a bounded sanitized Cargo metadata error tail. Require at least one actual `target/deploy/*.so` for build success. Do not modify ResQ upstream or claim runtime/deployment safety.
+
+**Score impact: none.** Preserve the user's fixed internal score at **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. This owner-run compatibility experiment is not independent reproduction, maintainer adoption, or Telegraph ranking impact. Official Evaluators scoring remains separate; no organizer score is assigned.
