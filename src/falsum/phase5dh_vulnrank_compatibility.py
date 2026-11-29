@@ -5,6 +5,7 @@ import ast
 import hashlib
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -76,13 +77,14 @@ def _fixture(protocol: dict[str, Any]) -> dict[str, Any]:
 
 def _adapter_response(adapter_functions: dict[str, Any], protocol: dict[str, Any], selected: dict[str, Any]) -> dict[str, Any]:
     cve_id = protocol["source_case"]["cve_id"]
+    cvss_source = f"NVD ({'primary' if selected['authoritative'] else 'secondary/CNA'})"
     signals = {
         "cvss": {
             "score": selected["score"],
             "version": selected["version"],
             "severity": selected["severity"],
             "vector": selected["vector"],
-            "source": "NVD (secondary/CNA)",
+            "source": cvss_source,
             "authoritative": selected["authoritative"],
             "status": "available",
         },
@@ -175,6 +177,16 @@ def reproduce(repository: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[
     )
     answer = _adapter_response(adapter_functions, protocol, selected)
 
+    manifest = (repository / provider["manifest_path"]).read_text(encoding="utf-8")
+    mapping_marker = "intent_mapping:\n  VULNERABILITY_TRIAGE_GENERAL:"
+    if mapping_marker not in manifest:
+        raise AssertionError("pinned manifest no longer contains the expected intent mapping")
+    mapping_tail = manifest.split(mapping_marker, 1)[1]
+    next_intent = re.search(r"\n  [A-Z][A-Z0-9_]+:\n", mapping_tail)
+    triage_mapping = mapping_tail[: next_intent.start()] if next_intent else mapping_tail
+    if "cvss_base_score" not in triage_mapping or "cvss_is_nvd_primary" in triage_mapping:
+        raise AssertionError("pinned manifest mapping changed: expected only cvss_base_score for this intent")
+
     expected = protocol["expected_reproduction"]
     observed = {
         "selected_score": selected["score"],
@@ -190,10 +202,6 @@ def reproduce(repository: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[
             continue
         if observed.get(key) != value:
             raise AssertionError(f"reproduction mismatch for {key}: expected {value!r}, got {observed.get(key)!r}")
-
-    manifest = (repository / provider["manifest_path"]).read_text(encoding="utf-8")
-    if "VULNERABILITY_TRIAGE_GENERAL:" not in manifest or "cvss_base_score: { path: cvss_base_score }" not in manifest:
-        raise AssertionError("pinned manifest no longer maps the scored intent field as expected")
 
     return {
         "protocol": protocol["protocol"],
@@ -227,12 +235,13 @@ def reproduce(repository: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[
 def main() -> int:
     parser = argparse.ArgumentParser(description="Reproduce the pinned VulnRank CVSS provenance path without endpoint calls.")
     parser.add_argument("--protocol", type=Path, default=DEFAULT_PROTOCOL)
-    parser.add_argument("--repository", type=Path, default=Path(os.environ.get("VULNRANK_REPO", "")))
+    parser.add_argument("--repository", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    if not str(args.repository):
+    repository = args.repository or (Path(os.environ["VULNRANK_REPO"]) if os.environ.get("VULNRANK_REPO") else None)
+    if repository is None:
         parser.error("set VULNRANK_REPO or pass --repository")
-    report = reproduce(args.repository, args.protocol)
+    report = reproduce(repository, args.protocol)
     rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
