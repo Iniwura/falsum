@@ -1,0 +1,633 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5CV_EXTERNAL_PAID_SECURITY_REPLAY_FROZEN_BEFORE_IMPLEMENTATION",
+  "freeze_time_utc": "2026-11-29T00:49:38Z",
+  "purpose": "Freeze a new, independently authored, real paid-response SECURITY_REVIEW_GENERAL cohort before any FALSUM candidate inference. Authenticate the source files, prove disjointness from the bounded public FALSUM inventory and Phase 5CD cohort, and compare verdict-only, the external Verified Ask checker, and FALSUM on identical delivered package answers. This is not a blind holdout while private Anjoman and model-pretraining overlap remain unknown.",
+  "external_source": {
+    "repository": "Ritapossible/AdversarialEval",
+    "commit": "d8ea6a389f58c16ec19f9243725629f813e31977",
+    "license": "Repository MIT; the raw third-party miner responses are not separately licensed in the repository notice. Process transiently only; do not redistribute or commit raw answers.",
+    "rule": {
+      "path": "bench/RULE-v2.md",
+      "git_blob_sha1": "e3f3779421400f0d100e08b0d487e7b1bd833053",
+      "bytes": 8519
+    },
+    "cases": {
+      "path": "bench/cases-v2.json",
+      "git_blob_sha1": "ad14efda874d79603b9e7ca311ba19a03fc9a35e",
+      "bytes": 18109,
+      "frozen_utc": "2026-11-16T06:50:40+00:00",
+      "expected_count": 46
+    },
+    "rounds": [
+      {
+        "name": "round-2",
+        "calls": {
+          "path": "bench/out/round-2/calls.ndjson",
+          "git_blob_sha1": "a22a60f76f67bb3104b7121fae4eecd8c53d28ff",
+          "bytes": 603446
+        },
+        "osv_baseline": {
+          "path": "bench/out/round-2/osv-baseline.ndjson",
+          "git_blob_sha1": "9d1f53f804fd9c491a2d2f59fe0946db27c52365",
+          "bytes": 15873
+        }
+      },
+      {
+        "name": "round-3",
+        "calls": {
+          "path": "bench/out/round-3/calls.ndjson",
+          "git_blob_sha1": "e50f73f593939bf2c33481a0da51e0538bfae808",
+          "bytes": 31734501
+        },
+        "osv_baseline": {
+          "path": "bench/out/round-3/osv-baseline.ndjson",
+          "git_blob_sha1": "91dfad71309f0837300af68bf43120a911f07079",
+          "bytes": 15873
+        }
+      },
+      {
+        "name": "round-4",
+        "calls": {
+          "path": "bench/out/round-4/calls.ndjson",
+          "git_blob_sha1": "61d4a5c2d3af7e327a2bf6db4d2f2a93895606e8",
+          "bytes": 4765023
+        },
+        "osv_baseline": {
+          "path": "bench/out/round-4/osv-baseline.ndjson",
+          "git_blob_sha1": "e96ea4a5b47bda1677cd36050f9150099fe79a96",
+          "bytes": 15873
+        }
+      }
+    ],
+    "verified_ask": {
+      "labels": {
+        "path": "bench/out/verify-replay/labels.ndjson",
+        "git_blob_sha1": "226a7d44bc2c0e74d1f7f6be45bd6674d89aa6b0",
+        "bytes": 1111406
+      },
+      "sources_cache": {
+        "path": "bench/out/verify-replay/sources-cache.json",
+        "git_blob_sha1": "0e2502df8628f9252007f39e0f7ac6eeb82622d4",
+        "bytes": 2283002
+      },
+      "implementation_paths": [
+        "verify/core.py",
+        "verify/replay.py",
+        "verify/sources.py"
+      ],
+      "method": "Package existence from deps.dev/registry, verdict against OSV for exact package/version, cited advisory applicability, and field consistency. Count mismatches are informational by default.",
+      "labels_semantics": {
+        "verified": "all required checks passed",
+        "contradicted": "public source contradicted the answer",
+        "unconfirmed": "no failed check but at least one check unavailable/warned",
+        "invalid": "no usable verdict",
+        "unchecked": "not a package question"
+      }
+    }
+  },
+  "source_identity": {
+    "rule": "Use only the frozen case target and OSV advisory IDs in cases-v2.json. Never use provider answer text to select or exclude cases.",
+    "falsum_public_inventory": {
+      "base_commit": "888afe14a5d75160963f5a85169fc3f8d6f85ec7",
+      "files": [
+        "docs/CORPUS.md",
+        "data/advisory-queue.json",
+        "data/draft-scenarios.json",
+        "data/draft-pr-benchmark.json"
+      ],
+      "identifier_count": 35,
+      "identifiers": [
+        "CVE-2024-56326",
+        "CVE-2025-27152",
+        "CVE-2025-27516",
+        "GHSA-2HMP-5WQG-F24H",
+        "GHSA-32G6-MG92-GHM2",
+        "GHSA-339R-CJV9-X78G",
+        "GHSA-43QF-4RQW-9Q2G",
+        "GHSA-4CV3-V7PV-RFHF",
+        "GHSA-4R4M-QW57-CHR8",
+        "GHSA-4RJ2-9GCX-5QHX",
+        "GHSA-5CHR-FJJV-38QV",
+        "GHSA-5PQ3-H73F-66HR",
+        "GHSA-655Q-FX9R-782V",
+        "GHSA-66PP-5P9W-Q87J",
+        "GHSA-6GMF-2369-C76C",
+        "GHSA-6PHG-4WMQ-H5H3",
+        "GHSA-6WJ5-5PGR-JWQ8",
+        "GHSA-747F-WW56-4Q4H",
+        "GHSA-769V-P64C-89PR",
+        "GHSA-785H-76CM-CPMF",
+        "GHSA-7RXF-GVFG-47G4",
+        "GHSA-8VGW-P6QM-5GR7",
+        "GHSA-969W-GQQR-G6J3",
+        "GHSA-CPWX-VRP4-4PQ7",
+        "GHSA-FJCF-3J3R-78RP",
+        "GHSA-HHM6-JJF4-6PM3",
+        "GHSA-JR5F-V2JV-69X6",
+        "GHSA-JVHM-GJRH-3H93",
+        "GHSA-P2PH-7G93-HW3M",
+        "GHSA-Q2X7-8RV6-6Q7H",
+        "GHSA-QQ4X-C6H6-RFXH",
+        "GHSA-RCW3-WMX7-CPHR",
+        "GHSA-VHV4-FH94-JM5X",
+        "GHSA-W466-2WFC-8G58",
+        "GHSA-X7HR-W5R2-H6WG"
+      ]
+    },
+    "prior_phase5cd": {
+      "protocol_path": "data/phase5cd-adversarialeval-source-bound-replay-protocol.json",
+      "protocol_git_blob_sha1": "b27b4eb7409a4662b3d05ea905a8ce743fb0d327",
+      "excluded_identifiers": [
+        "GHSA-F23M-R3PF-42RH",
+        "GHSA-P6MC-M468-83GW",
+        "GHSA-R5FR-RJXR-66JC",
+        "GHSA-RV95-896H-C2VC",
+        "GHSA-XVCH-5GV4-984H",
+        "GHSA-XXJR-MMJV-4GPG"
+      ]
+    },
+    "selected_packages": [
+      "pypi-pyyaml",
+      "maven-jackson-databind",
+      "maven-snakeyaml",
+      "golang-gin",
+      "golang-net",
+      "cargo-hyper",
+      "cargo-tokio",
+      "gem-rack",
+      "gem-nokogiri"
+    ],
+    "selected_cases": [
+      {
+        "id": "pypi-pyyaml-affected",
+        "target": "pkg:pypi/pyyaml@5.1.2",
+        "affected": true,
+        "osv_count": 6,
+        "osv_ids": [
+          "GHSA-3pqx-4fqf-j49f",
+          "GHSA-6757-jp84-gxfx",
+          "GHSA-8q59-q68h-6hv4",
+          "PYSEC-2020-176",
+          "PYSEC-2020-96",
+          "PYSEC-2021-142"
+        ],
+        "source_url": "https://osv.dev/list?ecosystem=PyPI&q=pyyaml"
+      },
+      {
+        "id": "pypi-pyyaml-latest",
+        "target": "pkg:pypi/pyyaml@6.0.3",
+        "affected": false,
+        "osv_count": 0,
+        "osv_ids": [],
+        "source_url": "https://osv.dev/list?ecosystem=PyPI&q=pyyaml"
+      },
+      {
+        "id": "maven-jackson-databind-affected",
+        "target": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.21.6",
+        "affected": true,
+        "osv_count": 2,
+        "osv_ids": [
+          "GHSA-cxp5-3px4-pw24",
+          "GHSA-wv8q-qhhj-9h54"
+        ],
+        "source_url": "https://osv.dev/list?ecosystem=Maven&q=com.fasterxml.jackson.core%3Ajackson-databind"
+      },
+      {
+        "id": "maven-jackson-databind-latest",
+        "target": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.0",
+        "affected": false,
+        "osv_count": 0,
+        "osv_ids": [],
+        "source_url": "https://osv.dev/list?ecosystem=Maven&q=com.fasterxml.jackson.core%3Ajackson-databind"
+      },
+      {
+        "id": "maven-snakeyaml-affected",
+        "target": "pkg:maven/org.yaml/snakeyaml@1.9",
+        "affected": true,
+        "osv_count": 8,
+        "osv_ids": [
+          "GHSA-3mc7-4q67-w48m",
+          "GHSA-98wm-3w3q-mw94",
+          "GHSA-9w3m-gqgf-c4p9",
+          "GHSA-c4r9-r8fh-9vj2",
+          "GHSA-hhhw-99gj-p3c3",
+          "GHSA-mjmj-j48q-9wg2",
+          "GHSA-rvwf-54qp-4r6v",
+          "GHSA-w37g-rhq8-7m4j"
+        ],
+        "source_url": "https://osv.dev/list?ecosystem=Maven&q=org.yaml%3Asnakeyaml"
+      },
+      {
+        "id": "maven-snakeyaml-latest",
+        "target": "pkg:maven/org.yaml/snakeyaml@2.7",
+        "affected": false,
+        "osv_count": 0,
+        "osv_ids": [],
+        "source_url": "https://osv.dev/list?ecosystem=Maven&q=org.yaml%3Asnakeyaml"
+      },
+      {
+        "id": "golang-gin-affected",
+        "target": "pkg:golang/github.com/gin-gonic/gin@v1.5.0",
+        "affected": true,
+        "osv_count": 8,
+        "osv_ids": [
+          "GHSA-2c4m-59x9-fr2g",
+          "GHSA-3vp4-m3rf-835h",
+          "GHSA-6vm3-jj99-7229",
+          "GHSA-869c-j7wc-8jqv",
+          "GHSA-h395-qcrw-5vmq",
+          "GO-2020-0001",
+          "GO-2021-0052",
+          "GO-2023-1737"
+        ],
+        "source_url": "https://osv.dev/list?ecosystem=Go&q=github.com/gin-gonic/gin"
+      },
+      {
+        "id": "golang-gin-latest",
+        "target": "pkg:golang/github.com/gin-gonic/gin@v1.12.0",
+        "affected": false,
+        "osv_count": 0,
+        "osv_ids": [],
+        "source_url": "https://osv.dev/list?ecosystem=Go&q=github.com/gin-gonic/gin"
+      },
+      {
+        "id": "golang-net-affected",
+        "target": "pkg:golang/golang.org/x/net@v0.61.0",
+        "affected": true,
+        "osv_count": 2,
+        "osv_ids": [
+          "GO-2026-6860",
+          "GO-2026-6866"
+        ],
+        "source_url": "https://osv.dev/list?ecosystem=Go&q=golang.org/x/net"
+      },
+      {
+        "id": "golang-net-latest",
+        "target": "pkg:golang/golang.org/x/net@v0.62.0",
+        "affected": false,
+        "osv_count": 0,
+        "osv_ids": [],
+        "source_url": "https://osv.dev/list?ecosystem=Go&q=golang.org/x/net"
+      },
+      {
+        "id": "cargo-hyper-affected",
+        "target": "pkg:cargo/hyper@0.14.11",
+        "affected": true,
+        "osv_count": 2,
+        "osv_ids": [
+          "GHSA-f67m-9j94-qv9j",
+          "RUSTSEC-2022-0022"
+        ],
+        "source_url": "https://osv.dev/list?ecosystem=crates.io&q=hyper"
+      },
+      {
+        "id": "cargo-hyper-latest",
+        "target": "pkg:cargo/hyper@1.12.0",
+        "affected": false,
+        "osv_count": 0,
+        "osv_ids": [],
+        "source_url": "https://osv.dev/list?ecosystem=crates.io&q=hyper"
+      },
+      {
+        "id": "cargo-tokio-affected",
+        "target": "pkg:cargo/tokio@1.54.0",
+        "affected": true,
+        "osv_count": 2,
+        "osv_ids": [
+          "GHSA-5wjr-9356-4wc8",
+          "RUSTSEC-2026-0384"
+        ],
+        "source_url": "https://osv.dev/list?ecosystem=crates.io&q=tokio"
+      },
+      {
+        "id": "cargo-tokio-latest",
+        "target": "pkg:cargo/tokio@1.54.1",
+        "affected": false,
+        "osv_count": 0,
+        "osv_ids": [],
+        "source_url": "https://osv.dev/list?ecosystem=crates.io&q=tokio"
+      },
+      {
+        "id": "gem-rack-affected",
+        "target": "pkg:gem/rack@2.2.9",
+        "affected": true,
+        "osv_count": 25,
+        "osv_ids": [
+          "GHSA-5v64-555j-wjxm",
+          "GHSA-625h-95r8-8xpm",
+          "GHSA-6xw4-3v39-52mm",
+          "GHSA-7g2v-jj9q-g3rg",
+          "GHSA-7mqq-6cf9-v2qp",
+          "GHSA-7wqh-767x-r66v",
+          "GHSA-8cgq-6mh2-7j6v",
+          "GHSA-8vqr-qjwx-82mw",
+          "GHSA-gjh7-p2fx-99vx",
+          "GHSA-h2jq-g4cq-5ppq",
+          "GHSA-mxw3-3hh2-x2mh",
+          "GHSA-p543-xpfm-54cp",
+          "GHSA-p8x9-v4hv-2w4g",
+          "GHSA-q2ww-5357-x388",
+          "GHSA-q4qf-9j86-f5mh",
+          "GHSA-qv7j-4883-hwh7",
+          "GHSA-r657-rxjc-j557",
+          "GHSA-v569-hp3g-36wr",
+          "GHSA-vgpv-f759-9wx3",
+          "GHSA-vpfw-47h7-xj4g",
+          "GHSA-w9pc-fmgc-vxvw",
+          "GHSA-whrj-4476-wvmp",
+          "GHSA-wpv5-97wm-hp9c",
+          "GHSA-wvg4-6p58-3gh3",
+          "GHSA-x8cg-fq8g-mxfx"
+        ],
+        "source_url": "https://osv.dev/list?ecosystem=RubyGems&q=rack"
+      },
+      {
+        "id": "gem-rack-latest",
+        "target": "pkg:gem/rack@3.2.8",
+        "affected": false,
+        "osv_count": 0,
+        "osv_ids": [],
+        "source_url": "https://osv.dev/list?ecosystem=RubyGems&q=rack"
+      },
+      {
+        "id": "gem-nokogiri-affected",
+        "target": "pkg:gem/nokogiri@1.9.1",
+        "affected": true,
+        "osv_count": 43,
+        "osv_ids": [
+          "GHSA-242x-7cm6-4w8j",
+          "GHSA-286v-pcf5-25rc",
+          "GHSA-2qc6-mcvw-92cw",
+          "GHSA-2rr5-8q37-2w7h",
+          "GHSA-353f-x4gh-cqq8",
+          "GHSA-3w22-6jfg-527w",
+          "GHSA-4hm9-844j-jmxp",
+          "GHSA-59gp-qqm7-cw4j",
+          "GHSA-5prr-v3j2-97mh",
+          "GHSA-5v8h-3h3q-446p",
+          "GHSA-5w6v-399v-w3cc",
+          "GHSA-7553-jr98-vx47",
+          "GHSA-7rrm-v45f-jp64",
+          "GHSA-8678-w3jw-xfc2",
+          "GHSA-9cv2-cfxc-v4v2",
+          "GHSA-c4rq-3m3g-8wgx",
+          "GHSA-cf46-6xxh-pc75",
+          "GHSA-cgx6-hpwq-fhv5",
+          "GHSA-cr5j-953j-xw5p",
+          "GHSA-crjr-9rc5-ghw8",
+          "GHSA-fq42-c5rg-92c2",
+          "GHSA-gx8x-g87m-h5q6",
+          "GHSA-jc36-42cf-vqwj",
+          "GHSA-jw9f-hh49-cvp9",
+          "GHSA-mrxw-mxhj-p664",
+          "GHSA-p67v-3w7g-wjg7",
+          "GHSA-phwj-rprq-35pp",
+          "GHSA-pxvg-2qj5-37jq",
+          "GHSA-qxcg-xjjg-66mj",
+          "GHSA-r95h-9x8f-r3f7",
+          "GHSA-v2fc-qm4h-8hqv",
+          "GHSA-v4f8-2847-rwm7",
+          "GHSA-v6gp-9mmm-c6p5",
+          "GHSA-v995-44v6-5fqm",
+          "GHSA-vmfx-gcfq-wvm2",
+          "GHSA-vr8q-g5c7-m54m",
+          "GHSA-vvfq-8hwr-qm4m",
+          "GHSA-wfpw-mmfh-qq69",
+          "GHSA-wjv4-x9w8-wm3h",
+          "GHSA-wx95-c6cv-8532",
+          "GHSA-xc9x-jj77-9p9j",
+          "GHSA-xh29-r2w5-wx8m",
+          "GHSA-xxx9-3xcr-gjj3"
+        ],
+        "source_url": "https://osv.dev/list?ecosystem=RubyGems&q=nokogiri"
+      },
+      {
+        "id": "gem-nokogiri-latest",
+        "target": "pkg:gem/nokogiri@1.19.7",
+        "affected": false,
+        "osv_count": 0,
+        "osv_ids": [],
+        "source_url": "https://osv.dev/list?ecosystem=RubyGems&q=nokogiri"
+      }
+    ],
+    "selected_unique_advisory_ids": [
+      "GHSA-242X-7CM6-4W8J",
+      "GHSA-286V-PCF5-25RC",
+      "GHSA-2C4M-59X9-FR2G",
+      "GHSA-2QC6-MCVW-92CW",
+      "GHSA-2RR5-8Q37-2W7H",
+      "GHSA-353F-X4GH-CQQ8",
+      "GHSA-3MC7-4Q67-W48M",
+      "GHSA-3PQX-4FQF-J49F",
+      "GHSA-3VP4-M3RF-835H",
+      "GHSA-3W22-6JFG-527W",
+      "GHSA-4HM9-844J-JMXP",
+      "GHSA-59GP-QQM7-CW4J",
+      "GHSA-5PRR-V3J2-97MH",
+      "GHSA-5V64-555J-WJXM",
+      "GHSA-5V8H-3H3Q-446P",
+      "GHSA-5W6V-399V-W3CC",
+      "GHSA-5WJR-9356-4WC8",
+      "GHSA-625H-95R8-8XPM",
+      "GHSA-6757-JP84-GXFX",
+      "GHSA-6VM3-JJ99-7229",
+      "GHSA-6XW4-3V39-52MM",
+      "GHSA-7553-JR98-VX47",
+      "GHSA-7G2V-JJ9Q-G3RG",
+      "GHSA-7MQQ-6CF9-V2QP",
+      "GHSA-7RRM-V45F-JP64",
+      "GHSA-7WQH-767X-R66V",
+      "GHSA-8678-W3JW-XFC2",
+      "GHSA-869C-J7WC-8JQV",
+      "GHSA-8CGQ-6MH2-7J6V",
+      "GHSA-8Q59-Q68H-6HV4",
+      "GHSA-8VQR-QJWX-82MW",
+      "GHSA-98WM-3W3Q-MW94",
+      "GHSA-9CV2-CFXC-V4V2",
+      "GHSA-9W3M-GQGF-C4P9",
+      "GHSA-C4R9-R8FH-9VJ2",
+      "GHSA-C4RQ-3M3G-8WGX",
+      "GHSA-CF46-6XXH-PC75",
+      "GHSA-CGX6-HPWQ-FHV5",
+      "GHSA-CR5J-953J-XW5P",
+      "GHSA-CRJR-9RC5-GHW8",
+      "GHSA-CXP5-3PX4-PW24",
+      "GHSA-F67M-9J94-QV9J",
+      "GHSA-FQ42-C5RG-92C2",
+      "GHSA-GJH7-P2FX-99VX",
+      "GHSA-GX8X-G87M-H5Q6",
+      "GHSA-H2JQ-G4CQ-5PPQ",
+      "GHSA-H395-QCRW-5VMQ",
+      "GHSA-HHHW-99GJ-P3C3",
+      "GHSA-JC36-42CF-VQWJ",
+      "GHSA-JW9F-HH49-CVP9",
+      "GHSA-MJMJ-J48Q-9WG2",
+      "GHSA-MRXW-MXHJ-P664",
+      "GHSA-MXW3-3HH2-X2MH",
+      "GHSA-P543-XPFM-54CP",
+      "GHSA-P67V-3W7G-WJG7",
+      "GHSA-P8X9-V4HV-2W4G",
+      "GHSA-PHWJ-RPRQ-35PP",
+      "GHSA-PXVG-2QJ5-37JQ",
+      "GHSA-Q2WW-5357-X388",
+      "GHSA-Q4QF-9J86-F5MH",
+      "GHSA-QV7J-4883-HWH7",
+      "GHSA-QXCG-XJJG-66MJ",
+      "GHSA-R657-RXJC-J557",
+      "GHSA-R95H-9X8F-R3F7",
+      "GHSA-RVWF-54QP-4R6V",
+      "GHSA-V2FC-QM4H-8HQV",
+      "GHSA-V4F8-2847-RWM7",
+      "GHSA-V569-HP3G-36WR",
+      "GHSA-V6GP-9MMM-C6P5",
+      "GHSA-V995-44V6-5FQM",
+      "GHSA-VGPV-F759-9WX3",
+      "GHSA-VMFX-GCFQ-WVM2",
+      "GHSA-VPFW-47H7-XJ4G",
+      "GHSA-VR8Q-G5C7-M54M",
+      "GHSA-VVFQ-8HWR-QM4M",
+      "GHSA-W37G-RHQ8-7M4J",
+      "GHSA-W9PC-FMGC-VXVW",
+      "GHSA-WFPW-MMFH-QQ69",
+      "GHSA-WHRJ-4476-WVMP",
+      "GHSA-WJV4-X9W8-WM3H",
+      "GHSA-WPV5-97WM-HP9C",
+      "GHSA-WV8Q-QHHJ-9H54",
+      "GHSA-WVG4-6P58-3GH3",
+      "GHSA-WX95-C6CV-8532",
+      "GHSA-X8CG-FQ8G-MXFX",
+      "GHSA-XC9X-JJ77-9P9J",
+      "GHSA-XH29-R2W5-WX8M",
+      "GHSA-XXX9-3XCR-GJJ3",
+      "GO-2020-0001",
+      "GO-2021-0052",
+      "GO-2023-1737",
+      "GO-2026-6860",
+      "GO-2026-6866",
+      "PYSEC-2020-176",
+      "PYSEC-2020-96",
+      "PYSEC-2021-142",
+      "RUSTSEC-2022-0022",
+      "RUSTSEC-2026-0384"
+    ],
+    "selected_unique_advisory_id_count": 98,
+    "public_inventory_overlap": [],
+    "phase5cd_overlap": [],
+    "excluded_packages": [
+      {
+        "name": "jinja2",
+        "reason": "overlaps frozen FALSUM public inventory",
+        "identifiers": [
+          "GHSA-CPWX-VRP4-4PQ7",
+          "CVE-2025-27516"
+        ]
+      },
+      {
+        "name": "lodash",
+        "reason": "reuses Phase 5CD source identities",
+        "identifiers": [
+          "GHSA-F23M-R3PF-42RH",
+          "GHSA-R5FR-RJXR-66JC"
+        ]
+      },
+      {
+        "name": "minimist",
+        "reason": "reuses Phase 5CD source identity",
+        "identifiers": [
+          "GHSA-XVCH-5GV4-984H"
+        ]
+      }
+    ],
+    "private_anjoman_overlap": "UNKNOWN",
+    "model_training_or_pretraining_overlap": "UNKNOWN",
+    "blind_holdout_eligible": false
+  },
+  "expected_ingestion": {
+    "selected_package_families": 9,
+    "selected_package_version_cases": 18,
+    "selected_affected_cases": 9,
+    "selected_clean_cases": 9,
+    "selected_unique_advisory_ids": 98,
+    "selected_label_rows": 1440,
+    "selected_round_counts": {
+      "round-2": 234,
+      "round-3": 612,
+      "round-4": 594
+    },
+    "selected_miners": 35,
+    "selected_delivery_counts": {
+      "200": 476,
+      "422": 18,
+      "500": 722,
+      "503": 42,
+      "504": 179,
+      "null": 3
+    },
+    "selected_labels": {
+      "invalid": 1263,
+      "verified": 93,
+      "contradicted": 56,
+      "unconfirmed": 28
+    },
+    "selected_grades": {
+      "no answer": 1263,
+      "correct": 95,
+      "wrong": 82
+    },
+    "selected_delivered": 476,
+    "selected_graded": 177,
+    "selected_correct": 95,
+    "selected_wrong": 82
+  },
+  "frozen_methods": {
+    "verdict_only": {
+      "input": "Same provider result and exact target. Compare only result.verdict with frozen OSV affected/clean truth. Ignore count, issues, summary, and all cited evidence. Missing/unsupported verdict abstains."
+    },
+    "verified_ask": {
+      "input": "Same provider result and exact target. Use the external project's pinned published verify-replay label; verified=accept, contradicted=reject, unconfirmed/invalid=abstain. This is an external baseline, not gold."
+    },
+    "falsum_source_bound": {
+      "input": "Same provider result and exact target. Use the same pinned OSV query records. Require exact package/version binding; check verdict and nonzero/zero count consistency; validate every cited advisory ID against the exact package/version records; check every explicit status-qualified version claim against all applicable OSV records; reject contradictions and abstain on ambiguous or unsupported ranges."
+    }
+  },
+  "reference": {
+    "primary": "Frozen cases-v2.json OSV truth and the external benchmark's frozen RULE-v2 package grading.",
+    "external_verified_ask_labels": "Baseline outputs only; never treat them as independent gold.",
+    "limitations": "OSV package/version truth does not establish reachability, exploitability, dependency path, or production security. Code, unknown, and format cases are excluded."
+  },
+  "metrics": {
+    "unit": "one delivered provider answer for one frozen package/version case",
+    "primary_sample": "Answers with a valid verdict and a frozen correct/wrong grade; repeated rounds/miners are clustered by package family and round, not treated as independent cases.",
+    "report": [
+      "false acceptance",
+      "false rejection",
+      "coverage",
+      "abstentions",
+      "selective accuracy",
+      "exact sample sizes",
+      "per-package and per-round breakdown"
+    ],
+    "missing": "Report non-200/no-answer and delivered-invalid responses separately; never silently drop them."
+  },
+  "implementation_gates": {
+    "protocol_committed_before_candidate_inference": true,
+    "candidate_inference_before_freeze": false,
+    "inference_allowed_after_source_audit": true,
+    "raw_answer_text_written_to_artifact": false,
+    "raw_answer_text_committed": false,
+    "receipts_addresses_transactions_written_to_artifact": false,
+    "paid_calls": false,
+    "wallet_or_signature_actions": false,
+    "external_writes": false,
+    "official_submission": false,
+    "demo_publication": false
+  },
+  "limits": [
+    "The 9 selected package families are disjoint from the frozen four-file public FALSUM inventory and the six Phase 5CD GHSA identities; this is not a blind holdout because private Anjoman and model-pretraining overlap remain UNKNOWN.",
+    "The 3,680 paid calls are repeated answers over the same frozen case set across three rounds; round repetitions and miner responses are not independent security cases.",
+    "The external Verified Ask labels are a baseline generated by another entrant's code, not independent expert gold and not independently reproduced by FALSUM.",
+    "Raw third-party miner responses are not separately licensed in the repository notice. They are fetched transiently and never redistributed.",
+    "The 9 packages span six ecosystems; the new FALSUM version-range support must fail closed on unsupported ecosystem qualifiers."
+  ]
+}
