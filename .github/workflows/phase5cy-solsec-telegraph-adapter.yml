@@ -1,0 +1,307 @@
+name: Phase 5CY - SolSec Telegraph adapter
+
+on:
+  pull_request:
+    paths:
+      - "data/phase5cy-solsec-telegraph-adapter-protocol.json"
+      - "src/falsum/phase5cy_solsec_telegraph_adapter.py"
+      - "src/falsum/phase5ci_telegraph_response_contract.py"
+      - "tests/test_phase5cy_solsec_telegraph_adapter.py"
+      - "docs/PHASE5CY_SOLSEC_TELEGRAPH_ADAPTER.md"
+      - ".github/workflows/phase5cy-solsec-telegraph-adapter.yml"
+  push:
+    branches:
+      - main
+      - feat/phase5cy-solsec-telegraph-adapter-20261129
+    paths:
+      - "data/phase5cy-solsec-telegraph-adapter-protocol.json"
+      - "src/falsum/phase5cy_solsec_telegraph_adapter.py"
+      - "src/falsum/phase5ci_telegraph_response_contract.py"
+      - "tests/test_phase5cy_solsec_telegraph_adapter.py"
+      - "docs/PHASE5CY_SOLSEC_TELEGRAPH_ADAPTER.md"
+      - ".github/workflows/phase5cy-solsec-telegraph-adapter.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  solsec-telegraph-compatibility:
+    name: Replay pinned SolSec published fixtures and validate Telegraph response
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      SOLSEC_COMMIT: 98df9dda6f5c1572c0cb785b3e2048b6a1be52da
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: "1"
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run adapter boundary tests
+        run: python -m unittest tests.test_phase5cy_solsec_telegraph_adapter -v
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Fetch and authenticate the pinned SolSec application
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$RUNNER_TEMP/solsec"
+          git init "$SOLSEC_DIR"
+          git -C "$SOLSEC_DIR" remote add origin https://github.com/hasip-timurtas/solsec.git
+          git -C "$SOLSEC_DIR" fetch --depth 1 origin "$SOLSEC_COMMIT"
+          git -C "$SOLSEC_DIR" checkout --detach FETCH_HEAD
+          test "$(git -C "$SOLSEC_DIR" rev-parse HEAD)" = "$SOLSEC_COMMIT"
+          grep -q '^MIT License' "$SOLSEC_DIR/LICENSE"
+          test -s "$SOLSEC_DIR/examples/reentrancy/vulnerable.rs"
+          test -s "$SOLSEC_DIR/examples/reentrancy/secure.rs"
+          mkdir -p "$RUNNER_TEMP/phase5cy-evidence"
+          printf '%s\n' "$SOLSEC_DIR" > "$RUNNER_TEMP/phase5cy-evidence/solsec-root.txt"
+
+      - name: Run the two actual published SolSec reentrancy fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/phase5cy-evidence/solsec-root.txt")"
+          OUT="$RUNNER_TEMP/phase5cy-evidence"
+          run_scan() {
+            local fixture="$1"
+            local report="$2"
+            set +e
+            (cd "$SOLSEC_DIR" && cargo run --locked --manifest-path Cargo.toml -- \
+              scan "$fixture" --json-only --output "$report" --no-open)
+            local status=$?
+            set -e
+            # SolSec intentionally exits 1 when its configured critical-finding
+            # gate fires. The report must still exist and parse; build/runtime
+            # errors (including Cargo's 101) remain failures.
+            if [ "$status" -gt 1 ]; then
+              return "$status"
+            fi
+            test -s "$report"
+          }
+          run_scan "$SOLSEC_DIR/examples/reentrancy/vulnerable.rs" "$OUT/vulnerable-report.json"
+          run_scan "$SOLSEC_DIR/examples/reentrancy/secure.rs" "$OUT/secure-report.json"
+
+      - name: Convert both reports and verify live off-chain/on-chain contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/phase5cy-evidence/solsec-root.txt")"
+          OUT="$RUNNER_TEMP/phase5cy-evidence"
+          python -m falsum.phase5cy_solsec_telegraph_adapter \
+            --report "$OUT/vulnerable-report.json" \
+            --source-root "$SOLSEC_DIR/examples/reentrancy" \
+            --source-commit "$SOLSEC_COMMIT" \
+            --expected-file "$SOLSEC_DIR/examples/reentrancy/vulnerable.rs" \
+            --output "$OUT/vulnerable-response.json"
+          python -m falsum.phase5cy_solsec_telegraph_adapter \
+            --report "$OUT/secure-report.json" \
+            --source-root "$SOLSEC_DIR/examples/reentrancy" \
+            --source-commit "$SOLSEC_COMMIT" \
+            --expected-file "$SOLSEC_DIR/examples/reentrancy/secure.rs" \
+            --output "$OUT/secure-response.json"
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+
+          from falsum.phase5ci_telegraph_response_contract import (
+              project_onchain_response,
+              validate_onchain_response,
+              validate_response,
+          )
+          from falsum.phase5cy_solsec_telegraph_adapter import convert_report
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "phase5cy-evidence"
+          solsec_root = Path((root / "solsec-root.txt").read_text().strip())
+          commit = os.environ["SOLSEC_COMMIT"]
+
+          def digest(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+
+          fixtures = {}
+          for name, expected_min, expected_exact in (
+              ("vulnerable", 4, None),
+              ("secure", 0, 0),
+          ):
+              report_path = root / f"{name}-report.json"
+              response_path = root / f"{name}-response.json"
+              raw = json.loads(report_path.read_text(encoding="utf-8"))
+              response = json.loads(response_path.read_text(encoding="utf-8"))
+              replayed = convert_report(
+                  raw,
+                  solsec_root / "examples" / "reentrancy",
+                  commit,
+                  expected_file=solsec_root / "examples" / "reentrancy" / f"{name}.rs",
+              )
+              assert replayed == response
+              offchain = validate_response(response)
+              onchain = validate_onchain_response(
+                  project_onchain_response(response)
+              )
+              assert offchain["valid"] and offchain["complete"]
+              assert onchain["valid"] and onchain["complete"]
+              results = raw["analysis_results"]
+              counts = dict(Counter(item["severity"] for item in results))
+              rule_counts = dict(sorted(Counter(item["rule_name"] for item in results).items()))
+              count = len(results)
+              if expected_exact is not None:
+                  expectation_match = count == expected_exact
+              else:
+                  expectation_match = count >= expected_min
+              source_file = (
+                  solsec_root / "examples" / "reentrancy" / f"{name}.rs"
+              )
+              fixture_root = solsec_root / "examples" / "reentrancy"
+              finding_records = []
+              full_signatures = []
+              rule_message_signatures = []
+              for item in results:
+                  relative_file = Path(item["file_path"]).resolve().relative_to(
+                      fixture_root.resolve()
+                  ).as_posix()
+                  snippet = item.get("code_snippet") or ""
+                  suggestion = item.get("suggestion") or ""
+                  canonical = {
+                      "file": relative_file,
+                      "line": item.get("line_number"),
+                      "rule": item["rule_name"],
+                      "severity": item["severity"],
+                      "message": item["message"],
+                      "code_snippet": snippet,
+                      "suggestion": suggestion,
+                  }
+                  full_sha = hashlib.sha256(
+                      json.dumps(canonical, ensure_ascii=False, sort_keys=True).encode("utf-8")
+                  ).hexdigest()
+                  rule_message_sha = hashlib.sha256(
+                      "\u0000".join(
+                          (item["rule_name"], item["severity"], item["message"])
+                      ).encode("utf-8")
+                  ).hexdigest()
+                  snippet_sha = hashlib.sha256(snippet.encode("utf-8")).hexdigest()
+                  suggestion_sha = hashlib.sha256(suggestion.encode("utf-8")).hexdigest()
+                  full_signatures.append(full_sha)
+                  rule_message_signatures.append(rule_message_sha)
+                  finding_records.append({
+                      "rule": item["rule_name"],
+                      "severity": item["severity"],
+                      "file": relative_file,
+                      "line": item.get("line_number"),
+                      "message": item["message"],
+                      "finding_sha256": full_sha,
+                      "rule_message_sha256": rule_message_sha,
+                      "code_snippet_sha256": snippet_sha,
+                      "suggestion_sha256": suggestion_sha,
+                  })
+              finding_records.sort(
+                  key=lambda item: (
+                      item["file"],
+                      item["line"] if item["line"] is not None else 0,
+                      item["rule"],
+                      item["severity"],
+                      item["finding_sha256"],
+                  )
+              )
+              fixtures[name] = {
+                  "published_fixture": f"examples/reentrancy/{name}.rs",
+                  "fixture_sha256": digest(source_file),
+                  "report_sha256": digest(report_path),
+                  "response_sha256": digest(response_path),
+                  "reported_findings": count,
+                  "severity_counts": counts,
+                  "rule_counts": rule_counts,
+                  "finding_records": finding_records,
+                  "finding_signatures": {
+                      "full": sorted(full_signatures),
+                      "rule_message": sorted(rule_message_signatures),
+                  },
+                  "response_verdict": response["verdict"],
+                  "offchain_contract_complete": offchain["complete"],
+                  "onchain_contract_complete": onchain["complete"],
+                  "maintainer_readme_expectation_match": expectation_match,
+                  "expectation_is_independent_gold": False,
+              }
+          license_path = solsec_root / "LICENSE"
+          summary = {
+              "status": "PHASE5CY_SOLSEC_TELEGRAPH_COMPATIBILITY_COMPLETED",
+              "adapter_protocol_version": 2,
+              "verdict_policy": "unadjudicated SolSec output always maps to Needs changes",
+              "solsec": {
+                  "repository": "hasip-timurtas/solsec",
+                  "commit": commit,
+                  "version": "0.2.1",
+                  "license": "MIT",
+                  "license_sha256": digest(license_path),
+              },
+              "fixtures": fixtures,
+              "interpretation": (
+                  "Owner-run interface compatibility only. The two published "
+                  "fixtures and expected counts are maintainer-authored, not "
+                  "independent AppSec gold. Both fixtures are compared without "
+                  "treating README expectations as ground truth. No precision, "
+                  "recall, false-accept, false-reject, model-accuracy, adoption, "
+                  "or Telegraph ranking claim is made. Unadjudicated reports "
+                  "always map to Needs changes; neither Secure nor Insecure is emitted."
+              ),
+          }
+          vulnerable_rules = set(fixtures["vulnerable"]["finding_signatures"]["rule_message"])
+          secure_rules = set(fixtures["secure"]["finding_signatures"]["rule_message"])
+          vulnerable_rule_messages = Counter(fixtures["vulnerable"]["finding_signatures"]["rule_message"])
+          secure_rule_messages = Counter(fixtures["secure"]["finding_signatures"]["rule_message"])
+          vulnerable_full = set(fixtures["vulnerable"]["finding_signatures"]["full"])
+          secure_full = set(fixtures["secure"]["finding_signatures"]["full"])
+          summary["fixture_comparison"] = {
+              "shared_rule_message_signatures": len(vulnerable_rules & secure_rules),
+              "shared_rule_message_occurrences": sum((vulnerable_rule_messages & secure_rule_messages).values()),
+              "vulnerable_only_rule_message_signatures": len(vulnerable_rules - secure_rules),
+              "secure_only_rule_message_signatures": len(secure_rules - vulnerable_rules),
+              "shared_full_finding_signatures": len(vulnerable_full & secure_full),
+              "same_rule_message_signature_set": vulnerable_rules == secure_rules,
+              "same_rule_count_profile": fixtures["vulnerable"]["rule_counts"] == fixtures["secure"]["rule_counts"],
+              "same_severity_count_profile": fixtures["vulnerable"]["severity_counts"] == fixtures["secure"]["severity_counts"],
+          }
+          summary_path = root / "summary.json"
+          summary_path.write_text(
+              json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write("## Phase 5CY SolSec → Telegraph compatibility\n\n")
+              for name, item in fixtures.items():
+                  stream.write(
+                      f"- **{name}**: {item['reported_findings']} findings; "
+                      f"rules {item['rule_counts']}; verdict {item['response_verdict']}; "
+                      f"maintainer fixture expectation match: "
+                      f"{item['maintainer_readme_expectation_match']}.\n"
+                  )
+              stream.write(
+                  f"\nSame rule-count profile: {summary['fixture_comparison']['same_rule_count_profile']}; "
+                  f"same severity-count profile: {summary['fixture_comparison']['same_severity_count_profile']}; "
+                  f"shared rule/message occurrences: "
+                  f"{summary['fixture_comparison']['shared_rule_message_occurrences']}.\n\n"
+                  "README expectations are maintainer-authored, not independent gold. "
+                  "Unadjudicated findings map only to Needs changes. "
+                  "This is owner-run compatibility, not accuracy or adoption evidence.\n"
+              )
+          PY
+
+      - name: Upload aggregate-only compatibility evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5cy-solsec-telegraph-aggregate
+          path: ${{ runner.temp }}/phase5cy-evidence/summary.json
+          if-no-files-found: warn
+          retention-days: 90

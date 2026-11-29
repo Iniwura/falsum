@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "status": "PHASE5CY_SOLSEC_ADAPTER_POLICY_V2",
+  "supersedes": "data/phase5cy-solsec-telegraph-adapter-protocol.json",
+  "freeze_date_utc": "2026-11-29",
+  "change_reason": {
+    "first_exact_run": "https://github.com/Iniwura/falsum/actions/runs/46223263930",
+    "second_exact_run": "https://github.com/Iniwura/falsum/actions/runs/46223752880",
+    "observed_result": "At pinned SolSec 0.2.1 commit 98df9dda6f5c1572c0cb785b3e2048b6a1be52da, both maintainer-published reentrancy fixtures emitted 9 findings: 4 high reentrancy and 5 medium unchecked_account. The README-labeled secure fixture expected 0 but emitted the same count and rule-count profile as the vulnerable fixture.",
+    "safety_conclusion": "An unadjudicated static-analysis report cannot support a final Secure or Insecure verdict. Preserve its findings as unverified and require human or independent source-backed adjudication."
+  },
+  "mapping_policy": {
+    "any_nonempty_unverified_tool_findings": "Needs changes",
+    "zero_findings": "Needs changes",
+    "secure_verdict": "Never emit Secure from this finite static analyzer alone.",
+    "insecure_verdict": "Never emit Insecure without independent adjudication not supplied by this adapter.",
+    "vulnerability_count": "Count raw tool findings without treating them as confirmed vulnerabilities.",
+    "issue_provenance": "Every issue remains marked unverified_tool_finding and includes pinned tool version and source commit."
+  },
+  "measurement_limits": [
+    "The two fixtures are maintainer-authored and not independent AppSec gold.",
+    "The 9-versus-9 result is a negative fixture-separation result, not a false-positive rate estimate over a representative corpus.",
+    "No precision, recall, false-acceptance, false-rejection or model-accuracy claim is made.",
+    "No independent developer reproduction, upstream adoption, Telegraph material acceptance, active-snapshot membership or ranking use is inferred.",
+    "No paid calls, wallet actions, signatures, external repository writes, official submission or demo publication."
+  ],
+  "score_impact": "None. This is a fail-closed response-safety correction and a negative compatibility result, not measured improvement or independent adoption."
+}
