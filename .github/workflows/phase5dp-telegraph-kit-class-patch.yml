@@ -106,7 +106,7 @@ jobs:
           test "${changed[1]}" = "pkg/scoring/catalog/catalog.go"
           test "${changed[2]}" = "pkg/scoring/catalog/compiled_class.go"
           git -C "$KIT" diff --check
-          echo "Frozen patch applied to exactly two pinned source files." >> "$GITHUB_STEP_SUMMARY"
+          echo "Frozen patch applied to two class-map files and the matching official resolver test." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Inject regression tests into the temporary official-kit checkout
         shell: bash
