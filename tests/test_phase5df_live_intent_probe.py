@@ -31,6 +31,12 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
             ],
         )
 
+    def test_excludes_noncanonical_intents_even_when_the_name_matches(self) -> None:
+        selected = select_mission_intents(
+            {"intents": [{"intent_name": "VULNERABILITY_TRIAGE_GENERAL", "canonical": False}]}
+        )
+        self.assertEqual(selected, [])
+
     def test_does_not_invent_general_suffix_when_node_lists_only_family(self) -> None:
         selected = select_mission_intents(
             {"intents": [{"intent_name": "VULNERABILITY_TRIAGE"}]}
@@ -68,6 +74,20 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         self.assertEqual(
             _schema_summary("VULNERABILITY_TRIAGE_GENERAL", wrong_identity)["state"],
             "INTENT_IDENTITY_MISMATCH",
+        )
+
+    def test_empty_schema_arrays_are_not_treated_as_a_working_contract(self) -> None:
+        response = {
+            "http_status": 200,
+            "json": {
+                "intent_name": "VULNERABILITY_TRIAGE_GENERAL",
+                "request": {"params": []},
+                "response": {"fields": []},
+            },
+        }
+        self.assertEqual(
+            _schema_summary("VULNERABILITY_TRIAGE_GENERAL", response)["state"],
+            "SCHEMA_INCOMPLETE",
         )
 
     def test_null_schema_is_not_treated_as_a_working_intent(self) -> None:
