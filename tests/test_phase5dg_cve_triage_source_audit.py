@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from falsum.phase5dg_cve_triage_source_audit import (
     AuditError,
+    DEFAULT_PROTOCOL,
     _case_result,
     _fetch_cisa_snapshot,
     _git_blob_sha1,
@@ -16,7 +17,7 @@ from falsum.phase5dg_cve_triage_source_audit import (
 
 class Phase5DGCveTriageSourceAuditTests(unittest.TestCase):
     def test_frozen_protocol_contains_15_unique_source_disjoint_ids(self) -> None:
-        protocol = _load_protocol()
+        protocol = _load_protocol(DEFAULT_PROTOCOL)
         cohort = protocol["cohort"]
         self.assertEqual(len(cohort), 15)
         self.assertEqual(len({item["cve_id"] for item in cohort}), 15)
