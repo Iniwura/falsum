@@ -56,7 +56,7 @@
   ],
   "patch": {
     "path": "patches/phase5dp-telegraph-kit-judgment-class.patch",
-    "sha256": "9e7d6eadfb26597497bd2ccac35db201bb3b771eb553214d0b50eda0eea9d202",
+    "sha256": "2ed8e30114502f382f4ae4d3e0a9953b60a8ffab3cf22145fb0982f74d364a97",
     "modified_files": [
       "pkg/scoring/catalog/compiled_class.go",
       "pkg/scoring/catalog/catalog.go",
@@ -72,7 +72,8 @@
       "SECURITY_REVIEW",
       "VULNERABILITY_TRIAGE"
     ],
-    "existing_resolver_test_updated": true
+    "existing_resolver_test_updated": true,
+    "git_blob_sha1": "86e89614832e2705eff0d68fedeeb95dcd7efb80"
   },
   "residual_scope": {
     "audited_class_mismatches_before": 18,
