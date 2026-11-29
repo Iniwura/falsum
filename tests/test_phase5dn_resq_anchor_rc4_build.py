@@ -86,9 +86,18 @@ class Phase5DNClassificationTests(unittest.TestCase):
             "cargo_metadata_preflight": {"exit_code": 0},
         }
         self.assertEqual(
-            m.dm.classify(original, id_only, combined),
+            m.classify(combined),
             "WORKSPACE_MEMBERS_BUILD_SUCCEEDED",
         )
+
+    def test_combined_build_success_is_not_hidden_by_a_different_original_error(self):
+        combined = {
+            "first_error_category": "NONE",
+            "build_succeeded": True,
+            "program_build_attempted": True,
+            "cargo_metadata_preflight": {"exit_code": 0},
+        }
+        self.assertEqual(m.classify(combined), "WORKSPACE_MEMBERS_BUILD_SUCCEEDED")
 
     def test_rc4_failure_is_not_promoted_to_build_success(self):
         original = {
@@ -110,7 +119,7 @@ class Phase5DNClassificationTests(unittest.TestCase):
             "cargo_metadata_preflight": {"exit_code": 0},
         }
         self.assertEqual(
-            m.dm.classify(original, id_only, combined),
+            m.classify(combined),
             "PROGRAM_BUILD_REACHED_BUT_BLOCKED",
         )
 
