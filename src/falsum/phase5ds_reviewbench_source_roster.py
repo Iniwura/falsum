@@ -7,6 +7,7 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 import time
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ from .phase5cn_reviewbench_source_disjointness import (
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5ds-reviewbench-security-transfer-protocol.json"
-PROTOCOL_BLOB = "96ea57e52d52c41252307aa9b6b1c128a367d83a"
+PROTOCOL_BLOB = "0d6886ee747b26a76b8b1f4cb423d90a8d856de7"
 DATASET_REPOSITORY = "review-bench/ReviewBench"
 DATASET_COMMIT = "86b8fd643e7bbcf41d1cdddd54cc450a420075d1"
 MANIFEST_BLOB = "c12d9f760bd4d79965e5870eb860cbcf78c07c9a"
@@ -208,23 +209,85 @@ def security_rows(document: dict[str, Any], repo: str, pr_number: int,
     return output
 
 
-def _license_for(mirror_repo: str, head: str, token: str) -> dict[str, str] | None:
-    path = f"/repos/review-bench/{mirror_repo}/license?ref={head}"
+def detect_spdx(raw: bytes) -> str | None:
+    """Recognize only a single allowlisted SPDX identifier or standard full license text."""
+    text = raw.decode("utf-8", "replace")
+    header = re.findall(
+        r"SPDX-License-Identifier:\s*([A-Za-z0-9.+-]+(?:\s+(?:AND|OR)\s+[A-Za-z0-9.+-]+)*)",
+        text[:20_000],
+        flags=re.IGNORECASE,
+    )
+    if header:
+        values = {value.strip() for value in header}
+        if len(values) == 1:
+            value = next(iter(values))
+            return value if value in LICENSE_ALLOWLIST else None
+        return None
+    if (
+        "Permission is hereby granted, free of charge, to any person obtaining a copy" in text
+        and "THE SOFTWARE IS PROVIDED" in text
+    ):
+        return "MIT"
+    if "Apache License" in text and "Version 2.0, January 2004" in text:
+        return "Apache-2.0"
+    if (
+        "Permission to use, copy, modify, and/or distribute this software" in text
+        and "THE SOFTWARE IS PROVIDED" in text
+    ):
+        return "ISC"
+    if (
+        "Redistribution and use in source and binary forms" in text
+        and "following conditions are met" in text
+    ):
+        return "BSD-3-Clause" if "Neither the name" in text else "BSD-2-Clause"
+    return None
+
+
+def _mirror_license(
+    mirror_repo: str,
+    head: str,
+    temp_root: Path,
+    mirror_dirs: dict[str, Path],
+) -> dict[str, str] | None:
+    repo_dir = mirror_dirs.get(mirror_repo)
+    if repo_dir is None:
+        repo_dir = temp_root / mirror_repo.replace("/", "__")
+        repo_dir.mkdir(parents=True, exist_ok=True)
+        _git(repo_dir, "init", "-q")
+        _git(repo_dir, "remote", "add", "origin", f"https://github.com/{mirror_repo}.git")
+        mirror_dirs[mirror_repo] = repo_dir
     try:
-        payload = github_get_json(path, token)
-    except ReviewBenchDisjointnessError as exc:
-        message = str(exc)
-        if "HTTP 404" in message or "HTTP 451" in message:
+        _git(repo_dir, "fetch", "--depth=1", "--filter=blob:none", "origin", head)
+        _git(repo_dir, "cat-file", "-e", f"{head}^{{commit}}")
+        root_paths = _git(repo_dir, "ls-tree", "--name-only", head).decode(
+            "utf-8", "strict"
+        ).splitlines()
+    except RosterError:
+        return None
+    allowed_names = {"license", "license.md", "license.txt", "copying"}
+    candidates = [name for name in root_paths if name.lower() in allowed_names]
+    if not candidates:
+        return None
+    recognized = []
+    for path in candidates:
+        try:
+            raw = _git(repo_dir, "show", f"{head}:{path}")
+            spdx = detect_spdx(raw)
+            blob = _git(repo_dir, "rev-parse", f"{head}:{path}").decode(
+                "ascii", "strict"
+            ).strip()
+        except RosterError:
             return None
-        raise RosterError("GitHub license lookup failed or was rate-limited") from exc
-    license_info = payload.get("license")
-    if not isinstance(license_info, dict):
+        if spdx is None or spdx not in LICENSE_ALLOWLIST or git_blob(raw) != blob:
+            return None
+        recognized.append({
+            "spdx_id": spdx,
+            "license_path": path,
+            "license_blob_sha1": blob,
+        })
+    if not recognized or len({row["spdx_id"] for row in recognized}) != 1:
         return None
-    spdx = license_info.get("spdx_id")
-    blob = payload.get("sha")
-    if not isinstance(spdx, str) or not isinstance(blob, str):
-        return None
-    return {"spdx_id": spdx, "license_blob_sha1": blob}
+    return sorted(recognized, key=lambda row: (row["license_path"] != "LICENSE", row["license_path"]))[0]
 
 
 def _identity_rows(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -361,29 +424,33 @@ def build_roster(dataset_dir: Path, token: str, root: Path = ROOT) -> dict[str, 
     license_excluded: set[str] = set()
     licensed_tasks: list[dict[str, Any]] = []
     license_cache: dict[tuple[str, str], dict[str, str] | None] = {}
-    for repo in sorted(tasks_by_repo):
-        tasks = tasks_by_repo[repo]
-        repo_licenses = []
-        for task in tasks:
-            key = (task["mirror_repo"], task["head"])
-            if key not in license_cache:
-                license_cache[key] = _license_for(task["mirror_repo"], task["head"], token)
-                time.sleep(0.15)
-            info = license_cache[key]
-            if info is None or info["spdx_id"] not in LICENSE_ALLOWLIST:
-                repo_licenses = []
-                license_excluded.add(repo)
-                break
-            repo_licenses.append(info)
-        if repo in license_excluded:
-            exclusions.append({
-                "repo": repo,
-                "reason": "source_license_missing_unknown_or_not_in_frozen_allowlist",
-                "security_findings": sum(len(task["findings"]) for task in tasks),
-            })
-            continue
-        for task, info in zip(tasks, repo_licenses):
-            licensed_tasks.append({**task, "source_license": info})
+    with tempfile.TemporaryDirectory(prefix="phase5ds-source-mirrors-") as mirror_tmp:
+        mirror_root = Path(mirror_tmp)
+        mirror_dirs: dict[str, Path] = {}
+        for repo in sorted(tasks_by_repo):
+            tasks = tasks_by_repo[repo]
+            repo_licenses = []
+            for task in tasks:
+                key = (task["mirror_repo"], task["head"])
+                if key not in license_cache:
+                    license_cache[key] = _mirror_license(
+                        task["mirror_repo"], task["head"], mirror_root, mirror_dirs
+                    )
+                info = license_cache[key]
+                if info is None or info["spdx_id"] not in LICENSE_ALLOWLIST:
+                    repo_licenses = []
+                    license_excluded.add(repo)
+                    break
+                repo_licenses.append(info)
+            if repo in license_excluded:
+                exclusions.append({
+                    "repo": repo,
+                    "reason": "source_license_missing_unknown_ambiguous_or_not_in_frozen_allowlist",
+                    "security_findings": sum(len(task["findings"]) for task in tasks),
+                })
+                continue
+            for task, info in zip(tasks, repo_licenses):
+                licensed_tasks.append({**task, "source_license": info})
 
     audit, identity_hits = _source_identity_audit(
         licensed_tasks, token, root, protocol["freeze_base_commit"]
@@ -417,6 +484,7 @@ def build_roster(dataset_dir: Path, token: str, root: Path = ROOT) -> dict[str, 
             "golden_git_blob_sha1": task["golden_git_blob_sha1"],
             "mirror_repository": "review-bench/" + task["mirror_repo"],
             "source_license_spdx": task["source_license"]["spdx_id"],
+            "source_license_path": task["source_license"]["license_path"],
             "source_license_blob_sha1": task["source_license"]["license_blob_sha1"],
             "split": split,
             "security_findings": len(task["findings"]),
