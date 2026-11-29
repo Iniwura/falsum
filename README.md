@@ -14,9 +14,17 @@ evidence/reproducibility 18/20, and ecosystem impact/adoption 11/20. The
 separate **84/100** judge-style audit uses the Evaluators-specific weighting;
 the earlier **96/100** is a historical readiness assessment. Neither replaces
 the fixed 78/100 sprint score or represents an organizer score. No official
-organizer score is available. See the [current pre-demo scorecard](docs/FALSUM_PREDEMO_SCORECARD_2026-11-28.md).
+organizer score is available. See the [current pre-demo scorecard](docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md).
 Independent adoption, expert AppSec gold, current paid execution and final
 owner-controlled form actions remain unverified.
+
+The latest [Phase5DB SolSec regression](docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md#phase-5db--source-disjoint-solsec-regression-replay-29-november-2026)
+replayed original and patched SolSec 0.2.1 on 26 source-disjoint MIT-licensed
+Solana files: 20 findings were identical (12 integer_overflow, 8
+unchecked_account), with zero added or removed. The corpus labels are not gold,
+there are no reentrancy findings in this slice, and no accuracy or adoption
+claim is made. See [PR #172](https://github.com/Iniwura/falsum/pull/172) and
+[exact-head CI](https://github.com/Iniwura/falsum/actions/runs/46227035373).
 Official [bounty #96](https://github.com/telegraphprotocol/bounties/issues/96)
 and [INTENTS.md](https://github.com/telegraphprotocol/bounties/blob/main/docs/INTENTS.md)
 map `SECURITY_REVIEW_GENERAL` to the `SECURITY_REVIEW` family. The new
