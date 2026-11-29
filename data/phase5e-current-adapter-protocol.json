@@ -1,0 +1,73 @@
+{
+  "schema_version": 2,
+  "status": "PHASE5E_CURRENT_SECURITY_REVIEW_ADAPTER_STRUCTURED_CLAIMS",
+  "intent": "SECURITY_REVIEW_GENERAL",
+  "family": "SECURITY_REVIEW",
+  "class": "judgment",
+  "external_case_source": {
+    "repository": "kolega-ai/Real-Vuln-Benchmark",
+    "commit": "d376b96b64337de19e01e17a51ddb2f54814f432",
+    "license": "Apache-2.0 repository; verify per-file upstream notices before redistribution",
+    "label_policy": "human-authored case metadata and manual_review findings are used as source evidence",
+    "answer_policy": "FALSUM-derived source-analysis candidates are not human-authored and are not eligible Anjoman material",
+    "source_disjoint_holdout": true,
+    "candidate_policy": "generate claims/actions from source context without is_vulnerable; adjudicate actual claim status, category and action afterwards",
+    "corpus_shape": "74 rows; 57 train / 9 validation / 8 holdout; ten repositories",
+    "official_gate": "dataset PASS; corrected adapter gate FAIL at 0.1250 (1/8)"
+  },
+  "official_kit": {
+    "repository": "telegraphprotocol/telegraph-wasm-baseline",
+    "commit": "a2f02cd52bff4e2969d5db01658806a2daa22cf5",
+    "base_model": "lytang/MiniCheck-DeBERTa-v3-Large",
+    "base_revision": "2f2d01a54fa022a7ffadb76260e1ea8bc88c82bb",
+    "format_version": 2,
+    "abi": "lora-v2",
+    "max_tokens": 512,
+    "foundation_hash": "675c4647469e021e184631ad5bf2b68ca518fcdc192100eee439a420a757300c",
+    "tokenizer_hash": "8bfb874b90f3b3ea9481289bf351eef77462f0935f526ea107f53789708cc5d4",
+    "engine_hash": "7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8"
+  },
+  "compatibility_check_2026_11_29": {
+    "live_node_class": "judgment",
+    "official_kit_offline_class": "hybrid",
+    "export": "PASS",
+    "adapterbuild": "FAIL class_mismatch: class judgment, intent needs hybrid",
+    "status": "BLOCKED_BY_LIVE_NODE_AND_PINNED_KIT_CLASSIFICATION_DRIFT",
+    "claim_boundary": "No adapter compatibility, registration, ranking, adoption or eligibility claim is made"
+  },
+  "registration_requirements_read_only": {
+    "function": "registerWasm(bytes32 wasmHash, string wasmUrl, string intent, address feeAddress, string wasmRunnableUrl)",
+    "intent_argument": "SECURITY_REVIEW",
+    "child_served": "SECURITY_REVIEW_GENERAL",
+    "hash": "Ethereum Keccak-256 of exact served WASM bytes",
+    "diamond_sepolia": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b",
+    "usdc_sepolia": "0xcc194e1a843B658526D0D5C431f670028582Ae17",
+    "bond_usdc_base_units": 5000000,
+    "gas": "owner-funded Sepolia gas required",
+    "performed": false
+  },
+  "network_state_read_only_2026_11_29": {
+    "intent_detail": "https://devnode.telegraphprotocol.com/engine/v1/intents/SECURITY_REVIEW_GENERAL",
+    "family_modules": "https://devnode.telegraphprotocol.com/api/wasm?intent=SECURITY_REVIEW",
+    "resolved_modules": "https://devnode.telegraphprotocol.com/api/wasm?resolve=SECURITY_REVIEW_GENERAL",
+    "active_champion": false,
+    "registration_status": "FALSUM_NOT_REGISTERED",
+    "claim_boundary": "No registration, ranking, adoption or eligibility is inferred from this local artifact"
+  },
+  "required_next_gate": {
+    "local": [
+      "build derived corpus",
+      "run kit dataset gate",
+      "train with repository-disjoint validation",
+      "export lora-v2 package",
+      "adapterbuild structural and full-model score",
+      "run adapterexec batch identity/bit-for-bit check"
+    ],
+    "external": [
+      "public immutable package URL",
+      "public HTTPS runnable endpoint using the same package and foundation",
+      "owner-authorized Sepolia bond, approval and registration signature",
+      "network Stage 1 and Stage 2 result"
+    ]
+  }
+}
