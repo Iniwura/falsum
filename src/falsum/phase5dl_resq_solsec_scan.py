@@ -252,11 +252,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source-root", type=Path, required=True)
     parser.add_argument("--report-dir", type=Path, required=True)
     parser.add_argument("--exit-codes", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=False)
+    parser.add_argument("--verify-only", action="store_true", help="Verify the pinned ResQ source roster before scanning")
     args = parser.parse_args(argv)
 
     try:
         protocol = json.loads(args.protocol.read_text(encoding="utf-8"))
+        if args.verify_only:
+            verified = verify_source(args.source_root, protocol)
+            sys.stdout.write(json.dumps({
+                "verified": True,
+                "source_commit": protocol["source"]["commit"],
+                "production_rust_source_file_count": len(verified),
+                "source_roster_sha256": hashlib.sha256(
+                    json.dumps(verified, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                ).hexdigest(),
+            }) + "\\n")
+            return 0
+        if args.output is None:
+            raise ValueError("--output is required unless --verify-only is used")
         aggregate = build_aggregate(
             protocol=protocol,
             source_root=args.source_root,
