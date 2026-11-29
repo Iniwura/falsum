@@ -80,7 +80,7 @@ If any answer is no or unknown, preserve the precise blocker and do not relabel 
 - Branch head: `a56d1730d1c3dff35f681dcca73e0fd1376150cc`.
 - [Read-only workflow run 46233242971](https://github.com/Iniwura/falsum/actions/runs/46233242971).
 - [Artifact 15298742181](https://github.com/Iniwura/falsum/actions/runs/46233242971/artifacts/15298742181); ZIP SHA-256: `b65d7ca2158d5bf61f7acd221c4cbd5b4305fda82944f0a23a850ea1dee5f762`.
-- Six offline contract tests passed. The live GET probe completed and uploaded its JSON snapshot.
+- The initial readback passed six offline contract tests and uploaded its JSON snapshot. The latest exact-head validation below supersedes that test count and artifact.
 
 The node returned four exact canonical mission-family Intents:
 
@@ -102,6 +102,18 @@ The live `SMART_CONTRACT_AUDIT_GENERAL` catalogue entry lists 20 Providers but i
 **Readback status:** `SCHEMA_READBACK_INCOMPLETE` because the Smart Contract Audit child has no published request/response schema. The triage Intent itself is schema-complete and has 41 listed Providers.
 
 **No paid inference was made.** No `/engine/v1/ask` call, payment, API key, wallet, signature, transaction, or provider purchase occurred. The green workflow means the read-only probe completed; it does not mean the mission is complete.
+
+### Latest exact-head validation — 29 November 2026
+
+After the first live readback, the exact-head review found incomplete fake pool-status fixtures and an output label that incorrectly implied that a source kind not rejected by the third-party filter was attested. The fixtures were completed, and the report now separates “not rejected by filter” from any provenance attestation.
+
+- Final PR head: `4ffd169aa14f5fd8dcf14fb96bbb5409c2bdc18e`.
+- [Exact-head readback run 46235588122](https://github.com/Iniwura/falsum/actions/runs/46235588122).
+- [Artifact 15300125906](https://github.com/Iniwura/falsum/actions/runs/46235588122/artifacts/15300125906); ZIP SHA-256: `85f607bd1524dbe1d3d8c3c18da56f252de42481ec82ba3cbbd488531536f8cb`.
+- All 11 offline contract tests passed; live GET readback and artifact upload passed.
+- All eight PR workflows passed on the same head. These are owner-run checks, not independent reproduction.
+
+The live Intent result did not change: 41 listed triage Providers; `cve_id` input; `cvss_base_score` numeric output; Smart Contract Audit still lacks a typed response schema. The overall status remains `SCHEMA_READBACK_INCOMPLETE`.
 
 ### Decision
 
