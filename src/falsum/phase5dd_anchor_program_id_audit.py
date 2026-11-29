@@ -413,11 +413,40 @@ def main(argv: list[str] | None = None) -> int:
             "mismatched_entries": sum(item["mismatched_entries"] for item in reports),
             "mismatched_programs": sum(item["mismatched_programs"] for item in reports),
         }
+        expected = manifest.get("expected")
+        if type(expected) is not dict:
+            raise ValueError("manifest expected-result contract is required")
+        for key in ("workspace_count", "program_count", "program_cluster_entries"):
+            if totals[key] != expected.get(key):
+                raise ValueError(
+                    f"frozen result mismatch for {key}: expected {expected.get(key)}, got {totals[key]}"
+                )
+        by_name = {item["workspace"]: item for item in reports}
+        frozen_workspace_expectations = {
+            "resq": (
+                expected.get("expected_resq_mismatched_programs"),
+                expected.get("expected_resq_mismatched_entries"),
+            ),
+            "roundfinancial": (
+                expected.get("expected_roundfinancial_mismatched_programs"),
+                expected.get("expected_roundfinancial_mismatched_entries"),
+            ),
+        }
+        if set(by_name) != set(frozen_workspace_expectations):
+            raise ValueError("workspace names differ from the frozen Phase5DD protocol")
+        for name, (program_count, entry_count) in frozen_workspace_expectations.items():
+            actual = by_name[name]
+            if actual["mismatched_programs"] != program_count or actual["mismatched_entries"] != entry_count:
+                raise ValueError(
+                    f"frozen mismatch count changed for {name}: expected "
+                    f"{program_count} program(s) / {entry_count} entry(ies), got "
+                    f"{actual['mismatched_programs']} / {actual['mismatched_entries']}"
+                )
+        if totals["matching_entries"] + totals["mismatched_entries"] != totals["program_cluster_entries"]:
+            raise ValueError("aggregate program/cluster accounting is inconsistent")
         result = {
             "phase": "5DD",
-            "status": "COMPLETED_WITH_CONFIGURATION_MISMATCHES"
-            if totals["mismatched_entries"]
-            else "COMPLETED_CONSISTENT",
+            "status": "EXPECTED_CONFIGURATION_MISMATCH_REPRODUCED",
             "intent": manifest["intent"],
             "official_reference": manifest["official_reference"],
             "aggregate": totals,
