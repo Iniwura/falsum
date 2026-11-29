@@ -138,8 +138,8 @@ The fixed internal score remains **78/100**: 19 technical, 17 coverage/originali
 
 - [Frozen protocol](../data/phase5dd-anchor-program-id-audit-protocol.json) and [implementation report](PHASE5DD_ANCHOR_PROGRAM_ID_AUDIT.md).
 - [PR #178](https://github.com/Iniwura/falsum/pull/178); tested code head `389799bb6cbda13f97e46a7927e2c48ba7f9c668`.
-- [Exact-head workflow 46230073645](https://github.com/Iniwura/falsum/actions/runs/46230073645) passed the unit/contract tests, exact source fetch, blob verification, real-source audit and frozen-result assertions.
-- Aggregate-only artifact [15297108367](https://github.com/Iniwura/falsum/actions/runs/46230073645/artifacts/15297108367), ZIP SHA-256 `e7c12e0683c86e9f717b35dfc665093aa6a0986e3f6c1df7914d1271fd13480c`; report JSON SHA-256 `1ef52dd3f99653adcfebfd6cf6aba85d138b29ae572cb06d9c4fee34705aa7ec`.
+- [Final exact-head workflow 46230292699](https://github.com/Iniwura/falsum/actions/runs/46230292699) passed on code head `51d6adb86cf2dd6ca57639c8fb51b06e987b57fa`, including unit/contract tests, exact source fetch, blob verification, real-source audit and frozen-result assertions.
+- Aggregate-only artifact [15297945608](https://github.com/Iniwura/falsum/actions/runs/46230292699/artifacts/15297945608), ZIP SHA-256 `cebe990d1e2be35d5181a88aaa3c5be33ec9d31622ece4ed1a0382297923ba82`; report JSON SHA-256 `1ef52dd3f99653adcfebfd6cf6aba85d138b29ae572cb06d9c4fee34705aa7ec`.
 - Two Apache-2.0 workspaces, seven programs, 14 localnet/devnet entries: 12 match and two mismatch. Both mismatches are the same `resq_airspace` program ID in ResQ's localnet/devnet tables (33 decoded bytes) versus its pinned Rust `declare_id!` (32 bytes). Delivery and gating match. All eight RoundFinancial entries match.
 - The live `SECURITY_REVIEW_GENERAL` projection returns one program-level `Needs changes` configuration finding with both cluster lines. It does not emit Secure or Insecure.
 
