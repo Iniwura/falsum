@@ -170,6 +170,86 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         self.assertFalse(report["safety"]["payment_headers_sent"])
         self.assertFalse(report["safety"]["ask_endpoint_called"])
 
+    def test_external_evalpool_validator_rejects_generated_provenance(self) -> None:
+        from falsum.phase5df_live_intent_probe import audit_evalpool_material
+
+        packet = {
+            "intent": "SECURITY_REVIEW_GENERAL",
+            "candidate_pair_count": 1,
+            "network_eligibility": False,
+            "human_adjudication": False,
+            "submission_state": "OWNER_REVIEW_REQUIRED_NOT_SUBMITTED",
+        }
+        row = {
+            "intent_id": "SECURITY_REVIEW_GENERAL",
+            "label_kind": "preference_pair",
+            "prompt": "Question",
+            "chosen": "Supported answer",
+            "rejected": "Unsupported answer",
+            "provenance": {
+                "source_kind": "generated",
+                "source_url": "https://example.org/source",
+            },
+        }
+        report = audit_evalpool_material(packet, __import__("json").dumps(row))
+        self.assertFalse(report["external_validator_compatible"])
+        self.assertFalse(report["packet_flags_ready"])
+        self.assertFalse(report["submission_ready"])
+        self.assertEqual(report["rule_failures_by_line"]["rejected_source_kind"], [1])
+        self.assertEqual(report["source_kind_counts"], {"generated": 1})
+        self.assertFalse(report["safety"]["network_write_performed"])
+        self.assertNotIn("Question", __import__("json").dumps(report))
+
+    def test_human_provenance_still_requires_packet_eligibility_flags(self) -> None:
+        from falsum.phase5df_live_intent_probe import audit_evalpool_material
+
+        packet = {
+            "intent": "SECURITY_REVIEW_GENERAL",
+            "candidate_pair_count": 1,
+            "network_eligibility": False,
+            "human_adjudication": False,
+            "submission_state": "OWNER_REVIEW_REQUIRED_NOT_SUBMITTED",
+        }
+        row = {
+            "intent_id": "SECURITY_REVIEW_GENERAL",
+            "label_kind": "preference_pair",
+            "prompt": "Question",
+            "chosen": "Supported answer",
+            "rejected": "Unsupported answer",
+            "provenance": {
+                "source_kind": "human",
+                "source_url": "https://example.org/source",
+            },
+        }
+        report = audit_evalpool_material(packet, __import__("json").dumps(row))
+        self.assertTrue(report["external_validator_compatible"])
+        self.assertFalse(report["packet_flags_ready"])
+        self.assertFalse(report["submission_ready"])
+
+    def test_material_audit_detects_normalized_prompt_duplicates(self) -> None:
+        from falsum.phase5df_live_intent_probe import audit_evalpool_material
+
+        packet = {
+            "intent": "SECURITY_REVIEW_GENERAL",
+            "candidate_pair_count": 2,
+            "network_eligibility": True,
+            "human_adjudication": True,
+        }
+        base = {
+            "intent_id": "SECURITY_REVIEW_GENERAL",
+            "label_kind": "preference_pair",
+            "chosen": "A",
+            "rejected": "B",
+            "provenance": {"source_kind": "human", "source_url": "https://example.org/source"},
+        }
+        rows = [
+            {**base, "prompt": "same  prompt"},
+            {**base, "prompt": "same\\tprompt"},
+        ]
+        report = audit_evalpool_material(packet, "\\n".join(__import__("json").dumps(row) for row in rows))
+        self.assertEqual(report["rule_failures_by_line"]["duplicate_normalized_prompt"], [2])
+        self.assertFalse(report["external_validator_compatible"])
+
     def test_probe_reports_absent_mission_intents_without_guessing(self) -> None:
         def fake_fetch(url: str, timeout: float = 20.0) -> dict:
             return {
