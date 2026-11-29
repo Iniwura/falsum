@@ -125,5 +125,80 @@ class Phase5ECurrentAdapterDataTests(unittest.TestCase):
         self.assertFalse(report["anjoman_eligible"])
 
 
+    def test_explicit_split_plan_is_repository_and_owner_disjoint(self):
+        def row(repo: str, owner: str, index: int) -> dict:
+            return {
+                "prompt": f"p{index}", "chosen": "c", "rejected": f"r{index}",
+                "source_provenance": {
+                    "repo_id": repo, "source_owner": owner,
+                    "human_authored_case": True, "human_authored_answer": False,
+                    "eligible_for_anjoman": False,
+                },
+            }
+        repos = ["a", "b", "c", "d"]
+        plan = {
+            "train": ["a", "b"],
+            "validation": ["c"],
+            "holdout": ["d"],
+        }
+        rows = [
+            row("a", "train-owner-a", 0),
+            row("b", "train-owner-b", 1),
+            row("c", "validation-owner", 2),
+            row("d", "holdout-owner", 3),
+        ]
+        splits = m.split_rows(rows, repos, plan)
+        self.assertEqual(len(splits["train"]), 2)
+        self.assertEqual(len(splits["validation"]), 1)
+        self.assertEqual(len(splits["holdout"]), 1)
+        report = m.audit_rows(splits)
+        self.assertTrue(report["source_owner_split_disjoint"])
+        self.assertEqual(report["source_owner_split_overlaps"]["train_vs_holdout"], [])
+
+    def test_explicit_split_plan_rejects_source_owner_overlap(self):
+        rows = []
+        for repo, owner, index in (
+            ("a", "shared-owner", 0),
+            ("b", "shared-owner", 1),
+            ("c", "holdout-owner", 2),
+        ):
+            rows.append({
+                "prompt": f"p{index}", "chosen": "c", "rejected": f"r{index}",
+                "source_provenance": {"repo_id": repo, "source_owner": owner},
+            })
+        plan = {"train": ["a"], "validation": ["b"], "holdout": ["c"]}
+        with self.assertRaises(m.AdapterDataError):
+            m.split_rows(rows, ["a", "b", "c"], plan)
+
+    def test_explicit_split_plan_requires_every_frozen_repo_to_produce_rows(self):
+        rows = [{
+            "prompt": "p0", "chosen": "c", "rejected": "r0",
+            "source_provenance": {"repo_id": "a", "source_owner": "owner-a"},
+        }, {
+            "prompt": "p1", "chosen": "c", "rejected": "r1",
+            "source_provenance": {"repo_id": "b", "source_owner": "owner-b"},
+        }]
+        plan = {"train": ["a"], "validation": ["b"], "holdout": ["c"]}
+        with self.assertRaises(m.AdapterDataError):
+            m.split_rows(rows, ["a", "b", "c"], plan)
+
+    def test_build_rows_checks_frozen_ground_truth_hash_before_fetching_cases(self):
+        payloads = {
+            m.REALVULN_MANIFEST_URL: {
+                "repos": {},
+                "ground_truth_content_hash": "sha256:actual",
+            },
+        }
+        def fetch(url: str) -> bytes:
+            return json.dumps(payloads[url]).encode("utf-8")
+        with self.assertRaises(m.AdapterDataError):
+            m.build_rows(
+                ["repo-a"],
+                fetcher=fetch,
+                expected_ground_truth_hash="sha256:expected",
+            )
+
+
+
 if __name__ == "__main__":
     unittest.main()
