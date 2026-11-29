@@ -375,7 +375,7 @@ A source-pinned audit now compares the node-derived [bounties catalogue at `d078
 
 - 134 on-network families: catalogue classes 124 judgment, 4 hybrid, 6 deterministic.
 - The kit lists 31 adapter families, including 20 hybrid.
-- Only 13 family classes agree; 18 are explicit judgment/hybrid conflicts and 97 current judgment/hybrid families are absent from the offline kit map.
+- Only 13 of the 128 current judgment/hybrid families agree; 18 are explicit judgment/hybrid conflicts and 97 are absent from the offline kit map. Six deterministic families are correctly absent, so 19 of all 134 on-network families have no finding.
 - Both `SECURITY_REVIEW` and `VULNERABILITY_TRIAGE` are judgment in the node-derived catalogue but hybrid in the kit's offline compiled map. The child `SECURITY_REVIEW_GENERAL` is also judgment in the catalogue.
 - The official bounties CONTRIBUTING guide says the catalogue is generated from the node and that its kind is the kind the network scores. The pinned kit's `ResolveClass` falls back to compiled maps when no DB class is loaded; the builder normally runs offline.
 
