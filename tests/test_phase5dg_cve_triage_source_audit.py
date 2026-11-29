@@ -300,5 +300,77 @@ class Phase5DGCveTriageSourceAuditTests(unittest.TestCase):
         self.assertFalse(projection["is_provider_response"])
 
 
+    def test_source_disagreement_deduplicates_same_cna_score_across_feeds(self) -> None:
+        protocol_item = {
+            "cve_id": "CVE-2026-43964",
+            "kev_member": False,
+            "observed_nvd_cvss_v31_primary": 7.5,
+        }
+        cve_record = {
+            "containers": {
+                "cna": {
+                    "providerMetadata": {"shortName": "mitre"},
+                    "metrics": [
+                        {
+                            "cvssV3_1": {
+                                "version": "3.1",
+                                "baseScore": 3.7,
+                                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L",
+                            }
+                        }
+                    ],
+                }
+            }
+        }
+        cve_summary = {
+            "url": "https://example.invalid/CVE-2026-43964.json",
+            "git_blob_sha1": "a" * 40,
+            "sha256": "b" * 64,
+            "date_published": "2026-05-04T18:10:10.509Z",
+            "date_updated": "2026-08-20T12:31:52.721Z",
+            "assigner": "mitre",
+        }
+        nvd_result = {
+            "state": "NVD_PRIMARY_AVAILABLE",
+            "nvd_primary_score": 7.5,
+            "nvd_primary_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            "nvd_primary_count": 1,
+            "other_cvss_v31": [
+                {
+                    "source": "cve@mitre.org",
+                    "type": "Secondary",
+                    "base_score": 3.7,
+                    "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L",
+                },
+                {
+                    "source": "redhat-SADP",
+                    "type": "Secondary",
+                    "base_score": 7.5,
+                    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                },
+            ],
+        }
+        result = _case_result(
+            protocol_item,
+            None,
+            cve_record,
+            cve_summary,
+            nvd_result,
+            "c" * 64,
+        )
+        self.assertEqual(result["cve_record_cvss_v31_sources"][0]["source"], "mitre")
+        self.assertEqual(result["nvd"]["source_disagreement_count"], 1)
+        self.assertEqual(
+            result["nvd"]["source_disagreements"],
+            [
+                {
+                    "base_score": 3.7,
+                    "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L",
+                    "sources": ["cve@mitre.org", "mitre"],
+                }
+            ],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
