@@ -462,6 +462,12 @@ def evaluate(db_dir: Path, roster: dict, baseline_report_path: Path, root: Path 
                 "prior_calibration": _metrics(calibration, "semver_7_8_6_reference"),
             },
         },
+        "baseline_execution": {
+            "working_directory": baseline_report["execution"]["working_directory"],
+            "command": baseline_report["execution"]["command"],
+            "program_source_analysis": baseline_report["interpretation"]["program_source_analysis"],
+            "full_lockfile_scan_is_falsum": baseline_report["interpretation"]["full_lockfile_scan_is_falsum"],
+        },
         "baseline": {
             "tool": baseline_meta["tool"],
             "version": baseline_meta["version"],
