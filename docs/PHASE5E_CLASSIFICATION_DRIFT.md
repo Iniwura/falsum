@@ -27,13 +27,13 @@ The source-pinned comparison covers every on-network family in the catalogue:
 | Node-derived catalogue classes | 124 judgment, 4 hybrid, 6 deterministic |
 | Families in the kit's adapter map | 31 |
 | Families in the kit's compiled-hybrid map | 20 |
-| Families whose class agrees | 13 |
+| Adapter families whose class agrees | 13 of 128 |
 | Explicit class mismatches | 18 |
 | Judgment/hybrid families missing from the kit map | 97 |
-| Child/family class mismatches inside the catalogue | 0 |
+| Deterministic families correctly absent from the kit map | 6 |\n| All on-network families with no finding (13 adapter matches + 6 deterministic) | 19 of 134 |\n| Child/family class mismatches inside the catalogue | 0 |
 | Kit-only adapter families absent from the node-derived catalogue | 0 |
 
-All 18 explicit class mismatches are catalogue **judgment** versus kit **hybrid**. The 97 missing families are node-catalogue judgment/hybrid families that the offline kit does not list at all. Only 13 of the 128 current judgment/hybrid families agree with the offline kit map.
+All 18 explicit class mismatches are catalogue **judgment** versus kit **hybrid**. The 97 missing families are node-catalogue judgment/hybrid families that the offline kit does not list at all. Only 13 of the 128 current judgment/hybrid families agree with the offline kit map. Six deterministic families are also correctly absent from the adapter map, so the report counts 19 of all 134 on-network families with no finding.
 
 Two directly relevant cases:
 
