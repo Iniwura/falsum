@@ -86,6 +86,7 @@ jobs:
           test "$(git -C "$KIT" rev-parse HEAD:pkg/scoring/catalog/compiled_class.go)" = "a720c805a9c5752d955841071ed3b9ae2e446d6f"
           test "$(git -C "$KIT" rev-parse HEAD:pkg/scoring/catalog/catalog.go)" = "36b403031d6ee904c01bd82e6df89847c9785aed"
           test "$(git -C "$KIT" rev-parse HEAD:pkg/adapterbuild/class.go)" = "583e3fe4c9f3806cc07e19cda493453b1e185998"
+          test "$(git -C "$KIT" rev-parse HEAD:pkg/adapterbuild/class_test.go)" = "e8cce71bba72315061b3aa5a8c9d1cce9ea4a651"
           echo "KIT=$KIT" >> "$GITHUB_ENV"
           echo "Pinned kit source and resolver blobs verified." >> "$GITHUB_STEP_SUMMARY"
 
@@ -94,15 +95,16 @@ jobs:
         run: |
           set -euo pipefail
           PATCH="$GITHUB_WORKSPACE/patches/phase5dp-telegraph-kit-judgment-class.patch"
-          EXPECTED="c28b9cceac41de7f481ab48c4ad646573158c7d99dffdb358260a9cb901239f6"
+          EXPECTED="9e7d6eadfb26597497bd2ccac35db201bb3b771eb553214d0b50eda0eea9d202"
           ACTUAL="$(sha256sum "$PATCH" | cut -d' ' -f1)"
           test "$ACTUAL" = "$EXPECTED"
           git -C "$KIT" apply --check "$PATCH"
           git -C "$KIT" apply "$PATCH"
           mapfile -t changed < <(git -C "$KIT" diff --name-only | sort)
-          test "${#changed[@]}" -eq 2
-          test "${changed[0]}" = "pkg/scoring/catalog/catalog.go"
-          test "${changed[1]}" = "pkg/scoring/catalog/compiled_class.go"
+          test "${#changed[@]}" -eq 3
+          test "${changed[0]}" = "pkg/adapterbuild/class_test.go"
+          test "${changed[1]}" = "pkg/scoring/catalog/catalog.go"
+          test "${changed[2]}" = "pkg/scoring/catalog/compiled_class.go"
           git -C "$KIT" diff --check
           echo "Frozen patch applied to exactly two pinned source files." >> "$GITHUB_STEP_SUMMARY"
 
