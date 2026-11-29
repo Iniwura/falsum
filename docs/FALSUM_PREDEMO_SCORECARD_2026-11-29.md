@@ -148,21 +148,40 @@ This is a deterministic static configuration audit, not AppSec gold, a vulnerabi
 
 **Score impact: none.** Preserve the fixed internal score at **78/100**: 19 technical, 17 evaluation coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. Official Evaluators scoring remains separate and no organizer score is assigned.
 
+## Phase 5DE — official Solana triage path and evaluation-material boundary (29 November 2026)
+
+The live [Web3 Native & DeFi mission #202](https://github.com/telegraphprotocol/bounties/issues/202) explicitly describes a responsible-vulnerability-triage workflow on a deliberately vulnerable test contract or authorized target, using `SMART_CONTRACT_AUDIT`, `VULNERABILITY_TRIAGE`, `SECURITY_REVIEW`, and `CODE_PATCH_VERIFY`. It requires the actual node class/family/scoring path, not a guessed Intent name, and asks contributors to confirm material state separately from adapter status.
+
+The pinned official catalogue snapshot [d0789fe](https://github.com/telegraphprotocol/bounties/tree/d0789fe004372341bf53121e9468ee66bd8bd0b2) distinguishes two different judgment Intents:
+
+- `SECURITY_REVIEW_GENERAL`: asks for findings from supplied code/dependencies/configuration; catalogue fields are `target` → `verdict`, `vulnerability_count`, `issues`, `summary`. FALSUM's existing 20 eligible rows belong here.
+- `VULNERABILITY_TRIAGE_GENERAL`: asks to prioritize already-detected vulnerabilities/CVEs by CVSS, active exploitation, and asset criticality; the catalogue snapshot exposes `cve_id` → `cvss_base_score`. The mission description is broader than those listed fields. This catalogue-level schema/mission alignment must be checked against the live node before authoring or relabelling material.
+
+Do not reuse FALSUM's `SECURITY_REVIEW_GENERAL` rows as `VULNERABILITY_TRIAGE_GENERAL` material. Do not claim Phase5DD's static Anchor configuration consistency check completes the mission's vulnerability-triage workflow or performs a paid Telegraph purchase.
+
+The former [SECURITY_REVIEW bounty #96](https://github.com/telegraphprotocol/bounties/issues/96) is now closed as `not_planned` because Season II work moved to mission-specific issues. Its history remains available. The issue text says an individual material contribution counts once its rows are eligible, while maintainer approval, active-pool use, and adapter registration are separate. FALSUM's 20/20 eligible readback remains valid, but row-level active-snapshot membership and actual ranking use are still unverified.
+
+A real Solana application, [Steady](https://github.com/jenzylove/steady), publicly documents 21 accepted evaluation rows across `LIQUIDITY_DEPTH_VERIFY_GENERAL`, `TVL_LOOKUP_GENERAL`, and `WALLET_BALANCE_CHECK_GENERAL` in its [evaluation-material note](https://github.com/jenzylove/steady/blob/main/docs/evaluator.md). Its repository is MIT-licensed; the question/answer rows are intentionally not committed, and its public node endpoint returns state rather than row content. This is a useful external Solana integration reference, not FALSUM adoption, not a paired gold set, and not evidence that FALSUM's rows were used.
+
+**Score impact: none.** Keep the fixed internal score at **78/100**. No new FALSUM evaluation material was uploaded, no mission claim/comment was posted, no provider purchase was made, and no independent Solana replay or FALSUM adoption is claimed.
+
 ## Current blockers
 
 1. No licensed, authentic, same-intent paired security-response corpus with independently authored, source-disjoint held-out references has passed the frozen inclusion gate.
-2. No independent SolSec or ResQ developer replay has been received.
-3. FALSUM's 20 rows are eligible, but per-row active-snapshot membership and actual ranking use remain unknown.
+2. No independent SolSec or ResQ developer replay has been received through [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113).
+3. FALSUM's 20 `SECURITY_REVIEW_GENERAL` rows are eligible, but per-row active-snapshot membership and actual ranking use remain unknown.
 4. The connected GitHub integration cannot write to the Telegraph Mission #202 repository (HTTP 403); no public progress comment was posted there.
 5. The SolSec repository permission lookup also returned HTTP 403; no upstream issue or patch submission was attempted.
-6. No recording capability has been established. No walkthrough was recorded.
+6. The live-node `VULNERABILITY_TRIAGE_GENERAL` request/response schema has not yet been independently read back; the pinned catalogue snapshot alone is insufficient.
+7. No recording capability has been established. No walkthrough was recorded.
 
 ## Next actionable handoff
 
-1. Obtain one independent Solana developer replay of the pinned SolSec commands through the existing [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113). Keep the 9-versus-9 negative result visible.
-2. Continue searching for a licensed same-intent paired corpus; if unavailable, improve the reproducible real-source ingestion harness without inventing accuracy.
-3. Seek authorized maintainer confirmation of FALSUM row inclusion or actual evaluation use. Do not infer it from aggregate pool readiness.
-4. Keep the fixed 78-point baseline until independent evidence justifies a score change. Do not award points for owner-run CI, packaging, or compatibility alone.
-5. Do not record or publish a demo below 90. If 90 is reached, record a truthful 2–5 minute walkthrough only if recording is actually available; otherwise provide a runnable demo plan.
+1. Read the live node's canonical `VULNERABILITY_TRIAGE_GENERAL` class, params, response schema, and provider availability through a read-only path. Reconcile it with the pinned catalogue and Mission #202 before creating any material.
+2. If the live schema supports the mission, precommit a source-disjoint triage corpus from licensed public CVE/advisory records with defensible CVSS, exploitation and asset-context references. Freeze source identities before any candidate changes; otherwise document the schema/data blocker and stop.
+3. Continue the existing [Truvian/Gig Guard source-maintainer discussion](https://github.com/Iniwura/falsum/issues/97) only if an external maintainer adds a substantive response. Do not repeat outreach. Keep the 9-versus-9 SolSec result visible in [issue #113](https://github.com/Iniwura/falsum/issues/113).
+4. Seek authorized maintainer confirmation of FALSUM row inclusion or actual evaluation use. Do not infer it from the aggregate pool being active or from another contributor's eligible rows.
+5. Keep the fixed 78-point baseline until independent evidence justifies a score change. Do not award points for owner-run CI, packaging, or compatibility alone.
+6. Do not record or publish a demo below 90. If 90 is reached, record a truthful 2–5 minute walkthrough only if recording is actually available; otherwise provide a runnable demo plan.
 
 **Deadline:** 1 December 2026, 23:59 UTC. If the score remains below 90 at that time, stop hackathon-specific work and report the shortfall. No official submission, external demo publication, paid calls, wallet actions, signatures, secrets or account-setting changes have been made.
