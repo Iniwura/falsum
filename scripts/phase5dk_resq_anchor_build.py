@@ -320,6 +320,11 @@ def run_experiment(patch: Path, output: Path) -> dict[str, Any]:
                 "deletions": 2,
             },
             "toolchain": toolchain,
+            "anchor_cli_provisioning": {
+                "source_tag": "v0.30.1",
+                "cargo_locked": False,
+                "reason": "The v0.30.1 lockfile pins time 0.3.29, which fails with E0282 on current stable Rust; the provisioning amendment permits Cargo to resolve a compatible installer dependency while requiring the installed CLI version to remain exactly 0.30.1.",
+            },
             "command": "anchor build",
             "before": before,
             "after": after,
