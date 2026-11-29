@@ -167,6 +167,10 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         self.assertEqual(candidate["pool_status"]["by_state"]["eligible"], 12)
         self.assertEqual(candidate["pool_status"]["total_rows_by_state_sum"], 16)
         self.assertEqual(candidate["pool_status"]["eligible_submitters"], 3)
+        self.assertEqual(candidate["pool_status"]["min_submitters"], 3)
+        self.assertTrue(candidate["pool_status"]["latest_snapshot_is_active"])
+        self.assertEqual(candidate["pool_status"]["current_epoch"], 72)
+        self.assertEqual(candidate["pool_status"]["counts"][0]["status"], "eligible")
         self.assertFalse(report["safety"]["payment_headers_sent"])
         self.assertFalse(report["safety"]["ask_endpoint_called"])
 
@@ -192,11 +196,12 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
             },
         }
         report = audit_evalpool_material(packet, __import__("json").dumps(row))
-        self.assertFalse(report["external_validator_compatible"])
+        self.assertFalse(report["third_party_validator_compatible"])
         self.assertFalse(report["packet_flags_ready"])
         self.assertFalse(report["submission_ready"])
         self.assertEqual(report["rule_failures_by_line"]["rejected_source_kind"], [1])
         self.assertEqual(report["source_kind_counts"], {"generated": 1})
+        self.assertEqual(report["official_provenance_class_counts"], {"unverified": 1})
         self.assertFalse(report["safety"]["network_write_performed"])
         self.assertNotIn("Question", __import__("json").dumps(report))
 
@@ -222,7 +227,7 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
             },
         }
         report = audit_evalpool_material(packet, __import__("json").dumps(row))
-        self.assertTrue(report["external_validator_compatible"])
+        self.assertTrue(report["third_party_validator_compatible"])
         self.assertFalse(report["packet_flags_ready"])
         self.assertFalse(report["submission_ready"])
 
@@ -248,7 +253,7 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         ]
         report = audit_evalpool_material(packet, "\n".join(__import__("json").dumps(row) for row in rows))
         self.assertEqual(report["rule_failures_by_line"]["duplicate_normalized_prompt"], [2])
-        self.assertFalse(report["external_validator_compatible"])
+        self.assertFalse(report["third_party_validator_compatible"])
 
     def test_probe_reports_absent_mission_intents_without_guessing(self) -> None:
         def fake_fetch(url: str, timeout: float = 20.0) -> dict:
