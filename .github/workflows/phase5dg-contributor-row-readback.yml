@@ -1,0 +1,104 @@
+name: Phase 5DG - contributor row-state and provenance readback
+
+on:
+  push:
+    branches:
+      - main
+      - phase5dg-contributor-row-provenance-readback
+    paths:
+      - ".github/workflows/phase5dg-contributor-row-readback.yml"
+      - "src/falsum/phase5dg_contributor_row_readback.py"
+      - "src/falsum/phase4n_privy_account_readback.py"
+      - "src/falsum/phase4k_submission_readback.py"
+      - "tests/test_phase5dg_contributor_row_readback.py"
+      - "docs/PHASE5DG_CONTRIBUTOR_ROW_READBACK.md"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase5dg-contributor-row-readback.yml"
+      - "src/falsum/phase5dg_contributor_row_readback.py"
+      - "src/falsum/phase4n_privy_account_readback.py"
+      - "src/falsum/phase4k_submission_readback.py"
+      - "tests/test_phase5dg_contributor_row_readback.py"
+      - "docs/PHASE5DG_CONTRIBUTOR_ROW_READBACK.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contributor-readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run privacy and pagination contract tests
+        run: python -m unittest discover -s tests -p 'test_phase5dg_contributor_row_readback.py' -v
+      - name: Read current contributor row states and provenance classes
+        run: |
+          set -euo pipefail
+          mkdir -p phase5dg-evidence
+          python -m falsum.phase5dg_contributor_row_readback \
+            --out phase5dg-evidence/contributor-row-readback.json
+      - name: Verify aggregate-only artifact and write summary
+        if: always()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from falsum.phase4n_privy_account_readback import PRIVY_ADDRESS
+
+          path = Path('phase5dg-evidence/contributor-row-readback.json')
+          if not path.exists():
+              raise SystemExit('contributor readback report was not written')
+          report = json.loads(path.read_text(encoding='utf-8'))
+          safety = report.get('safety', {})
+          interpretation = report.get('interpretation', {})
+          assert safety.get('row_content_persisted_or_logged') is False
+          assert safety.get('raw_row_identity_persisted_or_logged') is False
+          assert safety.get('submitter_address_persisted_or_logged') is False
+          assert interpretation.get('active_snapshot_membership_verified', False) is False
+          assert interpretation.get('ranking_use_verified', False) is False
+          forbidden = {'row_hash', 'case_id', 'prompt', 'chosen'}
+          def inspect(value, parent=None):
+              if isinstance(value, dict):
+                  for key, child in value.items():
+                      if key in forbidden:
+                          raise SystemExit(f'raw row field leaked: {key}')
+                      if key == 'rejected' and not (parent == 'state_counts' and type(child) is int):
+                          raise SystemExit('raw rejected-answer field leaked')
+                      inspect(child, key)
+              elif isinstance(value, list):
+                  for child in value:
+                      inspect(child, parent)
+          inspect(report)
+          serialized = path.read_text(encoding='utf-8').casefold()
+          if PRIVY_ADDRESS.casefold() in serialized:
+              raise SystemExit('submitter address leaked into aggregate artifact')
+          contributor = report.get('contributor', {})
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('# FALSUM contributor row-state readback\n\n')
+              summary.write(f"- Status: **{report['status']}**\n")
+              summary.write(f"- Current total rows: **{contributor.get('current_total_rows', 'unknown')}**\n")
+              summary.write(f"- Current eligible rows: **{contributor.get('current_eligible_rows', 'unknown')}**\n")
+              summary.write(f"- Eligible provenance classes: **{contributor.get('eligible_provenance_class_counts', {})}**\n")
+              summary.write('- Raw row identities, prompts and answers persisted: **no**\n')
+              summary.write('- Active-snapshot membership / ranking use verified: **no**\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5dg-contributor-row-readback
+          path: phase5dg-evidence/
+          retention-days: 14
+          if-no-files-found: error
