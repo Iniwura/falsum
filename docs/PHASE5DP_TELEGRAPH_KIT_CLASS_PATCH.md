@@ -46,7 +46,7 @@ test. It does not change any other family.
 - Compiled Judgment count changes 11 → 13.
 - Compiled Hybrid count changes 20 → 18.
 - Patch SHA-256:
-  `9e7d6eadfb26597497bd2ccac35db201bb3b771eb553214d0b50eda0eea9d202`.
+  `2ed8e30114502f382f4ae4d3e0a9953b60a8ffab3cf22145fb0982f74d364a97`.
 
 **This is deliberately target-specific, not a global class-map reconciliation.**
 The preceding audit found 18 class mismatches among the 31 adapter-whitelist
