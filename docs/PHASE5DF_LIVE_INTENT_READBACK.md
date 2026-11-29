@@ -107,9 +107,9 @@ The live `SMART_CONTRACT_AUDIT_GENERAL` catalogue entry lists 20 Providers but i
 
 After the first live readback, the exact-head review found incomplete fake pool-status fixtures and an output label that incorrectly implied that a source kind not rejected by the third-party filter was attested. The fixtures were completed, and the report now separates “not rejected by filter” from any provenance attestation.
 
-- Final PR head: `4ffd169aa14f5fd8dcf14fb96bbb5409c2bdc18e`.
-- [Exact-head readback run 46235588122](https://github.com/Iniwura/falsum/actions/runs/46235588122).
-- [Artifact 15300125906](https://github.com/Iniwura/falsum/actions/runs/46235588122/artifacts/15300125906); ZIP SHA-256: `85f607bd1524dbe1d3d8c3c18da56f252de42481ec82ba3cbbd488531536f8cb`.
+- Final PR head: `227296689439b4b645168eddd7a3127666e7de04`.
+- [Exact-head readback run 46235908119](https://github.com/Iniwura/falsum/actions/runs/46235908119).
+- [Artifact 15299528879](https://github.com/Iniwura/falsum/actions/runs/46235908119/artifacts/15299528879); ZIP SHA-256: `01ca6f8523df358d354c3b85327539bf840ffcba7e5281ca0269602249a712b1`.
 - All 11 offline contract tests passed; live GET readback and artifact upload passed.
 - All eight PR workflows passed on the same head. These are owner-run checks, not independent reproduction.
 
