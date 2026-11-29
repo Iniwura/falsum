@@ -110,6 +110,19 @@ The fixed internal score remains **78/100**: 19 technical, 17 coverage/originali
 
 **Score impact: none.** This is owner-run regression/compatibility evidence, not independent reproduction, AppSec adjudication, SolSec upstream adoption, or Telegraph ranking use.
 
+### Phase 5DC — real ResQ Solana source replay (29 November 2026)
+
+- [Detailed result and limitations](PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md).
+- [Merged PR #174](https://github.com/Iniwura/falsum/pull/174), squash commit [0e6fcb5](https://github.com/Iniwura/falsum/commit/0e6fcb53b96b5af8b48ddaf9c01613b20489b885).
+- [Exact-head workflow 46227669774](https://github.com/Iniwura/falsum/actions/runs/46227669774) passed; aggregate-only artifact [15296715693](https://github.com/Iniwura/falsum/actions/runs/46227669774/artifacts/15296715693), SHA-256 `1f7f42ed164804ce9672128a6109a0c2886471e8e01786d0af746043a7c3dc50`.
+- Authenticated 20 Apache-2.0 Rust source files from the three real ResQ program crates at pinned commit `76ac2d3765b7d5defa403c1b141e898782b4c923`.
+- Original and Phase5DA-patched SolSec emitted identical 39 findings: 30 `integer_overflow`, 8 `missing_signer_check`, 1 `unchecked_account`; zero added or removed. Both adapter responses were complete `Needs changes`.
+- No reentrancy findings occurred, so the guard-release patch branch was not exercised. SolSec output remains unadjudicated; no accuracy or exploitability claim is made.
+- The preflight found `resq_airspace`'s Anchor.toml localnet/devnet value is 45 Base58 characters / 33 decoded bytes, while `resq-airspace/src/lib.rs:35` declares a 44-character / 32-byte ID. ResQ's own AGENTS.md says these IDs must match. This is a likely configuration blocker, not a confirmed production outage: no Anchor deployment or maintainer confirmation exists, and no external file was changed.
+- All seven PR workflows passed. The Vercel preview remains blocked by the free-tier daily deployment cap.
+
+**Score impact: none.** This is owner-run compatibility evidence and a static configuration discrepancy, not independent reproduction, AppSec adjudication, ResQ adoption, upstream SolSec adoption, or Telegraph ranking use.
+
 ## Current blockers
 
 1. No licensed, authentic, same-intent paired security-response corpus with independently authored, source-disjoint held-out references has passed the frozen inclusion gate.

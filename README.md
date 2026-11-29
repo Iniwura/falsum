@@ -18,6 +18,17 @@ organizer score is available. See the [current pre-demo scorecard](docs/FALSUM_P
 Independent adoption, expert AppSec gold, current paid execution and final
 owner-controlled form actions remain unverified.
 
+The latest [Phase5DC ResQ Solana source replay](docs/PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md)
+scanned 20 Apache-2.0 Rust source files across three real ResQ program crates.
+Original and Phase5DA-patched SolSec emitted the same 39 unadjudicated findings
+(30 integer_overflow, 8 missing_signer_check, 1 unchecked_account), with zero
+added or removed. The run also found a static Anchor.toml / declare_id! mismatch
+for resq_airspace (45-character config ID / 33 decoded bytes vs 44-character
+source ID / 32 bytes); this is a likely configuration blocker, not a confirmed
+production outage or security vulnerability. No external files were changed.
+See [PR #174](https://github.com/Iniwura/falsum/pull/174) and
+[exact-head CI](https://github.com/Iniwura/falsum/actions/runs/46227669774).
+
 The latest [Phase5DB SolSec regression report](docs/PHASE5DB_AIOILSHIELD_SOLSEC_HELDOUT_RESULTS_2026-11-29.md)
 replayed original and patched SolSec 0.2.1 on 26 source-disjoint MIT-licensed
 Solana files: 20 findings were identical (12 integer_overflow, 8
