@@ -1,7 +1,7 @@
 # Phase 5CY — SolSec to Telegraph response adapter
 
-**Status:** frozen protocol and implementation in progress on a scoped FALSUM branch.  
-**Purpose:** provide a runnable, read-only integration from a real Solana security tool into the live Telegraph SECURITY_REVIEW_GENERAL response contract.
+**Status:** runnable read-only integration on a scoped FALSUM branch.  
+**Purpose:** connect a real Solana security tool to the live Telegraph SECURITY_REVIEW_GENERAL response contract without treating unadjudicated scanner output as confirmed security truth.
 
 ## Pinned external application
 
@@ -19,9 +19,29 @@ The replay uses two actual source files published by SolSec:
 | examples/reentrancy/vulnerable.rs | 4+ findings | Maintainer-authored expectation |
 | examples/reentrancy/secure.rs | 0 findings | Maintainer-authored expectation |
 
-These are real published fixtures, but not independent AppSec gold. A mismatch with the README is retained as a negative compatibility result rather than hidden or repaired locally.
+These are real published fixtures, but not independent AppSec gold.
 
-## Adapter behavior
+## Exact replay result
+
+The pinned SolSec 0.2.1 CLI completed both scans. The original v1 mapping and the later rule-level replay produced the following identical counts:
+
+| Published fixture | Findings | High reentrancy | Medium unchecked_account | README expectation |
+|---|---:|---:|---:|---|
+| vulnerable.rs | 9 | 4 | 5 | 4+; matched |
+| secure.rs | 9 | 4 | 5 | 0; not matched |
+
+The secure fixture's four high reentrancy findings are anchored at lines 31, 66, 104 and 140. Its five medium unchecked_account findings are at lines 176, 187, 198, 207 and 213. The vulnerable fixture has the same rule-count and severity-count profile, with its findings at different source locations.
+
+The detailed aggregate shows one repeated rule/message signature across the two fixtures, five repeated occurrences of the unchecked_account message, and no identical full finding hashes because source paths, lines and snippets differ. This is a negative fixture-separation result: the pinned scanner does not distinguish its README-labeled secure reentrancy example from the vulnerable example by finding count or rule-count profile.
+
+The README expectation is maintainer-authored, not independent gold. Therefore this is not a measured false-positive rate or a representative accuracy estimate. The result is nevertheless a concrete compatibility warning that must remain visible.
+
+Evidence:
+- [Initial exact CLI replay, run 46223263930](https://github.com/Iniwura/falsum/actions/runs/46223263930)
+- [Rule-level exact replay, run 46223752880](https://github.com/Iniwura/falsum/actions/runs/46223752880)
+- [Aggregate-only artifact, artifact 15294564571](https://github.com/Iniwura/falsum/actions/runs/46223752880/artifacts/15294564571)
+
+## Adapter behavior and safety amendment
 
 src/falsum/phase5cy_solsec_telegraph_adapter.py accepts the actual SolSec JSON report and validates:
 
@@ -32,17 +52,19 @@ src/falsum/phase5cy_solsec_telegraph_adapter.py accepts the actual SolSec JSON r
 - every non-null line number is a valid 1-based line in that source file;
 - the generated off-chain response and bounded on-chain projection pass the existing live contract validator.
 
-### Conservative verdict mapping
+Protocol v1 was frozen before the first scan. Its critical/high-to-Insecure mapping produced Insecure for both fixtures, including the README-labeled secure fixture. That is an unsafe overstatement for unadjudicated static output.
 
-| SolSec result | Telegraph verdict |
+Protocol v2 therefore supersedes the v1 verdict mapping as a safety correction, not a performance-tuning step:
+
+| SolSec output | Telegraph verdict |
 |---|---|
-| At least one critical or high finding | Insecure |
-| One or more medium / low findings and no higher finding | Needs changes |
+| Any unadjudicated findings, including critical/high | Needs changes |
 | No findings | Needs changes |
+| Independent adjudication | Outside this adapter; only then can a separate evaluator choose Secure or Insecure |
 
-The adapter never emits Secure from this finite static analyzer alone. An empty scan is not a clean bill of health. Every issue is explicitly marked unverified_tool_finding; the adapter does not claim independent confirmation, exploitability, deployment reachability or complete coverage.
+The adapter never emits Secure or Insecure from this finite static analyzer alone. An empty scan is not a clean bill of health. Every issue is marked unverified_tool_finding and includes the pinned SolSec source revision. The issue count is a count of tool findings, not confirmed vulnerabilities.
 
-The live response fields are verdict, vulnerability_count, issues, and summary. The published live contract does not define the nested issues[] item schema. FALSUM's item shape is therefore documented as adapter-local, not represented as an official nested schema.
+The live response fields are verdict, vulnerability_count, issues, and summary. The published live contract does not define the nested issues[] item schema. FALSUM's item shape is therefore adapter-local, not represented as an official nested schema.
 
 SolSec currently fills scan_target with N/A, scan_duration_ms with 0, and total_files_scanned from files containing findings. The adapter does not misrepresent those fields as actual scan target, duration or total scanned files.
 
@@ -72,9 +94,9 @@ PYTHONPATH=src python -m falsum.phase5cy_solsec_telegraph_adapter \
   --output /tmp/telegraph-vulnerable.json
 ~~~
 
-Repeat the scan and adapter command for secure.rs. The hosted workflow runs both published fixtures and uploads only aggregate counts, hashes and contract-validation results; it does not upload raw source snippets or raw SolSec reports.
+Repeat the scan and adapter command for secure.rs. The hosted workflow runs both published fixtures and uploads only aggregate counts, finding locations/messages and hashes plus contract-validation results; it does not upload raw source snippets or raw SolSec reports.
 
-## Interpretation limits
+## Interpretation limits and external blocker
 
 This is a real application-interface and response-contract compatibility result. It is not:
 
@@ -83,12 +105,14 @@ This is a real application-interface and response-contract compatibility result.
 - an independent developer reproduction;
 - an upstream SolSec patch or adoption;
 - a live Anjoman adapter registration or accepted evaluation-material result;
-- proof that FALSUM rows are in the active ranking snapshot or were used to rank miners.
+- proof that FALSUM rows are in the active snapshot or were used to rank miners.
+
+The GitHub collaborator-permission lookup for the upstream SolSec repository returned HTTP 403, Resource not accessible by integration. No upstream issue or pull request was attempted. The reproducible result remains available in FALSUM's public PR and the existing Solana reproduction discussion.
 
 No candidate model inference, training, threshold tuning, paid calls, external repository writes, wallet actions, official submission or demo publication are part of this phase.
 
 ## Score and handoff
 
-No score increase is assigned from an owner-run integration alone. The conservative internal score remains below the user's 90/100 pre-demo gate. Official Evaluators scoring remains separate and no organizer score is assigned.
+No score increase is assigned from this owner-run integration or the negative fixture result. The conservative internal score remains below the user's 90/100 pre-demo gate. Official Evaluators scoring remains separate and no organizer score is assigned.
 
-**Next actionable handoff:** obtain one independent Solana developer replay of the exact pinned commands and aggregate result through an existing genuine developer discussion. Do not call the owner-run workflow independent, and do not claim SolSec adoption without a maintainer response.
+**Next actionable handoff:** obtain one independent Solana developer replay of the exact pinned commands and aggregate result through the existing FALSUM Solana reproduction discussion. Do not call the owner-run workflow independent, and do not claim SolSec adoption without a maintainer response.
