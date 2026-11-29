@@ -46,6 +46,11 @@ class Phase5DPTelegraphKitClassPatchTests(unittest.TestCase):
     def test_patch_hash_and_scope_are_frozen(self) -> None:
         digest = hashlib.sha256(self.patch.encode("utf-8")).hexdigest()
         self.assertEqual(digest, self.protocol["patch"]["sha256"])
+        encoded = self.patch.encode("utf-8")
+        blob = hashlib.sha1(
+            b"blob " + str(len(encoded)).encode("ascii") + bytes([0]) + encoded
+        ).hexdigest()
+        self.assertEqual(blob, self.protocol["patch"]["git_blob_sha1"])
         paths = re.findall(r"^diff --git a/(.*?) b/", self.patch, flags=re.MULTILINE)
         self.assertEqual(
             sorted(paths),
