@@ -30,12 +30,13 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   full-lockfile-source-replay:
     name: Full ResQ Cargo.lock × pinned RustSec database
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,22 +50,24 @@ jobs:
         with:
           node-version: "22"
 
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          toolchain: "1.88.0"
-          cache: false
-
       - name: Install exact Python and SemVer dependencies
         run: |
           python -m pip install --disable-pip-version-check --no-deps packaging==26.4
           npm install --prefix .phase5cx-node --ignore-scripts --no-audit --no-fund semver@7.8.6
           test "$(NODE_PATH="$GITHUB_WORKSPACE/.phase5cx-node/node_modules" node -p "require('semver/package.json').version")" = "7.8.6"
 
-      - name: Install pinned cargo-audit
+      - name: Download and authenticate the exact prior full-lockfile cargo-audit baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cargo install cargo-audit --version 0.22.2 --locked
-          test "$(cargo audit --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)" = "0.22.2"
-          test "$(rustc --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)" = "1.88.0"
+          set -euo pipefail
+          mkdir -p phase5cx-evidence/baseline
+          curl -fL -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/Iniwura/falsum/actions/artifacts/15256809981/zip \
+            -o phase5cx-evidence/phase5by-baseline.zip
+          printf '%s  %s\n' '42b2b8e6b51787afdba97b50c1cd34d7e6e2c5783e15989ffbe0a03ba383e593' phase5cx-evidence/phase5by-baseline.zip | sha256sum -c -
+          unzip -q phase5cx-evidence/phase5by-baseline.zip -d phase5cx-evidence/baseline
+          test -s phase5cx-evidence/baseline/RESQ-CARGO-AUDIT-BASELINE.json
 
       - name: Checkout exact RustSec advisory database
         shell: bash
@@ -97,7 +100,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_phase5cx_resq_full_lockfile_scan.py' -v
 
-      - name: Replay FALSUM and semver on every frozen pair; compare full cargo-audit baseline
+      - name: Replay FALSUM and semver on every frozen pair; compare exact prior cargo-audit baseline
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
@@ -107,6 +110,7 @@ jobs:
           python -m falsum.phase5cx_resq_full_lockfile_scan \
             --db-dir "$RUNNER_TEMP/phase5cx-rustsec-db" \
             --roster phase5cx-evidence/RESQ-RUSTSEC-ROSTER.json \
+            --baseline-report phase5cx-evidence/baseline/RESQ-CARGO-AUDIT-BASELINE.json \
             --out phase5cx-evidence/RESQ-FULL-LOCKFILE-REPORT.json
           python - <<'PY'
           import json
@@ -120,7 +124,7 @@ jobs:
           with open(__import__('os').environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
               summary.write('## Phase 5CX full ResQ lockfile replay\n\n')
               summary.write(f"Pairs: {report['sample_sizes']['package_advisory_pairs']}; unique package versions: {report['sample_sizes']['unique_registry_package_versions']}; matched advisories: {report['sample_sizes']['matched_active_advisories']}.\n\n")
-              summary.write(f"cargo-audit 0.22.2 baseline: {report['baseline']['dependency_count']} dependencies, {report['baseline']['finding_count']} findings.\n\n")
+              summary.write(f"Prior cargo-audit 0.22.2 baseline: {report['baseline']['dependency_count']} dependencies, {report['baseline']['finding_count']} findings.\n\n")
               summary.write(f"FALSUM: {report['methods']['falsum_source_bound']['all_pairs']}\n\n")
               summary.write(f"semver@7.8.6: {report['methods']['semver_7_8_6']['all_pairs']}\n\n")
               summary.write('One pinned ResQ application and one RustSec database source family. Package-version compatibility only; not exploitability, source reachability, human AppSec gold, independent reproduction, maintainer adoption, or Telegraph network improvement.\n')
