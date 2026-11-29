@@ -13,9 +13,15 @@ The read-only probe calls the public development node:
 - `GET /engine/v1/intents/{exact-node-returned-intent_name}/miners`
 - `GET /api/evalpool/status?intent_id={exact-node-returned-intent_name}`
 
+It also checks FALSUM's committed Phase5BQ upload preview against the published third-party check-only rules in [telegraph-defi-eval-pack](https://github.com/lexuantamle8-tech/telegraph-defi-eval-pack). This is a compatibility audit of that public uploader's behavior, not an official Anjoman validator. It performs no signing or upload.
+
 It filters the returned catalogue to canonical entries in the four mission families:
 
 - `SMART_CONTRACT_AUDIT`
+- `WASH_TRADING_DETECTION`
+- `ONCHAIN_METRIC_VERIFY`
+- `EVENT_OUTCOME_RESOLUTION`
+- `CRYPTO_TRANSFER_VERIFY`
 - `VULNERABILITY_TRIAGE`
 - `SECURITY_REVIEW`
 - `CODE_PATCH_VERIFY`
@@ -108,3 +114,14 @@ The live `SMART_CONTRACT_AUDIT_GENERAL` catalogue entry lists 20 Providers but i
 - Licensed, source-disjoint triage reference corpus: not yet qualified.
 
 Do not author or upload material claiming full Mission 14 triage coverage on this evidence alone. The next useful step is to freeze an independently sourced CVE reference cohort for the exact `cve_id → cvss_base_score` contract, while separately identifying whether active-exploitation and asset-criticality can be composed from other already-published Intents or must remain explicitly outside scope.
+
+
+## Existing FALSUM candidate-material compatibility audit
+
+The workflow also reads the committed `data/phase5bq-anjoman-pair-candidate-packet-v2.json` and `data/phase5bq-anjoman-upload-preview-v2.jsonl` and checks them against the public check-only rules visible in [the third-party uploader](https://github.com/lexuantamle8-tech/telegraph-defi-eval-pack/blob/main/submit_evalpool.mjs).
+
+This external uploader rejects `provenance.source_kind` values `llm`, `synthetic`, `generated`, and `model`. The FALSUM preview has 14/14 distinct, structurally complete `preference_pair` rows with matching `SECURITY_REVIEW_GENERAL` intent IDs and HTTP(S) source URLs, but all 14 use `source_kind: generated`. The packet itself sets `network_eligibility=false`, `human_adjudication=false`, and `submission_state=OWNER_REVIEW_REQUIRED_NOT_SUBMITTED`.
+
+Therefore the current 14-row preview is **not compatible with that third-party uploader's explicit source-kind check and is not submission-ready**. A public source URL does not turn generated preference wording into human-authored evaluation material. Do not relabel the rows as human. This finding does not invalidate the separate historical 20-row contributor readback; that endpoint did not expose row IDs or row hashes, so those rows cannot be attributed to this candidate packet.
+
+The compatibility report contains only counts, row numbers and rule failures. It does not print prompts, answers, or source URLs. It is a local audit only; no wallet, signature, payment, POST, or upload occurs.
