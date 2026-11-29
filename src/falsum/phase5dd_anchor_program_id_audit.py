@@ -416,6 +416,13 @@ def main(argv: list[str] | None = None) -> int:
         expected = manifest.get("expected")
         if type(expected) is not dict:
             raise ValueError("manifest expected-result contract is required")
+        for item in workspace_specs:
+            if len(item.get("clusters", [])) != expected.get("cluster_count_per_workspace"):
+                raise ValueError(
+                    f"frozen cluster count changed for {item.get('name')}: "
+                    f"expected {expected.get('cluster_count_per_workspace')}, "
+                    f"got {len(item.get('clusters', []))}"
+                )
         for key in ("workspace_count", "program_count", "program_cluster_entries"):
             if totals[key] != expected.get(key):
                 raise ValueError(
