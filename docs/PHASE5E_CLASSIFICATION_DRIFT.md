@@ -30,7 +30,8 @@ The source-pinned comparison covers every on-network family in the catalogue:
 | Adapter families whose class agrees | 13 of 31 |
 | Adapter-family class mismatches | 18 of 31 |
 | Judgment/hybrid families outside the kit adapter whitelist (not treated as mismatches) | 97 |
-| Deterministic families outside the kit adapter whitelist | 6 |\n| Child/family class mismatches inside the catalogue | 0 |\n| Kit-only adapter families absent from the node catalogue | 0 |
+| Deterministic families outside the kit adapter whitelist | 6 |
+| Child/family class mismatches inside the catalogue | 0 |
 | Kit-only adapter families absent from the node-derived catalogue | 0 |
 
 All 18 explicit class mismatches are catalogue **judgment** versus kit **hybrid**. The kit's own `catalog.go` comment defines `judgmentOrHybrid` as the adapter-carrying whitelist (11 judgment plus 20 hybrid families), not as an exhaustive list of all node judgment/hybrid families. The 97 current judgment/hybrid families outside that whitelist are therefore reported as out of adapter scope, not as missing or erroneous. Among the 31 whitelisted families, 13 classes agree and 18 conflict.
