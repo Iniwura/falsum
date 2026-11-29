@@ -21,6 +21,12 @@ suffix and uses the compiled family class when no DB class is loaded. An explici
 `--class judgment` is therefore rejected for these two target families by the
 pinned offline resolver.
 
+The kit's existing `pkg/adapterbuild/class_test.go` also hard-codes
+`VULNERABILITY_TRIAGE` as hybrid. The patch updates that regression test and adds
+explicit resolver cases for both families and both `_GENERAL` children. This is
+important: the patch must pass the real upstream tests, not only a FALSUM-added
+test that asserts the proposed behavior.
+
 The node catalogue is generated from the node and is the stated source of the
 kind the network scores. The adapter kit's own resolver says a package built for
 the wrong class is refused by nodes at install time. A locally successful
@@ -33,13 +39,14 @@ the wrong class is refused by nodes at install time. A locally successful
 
 The proposal moves only `SECURITY_REVIEW` and `VULNERABILITY_TRIAGE` from
 `compiledHybrid` to the Judgment section of `judgmentOrHybrid`. It preserves
-the adapter whitelist membership and does not change any other family.
+the adapter whitelist membership and updates the official resolver regression
+test. It does not change any other family.
 
 - Whitelist size remains 31.
 - Compiled Judgment count changes 11 → 13.
 - Compiled Hybrid count changes 20 → 18.
 - Patch SHA-256:
-  `c28b9cceac41de7f481ab48c4ad646573158c7d99dffdb358260a9cb901239f6`.
+  `9e7d6eadfb26597497bd2ccac35db201bb3b771eb553214d0b50eda0eea9d202`.
 
 **This is deliberately target-specific, not a global class-map reconciliation.**
 The preceding audit found 18 class mismatches among the 31 adapter-whitelist
@@ -51,8 +58,8 @@ families are correct.
 The workflow checks out both official repositories at their exact pinned
 commits, verifies the source Git blob IDs, parses the node catalogue's family
 and child classes, applies the frozen patch, and executes the actual official
-Go resolver tests with FALSUM's regression cases injected into the temporary
-kit checkout.
+Go resolver tests with FALSUM's additional regression cases injected into the
+temporary kit checkout.
 
 It then runs:
 
@@ -62,7 +69,8 @@ It then runs:
 The workflow does not modify either upstream repository. The injected tests
 cover both family names and their `_GENERAL` children, explicit Judgment
 acceptance, explicit Hybrid rejection, and representative unchanged Judgment
-and Hybrid controls.
+and Hybrid controls. The official `TestResolveClass` expectations are updated
+inside the patch itself.
 
 Local protocol check:
 
