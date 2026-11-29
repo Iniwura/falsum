@@ -94,6 +94,19 @@ The patch remains a narrow owner-run proposal on maintainer-authored fixtures. I
 
 The fixed internal score remains **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. No official organizer score is assigned.
 
+### Phase 5DB — source-disjoint SolSec regression replay (29 November 2026)
+
+- [Merged PR #172](https://github.com/Iniwura/falsum/pull/172), squash commit [e50159f](https://github.com/Iniwura/falsum/commit/e50159fb5bc409c06c58717189187f8608730efd).
+- Final head before merge: `1a0af25bd06792cfc7072c1ae46eb159e3a21ce3`.
+- [Exact-head replay 46227035373](https://github.com/Iniwura/falsum/actions/runs/46227035373) passed; [aggregate-only artifact 15296670271](https://github.com/Iniwura/falsum/actions/runs/46227035373/artifacts/15296670271), SHA-256 `f30f4fb809894c7fff7b86f71c6709b2cc614ac064e5145b8e784e789ed6fe85`.
+- All eight PR workflows passed on the exact head: replay, foundation, Windows LF, Phase5AG source contract, independent-reviewer workflow, Playwright/accessibility, Telegraph data gate, and counterfactual diagnostics.
+- Authenticated 26 MIT-licensed source-disjoint Solana samples from AIOilShield/solana-scanner-benchmark at `ae49bbfaca14367d6eb654f7d055bb651532a073` (19 maintainer-labelled vulnerable, 7 maintainer-labelled clean). The labels were **not** used as gold because the README discloses withdrawn contaminated results and unverified ground truth.
+- Original SolSec and Phase5DA v2 produced identical results on all 26 files: 12 `integer_overflow` + 8 `unchecked_account` findings; zero added or removed signatures; 20 Telegraph adapter issues and `Needs changes` in both runs.
+- The corpus contains no reentrancy finding, so it does not exercise the patched guard-release branch. It only shows zero unrelated finding changes on this source-disjoint corpus. No precision, recall, accuracy, false-acceptance, false-rejection, or improvement claim is made.
+- Two harness-only failures were preserved and fixed: manifest paths omitted the `samples/` prefix, then report paths were normalized without the same prefix as the frozen roster. Neither failure changed the corpus, scanner, patch or acceptance criteria: [first failure](https://github.com/Iniwura/falsum/actions/runs/46226280870), [second failure](https://github.com/Iniwura/falsum/actions/runs/46226946459).
+
+**Score impact: none.** This is owner-run regression/compatibility evidence, not independent reproduction, AppSec adjudication, SolSec upstream adoption, or Telegraph ranking use.
+
 ## Current blockers
 
 1. No licensed, authentic, same-intent paired security-response corpus with independently authored, source-disjoint held-out references has passed the frozen inclusion gate.
