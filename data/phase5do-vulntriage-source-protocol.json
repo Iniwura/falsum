@@ -1,7 +1,7 @@
 {
   "protocol": "FALSUM Phase5DO source-authenticated VULNERABILITY_TRIAGE evidence ingestion",
   "protocol_version": 1,
-  "frozen_at_utc": "2026-11-29T17:56:00Z",
+  "frozen_at_utc": "2026-11-29T17:07:52Z",
   "base_repository": "Iniwura/falsum",
   "base_commit": "233cc9151a34e43d0f21318bf948df3465f216e7",
   "purpose": "Build a reproducible source-ingestion harness for the real VULNERABILITY_TRIAGE_GENERAL task using previously unused CVE IDs. This is not a provider-response accuracy benchmark and does not manufacture reference answers.",
@@ -261,5 +261,7 @@
     "CVE Program CNA/ADP CVSS metadata is not represented as NVD-primary CVSS.",
     "No asset criticality is inferred; it remains unknown unless supplied by the consuming application.",
     "No evaluation material is uploaded and no adapter is registered."
-  ]
+  ],
+  "frozen_commit_sha": "a921a37cf17bf3131893550778cdb8722efe1239",
+  "frozen_protocol_blob_sha1": "660cdee431d8382bbba41c52d3c89a5bbbfb859d"
 }

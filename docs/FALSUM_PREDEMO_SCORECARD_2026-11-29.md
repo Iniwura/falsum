@@ -319,3 +319,18 @@ All three ResQ build experiments (Phase5DL, DM and DN) remain **INCONCLUSIVE**. 
 **Score impact: none.** Keep the fixed internal score at **78/100**: 19 technical, 17 evaluation coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. The ingestion workflow improves reproducibility but does not establish provider improvement, active-snapshot membership, ranking use or external adoption.
 
 **Next actionable handoff:** (1) continue waiting for a substantive response to the existing independent reproduction request in [issue #113](https://github.com/Iniwura/falsum/issues/113), without repeating outreach; (2) obtain a licensed, source-disjoint same-intent provider-response/reference corpus before any accuracy comparison; (3) seek maintainer clarification of the VULNERABILITY_TRIAGE_GENERAL schema mismatch through an already permitted discussion; (4) verify actual SECURITY_REVIEW_GENERAL row membership and ranking use only if the public network exposes per-row evidence. Do not claim Phase5DO as a benchmark or a PR Guard integration.
+
+
+### Phase5DO exact-head verification and freeze audit — 29 November 2026
+
+The Phase5DO source harness was re-run on the then-current PR head `540b5368d14f73e51a6d30c60169902e254ee94e`:
+
+- [Exact-head source workflow 46288413448](https://github.com/Iniwura/falsum/actions/runs/46288413448).
+- [Aggregate-only artifact 15320931889](https://github.com/Iniwura/falsum/actions/runs/46288413448/artifacts/15320931889), ZIP SHA-256 `f7eaab951ecb2c18bafac67a68adc7cf4c5265175f70e026261246d74a35ba5f`.
+- 15/15 CISA KEV memberships, CVE Program records, CVSS v3.1 projections and dated FIRST EPSS records verified; 0 missing EPSS values. This remains a source-ingestion result, not a provider benchmark.
+- All nine PR-triggered GitHub Actions workflows passed on that exact head: Phase5DO, Foundation, Windows LF, Phase5AG, Phase5DG, independent reviewer replay, Playwright/accessibility, Telegraph diagnostic gate and counterfactual evaluation.
+- The separate Vercel preview status failed because the free-tier daily deployment cap was reached. No upgrade or payment was attempted.
+
+A chronology audit found a metadata typo in the protocol's original `frozen_at_utc`. Git history proves the cohort/protocol was first committed in `a921a37cf17bf3131893550778cdb8722efe1239` at 17:07:52 UTC, with original blob SHA-1 `660cdee431d8382bbba41c52d3c89a5bbbfb859d`; the implementation began in `6a440de94767dede4c567c1119ae8173de010a71` at 17:09:12 UTC. The protocol timestamp is corrected to the immutable freeze commit time and the original blob/commit identities are now recorded in the protocol. No cohort or source rule changed.
+
+**Score impact: none.** The fixed internal score remains **78/100** (19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). No provider responses, paired gold, independent developer reproduction, evaluation-material admission, ranking use or new adoption were produced.

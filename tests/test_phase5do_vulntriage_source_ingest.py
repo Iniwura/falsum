@@ -56,5 +56,18 @@ class Phase5DOVulnerabilityTriageSourceTests(unittest.TestCase):
         self.assertIn("ordered triage result", contract["contract_gap"])
 
 
+    def test_precommit_freeze_is_anchored_to_immutable_git_blob(self):
+        protocol = _load_protocol(DEFAULT_PROTOCOL)
+        self.assertEqual(protocol["frozen_at_utc"], "2026-11-29T17:07:52Z")
+        self.assertEqual(
+            protocol["frozen_commit_sha"],
+            "a921a37cf17bf3131893550778cdb8722efe1239",
+        )
+        self.assertEqual(
+            protocol["frozen_protocol_blob_sha1"],
+            "660cdee431d8382bbba41c52d3c89a5bbbfb859d",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
