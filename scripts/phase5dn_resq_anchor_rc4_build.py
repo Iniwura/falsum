@@ -180,9 +180,9 @@ def run_experiment(id_patch: Path, workspace_patch: Path, output: Path) -> dict[
             ],
         }
         output.parent.mkdir(parents=True, exist_ok=True)
-        with output.open("x", encoding="utf-8", newline="\\n") as stream:
+        with output.open("x", encoding="utf-8", newline="\n") as stream:
             json.dump(report, stream, indent=2, sort_keys=True, allow_nan=False)
-            stream.write("\\n")
+            stream.write("\n")
         return report
 
 
@@ -199,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
             args.output.absolute(),
         )
     except (Phase5DNError, dk.BuildHarnessError, dl.Phase5DLError, dm.Phase5DMError, OSError, ValueError, subprocess.SubprocessError) as exc:
-        parser.exit(1, "PHASE5DN FAIL-CLOSED: " + str(exc)[:400] + "\\n")
+        parser.exit(1, "PHASE5DN FAIL-CLOSED: " + str(exc)[:400] + "\n")
     print(json.dumps({
         "status": report["status"],
         "classification": report["classification"],
