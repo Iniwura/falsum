@@ -64,3 +64,43 @@ Do not create new triage evaluation material until the artifact answers all of t
 If any answer is no or unknown, preserve the precise blocker and do not relabel existing `SECURITY_REVIEW_GENERAL` rows as triage material.
 
 **Score impact:** none by itself. A read-only schema probe is integration groundwork, not measured improvement, accepted evaluation material, independent reproduction, or adoption.
+
+
+## Live readback result — 29 November 2026
+
+- Branch head: `a56d1730d1c3dff35f681dcca73e0fd1376150cc`.
+- [Read-only workflow run 46233242971](https://github.com/Iniwura/falsum/actions/runs/46233242971).
+- [Artifact 15298742181](https://github.com/Iniwura/falsum/actions/runs/46233242971/artifacts/15298742181); ZIP SHA-256: `b65d7ca2158d5bf61f7acd221c4cbd5b4305fda82944f0a23a850ea1dee5f762`.
+- Six offline contract tests passed. The live GET probe completed and uploaded its JSON snapshot.
+
+The node returned four exact canonical mission-family Intents:
+
+| Exact live Intent | Listed providers | Request | Response | Readback |
+|---|---:|---|---|---|
+| `VULNERABILITY_TRIAGE_GENERAL` | 41 | required `cve_id: string` | `cvss_base_score: number`, 0–10, CVSS v3.1 base score | Complete |
+| `SECURITY_REVIEW_GENERAL` | 37 | required `target: string` | `verdict`, `vulnerability_count`, off-chain `issues`, `summary` | Complete |
+| `CODE_PATCH_VERIFY_GENERAL` | 26 | required `patch: string` | `conclusion`, `passed`, off-chain `commit`, `pipeline` | Complete |
+| `SMART_CONTRACT_AUDIT_GENERAL` | 20 | not published | no response format | Incomplete |
+
+The miners endpoint returned the same roster count as the catalogue for each listed Intent. These are published roster counts, not proof of provider uptime, quality, or successful requests.
+
+### Mission 14 consequence
+
+The live `VULNERABILITY_TRIAGE_GENERAL` contract is real and has 41 listed Providers, but its current request accepts only one CVE identifier and its scored response is only the CVSS v3.1 base score. It does not accept a batch of findings, active-exploitation evidence, or asset criticality, and it does not return a prioritization/ranking. It can supply one component of a larger workflow; it cannot by itself satisfy Mission #202's broader triage outcome.
+
+The live `SMART_CONTRACT_AUDIT_GENERAL` catalogue entry lists 20 Providers but its detail response has no `request.params` or `response.fields`, and reports `onchain.ready=false` with reason `the intent has no response format`. Do not treat the presence of a miner roster as a usable typed Intent.
+
+**Readback status:** `SCHEMA_READBACK_INCOMPLETE` because the Smart Contract Audit child has no published request/response schema. The triage Intent itself is schema-complete and has 41 listed Providers.
+
+**No paid inference was made.** No `/engine/v1/ask` call, payment, API key, wallet, signature, transaction, or provider purchase occurred. The green workflow means the read-only probe completed; it does not mean the mission is complete.
+
+### Decision
+
+- Exact live triage Intent: present.
+- Required vulnerability identifier: accepted as `cve_id`.
+- CVSS base score: returned.
+- Active-exploitation and asset-criticality inputs/outputs: absent from this Intent's schema.
+- Listed Providers: 41; actual uptime and quality remain unmeasured.
+- Licensed, source-disjoint triage reference corpus: not yet qualified.
+
+Do not author or upload material claiming full Mission 14 triage coverage on this evidence alone. The next useful step is to freeze an independently sourced CVE reference cohort for the exact `cve_id → cvss_base_score` contract, while separately identifying whether active-exploitation and asset-criticality can be composed from other already-published Intents or must remain explicitly outside scope.
