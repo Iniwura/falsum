@@ -21,10 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     env:
-      KIT: "${{ runner.temp }}/telegraph-wasm-baseline"
-      DATA_DIR: "${{ runner.temp }}/phase5e-multicluster"
-      OUT_DIR: "${{ runner.temp }}/phase5e-model"
-      EVIDENCE_DIR: "${{ runner.temp }}/phase5e-evidence"
+      EVIDENCE_DIR: .phase5e-evidence
       TOKENIZERS_PARALLELISM: "false"
       OMP_NUM_THREADS: "4"
       MKL_NUM_THREADS: "4"
@@ -42,6 +39,15 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: "1.25.7"
+
+      - name: Prepare isolated build paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "KIT=$RUNNER_TEMP/telegraph-wasm-baseline" >> "$GITHUB_ENV"
+          echo "DATA_DIR=$RUNNER_TEMP/phase5e-multicluster" >> "$GITHUB_ENV"
+          echo "OUT_DIR=$RUNNER_TEMP/phase5e-model" >> "$GITHUB_ENV"
+          mkdir -p "$EVIDENCE_DIR"
 
       - name: Checkout exact official adapter kit
         shell: bash
@@ -111,12 +117,12 @@ jobs:
             --data "$DATA_DIR/train.jsonl" \
             --val-data "$DATA_DIR/validation.jsonl" \
             --test-data "$DATA_DIR/holdout.jsonl" \
-            --check-data > "${{ runner.temp }}/dataset-gate.log" 2>&1
+            --check-data > "${RUNNER_TEMP}/dataset-gate.log" 2>&1
           rc=$?
           set -e
           echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
-          cat "${{ runner.temp }}/dataset-gate.log"
-          cp "${{ runner.temp }}/dataset-gate.log" "$EVIDENCE_DIR/dataset-gate.log"
+          cat "${RUNNER_TEMP}/dataset-gate.log"
+          cp "${RUNNER_TEMP}/dataset-gate.log" "$EVIDENCE_DIR/dataset-gate.log"
           exit 0
 
       - name: Train default MiniCheck adapter and evaluate frozen holdout
@@ -131,11 +137,11 @@ jobs:
             --data "$DATA_DIR/train.jsonl" \
             --val-data "$DATA_DIR/validation.jsonl" \
             --test-data "$DATA_DIR/holdout.jsonl" \
-            --out "$OUT_DIR" > "${{ runner.temp }}/train.log" 2>&1
+            --out "$OUT_DIR" > "${RUNNER_TEMP}/train.log" 2>&1
           rc=$?
           set -e
           echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
-          tail -n 160 "${{ runner.temp }}/train.log"
+          tail -n 160 "${RUNNER_TEMP}/train.log"
           if [ "$rc" -gt 1 ]; then
             echo "Training failed before a completed evaluation (exit $rc)."
             exit 0
@@ -151,7 +157,7 @@ jobs:
           set -euo pipefail
           cd "$KIT"
           go test ./...
-          go build -o "${{ runner.temp }}/adapterbuild" ./cmd/adapterbuild
+          go build -o "${RUNNER_TEMP}/adapterbuild" ./cmd/adapterbuild
 
       - name: Download and verify released 512-token foundation
         if: steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1'
@@ -181,7 +187,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$KIT"
-          "${{ runner.temp }}/adapterbuild" lora \
+          "${RUNNER_TEMP}/adapterbuild" lora \
             --intent SECURITY_REVIEW_GENERAL \
             --class hybrid \
             --package "$OUT_DIR/SECURITY_REVIEW_GENERAL.safetensors" \
@@ -248,7 +254,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: phase5e-multicluster-aggregate
-          path: "${{ runner.temp }}/phase5e-evidence/replay-summary.json"
+          path: .phase5e-evidence/replay-summary.json
           if-no-files-found: warn
           retention-days: 14
 
