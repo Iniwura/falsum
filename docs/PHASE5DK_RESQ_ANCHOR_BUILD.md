@@ -59,7 +59,7 @@ The script performs both clones and builds itself. The output is aggregate JSON 
 ## Data and safety boundary
 
 - ANCHOR_WALLET points to a nonexistent temporary path.
-- SOLANA_CONFIG_FILE points to a temporary local config.
+- SOLANA_CONFIG_FILE points to an empty temporary config file.
 - No anchor test, deploy, validator, RPC request, wallet connection, signature, transaction, paid service or external write is run.
 - Build logs and generated target/deploy material remain in temporary directories.
 - Program keypairs, build caches and raw logs are never uploaded.
