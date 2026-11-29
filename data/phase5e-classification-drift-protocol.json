@@ -29,7 +29,9 @@
       "VULNERABILITY_TRIAGE"
     ],
     "comparison": "Node-derived catalogue family class versus the pinned kit's judgmentOrHybrid and compiledHybrid maps",
-    "no_mutation": true
+    "no_mutation": true,
+    "adapter_map_semantics": "The kit's catalog.go comment defines judgmentOrHybrid as the set of families that carry an evaluation adapter (11 judgment plus 20 hybrid in this pinned kit), not as an exhaustive list of all node judgment/hybrid families.",
+    "nonlisted_family_treatment": "Families in the node-derived catalogue but outside judgmentOrHybrid are reported as outside adapter scope, not as missing families or class mismatches."
   },
   "safety": {
     "no_provider_calls": true,
@@ -39,5 +41,11 @@
     "no_registration_or_upload": true,
     "no_model_training": true
   },
-  "decision_rule": "Do not build or register an adapter package for a family when the node-derived catalogue class and offline adapter-kit class differ or the family is absent from the pinned kit. Keep the adapter work draft until Telegraph maintainers reconcile the source versions."
+  "decision_rule": "Do not build or register an adapter package for a family when the node-derived catalogue class and offline adapter-kit class differ or the family is absent from the pinned kit. Keep the adapter work draft until Telegraph maintainers reconcile the source versions.",
+  "interpretation_revision": {
+    "recorded_at_utc": "2026-11-29T20:55:00Z",
+    "reason": "Review of the pinned kit catalog.go comment after the first audit run.",
+    "previous_interpretation": "Non-listed node judgment/hybrid families were counted as missing from the kit.",
+    "corrected_interpretation": "Non-listed families are outside the kit's adapter-carrying whitelist and are not counted as class drift. Only conflicts among listed adapter families and other explicit contract violations block the adapter."
+  }
 }
