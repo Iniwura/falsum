@@ -1,7 +1,7 @@
 """Fetch public OSV records safely to immutable, digest-pinned source snapshots.
 
 Never accept caller-chosen URLs: this client only constructs the official OSV
-/v1/vulns/<validated CVE/GHSA id> endpoint. No redirects, small size cap,
+/v1/vulns/<validated OSV advisory id> endpoint. No redirects, small size cap,
 HTTPS certificate verification through Python's default TLS stack.
 """
 from __future__ import annotations
