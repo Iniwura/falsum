@@ -190,8 +190,6 @@ def _tree_advisories(db_dir: Path, protocol: dict, root: Path = ROOT) -> tuple[l
         "package_versions": package_versions,
         "pairs": pairs,
     }
-    canonical = json.dumps(roster, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-    roster["sha256"] = hashlib.sha256(canonical).hexdigest()
     manifest = {
         "rustsec_commit": actual_commit,
         "advisory_file_count": sum(
@@ -201,9 +199,11 @@ def _tree_advisories(db_dir: Path, protocol: dict, root: Path = ROOT) -> tuple[l
         "matched_advisory_count": len(advisories),
         "unique_registry_package_versions": package_version_count,
         "selected_pair_count": len(pairs),
-        "roster_sha256": roster["sha256"],
     }
-    return pairs, {**roster, "manifest": manifest}
+    roster["manifest"] = manifest
+    canonical = json.dumps(roster, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    roster["sha256"] = hashlib.sha256(canonical).hexdigest()
+    return pairs, roster
 
 
 def build_roster(db_dir: Path, root: Path = ROOT) -> dict:
@@ -311,8 +311,16 @@ def _metrics(rows: list[dict], method: str) -> dict:
 
 def evaluate(db_dir: Path, roster: dict, root: Path = ROOT) -> dict:
     protocol = _load_protocol(root)
+    provided_sha = roster.get("sha256")
+    unhashed_roster = {key: value for key, value in roster.items() if key != "sha256"}
+    canonical_roster = json.dumps(
+        unhashed_roster, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+    _require(isinstance(provided_sha, str) and
+             hashlib.sha256(canonical_roster).hexdigest() == provided_sha,
+             "pre-candidate source roster hash is invalid")
     _, current_roster = _tree_advisories(db_dir, protocol, root)
-    _require(current_roster["sha256"] == roster.get("sha256"),
+    _require(current_roster == roster,
              "source roster differs from the pre-candidate frozen roster")
     _require(roster.get("status") == "PHASE5CX_SOURCE_ROSTER", "invalid Phase5CX roster status")
     pairs = roster["pairs"]
