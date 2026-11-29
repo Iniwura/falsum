@@ -12,7 +12,7 @@ The read-only probe calls the public development node:
 - `GET /engine/v1/intents/{exact-node-returned-intent_name}`
 - `GET /engine/v1/intents/{exact-node-returned-intent_name}/miners`
 
-It filters the returned catalogue to the four mission families:
+It filters the returned catalogue to canonical entries in the four mission families:
 
 - `SMART_CONTRACT_AUDIT`
 - `VULNERABILITY_TRIAGE`
@@ -45,7 +45,7 @@ The GitHub Actions workflow runs the same tests and probe, then uploads the aggr
 
 ## Interpretation
 
-A schema is considered complete only when the detail endpoint returns HTTP 200, the returned `intent_name` exactly matches the requested name, and both `request.params` and `response.fields` are published arrays.
+A schema is considered complete only when the detail endpoint returns HTTP 200, the returned `intent_name` exactly matches the requested name, and both `request.params` and `response.fields` are non-empty published arrays.
 
 A provider is counted only from the live catalogue's `miner_count` or a list returned by the documented miners endpoint. This is not a quality or uptime measurement.
 
