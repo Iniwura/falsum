@@ -1,0 +1,105 @@
+name: Phase5E node catalog versus offline adapter-kit class audit
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/phase5e-classification-drift-protocol.json"
+      - "data/phase5e-current-adapter-protocol.json"
+      - "scripts/phase5e_audit_classification_drift.py"
+      - "tests/test_phase5e_classification_drift.py"
+      - "docs/PHASE5E_CLASSIFICATION_DRIFT.md"
+      - ".github/workflows/phase5e-catalog-kit-class-drift.yml"
+      - ".github/workflows/phase5e-official-kit-class-contract.yml"
+  push:
+    branches:
+      - main
+      - feat/phase5e-catalog-kit-class-drift-20261129
+    paths:
+      - "data/phase5e-classification-drift-protocol.json"
+      - "data/phase5e-current-adapter-protocol.json"
+      - "scripts/phase5e_audit_classification_drift.py"
+      - "tests/test_phase5e_classification_drift.py"
+      - "docs/PHASE5E_CLASSIFICATION_DRIFT.md"
+      - ".github/workflows/phase5e-catalog-kit-class-drift.yml"
+      - ".github/workflows/phase5e-official-kit-class-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read frozen source pins
+        id: pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          p = json.loads(Path("data/phase5e-classification-drift-protocol.json").read_text())
+          print("bounties_commit=" + p["bounties"]["commit"])
+          print("kit_commit=" + p["kit"]["commit"])
+          PY
+
+      - name: Checkout the exact node-derived bounties catalogue
+        shell: bash
+        env:
+          COMMIT: ${{ steps.pins.outputs.bounties_commit }}
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/telegraph-bounties"
+          git init "$ROOT"
+          git -C "$ROOT" remote add origin https://github.com/telegraphprotocol/bounties.git
+          git -C "$ROOT" fetch --depth=1 origin "$COMMIT"
+          git -C "$ROOT" checkout --detach FETCH_HEAD
+          test "$(git -C "$ROOT" rev-parse HEAD)" = "$COMMIT"
+          echo "BOUNTIES_ROOT=$ROOT" >> "$GITHUB_ENV"
+
+      - name: Checkout the exact offline adapter kit
+        shell: bash
+        env:
+          COMMIT: ${{ steps.pins.outputs.kit_commit }}
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/telegraph-wasm-baseline"
+          git init "$ROOT"
+          git -C "$ROOT" remote add origin https://github.com/telegraphprotocol/telegraph-wasm-baseline.git
+          git -C "$ROOT" fetch --depth=1 origin "$COMMIT"
+          git -C "$ROOT" checkout --detach FETCH_HEAD
+          test "$(git -C "$ROOT" rev-parse HEAD)" = "$COMMIT"
+          echo "KIT_ROOT=$ROOT" >> "$GITHUB_ENV"
+
+      - name: Test the audit parser and classification rules
+        run: python -m unittest discover -s tests -p "test_phase5e_classification_drift.py"
+
+      - name: Audit every on-network family and preserve the result
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/phase5e_audit_classification_drift.py \
+            --protocol data/phase5e-classification-drift-protocol.json \
+            --bounties-root "$BOUNTIES_ROOT" \
+            --kit-root "$KIT_ROOT" \
+            --out "$RUNNER_TEMP/phase5e-classification-drift.json" \
+            --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the source-pinned aggregate audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5e-classification-drift-audit
+          path: ${{ runner.temp }}/phase5e-classification-drift.json
+          if-no-files-found: error
+          retention-days: 30
