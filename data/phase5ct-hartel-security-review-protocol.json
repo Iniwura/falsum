@@ -124,18 +124,15 @@
   },
   "candidate_inference_allowed": false,
   "candidate_inference_blockers": [
-    "Verify final.json and final.csv row/label reconciliation against the paper-reported 1,298 / 246 counts",
-    "Freeze the exact source-roster artifact hash from this pinned commit",
-    "Audit all repository identities against prior FALSUM benchmark and integration source rosters; exclude overlaps",
-    "Fetch the original GitHub review-comment diff_hunk for each source identity and record context availability without publishing raw code",
-    "Freeze verdict-only and context-aware baseline implementations and threshold selection before opening held-out labels",
-    "Keep private Anjoman overlap explicitly UNKNOWN"
+    "The final CSV/JSON relationship must be explained by exact row identity, labels and body hashes; no subset is assumed intentional.",
+    "The exact pre-roster Git-history overlap audit must be manually classified and confirmed overlapping repositories excluded.",
+    "This dataset has no provider-answer pairs, better/worse answers, or per-answer correctness references; it is not a primary same-intent response-quality benchmark.",
+    "Private Anjoman overlap remains UNKNOWN."
   ],
   "planned_comparison": {
-    "verdict_only": "FALSUM ModernBERT answer-only ablation (same candidate review text, no diff/context prompt); report as a controlled ablation, not an independent model.",
-    "context_aware": "BM25 over the exact GitHub review diff_hunk and the same review text, with parameters and validation-only threshold frozen before held-out evaluation.",
-    "falsum": "Unchanged, hash-pinned ModernBERT adapter with the same review text plus the exact diff_hunk in the SECURITY_REVIEW_GENERAL prompt; no retraining.",
-    "threshold_policy": "Select each threshold on the repository-disjoint validation split only, maximize balanced accuracy on yes/no labels, tie-break toward the higher threshold; do not tune on holdout."
+    "status": "NOT_AUTHORIZED_BY_TASK_ALIGNMENT_GATE",
+    "reason": "The source labels code-review-comment topic, not provider-answer correctness or preference. The existing FALSUM response scorer has no verified mapping to this target.",
+    "future_requirement": "A separate task contract, source-disjoint reference set and predeclared context-aware baseline would be required before any auxiliary classifier inference."
   },
   "required_metrics": [
     "false_acceptance",
@@ -153,7 +150,8 @@
     "The repository-disjoint split is not a substitute for a sealed external holdout.",
     "Source overlap against prior FALSUM corpora is pending; private Anjoman overlap remains UNKNOWN.",
     "The published Härtel model is excluded because its training script uses split=1.0 over the complete labeled dataset.",
-    "No Telegraph ranking, material-use, or external adoption claim follows from this corpus."
+    "No Telegraph ranking, material-use, or external adoption claim follows from this corpus.",
+    "The source is a comment-classification corpus, not a paired provider-response evaluation corpus; do not use it as direct SECURITY_REVIEW_GENERAL answer-quality evidence."
   ],
   "safety": {
     "no_paid_calls": true,
@@ -162,5 +160,45 @@
     "no_raw_review_text_in_artifact": true,
     "no_raw_diff_hunk_in_artifact": true,
     "no_external_submission_or_account_changes": true
+  },
+  "source_overlap_audit": {
+    "status": "PENDING_EXACT_PRE_ROSTER_HISTORY_SCAN",
+    "cutoff_commit": "428b297f156268ca6247d154618873ca1e730449",
+    "cutoff_description": "Exact main commit used as the base of the Phase 5CT PR, before the Härtel source roster was introduced.",
+    "source_unit": "lowercase GitHub owner/repository identity",
+    "surfaces": [
+      "unique Git objects reachable from cutoff commit",
+      "UTF-8 text blobs up to 5000000 bytes",
+      "commit messages"
+    ],
+    "issue_pr_search": false,
+    "review_comment_diff_search": false,
+    "complete_source_identity_proof": false,
+    "private_anjoman_overlap": "UNKNOWN",
+    "manual_classification_required_for_matches": true
+  },
+  "csv_reconciliation_policy": {
+    "status": "UNRESOLVED",
+    "method": "Compare exact (casefold(repo), exact URL) keys, post-QA label values, and SHA-256 of review bodies; emit only counts and hashes.",
+    "no_assumption": "Do not infer an intentional subset from row counts or label distribution alone. A subset remains unreconciled until source semantics are independently established.",
+    "raw_review_text_in_artifact": false
+  },
+  "task_alignment": {
+    "decision": "NOT_SAME_INTENT_PRIMARY_RESPONSE_EVALUATION",
+    "source_task": "Classify natural-language code-review comments by whether they discuss a potential security defect, do not discuss one, or are unclear.",
+    "provider_answer_pairs": false,
+    "better_worse_answer_pairs": false,
+    "per_answer_correctness_references": false,
+    "raw_candidate_provider_traces": false,
+    "primary_security_review_general_response_benchmark": false,
+    "permitted_future_use": "Auxiliary comment-triage coverage only, after a separate output contract and valid baseline are preregistered.",
+    "reason": "Comment-topic labels do not establish whether a provider security-review answer is correct, complete, or preferable."
+  },
+  "provenance": {
+    "task_semantics_sources": {
+      "training_py_git_blob_sha1": "6f7dee02be5920537ddb7cafb54c29e0f52f2f29",
+      "quality_assurance_claude_py_git_blob_sha1": "209d3568c0c4a9404ac985fc11582af762012675",
+      "training_script_note": "The published training script reads final.json, maps four comment-topic classes, and sets split=1.0; the published checkpoint is in-sample and is not a valid held-out baseline."
+    }
   }
 }

@@ -65,3 +65,35 @@ The next phase may fetch each original review comment's diff_hunk from the publi
 ## Next handoff
 
 Run the pinned-source ingestion, inspect the final label distribution and CSV/JSON reconciliation, freeze the source-roster hash, audit repository overlap against all prior FALSUM corpora, and only then freeze the baseline/context extraction procedure and run candidate inference.
+
+## 29 November audit gate — CSV semantics, source overlap and task alignment
+
+The first exact-source preflight verified the pinned commit and blob identities, 1,298 final JSONL rows, 246 positive labels, 488 repositories and 1,298 unique review URLs. It also found that data/final.csv has 1,217 parsed rows rather than 1,298. The original full-file equality check therefore remains false. The follow-up audit compares exact repository/URL identities, post-QA labels and review-body SHA-256 values. It reports missing/extra identities and label counts without emitting review text. It does not infer that the CSV is an intentional subset merely from matching counts.
+
+A bounded source-overlap scan searches the 488 frozen repository identities against all unique Git objects reachable from pre-roster main commit 428b297f156268ca6247d154618873ca1e730449 (the exact base of this PR), including UTF-8 text blobs up to 5 MB and commit messages. It is deliberately not described as complete source-independence proof: issue/PR bodies, review comments, non-ancestor branches, archived artifacts, aliases, semantic overlap and private Anjoman material are outside scope. Any positive hit requires manual classification before candidate inference.
+
+### Task-alignment decision
+
+The pinned paper and source implementation define a different task from primary Evaluators answer-quality measurement:
+
+- The labels classify a natural-language code-review comment as discussing a potential security defect, not discussing one, or unclear.
+- They do not provide provider answers, better/worse answer pairs, or per-answer correctness references.
+- The published Härtel training script maps four comment-topic classes and sets split = 1.0, so its published checkpoint is trained on the complete labeled dataset and is excluded as a held-out baseline.
+- FALSUM's primary SECURITY_REVIEW_GENERAL evaluator concerns whether a provider's security-review answer is supported and correct. The comment-topic labels do not directly adjudicate that question.
+
+Therefore **no FALSUM candidate inference is authorized on this corpus for the primary same-intent response-quality benchmark**. It remains a useful, source-pinned auxiliary corpus for a separately specified comment-triage task only. This is a task-fit restriction, not a negative accuracy result.
+
+### Reproduce the follow-up audit
+
+~~~bash
+PYTHONPATH=src python -m unittest discover -s tests -p 'test_phase5ct_hartel_audit.py' -v
+PYTHONPATH=src python -m falsum.phase5ct_hartel_audit \
+  --source-root /tmp/hartel-dataset \
+  --roster /tmp/phase5ct-source-roster.json \
+  --cutoff-sha 428b297f156268ca6247d154618873ca1e730449 \
+  --out /tmp/phase5ct-audit.json
+~~~
+
+The hosted workflow publishes the metadata-only CSV diagnostic, matched repository identities and bounded Git-history scan. It does not upload raw review text, source code or diff hunks.
+
+**Score impact: none.** Keep the fixed internal score at 79/100 pending a valid same-intent comparison or independently verified ecosystem impact. Official Evaluators scoring remains separate and unassigned.
