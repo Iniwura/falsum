@@ -21,6 +21,7 @@ on:
       - "data/phase5dk-resq-anchor-build-protocol-amendment.json"
       - "data/phase5dk-resq-anchor-build-provisioning-amendment.json"
       - "data/phase5dk-resq-anchor-build-provisioning-amendment-v4.json"
+      - "data/phase5dk-resq-anchor-build-reporting-amendment.json"
       - "patches/phase5dc-resq-airspace-program-id.patch"
       - "scripts/phase5dk_resq_anchor_build.py"
       - "tests/test_phase5dk_resq_anchor_build.py"
