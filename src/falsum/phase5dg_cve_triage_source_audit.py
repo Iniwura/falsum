@@ -247,7 +247,8 @@ def _extract_cve_record_metrics(record: dict[str, Any]) -> list[dict[str, Any]]:
     metrics: list[dict[str, Any]] = []
     cna = containers.get("cna")
     if isinstance(cna, dict):
-        metrics.extend(_metrics_from_container(cna, "CNA"))
+        provider = (cna.get("providerMetadata") or {}).get("shortName")
+        metrics.extend(_metrics_from_container(cna, provider or "CNA"))
     adp = containers.get("adp")
     if isinstance(adp, list):
         for index, container in enumerate(adp):
@@ -391,35 +392,31 @@ def _case_result(
     record_metrics = _extract_cve_record_metrics(cve_record)
     nvd_score = nvd_result.get("nvd_primary_score")
     other_scores = list(nvd_result.get("other_cvss_v31") or [])
-    record_score_sources = {
-        (item["source"], item["base_score"], item.get("vector"))
-        for item in record_metrics
-    }
-    nvd_sources = {
-        (item["source"], item["base_score"], item.get("vector"))
-        for item in other_scores
-    }
-    for source, score, vector in sorted(record_score_sources - nvd_sources, key=str):
-        other_scores.append(
-            {
-                "source": source,
-                "type": "CVE_RECORD_CNA_OR_ADP",
-                "base_score": score,
-                "vector": vector,
-                "severity": None,
-            }
-        )
-    disagreements = []
+    all_source_scores = other_scores + [
+        {
+            "source": metric["source"],
+            "type": "CVE_RECORD_CNA_OR_ADP",
+            "base_score": metric["base_score"],
+            "vector": metric.get("vector"),
+            "severity": metric.get("severity"),
+        }
+        for metric in record_metrics
+    ]
+    disagreement_groups: dict[tuple[float, str | None], set[str]] = {}
     if nvd_score is not None:
-        for metric in other_scores:
-            if round(float(metric["base_score"]), 1) != round(float(nvd_score), 1):
-                disagreements.append(
-                    {
-                        "source": metric["source"],
-                        "type": metric["type"],
-                        "base_score": metric["base_score"],
-                    }
-                )
+        for metric in all_source_scores:
+            score = round(float(metric["base_score"]), 1)
+            if score != round(float(nvd_score), 1):
+                key = (score, metric.get("vector"))
+                disagreement_groups.setdefault(key, set()).add(str(metric["source"]))
+    disagreements = [
+        {
+            "base_score": score,
+            "vector": vector,
+            "sources": sorted(sources),
+        }
+        for (score, vector), sources in sorted(disagreement_groups.items(), key=lambda item: str(item[0]))
+    ]
     kev_summary = None
     if kev_entry is not None:
         kev_summary = {
@@ -542,6 +539,7 @@ def run_audit(
     }
     return {
         "status": "PHASE5DG_SOURCE_AUDIT_COMPLETED",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "protocol": protocol["protocol"],
         "protocol_version": protocol["protocol_version"],
         "base_commit": protocol["base_commit"],
