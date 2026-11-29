@@ -108,7 +108,7 @@ def verify_toolchain() -> dict[str, str]:
 
 def _diagnostics(output: str, work_root: Path) -> list[str]:
     selected = [line for line in output.splitlines() if DIAGNOSTIC_RE.search(line)]
-    return [dk._normalise_error_line(line, work_root) for line in selected[-DIAGNOSTIC_LIMIT:]]
+    return [dk._normalise_error_line(line, work_root)[:DIAGNOSTIC_LINE_LIMIT] for line in selected[-DIAGNOSTIC_LIMIT:]]
 
 
 def _run_metadata(repo: Path, work_root: Path, env: dict[str, str]) -> dict[str, Any]:
@@ -127,7 +127,16 @@ def _run_metadata(repo: Path, work_root: Path, env: dict[str, str]) -> dict[str,
         combined = (result.stdout or "") + "\n" + (result.stderr or "")
         diagnostics = _diagnostics(combined, work_root)
         if result.returncode == 0:
-            payload = json.loads(result.stdout)
+            try:
+                payload = json.loads(result.stdout)
+            except json.JSONDecodeError:
+                return {
+                    "exit_code": result.returncode,
+                    "workspace_member_count": None,
+                    "package_count": None,
+                    "diagnostic_count": 1,
+                    "diagnostics": ["cargo metadata returned invalid JSON"],
+                }
             return {
                 "exit_code": 0,
                 "workspace_member_count": len(payload.get("workspace_members", [])),
@@ -151,7 +160,7 @@ def _run_metadata(repo: Path, work_root: Path, env: dict[str, str]) -> dict[str,
             "diagnostic_count": 0,
             "diagnostics": [],
         }
-    except (OSError, json.JSONDecodeError):
+    except OSError:
         return {
             "exit_code": 127,
             "workspace_member_count": None,
