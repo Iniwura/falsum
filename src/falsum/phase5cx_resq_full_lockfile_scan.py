@@ -27,6 +27,7 @@ from .phase5by_resq_rustsec_advisory_expansion import (
 from .phase5m_real_source_sensitive_model import ROOT
 
 PROTOCOL_BLOB = "3938f952a6617f239642809412496ae746fd82ca"
+BASELINE_REPORT_SHA256 = "fcd77ef9fd48c0ba2380b785d93e54761f9746ed9658711f5acf7b977abbb135"
 FRONTMATTER = re.compile(r"(?s)\A`{3}toml\s*\n(.*?)\n`{3}\s*(?:\n|\Z)")
 ADVISORY_PATH = re.compile(r"^crates/([^/]+)/(RUSTSEC-\d{4}-\d{4})\.md$")
 
@@ -328,6 +329,8 @@ def evaluate(db_dir: Path, roster: dict, baseline_report_path: Path, root: Path 
 
     baseline_bytes = baseline_report_path.read_bytes()
     baseline_sha256 = hashlib.sha256(baseline_bytes).hexdigest()
+    _require(baseline_sha256 == BASELINE_REPORT_SHA256,
+             "pinned prior cargo-audit report JSON hash mismatch")
     baseline_report = json.loads(baseline_bytes.decode("utf-8", "strict"))
     baseline = baseline_report.get("baseline", {})
     _require(baseline_report.get("status") == "PHASE5BX_RESQ_CARGO_AUDIT_BASELINE",
