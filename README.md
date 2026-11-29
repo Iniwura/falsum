@@ -34,6 +34,8 @@ three source IDs and decodes to 32 bytes. It has not been submitted to ResQ;
 no Anchor build/deployment or maintainer confirmation exists. See
 [patch verification](https://github.com/Iniwura/falsum/actions/runs/46228385962).
 
+The new [Phase5DD source-bound Anchor program-ID audit](docs/PHASE5DD_ANCHOR_PROGRAM_ID_AUDIT.md) checks seven programs across 14 localnet/devnet entries in two pinned Apache-2.0 Solana workspaces. It reproduced 12 matching entries and two mismatches for the same ResQ airspace ID; all eight RoundFinancial entries matched. The live SECURITY_REVIEW_GENERAL projection is one program-level `Needs changes` configuration finding, not a vulnerability claim. [PR #178](https://github.com/Iniwura/falsum/pull/178) · [exact-head run 46230073645](https://github.com/Iniwura/falsum/actions/runs/46230073645) · [aggregate artifact 15297108367](https://github.com/Iniwura/falsum/actions/runs/46230073645/artifacts/15297108367). This is owner-run static configuration evidence, not independent adoption or ranking use; no score increase is claimed.
+
 The latest [Phase5DB SolSec regression report](docs/PHASE5DB_AIOILSHIELD_SOLSEC_HELDOUT_RESULTS_2026-11-29.md)
 replayed original and patched SolSec 0.2.1 on 26 source-disjoint MIT-licensed
 Solana files: 20 findings were identical (12 integer_overflow, 8
