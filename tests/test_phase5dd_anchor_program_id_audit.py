@@ -51,6 +51,45 @@ def source_text(program_id: str = VALID_ID) -> str:
 
 
 class AnchorProgramIdAuditTests(unittest.TestCase):
+    def test_ignores_declare_id_text_in_comments_and_string_literals(self) -> None:
+        source = (
+            '// declare_id!("comment fake");\n'
+            '/* outer /* declare_id!("nested fake"); */ still comment */\n'
+            'const EXAMPLE: &str = "declare_id!(\\"ordinary fake\\");";\n'
+            'const RAW: &str = r#"declare_id!("raw fake");"#;\n'
+            + source_text()
+        )
+        report = audit_workspace_texts(
+            anchor_text(),
+            {"demo_program": source},
+            workspace_spec(),
+        )
+        self.assertEqual(report["status"], "CONSISTENT")
+        self.assertEqual(report["matching_entries"], 2)
+        self.assertEqual(report["mismatched_entries"], 0)
+
+    def test_comment_only_declaration_is_not_accepted(self) -> None:
+        with self.assertRaisesRegex(ValueError, "expected exactly one declare_id"):
+            audit_workspace_texts(
+                anchor_text(),
+                {"demo_program": '// declare_id!("' + VALID_ID + '");\n'},
+                workspace_spec(),
+            )
+
+    def test_rejects_non_literal_or_escaped_declare_id_arguments(self) -> None:
+        with self.assertRaisesRegex(ValueError, "plain string literal"):
+            audit_workspace_texts(
+                anchor_text(),
+                {"demo_program": 'declare_id!(concat!("' + VALID_ID + '", ""));\n'},
+                workspace_spec(),
+            )
+        with self.assertRaisesRegex(ValueError, "unescaped Base58 literal"):
+            audit_workspace_texts(
+                anchor_text(),
+                {"demo_program": 'declare_id!("111\\x31");\n'},
+                workspace_spec(),
+            )
+
     def test_base58_byte_lengths(self) -> None:
         self.assertEqual(decoded_base58_length(VALID_ID), 32)
         self.assertEqual(decoded_base58_length(INVALID_LENGTH_ID), 33)
