@@ -104,12 +104,12 @@ jobs:
               assert metrics["all_selected_call_coverage"]["call_rows"] == 1440
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("## Phase 5CV: external paid-response replay\n\n")
-              summary.write("18 frozen package/version cases across 9 package families and 6 ecosystems; 3 rounds; 1,440 selected call rows; 476 HTTP-200 deliveries; 177 valid graded answers (95 correct, 82 wrong by the frozen OSV package/version rule).\n\n")
+              summary.write("18 frozen package/version cases across 9 package families and 6 ecosystems; 3 rounds; 35 distinct provider labels; 1,440 selected call rows; 476 HTTP-200 deliveries; 177 valid graded answers (95 correct, 82 wrong by the frozen OSV package/version rule).\n\n")
               summary.write("| Method | False acceptances | False rejections | Coverage | Abstentions | Selective accuracy |\n|---|---:|---:|---:|---:|---:|\n")
               for name in ("verdict_only", "verified_ask", "falsum_source_bound"):
                   m = report["methods"][name]
                   summary.write(f"| {name} | {m['false_acceptances']} | {m['false_rejections']} | {m['coverage']:.1%} | {m['abstentions']} / {m['sample_size']} | {m['selective_accuracy'] if m['selective_accuracy'] is not None else 'n/a'} |\n")
-              summary.write("\nThe three methods consume the same delivered answers. Verified Ask was replayed offline and its labels reproduced byte-for-byte from the pinned source cache. Repeated miners/rounds are clustered by package family and round, not independent security cases. Private Anjoman and model-pretraining overlap remain UNKNOWN; this is not a blind holdout or human AppSec gold. Raw responses, miner identities, receipts, addresses and transaction data are not uploaded. No paid calls, wallet actions, external writes, official submission or demo publication occurred.\n")
+              summary.write("\nThe three methods consume the same delivered answers. Verified Ask was replayed offline and its labels reproduced byte-for-byte from the pinned source cache. Repeated provider responses/rounds are clustered by package family and round, not independent security cases. Private Anjoman and model-pretraining overlap remain UNKNOWN; this is not a blind holdout or human AppSec gold. Raw responses, miner identities, receipts, addresses and transaction data are not uploaded. No paid calls, wallet actions, external writes, official submission or demo publication occurred.\n")
           PY
       - uses: actions/upload-artifact@v4
         with:
