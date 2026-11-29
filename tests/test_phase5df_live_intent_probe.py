@@ -209,7 +209,14 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         self.assertFalse(report["submission_ready"])
         self.assertEqual(report["rule_failures_by_line"]["rejected_source_kind"], [1])
         self.assertEqual(report["source_kind_counts"], {"generated": 1})
-        self.assertEqual(report["official_provenance_class_counts"], {"unverified": 1})
+        self.assertEqual(
+            report["third_party_source_kind_filter_counts"],
+            {
+                "rejected_by_published_filter": 1,
+                "not_rejected_by_filter_not_attested": 0,
+                "missing": 0,
+            },
+        )
         self.assertFalse(report["safety"]["network_write_performed"])
         self.assertNotIn("Question", __import__("json").dumps(report))
 
@@ -236,6 +243,10 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         }
         report = audit_evalpool_material(packet, __import__("json").dumps(row))
         self.assertTrue(report["third_party_validator_compatible"])
+        self.assertEqual(
+            report["third_party_source_kind_filter_counts"]["not_rejected_by_filter_not_attested"],
+            1,
+        )
         self.assertFalse(report["packet_flags_ready"])
         self.assertFalse(report["submission_ready"])
 
