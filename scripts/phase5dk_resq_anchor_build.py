@@ -381,8 +381,8 @@ def run_experiment(patch: Path, output: Path) -> dict[str, Any]:
             ),
             "classification": classification,
             "interpretation": {
-                "build_succeeded_before": before["exit_code"] == 0,
-                "build_succeeded_after": after["exit_code"] == 0,
+                "build_succeeded_before": before["build_succeeded"],
+                "build_succeeded_after": after["build_succeeded"],
                 "id_parse_error_cleared": (
                     before["malformed_program_id_error"]
                     and not after["malformed_program_id_error"]
