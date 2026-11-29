@@ -135,6 +135,18 @@ def build_comparison(
         })
 
     external_metrics = cd._metrics(external_decisions)
+    phase5cd_method_fields = {
+        "verdict_only": "verdict_only_selected",
+        "context_aware_semver": "context_aware_selected",
+        "falsum_source_bound": "falsum_selected",
+    }
+    for method, field in phase5cd_method_fields.items():
+        replayed = cd._metrics([
+            {"row_number": row["row_number"], "selected": row[field]}
+            for row in cd_rows
+        ])
+        need(replayed == phase5cd_report["methods"][method],
+             f"Phase5CD {method} per-pair decisions disagree with its aggregate metrics")
     methods = {
         "verdict_only": phase5cd_report["methods"]["verdict_only"],
         "context_aware_semver": phase5cd_report["methods"]["context_aware_semver"],
