@@ -278,3 +278,15 @@ This is a material provenance limitation, not a reason to relabel rows or infer 
 - No ResQ upstream write, independent reproduction, maintainer adoption, runtime/deployment test, Telegraph material acceptance, or ranking impact is claimed.
 
 **Score impact: none.** Keep the user's fixed internal score at **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. The score already records the distinct RealVuln v4.0.0 upstream matcher adoption; this ResQ build result adds no points. Official Evaluators scoring remains separate; no organizer score is assigned.
+
+
+### Phase5DL — three-arm ResQ Anchor workspace experiment precommitted (29 November 2026)
+
+- [Frozen protocol](../data/phase5dl-resq-anchor-workspace-protocol.json).
+- [Combined patch](../patches/phase5dl-resq-anchor-workspace-members.patch), SHA-256 `d3e099315e447612370f1333a91aa5a093aaee9cc66e2d58a69632d65892ee82`.
+- [Runner](../scripts/phase5dl_resq_anchor_workspace_build.py), [unit tests](../tests/test_phase5dl_resq_anchor_workspace_build.py), [hosted workflow](../.github/workflows/phase5dl-resq-anchor-workspace-build.yml), and [reproduction note](PHASE5DL_RESQ_ANCHOR_WORKSPACE_BUILD.md).
+- The frozen three-arm comparison uses the same ResQ commit, nine source blobs, toolchain and `anchor build` command: original, ID-only, and ID plus explicit root-level Anchor workspace members.
+- The combined patch changes only `Anchor.toml`, adding the three root-level Cargo workspace programs and aligning both airspace config IDs with the existing 44-character source declaration.
+- Exact hosted result is pending. The Phase5DK INCONCLUSIVE result is preserved; this new experiment does not retroactively relabel it.
+
+**Score impact: none pending the actual build and review.** Keep the user's fixed internal score at **78/100** (19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate; no organizer score is assigned.
