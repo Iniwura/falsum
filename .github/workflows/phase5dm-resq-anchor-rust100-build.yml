@@ -83,7 +83,7 @@ jobs:
           cargo tree --manifest-path "$ANCHOR_SOURCE/cli/Cargo.toml" -i time@0.3.36
 
           ANCHOR_LOCK_SHA="$(sha256sum "$ANCHOR_SOURCE/Cargo.lock" | cut -d' ' -f1)"
-          ANCHOR_TIME_VERSION="$(awk '/name = "time" / { getline; gsub(/"/, "", $3); print $3; exit }' "$ANCHOR_SOURCE/Cargo.lock")"
+          ANCHOR_TIME_VERSION="$(awk '/name = "time"/ { getline; gsub(/"/, "", $3); print $3; exit }' "$ANCHOR_SOURCE/Cargo.lock")"
           test "$ANCHOR_TIME_VERSION" = "0.3.36"
 
           cargo install --path "$ANCHOR_SOURCE/cli" --locked --root "$RUNNER_TEMP/anchor-cli"
