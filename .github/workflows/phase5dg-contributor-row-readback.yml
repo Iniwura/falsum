@@ -70,17 +70,17 @@ jobs:
           assert interpretation.get('active_snapshot_membership_verified', False) is False
           assert interpretation.get('ranking_use_verified', False) is False
           serialized = path.read_text(encoding='utf-8')
-          if re.search(r'"(row_hash|case_id|prompt|chosen|rejected)"\\s*:', serialized):
+          if re.search(r'"(row_hash|case_id|prompt|chosen|rejected)"\s*:', serialized):
               raise SystemExit('raw row field leaked into aggregate artifact')
           contributor = report.get('contributor', {})
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
-              summary.write('# FALSUM contributor row-state readback\\n\\n')
-              summary.write(f"- Status: **{report['status']}**\\n")
-              summary.write(f"- Current total rows: **{contributor.get('current_total_rows', 'unknown')}**\\n")
-              summary.write(f"- Current eligible rows: **{contributor.get('current_eligible_rows', 'unknown')}**\\n")
-              summary.write(f"- Eligible provenance classes: **{contributor.get('eligible_provenance_class_counts', {})}**\\n")
-              summary.write('- Raw row identities, prompts and answers persisted: **no**\\n')
-              summary.write('- Active-snapshot membership / ranking use verified: **no**\\n')
+              summary.write('# FALSUM contributor row-state readback\n\n')
+              summary.write(f"- Status: **{report['status']}**\n")
+              summary.write(f"- Current total rows: **{contributor.get('current_total_rows', 'unknown')}**\n")
+              summary.write(f"- Current eligible rows: **{contributor.get('current_eligible_rows', 'unknown')}**\n")
+              summary.write(f"- Eligible provenance classes: **{contributor.get('eligible_provenance_class_counts', {})}**\n")
+              summary.write('- Raw row identities, prompts and answers persisted: **no**\n')
+              summary.write('- Active-snapshot membership / ranking use verified: **no**\n')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
