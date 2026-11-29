@@ -1,0 +1,354 @@
+name: Phase 5DB - source-disjoint AIOilShield SolSec regression replay
+
+on:
+  pull_request:
+    paths:
+      - "data/phase5db-aioilshield-solsec-heldout-protocol.json"
+      - ".github/workflows/phase5db-aioilshield-solsec-heldout.yml"
+      - "docs/PHASE5DB_AIOILSHIELD_SOLSEC_HELDOUT.md"
+  push:
+    branches:
+      - main
+      - feat/phase5db-aioilshield-solsec-heldout-20261129
+    paths:
+      - "data/phase5db-aioilshield-solsec-heldout-protocol.json"
+      - ".github/workflows/phase5db-aioilshield-solsec-heldout.yml"
+      - "docs/PHASE5DB_AIOILSHIELD_SOLSEC_HELDOUT.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  source-disjoint-solsec-replay:
+    name: Compare original and patched SolSec on 26 independent Solana source files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SOLSEC_COMMIT: 98df9dda6f5c1572c0cb785b3e2048b6a1be52da
+      CORPUS_COMMIT: ae49bbfaca14367d6eb654f7d055bb651532a073
+      CARGO_TERM_COLOR: always
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Fetch and authenticate frozen source-disjoint corpus
+        shell: bash
+        run: |
+          set -euo pipefail
+          CORPUS_DIR="$RUNNER_TEMP/aioilshield-corpus"
+          OUT="$RUNNER_TEMP/phase5db-evidence"
+          git init "$CORPUS_DIR"
+          git -C "$CORPUS_DIR" remote add origin https://github.com/AIOilShield/solana-scanner-benchmark.git
+          git -C "$CORPUS_DIR" fetch --depth 1 origin "$CORPUS_COMMIT"
+          git -C "$CORPUS_DIR" checkout --detach FETCH_HEAD
+          test "$(git -C "$CORPUS_DIR" rev-parse HEAD)" = "$CORPUS_COMMIT"
+          mkdir -p "$OUT"
+          printf '%s\n' "$CORPUS_DIR" > "$OUT/corpus-root.txt"
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          root = Path((Path(os.environ["RUNNER_TEMP"]) / "phase5db-evidence" / "corpus-root.txt").read_text().strip())
+          protocol = json.loads(Path("data/phase5db-aioilshield-solsec-heldout-protocol.json").read_text(encoding="utf-8"))
+          corpus = protocol["corpus"]
+
+          def git_blob(path):
+              return subprocess.run(
+                  ["git", "rev-parse", f"HEAD:{path}"],
+                  cwd=root, check=True, capture_output=True, text=True
+              ).stdout.strip()
+
+          for path, expected in (
+              ("LICENSE", corpus["license_blob_sha"]),
+              ("README.md", corpus["readme_blob_sha"]),
+              ("manifest.json", corpus["manifest_blob_sha"]),
+          ):
+              actual = git_blob(path)
+              assert actual == expected, {"path": path, "expected": expected, "actual": actual}
+
+          assert git_blob("LICENSE") == corpus["license_blob_sha"]
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          assert manifest["_license"] == "MIT"
+          assert len(manifest["vulnerable"]) == 19
+          assert len(manifest["clean"]) == 7
+
+          frozen = {
+              item["path"]: item["blob_sha"]
+              for group in ("vulnerable", "clean")
+              for item in corpus[group]
+          }
+          manifest_paths = {
+              item["file"] for item in manifest["vulnerable"]
+          } | set(manifest["clean"])
+          assert manifest_paths == set(frozen), {
+              "manifest_paths": sorted(manifest_paths),
+              "frozen_paths": sorted(frozen),
+          }
+
+          marker_re = re.compile(r"BUG VOLUTO|CONTRATTO PULITO|pub\\s+mod\\s+(?:vulnerable|clean)_", re.I)
+          roster = []
+          for rel, expected_blob in sorted(frozen.items()):
+              actual_blob = git_blob(rel)
+              assert actual_blob == expected_blob, {
+                  "path": rel, "expected_blob": expected_blob, "actual_blob": actual_blob
+              }
+              path = root / rel
+              source = path.read_text(encoding="utf-8")
+              assert "//" not in source and "/*" not in source and "*/" not in source, rel
+              assert not marker_re.search(source), rel
+              roster.append({
+                  "path": rel,
+                  "group": "vulnerable" if rel.startswith("samples/vulnerable/") else "clean",
+                  "git_blob_sha": actual_blob,
+                  "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                  "bytes": path.stat().st_size,
+              })
+
+          assert len(roster) == 26
+          assert len({x["sha256"] for x in roster}) == 26
+          solsec_fixture_hashes = set(protocol["source_disjointness"]["solsec_fixture_sha256"].values())
+          assert not (solsec_fixture_hashes & {x["sha256"] for x in roster})
+          out = Path(os.environ["RUNNER_TEMP"]) / "phase5db-evidence" / "source-roster.json"
+          out.write_text(json.dumps({
+              "corpus_commit": corpus["commit"],
+              "manifest_blob_sha": corpus["manifest_blob_sha"],
+              "sample_count": len(roster),
+              "vulnerable_group_count": 19,
+              "clean_group_count": 7,
+              "source_disjoint_from_solsec_fixtures": True,
+              "samples": roster,
+          }, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+          PY
+
+      - name: Fetch and authenticate pinned SolSec
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$RUNNER_TEMP/solsec"
+          git init "$SOLSEC_DIR"
+          git -C "$SOLSEC_DIR" remote add origin https://github.com/hasip-timurtas/solsec.git
+          git -C "$SOLSEC_DIR" fetch --depth 1 origin "$SOLSEC_COMMIT"
+          git -C "$SOLSEC_DIR" checkout --detach FETCH_HEAD
+          test "$(git -C "$SOLSEC_DIR" rev-parse HEAD)" = "$SOLSEC_COMMIT"
+          grep -q '^MIT License' "$SOLSEC_DIR/LICENSE"
+          printf '%s\n' "$SOLSEC_DIR" > "$RUNNER_TEMP/phase5db-evidence/solsec-root.txt"
+
+      - name: Run original SolSec on the complete 26-file corpus
+        shell: bash
+        run: |
+          set -euo pipefail
+          CORPUS_DIR="$(cat "$RUNNER_TEMP/phase5db-evidence/corpus-root.txt")"
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/phase5db-evidence/solsec-root.txt")"
+          OUT="$RUNNER_TEMP/phase5db-evidence"
+          set +e
+          cargo run --locked --manifest-path "$SOLSEC_DIR/Cargo.toml" -- \
+            scan "$CORPUS_DIR/samples" --json-only --output "$OUT/baseline-report.json" --no-open \
+            > "$OUT/baseline-scan.log" 2>&1
+          status=$?
+          set -e
+          if [[ "$status" -gt 1 ]]; then
+            cat "$OUT/baseline-scan.log"
+            exit "$status"
+          fi
+          PYTHONPATH=src python -m falsum.phase5cy_solsec_telegraph_adapter \
+            --report "$OUT/baseline-report.json" \
+            --source-root "$CORPUS_DIR/samples" \
+            --source-commit "$SOLSEC_COMMIT" \
+            --output "$OUT/baseline-telegraph-response.json"
+
+      - name: Apply Phase5DA v2 and run upstream regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/phase5db-evidence/solsec-root.txt")"
+          python scripts/phase5da_apply_solsec_guard_release_patch.py "$SOLSEC_DIR" \
+            | tee "$RUNNER_TEMP/phase5db-evidence/patch-application.txt"
+          git -C "$SOLSEC_DIR" diff --check
+          cargo test --locked --manifest-path "$SOLSEC_DIR/Cargo.toml" \
+            test_reentrancy_rule -- --nocapture
+
+      - name: Run patched SolSec on the identical 26-file corpus
+        shell: bash
+        run: |
+          set -euo pipefail
+          CORPUS_DIR="$(cat "$RUNNER_TEMP/phase5db-evidence/corpus-root.txt")"
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/phase5db-evidence/solsec-root.txt")"
+          OUT="$RUNNER_TEMP/phase5db-evidence"
+          set +e
+          cargo run --locked --manifest-path "$SOLSEC_DIR/Cargo.toml" -- \
+            scan "$CORPUS_DIR/samples" --json-only --output "$OUT/patched-report.json" --no-open \
+            > "$OUT/patched-scan.log" 2>&1
+          status=$?
+          set -e
+          if [[ "$status" -gt 1 ]]; then
+            cat "$OUT/patched-scan.log"
+            exit "$status"
+          fi
+          PYTHONPATH=src python -m falsum.phase5cy_solsec_telegraph_adapter \
+            --report "$OUT/patched-report.json" \
+            --source-root "$CORPUS_DIR/samples" \
+            --source-commit "$SOLSEC_COMMIT" \
+            --output "$OUT/patched-telegraph-response.json"
+
+      - name: Compare source-disjoint outputs and upload aggregate only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "phase5db-evidence"
+          corpus_root = Path((root / "corpus-root.txt").read_text().strip())
+          roster = json.loads((root / "source-roster.json").read_text(encoding="utf-8"))
+          protocol = json.loads(Path("data/phase5db-aioilshield-solsec-heldout-protocol.json").read_text(encoding="utf-8"))
+
+          def load_findings(path):
+              report = json.loads(path.read_text(encoding="utf-8"))
+              findings = Counter()
+              per_file = {item["path"]: Counter() for item in roster["samples"]}
+              for item in report["analysis_results"]:
+                  raw = Path(item["file_path"])
+                  resolved = raw.resolve() if raw.is_absolute() else (corpus_root / raw).resolve()
+                  rel = resolved.relative_to(corpus_root / "samples").as_posix()
+                  key = (
+                      rel,
+                      item["rule_name"],
+                      item["severity"],
+                      item.get("line_number"),
+                      item["message"],
+                      item.get("code_snippet"),
+                  )
+                  findings[key] += 1
+                  per_file[rel][item["rule_name"]] += 1
+              return findings, per_file
+
+          baseline, baseline_files = load_findings(root / "baseline-report.json")
+          patched, patched_files = load_findings(root / "patched-report.json")
+          removed = baseline - patched
+          added = patched - baseline
+          changed_rules = {key[1] for key in list(removed) + list(added)}
+          assert changed_rules <= {"reentrancy"}, {
+              "unexpected_changed_rules": sorted(changed_rules)
+          }
+
+          def sig_hash(key):
+              return hashlib.sha256(
+                  json.dumps(key, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+              ).hexdigest()
+
+          def file_summary(before, after):
+              out = {}
+              for sample in roster["samples"]:
+                  path = sample["path"]
+                  before_counts = dict(sorted(before[path].items()))
+                  after_counts = dict(sorted(after[path].items()))
+                  out[path] = {
+                      "published_group": sample["group"],
+                      "baseline_rule_counts": before_counts,
+                      "patched_rule_counts": after_counts,
+                      "baseline_total": sum(before_counts.values()),
+                      "patched_total": sum(after_counts.values()),
+                  }
+              return out
+
+          rule_before = Counter()
+          rule_after = Counter()
+          for counts in baseline_files.values():
+              rule_before.update(counts)
+          for counts in patched_files.values():
+              rule_after.update(counts)
+
+          baseline_response = json.loads((root / "baseline-telegraph-response.json").read_text(encoding="utf-8"))
+          patched_response = json.loads((root / "patched-telegraph-response.json").read_text(encoding="utf-8"))
+          summary = {
+              "status": "PHASE5DB_SOURCE_DISJOINT_SOLSEC_REPLAY_COMPLETED",
+              "corpus": {
+                  "repository": protocol["corpus"]["repository"],
+                  "commit": protocol["corpus"]["commit"],
+                  "license": "MIT",
+                  "manifest_blob_sha": protocol["corpus"]["manifest_blob_sha"],
+                  "sample_count": roster["sample_count"],
+                  "published_group_counts": {
+                      "vulnerable": roster["vulnerable_group_count"],
+                      "clean": roster["clean_group_count"],
+                  },
+                  "source_disjoint_from_solsec_fixtures": True,
+                  "no_comment_and_legacy_marker_checks_passed": True,
+              },
+              "scanner": {
+                  "repository": protocol["scanner"]["repository"],
+                  "commit": protocol["scanner"]["commit"],
+                  "version": protocol["scanner"]["version"],
+                  "patch": "Phase5DA v2 same-function 20-line guard-release proposal",
+              },
+              "matched_input_rule_totals": {
+                  "baseline": dict(sorted(rule_before.items())),
+                  "patched": dict(sorted(rule_after.items())),
+              },
+              "changed_finding_signatures": {
+                  "removed_count": sum(removed.values()),
+                  "added_count": sum(added.values()),
+                  "removed": [
+                      {"path": key[0], "rule": key[1], "severity": key[2], "line": key[3], "signature_sha256": sig_hash(key), "count": count}
+                      for key, count in sorted(removed.items())
+                  ],
+                  "added": [
+                      {"path": key[0], "rule": key[1], "severity": key[2], "line": key[3], "signature_sha256": sig_hash(key), "count": count}
+                      for key, count in sorted(added.items())
+                  ],
+              },
+              "per_file": file_summary(baseline_files, patched_files),
+              "telegraph_adapter": {
+                  "baseline_response_verdict": baseline_response["verdict"],
+                  "baseline_issue_count": len(baseline_response["issues"]),
+                  "patched_response_verdict": patched_response["verdict"],
+                  "patched_issue_count": len(patched_response["issues"]),
+                  "source_anchor_validation_passed_for_both": True,
+              },
+              "interpretation": (
+                  "This is an owner-run matched-input regression check on 26 source-disjoint MIT-licensed Solana programs. "
+                  "The AIOilShield README says its earlier benchmark results were withdrawn after contamination and "
+                  "that remeasurement has not been published; its ground truth is maintainer-authored and may still be wrong. "
+                  "Manifest group labels are descriptive only and were not used as TP/FP/FN gold. "
+                  "Only changes in the reentrancy rule are accepted. This is not scanner accuracy, precision/recall, "
+                  "independent adjudication, FALSUM adoption or Telegraph ranking-use evidence."
+              ),
+          }
+          (root / "summary.json").write_text(
+              json.dumps(summary, indent=2, sort_keys=True) + "\\n",
+              encoding="utf-8",
+          )
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write("## Phase 5DB — source-disjoint SolSec regression replay\n\n")
+              stream.write(f"- Independent MIT corpus: {roster['sample_count']} files (19 published vulnerable / 7 published clean labels).\n")
+              stream.write(f"- Removed finding signatures: {sum(removed.values())}; added: {sum(added.values())}.\n")
+              stream.write(f"- Changed rule families: {', '.join(sorted(changed_rules)) if changed_rules else 'none'}.\n")
+              stream.write(f"- Baseline adapter: {baseline_response['verdict']} / {len(baseline_response['issues'])} issues.\n")
+              stream.write(f"- Patched adapter: {patched_response['verdict']} / {len(patched_response['issues'])} issues.\n\n")
+              stream.write("The manifest labels were not used as TP/FP/FN gold. This is a regression/compatibility result only, not accuracy or adoption.\n")
+          PY
+
+      - name: Upload aggregate-only evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5db-aioilshield-solsec-aggregate
+          path: ${{ runner.temp }}/phase5db-evidence/summary.json
+          if-no-files-found: warn
+          retention-days: 90
