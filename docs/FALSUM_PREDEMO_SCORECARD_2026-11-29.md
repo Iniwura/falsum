@@ -123,6 +123,17 @@ The fixed internal score remains **78/100**: 19 technical, 17 coverage/originali
 
 **Score impact: none.** This is owner-run compatibility evidence and a static configuration discrepancy, not independent reproduction, AppSec adjudication, ResQ adoption, upstream SolSec adoption, or Telegraph ranking use.
 
+### Phase 5DC — local ResQ Anchor ID patch proposal (29 November 2026)
+
+- [Proposal and reproduction instructions](PHASE5DC_RESQ_ANCHOR_ID_PATCH_PROPOSAL.md).
+- [Merged PR #176](https://github.com/Iniwura/falsum/pull/176), squash commit [b71dc04](https://github.com/Iniwura/falsum/commit/b71dc04512bb90dc31c21a239a14a64e12f14851).
+- [Exact patch-verification run 46228385962](https://github.com/Iniwura/falsum/actions/runs/46228385962) passed; aggregate artifact [15296596919](https://github.com/Iniwura/falsum/actions/runs/46228385962/artifacts/15296596919), ZIP SHA-256 `9be5c1840299d545922b7c983274c89d55b546cdccaa3a13bb57e2ee7ebef661`.
+- The proposed patch changes only two `resq_airspace` values in a disposable clone of ResQ commit `76ac2d3765b7d5defa403c1b141e898782b4c923`. It verifies all three localnet/devnet program IDs match their source declarations and decode to 32 bytes.
+- The first zero-context patch attempt failed at [run 46228328924](https://github.com/Iniwura/falsum/actions/runs/46228328924); context was added and the exact two-line proposal then passed. The source, correction and acceptance criteria did not change.
+- No Anchor CLI build/deployment or runtime test was run. No external ResQ issue, PR or file write was attempted; maintainer confirmation and adoption remain absent.
+
+**Score impact: none.** This is a local proposed configuration correction, not verified ResQ adoption, security-vulnerability evidence, independent reproduction, or Telegraph ranking use.
+
 ## Current blockers
 
 1. No licensed, authentic, same-intent paired security-response corpus with independently authored, source-disjoint held-out references has passed the frozen inclusion gate.
