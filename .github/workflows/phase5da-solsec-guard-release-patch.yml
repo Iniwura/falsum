@@ -1,0 +1,260 @@
+name: Phase 5DA - SolSec guarded reentrancy release patch replay
+
+on:
+  pull_request:
+    paths:
+      - "data/phase5da-solsec-guard-release-patch-protocol.json"
+      - "scripts/phase5da_apply_solsec_guard_release_patch.py"
+      - "docs/PHASE5DA_SOLSEC_GUARD_RELEASE_PATCH.md"
+      - ".github/workflows/phase5da-solsec-guard-release-patch.yml"
+  push:
+    branches:
+      - main
+      - feat/phase5da-solsec-guard-release-regression-20261129
+    paths:
+      - "data/phase5da-solsec-guard-release-patch-protocol.json"
+      - "scripts/phase5da_apply_solsec_guard_release_patch.py"
+      - "docs/PHASE5DA_SOLSEC_GUARD_RELEASE_PATCH.md"
+      - ".github/workflows/phase5da-solsec-guard-release-patch.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  solsec-guard-release-regression:
+    name: Compare pinned SolSec before and after the narrow guard-release patch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SOLSEC_COMMIT: 98df9dda6f5c1572c0cb785b3e2048b6a1be52da
+      CARGO_TERM_COLOR: always
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Fetch and authenticate pinned SolSec source
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$RUNNER_TEMP/solsec"
+          OUT="$RUNNER_TEMP/phase5da-evidence"
+          git init "$SOLSEC_DIR"
+          git -C "$SOLSEC_DIR" remote add origin https://github.com/hasip-timurtas/solsec.git
+          git -C "$SOLSEC_DIR" fetch --depth 1 origin "$SOLSEC_COMMIT"
+          git -C "$SOLSEC_DIR" checkout --detach FETCH_HEAD
+          test "$(git -C "$SOLSEC_DIR" rev-parse HEAD)" = "$SOLSEC_COMMIT"
+          grep -q '^MIT License' "$SOLSEC_DIR/LICENSE"
+          test -s "$SOLSEC_DIR/examples/reentrancy/vulnerable.rs"
+          test -s "$SOLSEC_DIR/examples/reentrancy/secure.rs"
+          mkdir -p "$OUT"
+          printf '%s\n' "$SOLSEC_DIR" > "$OUT/solsec-root.txt"
+
+      - name: Run unpatched CLI on both exact published fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/phase5da-evidence/solsec-root.txt")"
+          OUT="$RUNNER_TEMP/phase5da-evidence"
+          run_scan() {
+            local fixture="$1"
+            local report="$2"
+            local log="$3"
+            set +e
+            cargo run --locked --manifest-path "$SOLSEC_DIR/Cargo.toml" -- \
+              scan "$fixture" --json-only --output "$report" --no-open >"$log" 2>&1
+            local status=$?
+            set -e
+            if [[ "$status" -gt 1 ]]; then
+              cat "$log"
+              exit "$status"
+            fi
+          }
+          run_scan "$SOLSEC_DIR/examples/reentrancy/vulnerable.rs" "$OUT/baseline-vulnerable.json" "$OUT/baseline-vulnerable.log"
+          run_scan "$SOLSEC_DIR/examples/reentrancy/secure.rs" "$OUT/baseline-secure.json" "$OUT/baseline-secure.log"
+
+      - name: Freeze the actual unpatched per-rule baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "phase5da-evidence"
+          expected = {
+              "vulnerable": {"reentrancy": 4, "unchecked_account": 5, "total": 9},
+              "secure": {"reentrancy": 4, "unchecked_account": 5, "total": 9},
+          }
+          for name, want in expected.items():
+              report = json.loads((root / f"baseline-{name}.json").read_text(encoding="utf-8"))
+              counts = Counter(item["rule_name"] for item in report["analysis_results"])
+              actual = {
+                  "reentrancy": counts["reentrancy"],
+                  "unchecked_account": counts["unchecked_account"],
+                  "total": len(report["analysis_results"]),
+              }
+              assert actual == want, {"fixture": name, "expected": want, "actual": actual}
+          PY
+
+      - name: Apply the exact-commit guard-release patch proposal
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/phase5da-evidence/solsec-root.txt")"
+          python scripts/phase5da_apply_solsec_guard_release_patch.py "$SOLSEC_DIR" \
+            | tee "$RUNNER_TEMP/phase5da-evidence/patch-application.txt"
+          git -C "$SOLSEC_DIR" diff --check
+
+      - name: Run upstream ReentrancyRule tests including real published fixtures
+        run: |
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/phase5da-evidence/solsec-root.txt")"
+          cargo test --locked --manifest-path "$SOLSEC_DIR/Cargo.toml" \
+            test_reentrancy_rule -- --nocapture
+
+      - name: Run patched CLI on the identical two fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/phase5da-evidence/solsec-root.txt")"
+          OUT="$RUNNER_TEMP/phase5da-evidence"
+          run_scan() {
+            local fixture="$1"
+            local report="$2"
+            local log="$3"
+            set +e
+            cargo run --locked --manifest-path "$SOLSEC_DIR/Cargo.toml" -- \
+              scan "$fixture" --json-only --output "$report" --no-open >"$log" 2>&1
+            local status=$?
+            set -e
+            if [[ "$status" -gt 1 ]]; then
+              cat "$log"
+              exit "$status"
+            fi
+          }
+          run_scan "$SOLSEC_DIR/examples/reentrancy/vulnerable.rs" "$OUT/patched-vulnerable.json" "$OUT/patched-vulnerable.log"
+          run_scan "$SOLSEC_DIR/examples/reentrancy/secure.rs" "$OUT/patched-secure.json" "$OUT/patched-secure.log"
+
+      - name: Verify matched-input before/after result and upload aggregate only
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/phase5da-evidence/solsec-root.txt")"
+          OUT="$RUNNER_TEMP/phase5da-evidence"
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import subprocess
+          from collections import Counter
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "phase5da-evidence"
+          solsec_root = Path((root / "solsec-root.txt").read_text().strip())
+          commit = os.environ["SOLSEC_COMMIT"]
+
+          def counts(path):
+              report = json.loads(path.read_text(encoding="utf-8"))
+              rules = Counter(item["rule_name"] for item in report["analysis_results"])
+              return {
+                  "reentrancy": rules["reentrancy"],
+                  "unchecked_account": rules["unchecked_account"],
+                  "total": len(report["analysis_results"]),
+              }
+
+          expected = {
+              "baseline": {
+                  "vulnerable": {"reentrancy": 4, "unchecked_account": 5, "total": 9},
+                  "secure": {"reentrancy": 4, "unchecked_account": 5, "total": 9},
+              },
+              "patched": {
+                  "vulnerable": {"reentrancy": 4, "unchecked_account": 5, "total": 9},
+                  "secure": {"reentrancy": 0, "unchecked_account": 5, "total": 5},
+              },
+          }
+          actual = {
+              "baseline": {
+                  name: counts(root / f"baseline-{name}.json")
+                  for name in ("vulnerable", "secure")
+              },
+              "patched": {
+                  name: counts(root / f"patched-{name}.json")
+                  for name in ("vulnerable", "secure")
+              },
+          }
+          assert actual == expected, {"expected": expected, "actual": actual}
+
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+
+          source_before = (root / "patch-application.txt").read_text(encoding="utf-8").strip()
+          patch_script = Path("scripts/phase5da_apply_solsec_guard_release_patch.py")
+          summary = {
+              "status": "PHASE5DA_SOLSEC_GUARD_RELEASE_PATCH_REPLAY_COMPLETED",
+              "upstream": {
+                  "repository": "hasip-timurtas/solsec",
+                  "commit": commit,
+                  "version": "0.2.1",
+                  "license": "MIT",
+                  "license_sha256": sha(solsec_root / "LICENSE"),
+                  "analyzer_sha256_after_patch": sha(solsec_root / "src" / "analyzer.rs"),
+              },
+              "patch_application": source_before,
+              "patch_script_sha256": sha(patch_script),
+              "fixtures": {
+                  name: {
+                      "path": f"examples/reentrancy/{name}.rs",
+                      "sha256": sha(solsec_root / "examples" / "reentrancy" / f"{name}.rs"),
+                  }
+                  for name in ("vulnerable", "secure")
+              },
+              "matched_input_counts": actual,
+              "interpretation": (
+                  "Owner-run regression patch proposal on two maintainer-authored fixtures. "
+                  "The narrow rule preserves four vulnerable-fixture reentrancy findings and "
+                  "removes four secure-fixture guard-release findings while preserving five "
+                  "unchecked_account findings on each fixture. The fixture labels are not "
+                  "independent AppSec gold. This is not a precision/recall or general accuracy claim, "
+                  "and no upstream adoption or approval is implied."
+              ),
+          }
+          (root / "summary.json").write_text(
+              json.dumps(summary, indent=2, sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write("## Phase 5DA — SolSec guard-release patch replay\n\n")
+              for stage, fixtures in actual.items():
+                  stream.write(f"**{stage.title()}**\n\n")
+                  for name, result in fixtures.items():
+                      stream.write(
+                          f"- {name}: reentrancy={result['reentrancy']}, "
+                          f"unchecked_account={result['unchecked_account']}, "
+                          f"total={result['total']}\n"
+                      )
+                  stream.write("\n")
+              stream.write(
+                  "The same two pinned maintainer-authored fixtures were run before and after. "
+                  "The patch preserves the vulnerable fixture's four reentrancy findings and "
+                  "all ten unchecked_account findings across the pair. This is a narrow regression "
+                  "proposal, not independent AppSec gold or a general accuracy estimate.\n"
+              )
+          PY
+
+      - name: Upload aggregate-only patch evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5da-solsec-guard-release-aggregate
+          path: ${{ runner.temp }}/phase5da-evidence/summary.json
+          if-no-files-found: warn
+          retention-days: 90
