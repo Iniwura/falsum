@@ -124,7 +124,7 @@ def _run_metadata(repo: Path, work_root: Path, env: dict[str, str]) -> dict[str,
             errors="replace",
             timeout=METADATA_TIMEOUT_SECONDS,
         )
-        combined = (result.stdout or "") + "\\n" + (result.stderr or "")
+        combined = (result.stdout or "") + "\n" + (result.stderr or "")
         diagnostics = _diagnostics(combined, work_root)
         if result.returncode == 0:
             payload = json.loads(result.stdout)
@@ -176,13 +176,13 @@ def _observe(repo: Path, work_root: Path, env: dict[str, str]) -> dict[str, Any]
             errors="replace",
             timeout=BUILD_TIMEOUT_SECONDS,
         )
-        log = (result.stdout or "") + "\\n" + (result.stderr or "")
+        log = (result.stdout or "") + "\n" + (result.stderr or "")
         exit_code: int | None = result.returncode
         timed_out = False
     except subprocess.TimeoutExpired as exc:
         stdout = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
         stderr = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-        log = stdout + "\\n" + stderr
+        log = stdout + "\n" + stderr
         exit_code = None
         timed_out = True
     except OSError:
@@ -209,7 +209,7 @@ def _observe(repo: Path, work_root: Path, env: dict[str, str]) -> dict[str, Any]
 
     diagnostics = _diagnostics(log, work_root)
     diagnostic_digest = (
-        hashlib.sha256("\\n".join(diagnostics).encode("utf-8")).hexdigest()
+        hashlib.sha256("\n".join(diagnostics).encode("utf-8")).hexdigest()
         if diagnostics else None
     )
     build_attempted = bool(
@@ -345,9 +345,9 @@ def run_experiment(id_patch: Path, combined_patch: Path, output: Path) -> dict[s
             ],
         }
         output.parent.mkdir(parents=True, exist_ok=True)
-        with output.open("x", encoding="utf-8", newline="\\n") as stream:
+        with output.open("x", encoding="utf-8", newline="\n") as stream:
             json.dump(report, stream, indent=2, sort_keys=True, allow_nan=False)
-            stream.write("\\n")
+            stream.write("\n")
         return report
 
 
@@ -364,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
             args.output.absolute(),
         )
     except (Phase5DMError, dk.BuildHarnessError, dl.Phase5DLError, OSError, ValueError, subprocess.SubprocessError) as exc:
-        parser.exit(1, "PHASE5DM FAIL-CLOSED: " + str(exc)[:400] + "\\n")
+        parser.exit(1, "PHASE5DM FAIL-CLOSED: " + str(exc)[:400] + "\n")
     print(json.dumps({
         "status": report["status"],
         "classification": report["classification"],
