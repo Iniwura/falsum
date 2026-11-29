@@ -151,6 +151,7 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
                         "by_state": {"eligible": 12, "admitted": 3, "quarantine": 1},
                         "submitters": 4,
                         "eligible_submitters": 3,
+                        "min_submitters": 3,
                         "epoch": 72,
                     },
                 }
