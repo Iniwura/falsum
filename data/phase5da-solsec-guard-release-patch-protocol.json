@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5DA_SOLSEC_GUARD_RELEASE_PATCH_FROZEN",
+  "freeze_date_utc": "2026-11-29",
+  "frozen_before_patch_implementation": true,
+  "external_repository": "hasip-timurtas/solsec",
+  "source_commit": "98df9dda6f5c1572c0cb785b3e2048b6a1be52da",
+  "source_version": "0.2.1",
+  "target": {
+    "file": "src/analyzer.rs",
+    "rule": "ReentrancyRule",
+    "behavior": "The pinned rule flags any assignment within the next ten source lines after invoke/invoke_signed. The published secure fixture sets a matching is_locked/is_processing guard before the call and releases it after the call, so the release is treated as an unsafe post-call state change."
+  },
+  "frozen_patch_policy": {
+    "suppression": "Skip only a post-call assignment whose right-hand side is exactly false, whose left-hand side ends in .is_locked or .is_processing, and whose exact same left-hand side was assigned true within the ten source lines preceding that external call.",
+    "non_suppression": "Do not suppress balance, counter, timestamp, ownership or other state mutations; do not suppress a guard release unless the same guard was set true before the call.",
+    "scope": "A narrow textual heuristic for the pinned fixture pattern, not a control-flow or exploitability proof."
+  },
+  "frozen_replay": {
+    "fixtures": [
+      "examples/reentrancy/vulnerable.rs",
+      "examples/reentrancy/secure.rs"
+    ],
+    "baseline_observed": {
+      "vulnerable": {"reentrancy": 4, "unchecked_account": 5, "total": 9},
+      "secure": {"reentrancy": 4, "unchecked_account": 5, "total": 9}
+    },
+    "candidate_acceptance": {
+      "vulnerable": {"reentrancy": 4, "unchecked_account": 5, "total": 9},
+      "secure": {"reentrancy": 0, "unchecked_account": 5, "total": 5}
+    }
+  },
+  "verification": [
+    "Apply the patch only to the exact pinned upstream commit and fail closed if any source anchor is missing or ambiguous.",
+    "Run the upstream ReentrancyRule tests, including a regression test using the two actual published fixtures.",
+    "Build and run the unpatched CLI on both fixtures before applying the patch.",
+    "Apply the patch, rebuild, and run the same two fixture inputs.",
+    "Assert exact before/after per-rule counts; preserve all unchecked_account findings and all four vulnerable reentrancy findings.",
+    "Upload only aggregate counts, source/patch hashes and test results; do not upload raw reports or snippets."
+  ],
+  "limitations": [
+    "The secure/vulnerable README labels and fixtures are authored by the SolSec maintainer, not independent AppSec gold.",
+    "This is a regression proposal for one published pattern, not a measured precision/recall estimate or general scanner accuracy result.",
+    "No upstream adoption or maintainer approval is implied. The connected account is read-only on the upstream repository.",
+    "No score increase is awarded for an owner-run patch replay."
+  ],
+  "score_impact": "None unless independent external review or adoption and broader valid evidence later justify a change."
+}
