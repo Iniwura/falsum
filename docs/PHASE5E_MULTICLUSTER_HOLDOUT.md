@@ -93,3 +93,29 @@ package must pass the pinned kit's real hybrid-class parser and released
 foundation scoring. Even then, this is only a reproducible local package
 result: it does not establish an active registration, eligible material,
 provider ranking improvement, independent adoption or official acceptance.
+
+
+## First full replay result — 29 November 2026
+
+The first exact-head full replay completed on commit `0c615fd628b492ef547308e129b46ba5509b4b6f` in [workflow run 46300159102](https://github.com/Iniwura/falsum/actions/runs/46300159102). The source cohort and owner-disjoint split tests passed. The generated dataset contained 156 pairs across all 26 frozen repositories and 18 owners:
+
+| Split | Pairs |
+|---|---:|
+| Train | 103 |
+| Validation | 34 |
+| Holdout | 19 |
+| Total | 156 |
+
+The source-owner audit reported no owner shared between train, validation and holdout. The official MiniCheck dataset gate then failed closed on the training split:
+
+- Surface probe: **66.7%**, above the pinned 65% maximum. A bag-of-words probe could identify the chosen answer from the rejected answer without seeing the prompt.
+- Unique rejected answers: 100%.
+- Length shortcut: 50%.
+- Held-out leakage: 0%.
+- The separate corpus audit also reported `unique_prompts=false`; this is retained as a warning, not silently deduplicated.
+
+No adapter training, validation scoring, holdout evaluation or package export ran. The 66.7% result is a dataset-quality failure, not a model score. Do not weaken the official threshold, change the frozen source split, or tune against the holdout to force a pass.
+
+The same run exposed a workflow evidence-path bug: `EVIDENCE_DIR` was relative, but the gate step changes its working directory to the pinned adapter kit before copying the log. The copy therefore failed, and the first aggregate artifact did not contain the full dataset-gate log. [Commit d0f2e83](https://github.com/Iniwura/falsum/commit/d0f2e83bf565dc0b00ead760234dd34822783542) changes the evidence directory to an absolute runner-temp path and uploads the entire aggregate evidence directory, with missing artifacts treated as an error. The corrected workflow rerun must preserve the gate log even if the dataset remains blocked.
+
+This negative result reinforces the existing limitations: the answers are FALSUM-generated rather than human-authored or provider responses, the labels come from one publisher, and the corpus is not Anjoman-eligible. **No score increase is warranted.**
