@@ -1,0 +1,97 @@
+name: Phase5DQ VulnRank parsed-snapshot projection replay
+
+on:
+  push:
+    branches:
+      - phase5dq-vulnrank-projection-replay-20261129
+    paths:
+      - "data/phase5dq-vulnrank-projection-protocol.json"
+      - "data/phase5dq-vulnrank-projection-snapshot.json"
+      - "src/falsum/phase5dq_vulnrank_projection.py"
+      - "tests/test_phase5dq_vulnrank_projection.py"
+      - "scripts/phase5dq_vulnrank_projection_replay.py"
+      - "docs/PHASE5DQ_VULNRANK_PROJECTION_REPLAY.md"
+      - ".github/workflows/phase5dq-vulnrank-projection-replay.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/phase5dq-vulnrank-projection-protocol.json"
+      - "data/phase5dq-vulnrank-projection-snapshot.json"
+      - "src/falsum/phase5dq_vulnrank_projection.py"
+      - "tests/test_phase5dq_vulnrank_projection.py"
+      - "scripts/phase5dq_vulnrank_projection_replay.py"
+      - "docs/PHASE5DQ_VULNRANK_PROJECTION_REPLAY.md"
+      - ".github/workflows/phase5dq-vulnrank-projection-replay.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  projection-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run frozen projection and provenance tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python -m unittest tests.test_phase5dq_vulnrank_projection -v
+          python -m compileall -q src/falsum/phase5dq_vulnrank_projection.py scripts/phase5dq_vulnrank_projection_replay.py
+          git diff --check
+
+      - name: Checkout exact VulnRank source
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROVIDER="$RUNNER_TEMP/vulnrank"
+          git init "$PROVIDER"
+          git -C "$PROVIDER" remote add origin https://github.com/Sujal-das-00/vulnrank.git
+          git -C "$PROVIDER" fetch --depth=1 origin eca43a1e4e260cd4a4bbb985b7606caaf97f6848
+          git -C "$PROVIDER" checkout --detach FETCH_HEAD
+          test "$(git -C "$PROVIDER" rev-parse HEAD)" = "eca43a1e4e260cd4a4bbb985b7606caaf97f6848"
+          echo "PROVIDER=$PROVIDER" >> "$GITHUB_ENV"
+
+      - name: Execute pinned parser, selector and Telegraph adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/phase5dq_vulnrank_projection_replay.py \
+            --provider-repo "$PROVIDER" \
+            --out "$RUNNER_TEMP/phase5dq-report.json"
+          mkdir -p phase5dq-evidence
+          cp "$RUNNER_TEMP/phase5dq-report.json" phase5dq-evidence/
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("phase5dq-evidence/phase5dq-report.json").read_text())
+          summary = report["summary"]
+          assert report["status"] == "PROJECTION_REPLAY_COMPLETE"
+          assert summary["cohort_size"] == 15
+          assert summary["nvd_primary_cases"] == 5
+          assert summary["no_nvd_primary_cases"] == 10
+          assert summary["strict_nvd_primary_field_conformant"] == 5
+          assert summary["provisional_secondary_values_in_primary_declared_field"] == 10
+          assert summary["score_invariant_under_metric_permutation"] == 15
+          assert summary["source_identity_ambiguous_cases"] == 1
+          assert report["claims"]["exact_raw_response_replay"] is False
+          assert report["claims"]["provider_accuracy"] is False
+          assert report["claims"]["telegraph_ranking_improvement"] is False
+          print(json.dumps(summary, indent=2, sort_keys=True))
+          PY
+
+      - name: Publish aggregate-only report
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5dq-vulnrank-projection-aggregate
+          path: phase5dq-evidence/phase5dq-report.json
+          if-no-files-found: error
+          retention-days: 14
