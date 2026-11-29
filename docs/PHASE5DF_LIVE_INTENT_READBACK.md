@@ -11,6 +11,7 @@ The read-only probe calls the public development node:
 - `GET /engine/v1/intents`
 - `GET /engine/v1/intents/{exact-node-returned-intent_name}`
 - `GET /engine/v1/intents/{exact-node-returned-intent_name}/miners`
+- `GET /api/evalpool/status?intent_id={exact-node-returned-intent_name}`
 
 It filters the returned catalogue to canonical entries in the four mission families:
 
@@ -19,7 +20,7 @@ It filters the returned catalogue to canonical entries in the four mission famil
 - `SECURITY_REVIEW`
 - `CODE_PATCH_VERIFY`
 
-It only requests detail for names actually returned by the node. It never synthesizes `_GENERAL` or any other suffix. For each exact name it records the published request params, response fields, on-chain schema, canonical flag, catalogue miner count, and a privacy-minimized provider summary. Provider endpoint URLs are intentionally omitted from the artifact.
+It only requests detail for names actually returned by the node. It never synthesizes `_GENERAL` or any other suffix. For each exact name it records the published request params, response fields, on-chain schema, canonical flag, catalogue miner count, a privacy-minimized provider summary, and the aggregate evaluation-pool state counts/submitter counts returned by the public status endpoint. Provider endpoint URLs are intentionally omitted from the artifact. The status snapshot is aggregate only and does not identify individual contributors' rows.
 
 ## Safety boundary
 
@@ -48,6 +49,8 @@ The GitHub Actions workflow runs the same tests and probe, then uploads the aggr
 A schema is considered complete only when the detail endpoint returns HTTP 200, the returned `intent_name` exactly matches the requested name, and both `request.params` and `response.fields` are non-empty published arrays.
 
 A provider is counted only from the live catalogue's `miner_count` or a list returned by the documented miners endpoint. This is not a quality or uptime measurement.
+
+The evaluation-pool status endpoint is a separate aggregate read. It reports counts by state and submitter counts for the exact Intent ID. `admitted` is not the same as `eligible`, and aggregate counts do not establish that FALSUM's own rows were admitted, promoted, included in an active snapshot, or used in ranking.
 
 Even if `VULNERABILITY_TRIAGE_GENERAL` is present with providers, that alone does not establish the mission's broader CVSS, active-exploitation, and asset-criticality requirements. A licensed, source-disjoint reference corpus and a valid task/response mapping are still required.
 
@@ -101,6 +104,7 @@ The live `SMART_CONTRACT_AUDIT_GENERAL` catalogue entry lists 20 Providers but i
 - CVSS base score: returned.
 - Active-exploitation and asset-criticality inputs/outputs: absent from this Intent's schema.
 - Listed Providers: 41; actual uptime and quality remain unmeasured.
+- Aggregate evaluation-pool state and submitter counts: captured separately for all four exact mission Intents in the refreshed artifact; these do not attribute rows to FALSUM.
 - Licensed, source-disjoint triage reference corpus: not yet qualified.
 
 Do not author or upload material claiming full Mission 14 triage coverage on this evidence alone. The next useful step is to freeze an independently sourced CVE reference cohort for the exact `cve_id → cvss_base_score` contract, while separately identifying whether active-exploitation and asset-criticality can be composed from other already-published Intents or must remain explicitly outside scope.
