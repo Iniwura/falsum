@@ -231,6 +231,8 @@ jobs:
           license_path = solsec_root / "LICENSE"
           summary = {
               "status": "PHASE5CY_SOLSEC_TELEGRAPH_COMPATIBILITY_COMPLETED",
+              "adapter_protocol_version": 2,
+              "verdict_policy": "unadjudicated SolSec output always maps to Needs changes",
               "solsec": {
                   "repository": "hasip-timurtas/solsec",
                   "commit": commit,
@@ -242,21 +244,28 @@ jobs:
               "interpretation": (
                   "Owner-run interface compatibility only. The two published "
                   "fixtures and expected counts are maintainer-authored, not "
-                  "independent AppSec gold. No precision, recall, false-accept, "
-                  "false-reject, model-accuracy, adoption, or Telegraph ranking "
-                  "claim is made. Empty static scans map to Needs changes, never Secure."
+                  "independent AppSec gold. Both fixtures are compared without "
+                  "treating README expectations as ground truth. No precision, "
+                  "recall, false-accept, false-reject, model-accuracy, adoption, "
+                  "or Telegraph ranking claim is made. Unadjudicated reports "
+                  "always map to Needs changes; neither Secure nor Insecure is emitted."
               ),
           }
           vulnerable_rules = set(fixtures["vulnerable"]["finding_signatures"]["rule_message"])
           secure_rules = set(fixtures["secure"]["finding_signatures"]["rule_message"])
+          vulnerable_rule_messages = Counter(fixtures["vulnerable"]["finding_signatures"]["rule_message"])
+          secure_rule_messages = Counter(fixtures["secure"]["finding_signatures"]["rule_message"])
           vulnerable_full = set(fixtures["vulnerable"]["finding_signatures"]["full"])
           secure_full = set(fixtures["secure"]["finding_signatures"]["full"])
           summary["fixture_comparison"] = {
               "shared_rule_message_signatures": len(vulnerable_rules & secure_rules),
+              "shared_rule_message_occurrences": sum((vulnerable_rule_messages & secure_rule_messages).values()),
               "vulnerable_only_rule_message_signatures": len(vulnerable_rules - secure_rules),
               "secure_only_rule_message_signatures": len(secure_rules - vulnerable_rules),
               "shared_full_finding_signatures": len(vulnerable_full & secure_full),
               "same_rule_message_signature_set": vulnerable_rules == secure_rules,
+              "same_rule_count_profile": fixtures["vulnerable"]["rule_counts"] == fixtures["secure"]["rule_counts"],
+              "same_severity_count_profile": fixtures["vulnerable"]["severity_counts"] == fixtures["secure"]["severity_counts"],
           }
           summary_path = root / "summary.json"
           summary_path.write_text(
@@ -273,9 +282,12 @@ jobs:
                       f"{item['maintainer_readme_expectation_match']}.\n"
                   )
               stream.write(
-                  f"\nShared rule/message signatures across fixtures: "
-                  f"{summary['fixture_comparison']['shared_rule_message_signatures']}.\n\n"
-                  "The README expectations are not independent gold. "
+                  f"\nSame rule-count profile: {summary['fixture_comparison']['same_rule_count_profile']}; "
+                  f"same severity-count profile: {summary['fixture_comparison']['same_severity_count_profile']}; "
+                  f"shared rule/message occurrences: "
+                  f"{summary['fixture_comparison']['shared_rule_message_occurrences']}.\n\n"
+                  "README expectations are maintainer-authored, not independent gold. "
+                  "Unadjudicated findings map only to Needs changes. "
                   "This is owner-run compatibility, not accuracy or adoption evidence.\n"
               )
           PY
