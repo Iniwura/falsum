@@ -57,7 +57,7 @@ Hosted replay: [Phase 5DD workflow](../.github/workflows/phase5dd-anchor-program
 
 ## Exact-head result
 
-[Final Phase 5DD exact-head workflow 46230292699](https://github.com/Iniwura/falsum/actions/runs/46230292699) passed on PR head `51d6adb86cf2dd6ca57639c8fb51b06e987b57fa`. The aggregate-only artifact is [15297945608](https://github.com/Iniwura/falsum/actions/runs/46230292699/artifacts/15297945608), ZIP SHA-256 `cebe990d1e2be35d5181a88aaa3c5be33ec9d31622ece4ed1a0382297923ba82`; the report JSON SHA-256 is `1ef52dd3f99653adcfebfd6cf6aba85d138b29ae572cb06d9c4fee34705aa7ec`. The earlier initial exact-code run [46230073645](https://github.com/Iniwura/falsum/actions/runs/46230073645) also passed; the final run includes the README and scorecard handoff.
+[Final exact-head Phase5DD run 46231199019](https://github.com/Iniwura/falsum/actions/runs/46231199019) passed on PR head `9efe7d54a01d0bb8e7eb848e60cd4fd3b2f89bf8`. Its 13 focused tests include three new Rust comment/string parser regressions. All 18 PR workflows passed on this head. The aggregate-only artifact is [15298066761](https://github.com/Iniwura/falsum/actions/runs/46231199019/artifacts/15298066761), ZIP SHA-256 `70ab7313f30b7987379b592eeec51f7e3cb97f24663b267348a773f84f6a920d`. Earlier exact-head source runs [46230073645](https://github.com/Iniwura/falsum/actions/runs/46230073645) and [46230292699](https://github.com/Iniwura/falsum/actions/runs/46230292699) also passed.
 
 | Workspace | Programs | Cluster entries | Matches | Mismatches |
 |---|---:|---:|---:|---:|
@@ -68,6 +68,8 @@ Hosted replay: [Phase 5DD workflow](../.github/workflows/phase5dd-anchor-program
 The two mismatches are the same `resq_airspace` program ID in ResQ's localnet and devnet tables. Both Anchor.toml values are 45 Base58 characters / 33 decoded bytes; the pinned Rust `declare_id!` at `resq-airspace/src/lib.rs:35` is 44 characters / 32 bytes. The exact config lines are 21 and 26. The delivery and gating programs match in both clusters. All four RoundFinancial program IDs match both cluster tables and their pinned Rust declarations.
 
 The adapter projection contains one program-level `Needs changes` finding with both config lines as related evidence. The response passed the live off-chain and bounded on-chain shape validators. It never emits `Secure` or `Insecure`. The workflow also passed all parser/contract unit tests and asserted the frozen aggregate result.
+
+The final PR head also hardens Rust declaration extraction. A small lexical scanner ignores line comments, nested block comments, ordinary/raw strings, and byte/C string literals before locating `declare_id!`; it requires exactly one plain, unescaped string-literal argument. Three added regressions cover fake invocations in comments and strings, comment-only source, and non-literal/escaped arguments. This scanner is not a full Rust parser and does not expand macros; the pinned source audit remains a static configuration check.
 
 This is owner-run CI and source-identity reproduction. The RoundFinancial control is not independent developer reproduction, and the mismatch is not an independently adjudicated vulnerability or confirmed deployment outage.
 
