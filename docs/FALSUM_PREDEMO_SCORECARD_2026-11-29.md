@@ -172,13 +172,13 @@ A real Solana application, [Steady](https://github.com/jenzylove/steady), public
 3. FALSUM's 20 `SECURITY_REVIEW_GENERAL` rows are eligible, but per-row active-snapshot membership and actual ranking use remain unknown.
 4. The connected GitHub integration cannot write to the Telegraph Mission #202 repository (HTTP 403); no public progress comment was posted there.
 5. The SolSec repository permission lookup also returned HTTP 403; no upstream issue or patch submission was attempted.
-6. The live-node `VULNERABILITY_TRIAGE_GENERAL` request/response schema has not yet been independently read back; the pinned catalogue snapshot alone is insufficient.
+6. **Resolved for schema discovery, not mission completion:** the live node now confirms `VULNERABILITY_TRIAGE_GENERAL` accepts one `cve_id` and returns only `cvss_base_score`; `SMART_CONTRACT_AUDIT_GENERAL` still has no published request/response schema. A licensed source-disjoint CVE reference cohort and actual provider-response records remain unavailable.
 7. No recording capability has been established. No walkthrough was recorded.
 
 ## Next actionable handoff
 
-1. Read the live node's canonical `VULNERABILITY_TRIAGE_GENERAL` class, params, response schema, and provider availability through a read-only path. Reconcile it with the pinned catalogue and Mission #202 before creating any material.
-2. If the live schema supports the mission, precommit a source-disjoint triage corpus from licensed public CVE/advisory records with defensible CVSS, exploitation and asset-context references. Freeze source identities before any candidate changes; otherwise document the schema/data blocker and stop.
+1. Freeze a small source-disjoint CVE cohort only where the public CVE identity and NVD CVSS v3.1 base score are independently checkable. Record CISA KEV membership separately; it is exploitation evidence, not CVSS or asset criticality.
+2. Keep the primary comparison blocked until authentic same-input provider responses exist. Build only the reproducible NVD/CISA ingestion and source-identity harness; do not manufacture responses or claim accuracy from a deterministic NVD lookup.
 3. Continue the existing [Truvian/Gig Guard source-maintainer discussion](https://github.com/Iniwura/falsum/issues/97) only if an external maintainer adds a substantive response. Do not repeat outreach. Keep the 9-versus-9 SolSec result visible in [issue #113](https://github.com/Iniwura/falsum/issues/113).
 4. Seek authorized maintainer confirmation of FALSUM row inclusion or actual evaluation use. Do not infer it from the aggregate pool being active or from another contributor's eligible rows.
 5. Keep the fixed 78-point baseline until independent evidence justifies a score change. Do not award points for owner-run CI, packaging, or compatibility alone.
@@ -189,7 +189,7 @@ A real Solana application, [Steady](https://github.com/jenzylove/steady), public
 
 ## Phase 5DF — live Mission 14 Intent readback (29 November 2026)
 
-[Implementation and exact schema result](PHASE5DF_LIVE_INTENT_READBACK.md) was produced by the read-only [workflow run 46233242971](https://github.com/Iniwura/falsum/actions/runs/46233242971) on branch head `a56d1730d1c3dff35f681dcca73e0fd1376150cc`. The workflow ran six offline contract tests and fetched the live development-node Intent catalogue, detail schemas, and provider rosters using GET only. [Artifact 15298742181](https://github.com/Iniwura/falsum/actions/runs/46233242971/artifacts/15298742181), ZIP SHA-256 `b65d7ca2158d5bf61f7acd221c4cbd5b4305fda82944f0a23a850ea1dee5f762`.
+[Initial implementation and live schema result](PHASE5DF_LIVE_INTENT_READBACK.md) was produced by [read-only workflow run 46233242971](https://github.com/Iniwura/falsum/actions/runs/46233242971) on branch head `a56d1730d1c3dff35f681dcca73e0fd1376150cc`. Its first artifact was [15298742181](https://github.com/Iniwura/falsum/actions/runs/46233242971/artifacts/15298742181).
 
 The node returned four exact canonical mission-family Intents:
 
@@ -201,6 +201,8 @@ The node returned four exact canonical mission-family Intents:
 The exact readback status is `SCHEMA_READBACK_INCOMPLETE` due to the Smart Contract Audit child. Crucially, the live triage Intent is usable as a CVE-to-CVSS component, but it accepts only one CVE ID and returns only CVSS base score. It does not expose active-exploitation or asset-criticality fields or a ranking response, so it cannot alone meet the full Mission #202 triage outcome. Provider roster counts do not prove uptime or quality.
 
 The workflow made no paid `/ask` request, used no API key, and performed no wallet, signature, transaction or purchase. A green readback job confirms probe completion, not mission readiness.
+
+Latest exact-head validation: PR head `4ffd169aa14f5fd8dcf14fb96bbb5409c2bdc18e` passed all eight PR workflows. [Phase 5DF run 46235588122](https://github.com/Iniwura/falsum/actions/runs/46235588122) passed all 11 offline contract tests and the live GET readback; [artifact 15300125906](https://github.com/Iniwura/falsum/actions/runs/46235588122/artifacts/15300125906) has ZIP SHA-256 `85f607bd1524dbe1d3d8c3c18da56f252de42481ec82ba3cbbd488531536f8cb`. These are owner-run checks, not independent reproduction.
 
 **Score impact: none.** No matched-input accuracy comparison, independent reproduction, accepted evaluation material, ranking use or adoption was established. Preserve the exact fixed internal score at **78/100** (19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate and no organizer score is assigned.
 
