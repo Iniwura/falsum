@@ -1,0 +1,88 @@
+name: Phase5DO VULNERABILITY_TRIAGE source ingestion
+
+on:
+  push:
+    branches:
+      - phase5do-vulntriage-source-ingestion-20261129
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "data/phase5do-vulntriage-source-protocol.json"
+      - "src/falsum/phase5do_vulntriage_source_ingest.py"
+      - "tests/test_phase5do_vulntriage_source_ingest.py"
+      - "docs/PHASE5DO_VULNERABILITY_TRIAGE_SOURCE_INGESTION.md"
+      - "docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md"
+      - ".github/workflows/phase5do-vulntriage-source-ingestion.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  source-ingestion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate frozen protocol
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m unittest discover -s tests -p "test_phase5do_vulntriage_source_ingest.py" -v
+
+      - name: Fetch and authenticate real source records
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m falsum.phase5do_vulntriage_source_ingest \
+            --protocol data/phase5do-vulntriage-source-protocol.json \
+            --output "${{ runner.temp }}/phase5do-vulntriage-source-report.json"
+
+      - name: Add sanitized source-ingestion summary
+        if: always()
+        env:
+          REPORT: ${{ runner.temp }}/phase5do-vulntriage-source-report.json
+        run: |
+          python - "$REPORT" <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          report = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {
+              "status": "NO_REPORT", "decision": "NO_BENCHMARK"
+          }
+          lines = [
+              "## Phase5DO VULNERABILITY_TRIAGE source ingestion",
+              "",
+              f"Status: **{report.get('status')}**",
+              f"Decision: **{report.get('decision')}**",
+          ]
+          for key, value in report.get("summary", {}).items():
+              lines.append(f"- {key}: {value}")
+          if report.get("error"):
+              lines.append(f"Source limitation: {report.get('error_type')}: {report['error']}")
+          lines.append("")
+          lines.append("No provider accuracy or ranking claim is made.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Upload aggregate-only report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5do-vulntriage-source-ingestion
+          path: ${{ runner.temp }}/phase5do-vulntriage-source-report.json
+          if-no-files-found: warn
+          retention-days: 14
