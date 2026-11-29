@@ -77,7 +77,7 @@ class Phase5DPTelegraphKitClassPatchTests(unittest.TestCase):
     def test_all_eighteen_mismatches_are_moved_and_no_hybrid_control_is_moved(self) -> None:
         for family in EXPECTED_JUDGMENT_FAMILIES:
             self.assertIn(f'-\t"{family}"', self.patch)
-            self.assertIn(f'+\t"{family}"', self.patch)
+            self.assertNotIn(f'+\t"{family}"', self.patch)
         for family in EXPECTED_HYBRID_FAMILIES:
             self.assertNotIn(f'-\t"{family}"', self.patch)
             self.assertNotIn(f'+\t"{family}"', self.patch)
