@@ -449,7 +449,8 @@ def _load_external_calls(
     rows: list[dict] = []
     round_counts = Counter()
     delivery_counts = Counter()
-    miners: set[str] = set()
+    provider_labels: set[str] = set()
+    provider_ids: set[str] = set()
     for round_spec in ext["rounds"]:
         round_name = round_spec["name"]
         raw = (source_root / round_spec["calls"]["path"]).read_bytes()
@@ -461,9 +462,13 @@ def _load_external_calls(
             need(call.get("target") == case["target"],
                  "paid response target differs from the frozen case")
             miner_id = call.get("miner_id")
+            miner_label = call.get("miner")
             need(isinstance(miner_id, (str, int)) and str(miner_id),
-                 "selected paid response lacks a miner identity")
-            miners.add(str(miner_id))
+                 "selected paid response lacks its stable response join key")
+            need(isinstance(miner_label, str) and miner_label.strip(),
+                 "selected paid response lacks its published provider label")
+            provider_ids.add(str(miner_id))
+            provider_labels.add(miner_label.strip())
             round_counts[round_name] += 1
             delivery_counts["null" if call.get("http") is None else str(call.get("http"))] += 1
             rows.append({
@@ -483,8 +488,8 @@ def _load_external_calls(
          "selected per-round call counts changed")
     need(dict(delivery_counts) == expected["selected_delivery_counts"],
          "selected HTTP delivery counts changed")
-    need(len(miners) == expected["selected_miners"] == 35,
-         "selected miner count changed")
+    need(len(provider_labels) == expected["selected_miners"] == 35,
+         "selected distinct provider-label count changed")
     need(sum(1 for row in rows if row["http"] == 200) == expected["selected_delivered"] == 476,
          "selected HTTP-200 delivery count changed")
 
@@ -515,7 +520,8 @@ def _load_external_calls(
         "selected_call_rows": len(rows),
         "selected_round_counts": dict(sorted(round_counts.items())),
         "selected_delivery_counts": dict(sorted(delivery_counts.items())),
-        "unique_miners": len(miners),
+        "unique_provider_labels": len(provider_labels),
+        "unique_provider_ids": len(provider_ids),
     }
 
 
@@ -781,7 +787,8 @@ def audit(root: Path = ROOT, *, source_root: Path) -> dict:
             "clean_cases": 9,
             "unique_osv_advisory_ids": 98,
             "rounds": 3,
-            "unique_miners": call_manifest["unique_miners"],
+            "unique_provider_labels": call_manifest["unique_provider_labels"],
+            "unique_provider_ids": call_manifest["unique_provider_ids"],
             "selected_call_rows": call_manifest["selected_call_rows"],
             "http_200_deliveries": 476,
             "valid_graded_answers": len(primary),
