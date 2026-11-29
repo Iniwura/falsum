@@ -558,7 +558,11 @@ def write_outputs(
             "commit": REALVULN_COMMIT,
             "manifest_url": REALVULN_MANIFEST_URL,
             "repositories": repository_ids,
-            "source_owners": sorted({row["source_provenance"]["source_owner"] for row in rows}),
+            "source_owners": sorted({
+                row["source_provenance"].get("source_owner")
+                for row in rows
+                if row["source_provenance"].get("source_owner")
+            }),
         },
         "split_plan": (
             {name: list(split_plan[name]) for name in ("train", "validation", "holdout")}
