@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from datetime import datetime, timezone
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -169,7 +168,7 @@ def readback(
     submitter_address: str = PRIVY_ADDRESS,
     observed_utc: str | None = None,
 ) -> dict:
-    """Read all contributor row metadata, retaining only aggregate counts/digests."""
+    """Read all contributor row metadata, retaining only aggregate counts."""
     if not isinstance(submitter_address, str) or not ADDRESS_RE.fullmatch(submitter_address):
         raise ContributorRowsError("submitter address is not a valid public Ethereum address")
     fetch = fetcher or fetch_json
@@ -178,8 +177,8 @@ def readback(
     provenance_counts: Counter[str] = Counter()
     eligible_provenance_counts: Counter[str] = Counter()
     seen_row_hashes: set[str] = set()
-    row_hashes: list[str] = []
-    case_ids: list[str] = []
+    seen_case_ids: set[str] = set()
+    duplicate_case_id_count = 0
     declared_total: int | None = None
     pages = 0
 
@@ -197,8 +196,11 @@ def readback(
             if normalized_hash in seen_row_hashes:
                 raise ContributorRowsError("duplicate row hash across the contributor roster")
             seen_row_hashes.add(normalized_hash)
-            row_hashes.append(normalized_hash)
-            case_ids.append(row["case_id"])
+            case_id = row["case_id"]
+            if case_id in seen_case_ids:
+                duplicate_case_id_count += 1
+            else:
+                seen_case_ids.add(case_id)
             state = row["status"]
             provenance = _normalize_provenance(row.get("provenance_class"))
             state_counts[state] += 1
@@ -220,8 +222,6 @@ def readback(
     else:
         status = "ELIGIBLE_COUNT_BELOW_PRIOR_20"
 
-    sorted_hashes = "\n".join(sorted(row_hashes)).encode("ascii")
-    sorted_case_ids = "\n".join(sorted(case_ids)).encode("utf-8")
     return {
         "schema_version": 1,
         "status": status,
@@ -252,10 +252,8 @@ def readback(
                 for key in ("attested", "unverified", "missing", "other")
             },
             "unique_row_hash_count": len(seen_row_hashes),
-            "unique_case_id_count": len(set(case_ids)),
-            "duplicate_case_id_count": len(case_ids) - len(set(case_ids)),
-            "row_identity_set_sha256": hashlib.sha256(sorted_hashes).hexdigest(),
-            "case_identity_set_sha256": hashlib.sha256(sorted_case_ids).hexdigest(),
+            "unique_case_id_count": len(seen_case_ids),
+            "duplicate_case_id_count": duplicate_case_id_count,
             "pages_read": pages,
         },
         "interpretation": {
