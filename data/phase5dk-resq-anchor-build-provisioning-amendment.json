@@ -3,7 +3,7 @@
   "amendment_version": 2,
   "scope": "CLI provisioning only; does not change the frozen ResQ build experiment.",
   "observed_setup_failure": {
-    "workflow_run": "https://github.com/Iniwura/falsum/actions/runs/46254347147",
+    "workflow_run": "https://github.com/Iniwura/falsum/actions/runs/46254347248",
     "job_id": 141319460242,
     "exact_experiment_step": "Install stable Rust, Solana CLI 2.1.0, and Anchor CLI 0.30.1",
     "failure": "Building anchor-cli v0.30.1 from its frozen v0.30.1 tag with Cargo --locked fails while compiling time v0.3.29: error[E0282] type annotations needed for Box<_> in time/src/format_description/parse/mod.rs.",
