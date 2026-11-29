@@ -64,3 +64,27 @@ jobs:
           path: /tmp/PHASE5CO-IRONBEE-SECURITY-INGESTION.json
           if-no-files-found: error
           retention-days: 90
+
+  phase5dp-telegraph-kit-class-patch:
+    if: github.event_name == 'pull_request'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.7"
+      - name: Replay the frozen patch against the exact official sources
+        run: bash scripts/phase5dp_validate_telegraph_kit_patch.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5dp-telegraph-kit-class-patch-evidence
+          path: ${{ runner.temp }}/phase5dp-evidence/
+          if-no-files-found: error
+          retention-days: 30
