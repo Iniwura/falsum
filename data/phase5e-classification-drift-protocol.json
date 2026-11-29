@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_CLASSIFICATION_DRIFT_AUDIT",
+  "observed_at_utc": "2026-11-29T20:21:05Z",
+  "bounties": {
+    "repo": "telegraphprotocol/bounties",
+    "commit": "d0789fe004372341bf53121e9468ee66bd8bd0b2",
+    "files": {
+      "catalog/intents.json": "e1b2e6e46494d1911f4d607c9fa9d7770d715a27",
+      "docs/INTENTS.md": "d3afba8ad9cc95695e59357d895e02e4cda5b5a6",
+      "CONTRIBUTING.md": "e3405f0ee73bf73b792440cc645d9950420e5195"
+    },
+    "authority_note": "The commit message says the catalogue was resynced from the node. CONTRIBUTING.md says the catalogue and tb intent output are generated from the node and show the kind the network actually scores."
+  },
+  "kit": {
+    "repo": "telegraphprotocol/telegraph-wasm-baseline",
+    "commit": "a2f02cd52bff4e2969d5db01658806a2daa22cf5",
+    "files": {
+      "pkg/adapterbuild/class.go": "583e3fe4c9f3806cc07e19cda493453b1e185998",
+      "pkg/scoring/catalog/compiled_class.go": "a720c805a9c5752d955841071ed3b9ae2e446d6f",
+      "pkg/scoring/catalog/catalog.go": "36b403031d6ee904c01bd82e6df89847c9785aed"
+    },
+    "authority_note": "ResolveClass uses a DB-loaded class only when one is loaded in-process; otherwise it falls back to the compiled-in offline class maps. The adapter builder normally runs offline."
+  },
+  "scope": {
+    "all_on_network_families": true,
+    "priority_families": [
+      "SECURITY_REVIEW",
+      "VULNERABILITY_TRIAGE"
+    ],
+    "comparison": "Node-derived catalogue family class versus the pinned kit's judgmentOrHybrid and compiledHybrid maps",
+    "no_mutation": true
+  },
+  "safety": {
+    "no_provider_calls": true,
+    "no_paid_calls": true,
+    "no_wallet_or_signature": true,
+    "no_external_write": true,
+    "no_registration_or_upload": true,
+    "no_model_training": true
+  },
+  "decision_rule": "Do not build or register an adapter package for a family when the node-derived catalogue class and offline adapter-kit class differ or the family is absent from the pinned kit. Keep the adapter work draft until Telegraph maintainers reconcile the source versions."
+}
