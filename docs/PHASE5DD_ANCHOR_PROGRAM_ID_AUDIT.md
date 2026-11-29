@@ -57,7 +57,19 @@ Hosted replay: [Phase 5DD workflow](../.github/workflows/phase5dd-anchor-program
 
 ## Exact-head result
 
-Pending. The result section will be updated only from the completed workflow on the final PR head. The expected protocol result is 14 program/cluster comparisons across seven programs: 12 matching entries and two mismatching entries for one ResQ program across localnet/devnet; all eight RoundFinancial entries should match. These are frozen expectations, not reported observations.
+[Phase 5DD exact-head workflow 46230073645](https://github.com/Iniwura/falsum/actions/runs/46230073645) passed on PR head `389799bb6cbda13f97e46a7927e2c48ba7f9c668`. The aggregate-only artifact is [15297108367](https://github.com/Iniwura/falsum/actions/runs/46230073645/artifacts/15297108367), ZIP SHA-256 `e7c12e0683c86e9f717b35dfc665093aa6a0986e3f6c1df7914d1271fd13480c`; the report JSON SHA-256 is `1ef52dd3f99653adcfebfd6cf6aba85d138b29ae572cb06d9c4fee34705aa7ec`.
+
+| Workspace | Programs | Cluster entries | Matches | Mismatches |
+|---|---:|---:|---:|---:|
+| ResQ | 3 | 6 | 4 | 2 |
+| RoundFinancial | 4 | 8 | 8 | 0 |
+| **Total** | **7** | **14** | **12** | **2** |
+
+The two mismatches are the same `resq_airspace` program ID in ResQ's localnet and devnet tables. Both Anchor.toml values are 45 Base58 characters / 33 decoded bytes; the pinned Rust `declare_id!` at `resq-airspace/src/lib.rs:35` is 44 characters / 32 bytes. The exact config lines are 21 and 26. The delivery and gating programs match in both clusters. All four RoundFinancial program IDs match both cluster tables and their pinned Rust declarations.
+
+The adapter projection contains one program-level `Needs changes` finding with both config lines as related evidence. The response passed the live off-chain and bounded on-chain shape validators. It never emits `Secure` or `Insecure`. The workflow also passed all parser/contract unit tests and asserted the frozen aggregate result.
+
+This is owner-run CI and source-identity reproduction. The RoundFinancial control is not independent developer reproduction, and the mismatch is not an independently adjudicated vulnerability or confirmed deployment outage.
 
 ## Limits and score impact
 
