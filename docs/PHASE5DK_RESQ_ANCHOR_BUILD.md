@@ -2,7 +2,7 @@
 
 **Status:** implementation added; exact-head hosted build pending.  
 **Frozen application:** [resq-software/programs at commit 76ac2d3765b7d5defa403c1b141e898782b4c923](https://github.com/resq-software/programs/commit/76ac2d3765b7d5defa403c1b141e898782b4c923).  
-**Protocol:** [precommitted source/toolchain protocol](../data/phase5dk-resq-anchor-build-protocol.json) and [pre-build classification amendment](../data/phase5dk-resq-anchor-build-protocol-amendment.json).  
+**Protocol:** [precommitted source/toolchain protocol](../data/phase5dk-resq-anchor-build-protocol.json), [classification amendment](../data/phase5dk-resq-anchor-build-protocol-amendment.json), and [CLI provisioning amendment](../data/phase5dk-resq-anchor-build-provisioning-amendment.json).  
 **Implementation:** [build harness](../scripts/phase5dk_resq_anchor_build.py), [workflow](../.github/workflows/phase5dk-resq-anchor-build.yml).
 
 ## Question
@@ -43,7 +43,11 @@ The harness does not change source, patch, toolchain, command, or classification
 
 Requirements: Ubuntu 24.04, Git, Python 3.11+, stable Rust, Anchor CLI 0.30.1, Solana CLI 2.1.0 and cargo build-sbf.
 
-The workflow installs the pinned tools with the official Anza release installer and the Anchor v0.30.1 source tag, then runs:
+The workflow installs the pinned tools with the official Anza release installer and the Anchor v0.30.1 source tag. The first installation attempt used Cargo --locked and failed before any ResQ clone or anchor build: Anchor CLI v0.30.1's locked time 0.3.29 dependency fails with Rust E0282 on the current stable channel. Anchor's upstream issues [#3239](https://github.com/otter-sec/anchor/issues/3239) and [#3300](https://github.com/otter-sec/anchor/issues/3300) document the same failure; #3300 records removing --locked as the workaround. The provisioning amendment permits removing only that installer flag, then requires the installed CLI to report exactly 0.30.1. The ResQ source, target toolchain, patch and anchor build command remain frozen.
+
+The first failed setup is [workflow run 46254347248](https://github.com/Iniwura/falsum/actions/runs/46254347248). No candidate build ran in that attempt.
+
+The harness and classification tests run before tool installation:
 
 ~~~bash
 python3 -m py_compile scripts/phase5dk_resq_anchor_build.py
