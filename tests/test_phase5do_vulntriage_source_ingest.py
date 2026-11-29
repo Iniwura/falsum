@@ -41,7 +41,7 @@ class Phase5DOVulnerabilityTriageSourceTests(unittest.TestCase):
         epss = protocol["sources"]["first_epss"]
         self.assertEqual(epss["score_date"], "2026-11-29")
         self.assertFalse(epss["api_key_used"])
-        self.assertIn("not a severity score", epss["use_boundary"].lower())
+        self.assertIn("not severity", epss["use_boundary"].lower())
         self.assertIn("not converted to zero", " ".join(protocol["cohort_policy"]["inclusion"] + protocol["non_claims"]).lower())
 
     def test_published_intent_schema_gap_is_explicit(self):
@@ -53,7 +53,7 @@ class Phase5DOVulnerabilityTriageSourceTests(unittest.TestCase):
         self.assertEqual(contract["official_response_fields"], ["cvss_base_score"])
         self.assertIn("asset_criticality", contract["stated_task_dimensions"])
         self.assertIn("KEV membership", contract["contract_gap"])
-        self.assertIn("ranked triage result", contract["contract_gap"])
+        self.assertIn("ordered triage result", contract["contract_gap"])
 
 
 if __name__ == "__main__":
