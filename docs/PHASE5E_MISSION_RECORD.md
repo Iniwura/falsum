@@ -22,8 +22,9 @@ execution has been made.
 - FALSUM's defensible differentiator is narrower: source-pinned,
   repository-disjoint security cases with separate reference ledgers and
   explicit claim/category/remediation auditing. It currently loses on live
-  registration and paid mission proof; the official kit/node class drift and
-  the failed adapter gate are recorded rather than hidden.
+  registration and paid mission proof. The official kit class contract is now
+  correctly resolved to the `hybrid` family class; the model gate still fails
+  and no package is ready for registration.
 
 ## Issue #198 — Evaluators
 
@@ -34,15 +35,18 @@ Draft progress message for owner review:
 > [`d376b96`](https://github.com/kolega-ai/Real-Vuln-Benchmark/tree/d376b96b64337de19e01e17a51ddb2f54814f432).
 > The current kit is pinned to
 > [`a2f02cd`](https://github.com/telegraphprotocol/telegraph-wasm-baseline/tree/a2f02cd52bff4e2969d5db01658806a2daa22cf5).
-> The 74-case corpus is repository-disjoint (57 train / 9 validation / 8
-> holdout), passes the official anti-shortcut dataset gate, and keeps its
-> independent manual-review labels in separate reference ledgers. A read-only
-> claim/action audit reports 75% complete-quality accuracy on the holdout for
-> the source-dataflow candidate versus 50% always-status controls. The
-> corrected official adapter training attempt failed the required held-out
-> adapter gate at 1/8, and the pinned kit currently classifies the family as
-> hybrid while the live node reports judgment. FALSUM therefore makes no
-> working-adapter, registration, ranking, eligibility or adoption claim.
+> The 74-case corpus is split 57 train / 9 validation / 8 holdout across ten
+> repositories. The eight holdout rows come from one repository, so the
+> repository-cluster count is one; they are not eight independent repository
+> clusters. The official dataset gate passes and manual-review references are
+> kept separate from trainer files. A read-only derived-answer audit reports
+> 75% complete-quality accuracy (6/8 rows) for one source-dataflow heuristic
+> versus 50% always-status controls; this is not adapter accuracy or a provider
+> benchmark. The official adapter gate fails at 1/8. The pinned kit resolves
+> the registered `SECURITY_REVIEW` family and its `_GENERAL` child to the
+> `hybrid` package class; the earlier judgment export was a local
+> configuration error. FALSUM therefore makes no working-adapter,
+> registration, ranking, eligibility or adoption claim.
 > Reviewers can rebuild
 > the corpus and rerun the commands in
 > [`PHASE5E_CURRENT_SECURITY_REVIEW_ADAPTER.md`](./PHASE5E_CURRENT_SECURITY_REVIEW_ADAPTER.md).
