@@ -20,7 +20,7 @@ class Phase5CVContracts(unittest.TestCase):
         self.assertEqual(protocol["status"],
                          "PHASE5CV_EXTERNAL_PAID_SECURITY_REPLAY_FROZEN_BEFORE_IMPLEMENTATION")
         self.assertTrue(protocol["implementation_gates"]["inference_allowed_after_source_audit"])
-        self.assertEqual(protocol["expected"]["selected_label_rows"], 1440)
+        self.assertEqual(protocol["expected_ingestion"]["selected_label_rows"], 1440)
 
     def test_git_blob_identity(self):
         self.assertEqual(
@@ -104,7 +104,7 @@ class Phase5CVContracts(unittest.TestCase):
             {
                 "verdict": "Needs changes",
                 "vulnerability_count": 1,
-                "issues": ["GHSA-1111-2222-3333"],
+                "issues": ["GHSA-6757-jp84-gxfx"],
             },
             package_key=("pypi", "pyyaml"),
             expected_status="affected",
