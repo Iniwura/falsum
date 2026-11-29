@@ -1,7 +1,7 @@
 {
   "protocol": "FALSUM Phase5DK ResQ Anchor build compatibility",
   "protocol_version": 1,
-  "frozen_at_utc": "2026-11-29T11:11:17Z",
+  "frozen_at_utc": "2026-11-29T10:32:36Z",
   "status": "precommitted protocol; implementation not yet evaluated",
   "purpose": "Determine whether the pinned ResQ airspace program-ID mismatch changes the outcome of the repository-documented Anchor build, using identical source and toolchain in separate pre-patch and post-patch clones. Also preserve the documented-toolchain versus Cargo.lock version mismatch as an explicit confounder.",
   "scope": "Build-only compatibility check. Not an AppSec accuracy benchmark, production outage claim, deployment test, or provider-response evaluation.",
