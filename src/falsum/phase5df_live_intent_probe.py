@@ -13,6 +13,10 @@ from urllib.request import Request, urlopen
 DEFAULT_NODE = "https://devnode.telegraphprotocol.com"
 MISSION_FAMILIES = (
     "SMART_CONTRACT_AUDIT",
+    "WASH_TRADING_DETECTION",
+    "ONCHAIN_METRIC_VERIFY",
+    "EVENT_OUTCOME_RESOLUTION",
+    "CRYPTO_TRANSFER_VERIFY",
     "VULNERABILITY_TRIAGE",
     "SECURITY_REVIEW",
     "CODE_PATCH_VERIFY",
