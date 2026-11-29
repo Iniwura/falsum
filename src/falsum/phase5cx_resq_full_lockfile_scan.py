@@ -491,6 +491,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--roster-out", type=Path)
     parser.add_argument("--roster", type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--baseline-report", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.roster_out is not None:
@@ -498,7 +499,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"status": "PHASE5CX_SOURCE_ROSTER_FROZEN"}, sort_keys=True))
             return 0
         _require(args.roster is not None and args.out is not None and args.baseline_report is not None,
-                 "provide --roster-out or both --roster and --out")
+                 "provide --roster-out or --roster, --out and --baseline-report")
         roster = json.loads(args.roster.read_text(encoding="utf-8"))
         report = evaluate(args.db_dir, roster, args.baseline_report)
         _write_once(args.out, report)
