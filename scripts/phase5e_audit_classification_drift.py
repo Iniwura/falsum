@@ -230,10 +230,21 @@ def render_summary(report: dict[str, Any], protocol: dict[str, Any]) -> str:
         f"- Adapter kit commit: `{protocol['kit']['commit']}`",
         f"- On-network families: {summary['on_network_family_count']}",
         f"- Catalogue classes: {summary['catalog_on_network_class_counts']}",
-        f"- Kit adapter families: {summary['kit_adapter_family_count']}",
-        f"- Kit hybrid families: {summary['kit_compiled_hybrid_family_count']}",
-        f"- Matched on-network families: {summary['matched_on_network_family_count']}",
+        f"- Kit adapter whitelist: {summary['kit_adapter_family_count']} "
+        f"({summary['kit_compiled_judgment_family_count']} judgment, "
+        f"{summary['kit_compiled_hybrid_family_count']} hybrid)",
+        f"- Adapter-family class matches: {summary['adapter_family_class_match_count']}",
+        f"- Adapter-family class mismatches: {summary['adapter_family_class_mismatch_count']}",
+        f"- Judgment/hybrid families outside the kit adapter whitelist: "
+        f"{summary['judgment_hybrid_family_outside_adapter_scope_count']} "
+        "(not counted as class mismatches)",
+        f"- Deterministic families outside the adapter whitelist: "
+        f"{summary['deterministic_family_outside_adapter_scope_count']}",
         f"- Findings: {summary['finding_counts']}",
+        "",
+        "The kit source describes `judgmentOrHybrid` as the set of families that "
+        "carry an evaluation adapter. Families outside that whitelist are reported "
+        "as out of adapter scope, not as missing or erroneous classifications.",
         "",
         "## Security-review family",
         "",
