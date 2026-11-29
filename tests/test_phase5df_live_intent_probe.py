@@ -149,6 +149,11 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
                     "json": {
                         "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
                         "by_state": {"eligible": 12, "admitted": 3, "quarantine": 1},
+                        "counts": [
+                            {"status": "eligible", "reason": "reviewed", "count": 12},
+                            {"status": "admitted", "reason": "active", "count": 3},
+                            {"status": "quarantine", "reason": "pending", "count": 1},
+                        ],
                         "submitters": 4,
                         "eligible_submitters": 3,
                         "min_submitters": 3,
