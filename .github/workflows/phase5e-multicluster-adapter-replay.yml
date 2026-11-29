@@ -21,7 +21,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     env:
-      EVIDENCE_DIR: ${{ runner.temp }}/phase5e-evidence
       TOKENIZERS_PARALLELISM: "false"
       OMP_NUM_THREADS: "4"
       MKL_NUM_THREADS: "4"
@@ -47,7 +46,8 @@ jobs:
           echo "KIT=$RUNNER_TEMP/telegraph-wasm-baseline" >> "$GITHUB_ENV"
           echo "DATA_DIR=$RUNNER_TEMP/phase5e-multicluster" >> "$GITHUB_ENV"
           echo "OUT_DIR=$RUNNER_TEMP/phase5e-model" >> "$GITHUB_ENV"
-          mkdir -p "$EVIDENCE_DIR"
+          echo "EVIDENCE_DIR=$RUNNER_TEMP/phase5e-evidence" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/phase5e-evidence"
 
       - name: Checkout exact official adapter kit
         shell: bash
@@ -249,12 +249,22 @@ jobs:
               f.write(json.dumps(summary, indent=2, sort_keys=True) + "\n")
           PY
 
+      - name: Stage aggregate-only evidence in workspace
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .phase5e-evidence
+          if [ -n "${EVIDENCE_DIR:-}" ] && [ -d "$EVIDENCE_DIR" ]; then
+            cp -a "$EVIDENCE_DIR/." .phase5e-evidence/
+          fi
+
       - name: Upload aggregate-only evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: phase5e-multicluster-aggregate
-          path: ${{ runner.temp }}/phase5e-evidence/
+          path: .phase5e-evidence/
           if-no-files-found: error
           retention-days: 14
 
