@@ -1,0 +1,36 @@
+{
+  "protocol": "FALSUM Phase5DK ResQ Anchor build compatibility",
+  "amendment_version": 2,
+  "scope": "CLI provisioning only; does not change the frozen ResQ build experiment.",
+  "observed_setup_failure": {
+    "workflow_run": "https://github.com/Iniwura/falsum/actions/runs/46254347248",
+    "job_id": 141319460242,
+    "exact_experiment_step": "Install stable Rust, Solana CLI 2.1.0, and Anchor CLI 0.30.1",
+    "failure": "Building anchor-cli v0.30.1 from its frozen v0.30.1 tag with Cargo --locked fails while compiling time v0.3.29: error[E0282] type annotations needed for Box<_> in time/src/format_description/parse/mod.rs.",
+    "candidate_build_executed": false,
+    "resq_source_fetched": false,
+    "before_or_after_anchor_build_executed": false
+  },
+  "external_corroboration": [
+    "Anchor issue #3239 documents the same time 0.3.29 / Rust 1.80 E0282 failure.",
+    "Anchor issue #3300 documents the same failure and the workaround of removing --locked so Cargo can resolve a compatible time release."
+  ],
+  "permitted_provisioning_workaround": {
+    "command": "cargo install --git https://github.com/coral-xyz/anchor --tag v0.30.1 --root <temporary-root> anchor-cli",
+    "change": "Remove only the Cargo --locked installer flag so Cargo may resolve the Anchor CLI build dependency time beyond 0.3.29.",
+    "required_verification": [
+      "anchor --version must still report exactly anchor-cli 0.30.1.",
+      "Solana CLI must still report exactly solana-cli 2.1.0.",
+      "Rust remains the stable channel and its exact version is recorded.",
+      "cargo build-sbf must be available.",
+      "No ResQ source, ResQ Cargo.lock, patch, runner, or anchor build command changes."
+    ]
+  },
+  "invariants": [
+    "This is an environment provisioning correction only; no target-program build result is inferred from the failed installation.",
+    "The original source commit, nine source blob IDs, two-line patch SHA-256, documented tool versions, runner and anchor build command remain frozen.",
+    "No source or toolchain substitution is permitted.",
+    "The installed Anchor CLI version must be authenticated before the matched builds begin.",
+    "If the exact CLI version cannot be installed under stable Rust without changing the frozen toolchain, stop and report the blocker."
+  ]
+}
