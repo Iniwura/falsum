@@ -408,7 +408,7 @@ def build_rows(
             need(len(candidates) == expected.get("manual_review"), f"{repo_id}: manual-review count drift")
             need(len(positives) == expected.get("positive"), f"{repo_id}: vulnerable count drift")
             need(len(false_positive_traps) == expected.get("negative"), f"{repo_id}: false-positive count drift")
-        selected: list[dict[str, Any]] =
+        selected: list[dict[str, Any]] = []
         while len(selected) < max_findings_per_repository and (positives or false_positive_traps):
             if false_positive_traps:
                 selected.append(false_positive_traps.pop(0))
