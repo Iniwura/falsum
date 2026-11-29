@@ -11,7 +11,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -32,8 +31,6 @@ EXPECTED_BLOBS = {
 }
 PATCH_SHA256 = "4b1f254cc33d7168dc4dfb21ab604e3585d4b9fd3c617b498fdde2fc3f31a2b8"
 PATCH_PATH = "patches/phase5dc-resq-airspace-program-id.patch"
-PROTOCOL_PATH = "data/phase5dk-resq-anchor-build-protocol.json"
-AMENDMENT_PATH = "data/phase5dk-resq-anchor-build-protocol-amendment.json"
 BUILD_TIMEOUT_SECONDS = 3600
 
 ID_ERROR_RE = re.compile(
