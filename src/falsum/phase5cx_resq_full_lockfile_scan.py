@@ -28,8 +28,8 @@ from .phase5bx_cargo_audit_resq_baseline import run as run_phase5bx
 from .phase5m_real_source_sensitive_model import ROOT
 
 PROTOCOL_BLOB = "3938f952a6617f239642809412496ae746fd82ca"
-FRONTMATTER = re.compile(r"(?s)\\A`{3}toml\\s*\\n(.*?)\\n`{3}\\s*(?:\\n|\\Z)")
-ADVISORY_PATH = re.compile(r"^crates/([^/]+)/(RUSTSEC-\\d{4}-\\d{4})\\.md$")
+FRONTMATTER = re.compile(r"(?s)\A`{3}toml\s*\n(.*?)\n`{3}\s*(?:\n|\Z)")
+ADVISORY_PATH = re.compile(r"^crates/([^/]+)/(RUSTSEC-\d{4}-\d{4})\.md$")
 
 
 class FullLockfileScanError(RuntimeError):
@@ -98,7 +98,7 @@ def _parse_advisory(raw: bytes, *, expected_id: str, expected_package: str) -> d
     }
 
 
-def _tree_advisories(db_dir: Path, protocol: dict) -> tuple[list[dict], dict]:
+def _tree_advisories(db_dir: Path, protocol: dict, root: Path = ROOT) -> tuple[list[dict], dict]:
     db_dir = db_dir.resolve()
     _require(db_dir.is_dir() and (db_dir / ".git").exists(),
              "RustSec database must be a local git checkout")
@@ -107,10 +107,9 @@ def _tree_advisories(db_dir: Path, protocol: dict) -> tuple[list[dict], dict]:
     _require(actual_commit == expected_commit,
              "RustSec database commit differs from the frozen protocol")
     raw_tree = _git(db_dir, "ls-tree", "-r", "-z", "HEAD", "--", "crates", binary=True)
-    package_versions_raw, _ = _load_lockfile(ROOT, protocol)
+    package_versions_raw, package_map = _load_lockfile(root, protocol)
     _require(git_blob(package_versions_raw) == protocol["application"]["lockfile_git_blob"],
              "ResQ Cargo.lock differs from the frozen Git blob")
-    _, package_map = _load_lockfile(ROOT, protocol)
     package_occurrences = {
         key: len(rows) for key, rows in package_map.items()
     }
@@ -121,11 +120,10 @@ def _tree_advisories(db_dir: Path, protocol: dict) -> tuple[list[dict], dict]:
     advisories = []
     excluded_informational = 0
     excluded_withdrawn = 0
-    malformed = 0
-    for record in raw_tree.split(b"\\0"):
+    for record in raw_tree.split(b"\0"):
         if not record:
             continue
-        meta, raw_path = record.split(b"\\t", 1)
+        meta, raw_path = record.split(b"\t", 1)
         mode, kind, blob = meta.decode("ascii").split(" ")
         path = raw_path.decode("utf-8", "strict")
         match = ADVISORY_PATH.fullmatch(path)
@@ -197,8 +195,8 @@ def _tree_advisories(db_dir: Path, protocol: dict) -> tuple[list[dict], dict]:
     manifest = {
         "rustsec_commit": actual_commit,
         "advisory_file_count": sum(
-            1 for record in raw_tree.split(b"\\0")
-            if record and ADVISORY_PATH.fullmatch(record.split(b"\\t", 1)[1].decode("utf-8", "strict"))
+            1 for record in raw_tree.split(b"\0")
+            if record and ADVISORY_PATH.fullmatch(record.split(b"\t", 1)[1].decode("utf-8", "strict"))
         ),
         "matched_advisory_count": len(advisories),
         "unique_registry_package_versions": package_version_count,
@@ -210,7 +208,7 @@ def _tree_advisories(db_dir: Path, protocol: dict) -> tuple[list[dict], dict]:
 
 def build_roster(db_dir: Path, root: Path = ROOT) -> dict:
     protocol = _load_protocol(root)
-    _, roster = _tree_advisories(db_dir, protocol)
+    _, roster = _tree_advisories(db_dir, protocol, root)
     return roster
 
 
@@ -218,9 +216,9 @@ def _write_once(path: Path, payload: dict) -> None:
     _require(path.suffix == ".json" and not path.exists() and not path.is_symlink(),
              "output must be a fresh write-once JSON file")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("x", encoding="utf-8", newline="\\n") as stream:
+    with path.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(payload, stream, indent=2, sort_keys=True, allow_nan=False)
-        stream.write("\\n")
+        stream.write("\n")
 
 
 def _range_status(version: str, ranges: list[str], evaluator) -> str:
@@ -244,7 +242,7 @@ def _range_status(version: str, ranges: list[str], evaluator) -> str:
 def _node_batch(checks: list[dict]) -> list[bool | None]:
     node_path = os.environ.get("FALSUM_PHASE5BO_NODE_PATH")
     _require(bool(node_path), "pinned semver@7.8.6 NODE_PATH is required")
-    script = r`
+    script = r"""
 const semver = require("semver");
 let raw = "";
 process.stdin.on("data", chunk => raw += chunk);
@@ -265,7 +263,7 @@ process.stdin.on("end", () => {
     process.exitCode = 2;
   }
 });
-`
+"""
     result = subprocess.run(
         ["node", "-e", script],
         input=json.dumps(checks, separators=(",", ":")),
@@ -313,7 +311,7 @@ def _metrics(rows: list[dict], method: str) -> dict:
 
 def evaluate(db_dir: Path, roster: dict, root: Path = ROOT) -> dict:
     protocol = _load_protocol(root)
-    _, current_roster = _tree_advisories(db_dir, protocol)
+    _, current_roster = _tree_advisories(db_dir, protocol, root)
     _require(current_roster["sha256"] == roster.get("sha256"),
              "source roster differs from the pre-candidate frozen roster")
     _require(roster.get("status") == "PHASE5CX_SOURCE_ROSTER", "invalid Phase5CX roster status")
@@ -450,9 +448,9 @@ def _write_once(path: Path, payload: dict) -> None:
     _require(path.suffix == ".json" and not path.exists() and not path.is_symlink(),
              "output must be a fresh write-once JSON file")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("x", encoding="utf-8", newline="\\n") as stream:
+    with path.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(payload, stream, indent=2, sort_keys=True, allow_nan=False)
-        stream.write("\\n")
+        stream.write("\n")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -480,7 +478,7 @@ def main(argv: list[str] | None = None) -> int:
         }, sort_keys=True))
         return 0
     except (FullLockfileScanError, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
-        parser.exit(1, "PHASE5CX FAIL-CLOSED FULL LOCKFILE SCAN: " + str(exc)[:500] + "\\n")
+        parser.exit(1, "PHASE5CX FAIL-CLOSED FULL LOCKFILE SCAN: " + str(exc)[:500] + "\n")
 
 
 if __name__ == "__main__":
