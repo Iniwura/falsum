@@ -64,6 +64,8 @@ Protocol v2 therefore supersedes the v1 verdict mapping as a safety correction, 
 
 The adapter never emits Secure or Insecure from this finite static analyzer alone. An empty scan is not a clean bill of health. Every issue is marked unverified_tool_finding and includes the pinned SolSec source revision. The issue count is a count of tool findings, not confirmed vulnerabilities.
 
+The v2 policy was replayed successfully on both published fixtures: [exact workflow run 46224064347](https://github.com/Iniwura/falsum/actions/runs/46224064347) and [aggregate-only artifact 15295191933](https://github.com/Iniwura/falsum/actions/runs/46224064347/artifacts/15295191933). Both responses remain Needs changes with 9 unadjudicated findings; both off-chain and on-chain contract checks are complete. The artifact records the identical rule-count and severity-count profiles and five shared occurrences of the unchecked_account rule/message.
+
 The live response fields are verdict, vulnerability_count, issues, and summary. The published live contract does not define the nested issues[] item schema. FALSUM's item shape is therefore adapter-local, not represented as an official nested schema.
 
 SolSec currently fills scan_target with N/A, scan_duration_ms with 0, and total_files_scanned from files containing findings. The adapter does not misrepresent those fields as actual scan target, duration or total scanned files.
