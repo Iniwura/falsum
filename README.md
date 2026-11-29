@@ -28,6 +28,11 @@ source ID / 32 bytes); this is a likely configuration blocker, not a confirmed
 production outage or security vulnerability. No external files were changed.
 See [PR #174](https://github.com/Iniwura/falsum/pull/174) and
 [exact-head CI](https://github.com/Iniwura/falsum/actions/runs/46227669774).
+A two-line local [Anchor program-ID patch proposal](docs/PHASE5DC_RESQ_ANCHOR_ID_PATCH_PROPOSAL.md)
+was separately verified on a disposable clone: the proposed config matches all
+three source IDs and decodes to 32 bytes. It has not been submitted to ResQ;
+no Anchor build/deployment or maintainer confirmation exists. See
+[patch verification](https://github.com/Iniwura/falsum/actions/runs/46228385962).
 
 The latest [Phase5DB SolSec regression report](docs/PHASE5DB_AIOILSHIELD_SOLSEC_HELDOUT_RESULTS_2026-11-29.md)
 replayed original and patched SolSec 0.2.1 on 26 source-disjoint MIT-licensed
