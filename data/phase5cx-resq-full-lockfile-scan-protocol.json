@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5CX_RESQ_FULL_LOCKFILE_SCAN_FROZEN",
+  "frozen_before_candidate_implementation": true,
+  "freeze_time_utc": "2026-11-29T01:46:37Z",
+  "freeze_base_commit": "d42e729ea965a1a74f0f850b1ffff311f84f3304",
+  "purpose": "Precommit a full registry-dependency × active RustSec security-advisory compatibility audit for one real Solana application. Compare FALSUM's existing RustSec package-version policy, an independent semver@7.8.6 reference, and the pinned cargo-audit 0.22.2 full-lockfile result. This is an application compatibility audit, not a blind holdout or human AppSec gold.",
+  "application": {
+    "repository": "resq-software/programs",
+    "commit": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+    "lockfile_path": "Cargo.lock",
+    "lockfile_git_blob": "73f06efd4b385fb1629ccf06d2e1f540d42c47d7",
+    "prior_cargo_audit_dependency_count": 805,
+    "prior_cargo_audit_run": "https://github.com/Iniwura/falsum/actions/runs/46125092512",
+    "prior_phase5by_run": "https://github.com/Iniwura/falsum/actions/runs/46129715492"
+  },
+  "advisory_database": {
+    "repository": "rustsec/advisory-db",
+    "commit": "c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd",
+    "root": "crates",
+    "file_pattern": "crates/**/RUSTSEC-YYYY-NNNN.md",
+    "source_license_note": "Use the pinned public RustSec advisory database source; do not redistribute unrelated application or response data."
+  },
+  "baseline": {
+    "cargo_audit": {
+      "tool": "cargo-audit",
+      "version": "0.22.2",
+      "rust_toolchain": "1.88.0",
+      "semantics": "full pinned ResQ Cargo.lock scan at the exact RustSec database commit",
+      "expected_prior_dependency_count": 805,
+      "expected_prior_findings": 4
+    },
+    "semver_reference": {
+      "tool": "semver",
+      "version": "7.8.6",
+      "semantics": "independent Cargo-compatible range reference for the same pinned RustSec advisory metadata"
+    }
+  },
+  "selection": {
+    "rule": "Parse every unique registry (package name, version) record in the frozen Cargo.lock. Parse every non-withdrawn RustSec security advisory in the pinned crates tree with no informational-only classification. Select every package-version × advisory pair where the exact package name matches. Do not select, exclude, or rank pairs based on cargo-audit findings or FALSUM candidate output.",
+    "include_registry_source_only": true,
+    "include_all_registry_package_versions": true,
+    "include_all_matching_active_security_advisories": true,
+    "exclude_withdrawn": true,
+    "exclude_informational_only": true,
+    "candidate_dependent_filtering": false,
+    "baseline_dependent_filtering": false,
+    "duplicate_package_version_policy": "deduplicate identical (package, version) tuples while retaining lockfile occurrence count",
+    "prior_used_pairs_are_calibration_not_new_holdout": true
+  },
+  "prior_used_advisory_ids": [
+    "RUSTSEC-2026-0387",
+    "RUSTSEC-2024-0344",
+    "RUSTSEC-2022-0093",
+    "RUSTSEC-2026-0592",
+    "RUSTSEC-2026-0144",
+    "RUSTSEC-2026-0146"
+  ],
+  "methods": {
+    "falsum": "Reuse the frozen Phase5BY RustSec frontmatter parser and its existing conservative Python SemVer candidate. Unsupported Cargo VersionReq syntax must abstain.",
+    "semver": "Reuse the frozen Phase5BY semver@7.8.6 reference.",
+    "cargo_audit": "Use the full-lockfile cargo-audit 0.22.2 findings from the same pinned app and RustSec database commit."
+  },
+  "metrics": [
+    "exact selected pair count and unique package/advisory counts",
+    "candidate, semver-reference and cargo-audit coverage",
+    "false acceptances and false rejections versus cargo-audit and semver@7.8.6",
+    "abstentions and unsupported-range reasons",
+    "all-lockfile dependency count and all cargo-audit findings",
+    "results separated into previously used calibration pairs and newly covered pairs"
+  ],
+  "limits": [
+    "One Solana application and one RustSec advisory database snapshot; not an independent source-family holdout.",
+    "The full lockfile and RustSec source were already used by Phase5BY. This is a broader application replay, not a blind holdout.",
+    "cargo-audit and semver@7.8.6 are tool references, not human AppSec gold.",
+    "Package-version applicability does not establish program-source reachability, call-site use, runtime behavior, exploitability or deployed-binary risk.",
+    "Unsupported VersionReq syntax must remain unknown; no post-result parser tuning or case exclusion.",
+    "No ResQ maintainer adoption, independent developer reproduction, Anjoman acceptance, Telegraph ranking change or network improvement is inferred."
+  ],
+  "no_paid_calls": true,
+  "no_wallet_actions": true,
+  "no_external_writes": true,
+  "no_official_submission": true,
+  "no_demo_publication": true
+}

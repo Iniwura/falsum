@@ -592,3 +592,20 @@ Full method, source pins, artifact hashes, exact results and limitations: [Phase
 4. A first technical progress comment to Telegraph Mission #202 was attempted but the connected GitHub integration returned HTTP 403 `Resource not accessible by integration`. No comment was posted. Do not retry through another identity; the write-permission gate requires an authorized channel.
 5. Current Anjoman readback remains 20/20 eligible contributor rows and an active aggregate snapshot, but the public docs expose no per-row ranking-use endpoint. FALSUM row membership in the active snapshot and actual ranking use remain UNKNOWN. Do not claim network impact.
 6. Keep the score at 78/100 until independent evidence or verified ecosystem impact justifies a category change. No demo below 90. Season II deadline: 1 December 2026, 23:59 UTC; if still below 90 then, stop hackathon-specific work unless new permission is given.
+
+
+### Phase 5CX — full ResQ Solana lockfile replay (29 November 2026)
+
+[Draft PR #169](https://github.com/Iniwura/falsum/pull/169) completed a frozen full registry-package/version × active RustSec advisory replay against the pinned ResQ Programs `Cargo.lock`. The exact PR-head [run 46214554995](https://github.com/Iniwura/falsum/actions/runs/46214554995) passed all seven PR workflows on head `133ad1ef7e4e8ec4ac896c3491494b1f1a91b46c`; aggregate artifact [15291620597](https://github.com/Iniwura/falsum/actions/runs/46214554995/artifacts/15291620597) contains the roster and report.
+
+- 799 registry package/version tuples across 710 package names; 151 active matching RustSec advisories; 168 selected pairs.
+- 160 pairs are new relative to the six Phase5BY calibration advisory IDs; eight are prior calibration.
+- Pinned cargo-audit 0.22.2 reports four findings, all prior calibration.
+- FALSUM: 160/168 determinate, eight abstentions, zero disagreements on covered pairs.
+- On the 160 previously unused pairs, cargo-audit has **zero positives**. FALSUM covers 152/160, abstains on eight, and has zero false accepts against 160 negatives. New-positive sensitivity / false-rejection performance is **not estimable** because there are no positive references.
+- semver@7.8.6 covers 155/160 previously unused pairs and abstains on five. It has three fewer abstentions than FALSUM; FALSUM abstains on the zstd / zstd-safe ranges listed in the [Phase5CX report](PHASE5CX_RESQ_FULL_LOCKFILE_SCAN.md).
+- The application and RustSec source family were already used by Phase5BY. This is not a blind or independent source-family holdout. cargo-audit and semver are tool references, not human AppSec gold.
+
+This is useful real Solana application compatibility and source-reproducibility evidence, not measured improvement. All GitHub Actions checks are owner-run; no independent developer reproduction, ResQ maintainer adoption, Telegraph material acceptance, ranking change, or network improvement is claimed. **No score increase is justified.** The fixed internal score remains 78/100; official Evaluators scoring remains separate and unassigned.
+
+The next Cargo VersionReq improvement must not be tuned against this observed cohort. Freeze a separate grammar-conformance suite from Cargo's published semantics, then evaluate on a new source-disjoint application/advisory cohort. Continue seeking independent reproduction only through an existing genuine developer channel.
