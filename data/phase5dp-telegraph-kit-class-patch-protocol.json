@@ -16,7 +16,8 @@
     "files": {
       "pkg/scoring/catalog/compiled_class.go": "a720c805a9c5752d955841071ed3b9ae2e446d6f",
       "pkg/scoring/catalog/catalog.go": "36b403031d6ee904c01bd82e6df89847c9785aed",
-      "pkg/adapterbuild/class.go": "583e3fe4c9f3806cc07e19cda493453b1e185998"
+      "pkg/adapterbuild/class.go": "583e3fe4c9f3806cc07e19cda493453b1e185998",
+      "pkg/adapterbuild/class_test.go": "e8cce71bba72315061b3aa5a8c9d1cce9ea4a651"
     },
     "rule": "Offline ResolveClass uses the compiled family map and strips the _GENERAL suffix; explicit class mismatch is rejected."
   },
@@ -55,10 +56,11 @@
   ],
   "patch": {
     "path": "patches/phase5dp-telegraph-kit-judgment-class.patch",
-    "sha256": "c28b9cceac41de7f481ab48c4ad646573158c7d99dffdb358260a9cb901239f6",
+    "sha256": "9e7d6eadfb26597497bd2ccac35db201bb3b771eb553214d0b50eda0eea9d202",
     "modified_files": [
       "pkg/scoring/catalog/compiled_class.go",
-      "pkg/scoring/catalog/catalog.go"
+      "pkg/scoring/catalog/catalog.go",
+      "pkg/adapterbuild/class_test.go"
     ],
     "whitelist_count_before": 31,
     "whitelist_count_after": 31,
@@ -69,7 +71,8 @@
     "families_changed": [
       "SECURITY_REVIEW",
       "VULNERABILITY_TRIAGE"
-    ]
+    ],
+    "existing_resolver_test_updated": true
   },
   "residual_scope": {
     "audited_class_mismatches_before": 18,
@@ -79,9 +82,9 @@
   },
   "validation": [
     "Verify the exact node-catalogue commit and catalog/intents.json blob.",
-    "Verify the exact official-kit commit and all three source blobs.",
+    "Verify the exact official-kit commit and all four source blobs.",
     "Apply the frozen patch without changing the source pins.",
-    "Run package-level Go tests for catalog and adapterbuild, including base and _GENERAL target names.",
+    "Run package-level Go tests for catalog and adapterbuild, including existing resolver tests and base/_GENERAL target names.",
     "Build the official adapterbuild binary."
   ],
   "safety": {
