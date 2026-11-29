@@ -520,6 +520,15 @@ def run_audit(
     control_matches = sum(case["nvd"]["observed_control_score_matches"] is True for case in controls)
     control_mismatches = sum(case["nvd"]["observed_control_score_matches"] is False for case in controls)
     kev_count = sum(case["cisa_kev"]["member"] for case in cases)
+    kev_cases = [case for case in cases if case["cisa_kev"]["member"]]
+    non_kev_cases = [case for case in cases if not case["cisa_kev"]["member"]]
+    kev_nvd_available = sum(case["nvd"]["state"] == "NVD_PRIMARY_AVAILABLE" for case in kev_cases)
+    non_kev_nvd_available = sum(case["nvd"]["state"] == "NVD_PRIMARY_AVAILABLE" for case in non_kev_cases)
+    non_nvd_only_cases = sum(
+        case["nvd"]["state"] == "NVD_PRIMARY_NOT_PROVIDED"
+        and bool(case["nvd"]["other_cvss_v31"] or case["cve_record_cvss_v31_sources"])
+        for case in cases
+    )
     summary = {
         "cohort_size": len(cases),
         "kev_members": kev_count,
@@ -530,6 +539,11 @@ def run_audit(
         "nvd_primary_cvss_v31_not_provided": nvd_missing,
         "nvd_primary_cvss_v31_ambiguous": nvd_ambiguous,
         "nvd_record_not_found": nvd_not_found,
+        "kev_nvd_primary_available": kev_nvd_available,
+        "kev_nvd_primary_coverage_fraction": kev_nvd_available / len(kev_cases),
+        "non_kev_nvd_primary_available": non_kev_nvd_available,
+        "non_kev_nvd_primary_coverage_fraction": non_kev_nvd_available / len(non_kev_cases),
+        "cases_with_alternative_cvss_but_no_nvd_primary": non_nvd_only_cases,
         "cases_with_nvd_vs_other_source_score_disagreement": disagreement_cases,
         "preobserved_nvd_control_scores": len(controls),
         "preobserved_nvd_control_scores_matching": control_matches,
