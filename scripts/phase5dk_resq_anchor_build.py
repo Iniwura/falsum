@@ -115,6 +115,18 @@ def verify_toolchain() -> dict[str, str]:
         raise BuildHarnessError("Anchor CLI is not exactly 0.30.1")
     if not versions["solana"].startswith("solana-cli 2.1.0"):
         raise BuildHarnessError("Solana CLI is not exactly 2.1.0")
+    cli_source_commit = os.environ.get("FALSUM_ANCHOR_CLI_SOURCE_COMMIT", "")
+    cli_time_version = os.environ.get("FALSUM_ANCHOR_CLI_TIME_VERSION", "")
+    cli_lock_sha = os.environ.get("FALSUM_ANCHOR_CLI_LOCK_SHA256", "")
+    if cli_source_commit != "e6d7dafe12da661a36ad1b4f3b5970e8986e5321":
+        raise BuildHarnessError("Anchor CLI source commit is not the frozen v0.30.1 tag")
+    if cli_time_version != "0.3.36":
+        raise BuildHarnessError("Anchor CLI installer time dependency is not exactly 0.3.36")
+    if not re.fullmatch(r"[0-9a-f]{64}", cli_lock_sha):
+        raise BuildHarnessError("temporary Anchor CLI Cargo.lock SHA-256 is missing or invalid")
+    versions["anchor_cli_source_commit"] = cli_source_commit
+    versions["anchor_cli_time_dependency"] = cli_time_version
+    versions["anchor_cli_cargo_lock_sha256"] = cli_lock_sha
     build_sbf = _run(["cargo", "build-sbf", "--help"], timeout=60)
     if build_sbf.returncode != 0:
         raise BuildHarnessError("cargo build-sbf is unavailable in the pinned Solana toolchain")
@@ -322,8 +334,11 @@ def run_experiment(patch: Path, output: Path) -> dict[str, Any]:
             "toolchain": toolchain,
             "anchor_cli_provisioning": {
                 "source_tag": "v0.30.1",
-                "cargo_locked": False,
-                "reason": "The v0.30.1 lockfile pins time 0.3.29, which fails with E0282 on current stable Rust; the provisioning amendment permits Cargo to resolve a compatible installer dependency while requiring the installed CLI version to remain exactly 0.30.1.",
+                "source_commit": toolchain["anchor_cli_source_commit"],
+                "cargo_install_locked": True,
+                "time_dependency_version": toolchain["anchor_cli_time_dependency"],
+                "temporary_cargo_lock_sha256": toolchain["anchor_cli_cargo_lock_sha256"],
+                "reason": "The upstream v0.30.1 Cargo.lock pins time 0.3.29, which fails with E0282 on current stable Rust. A disposable copy of the exact tag updates only its Cargo.lock time dependency to 0.3.36 before a --locked local-path install; the resulting CLI must still report exactly 0.30.1.",
             },
             "command": "anchor build",
             "before": before,
