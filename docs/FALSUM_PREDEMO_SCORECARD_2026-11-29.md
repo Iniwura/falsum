@@ -348,3 +348,23 @@ A chronology audit found a metadata typo in the protocol's original `frozen_at_u
 **External corpus gate:** PR Guard's public `evaluation/vulnerability-triage` directory exposes 80 same-intent preference pairs, but neither repository root nor the evaluation subtree has a LICENSE. No rows, snapshots or code were copied or executed. A single permission request to the author is pending in [FALSUM issue #113 comment](https://github.com/Iniwura/falsum/issues/113#issuecomment-7259780929). The separate qualified-critique request to Femtech-web remains unanswered. No repeat outreach has been sent.
 
 **Score impact: none.** Preserve the fixed internal score at **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. No provider-response benchmark, false-acceptance/rejection estimate, independent developer reproduction, evaluation-material admission, ranking use or new adoption is established.
+
+
+## Phase5E multi-cluster adapter replay — negative result (29 November 2026)
+
+PR [#192](https://github.com/Iniwura/falsum/pull/192) and stacked draft [#193](https://github.com/Iniwura/falsum/pull/193) test the official `hybrid` adapter route on a frozen RealVuln v4.0.0 cohort: 26 human-authored Python repositories, 18 GitHub target owners, 679 manually reviewed source findings, and an explicit 18/4/4 repository split with no owner shared across train, validation and holdout.
+
+The first full replay on exact head `0c615fd628b492ef547308e129b46ba5509b4b6f` produced 156 pairs (103 train, 34 validation, 19 holdout). The official MiniCheck dataset gate failed closed: the answer-only surface probe reached **66.7%**, above the pinned 65% maximum. The audit also reported duplicate prompts. Adapter training and holdout scoring were skipped. This is a dataset-quality failure, not an adapter result. The answers are FALSUM-generated, not human-authored/provider responses; labels are from one publisher; this corpus is not Anjoman-eligible.
+
+The first run also exposed an evidence-path bug: the gate log copy ran after changing into the official kit directory while `EVIDENCE_DIR` was relative. The initial workflow correction used `runner.temp` in job-level `env`, which created runs without jobs. [Commit e7f5640](https://github.com/Iniwura/falsum/commit/e7f5640f510d2e5ee84ae64f2793e5b8eeb74b84) now exports the absolute runner-temp path from the first shell step, stages only aggregate evidence, and uploads the full evidence directory. Its exact-head workflow is [run 46301659693](https://github.com/Iniwura/falsum/actions/runs/46301659693); it passed cohort construction and reached the pinned official kit's Go validation, while final artifact and enforcement steps are pending.
+
+No threshold was lowered, no holdout was tuned, and no accuracy or network improvement is claimed. Keep #192/#193 draft; do not merge the adapter candidate unless the official data, adapter and package gates all pass on the exact expected head.
+
+### Current external blockers and next handoff
+
+- VADER remains blocked by the frozen CSV/XLSX provenance mismatch documented in Phase5CA/CB; do not repair or reselect its 174-row cohort post hoc.
+- The PR Guard 80-pair same-intent corpus remains excluded pending explicit license/permission; the single request in [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113) has no permission grant.
+- No independent Solana developer reproduction has arrived. The ResQ full-lockfile replay remains owner-run, positive-only on its four known findings, and lacks negative controls.
+- Next: complete the exact-head Phase5E evidence artifact, then prioritize a source-authenticated Solana application regression with an independent published advisory or a genuinely licensed same-intent response corpus. Do not expand the unrelated RealVuln scanner-ranking corpus for points.
+
+**Internal score remains 78/100** under the fixed 19/20, 17/20, 13/20, 18/20, 11/20 rubric. Phase5E earns no points. Official Evaluators scoring remains separate; no organizer score has been assigned.
