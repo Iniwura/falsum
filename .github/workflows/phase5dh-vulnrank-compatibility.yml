@@ -1,0 +1,62 @@
+name: Phase5DH VulnRank CVSS provenance compatibility
+
+on:
+  push:
+    branches:
+      - feat/phase5dh-vulnrank-cvss-provenance-compat-20261129
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "data/phase5dh-vulnrank-cvss-provenance-protocol.json"
+      - "src/falsum/phase5dh_vulnrank_compatibility.py"
+      - "tests/test_phase5dh_vulnrank_compatibility.py"
+      - "docs/PHASE5DH_VULNRANK_CVSS_PROVENANCE_COMPATIBILITY.md"
+      - ".github/workflows/phase5dh-vulnrank-compatibility.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Checkout exact public VulnRank source
+        env:
+          VULNRANK_COMMIT: eca43a1e4e260cd4a4bbb985b7606caaf97f6848
+          VULNRANK_REPO: ${{ runner.temp }}/vulnrank
+        run: |
+          git clone --quiet https://github.com/Sujal-das-00/vulnrank.git "$VULNRANK_REPO"
+          git -C "$VULNRANK_REPO" checkout --quiet --detach "$VULNRANK_COMMIT"
+          echo "VULNRANK_REPO=$VULNRANK_REPO" >> "$GITHUB_ENV"
+
+      - name: Run source-pinned compatibility reproduction
+        env:
+          PYTHONPATH: src
+          VULNRANK_REPO: ${{ runner.temp }}/vulnrank
+        run: |
+          python -m unittest discover -s tests -p "test_phase5dh_vulnrank_compatibility.py" -v
+          python -m falsum.phase5dh_vulnrank_compatibility \
+            --protocol data/phase5dh-vulnrank-cvss-provenance-protocol.json \
+            --repository "$VULNRANK_REPO" \
+            --output "$RUNNER_TEMP/phase5dh-vulnrank-compatibility.json"
+
+      - name: Upload sanitized reproduction result
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5dh-vulnrank-cvss-provenance-compatibility
+          path: ${{ runner.temp }}/phase5dh-vulnrank-compatibility.json
+          if-no-files-found: error
+          retention-days: 14
