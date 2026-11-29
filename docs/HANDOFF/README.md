@@ -3,7 +3,8 @@
 **Prepared:** 29 November 2026  
 **Repository:** [Iniwura/falsum](https://github.com/Iniwura/falsum)  
 **Default branch at handoff:** `main`  
-**Exact main head inspected:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
+**Project code/evidence snapshot inspected:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
+**Handoff merge commit now on main:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d` (documentation only; the project code snapshot is unchanged)  
 **Hackathon:** Telegraph Season II, Evaluators  
 **Official deadline:** 1 December 2026, 23:59 UTC  
 **Latest internal score:** 78/100  
