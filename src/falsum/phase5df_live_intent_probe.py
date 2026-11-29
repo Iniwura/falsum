@@ -644,7 +644,7 @@ def main() -> int:
                 "parsed_jsonl_rows",
                 "source_kind_counts",
                 "third_party_validator_compatible",
-                "official_provenance_class_counts",
+                "third_party_source_kind_filter_counts",
                 "packet_flags_ready",
                 "submission_ready",
                 "decision",
