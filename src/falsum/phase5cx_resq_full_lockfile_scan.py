@@ -353,7 +353,7 @@ def evaluate(db_dir: Path, roster: dict, baseline_report_path: Path, root: Path 
         (row["package"], row["version"], row["advisory_id"])
         for row in baseline_meta.get("full_lockfile_findings", [])
     }
-    _require(len(baseline_findings) == baseline.get("full_lockfile_vulnerability_count"),
+    _require(len(baseline_findings) == baseline_meta.get("full_lockfile_vulnerability_count"),
              "pinned cargo-audit finding list is incomplete or duplicated")
     pair_keys = {(row["package"], row["version"], row["advisory_id"]) for row in pairs}
     unmatched_findings = sorted(baseline_findings - pair_keys)
@@ -442,8 +442,8 @@ def evaluate(db_dir: Path, roster: dict, baseline_report_path: Path, root: Path 
         "baseline": {
             "tool": baseline_meta["tool"],
             "version": baseline_meta["version"],
-            "dependency_count": baseline["lockfile_dependency_count"],
-            "finding_count": baseline["full_lockfile_vulnerability_count"],
+            "dependency_count": baseline_meta["lockfile_dependency_count"],
+            "finding_count": baseline_meta["full_lockfile_vulnerability_count"],
             "findings": baseline_meta["full_lockfile_findings"],
             "source_run": "https://github.com/Iniwura/falsum/actions/runs/46129715492",
             "source_artifact_id": 15256809981,
