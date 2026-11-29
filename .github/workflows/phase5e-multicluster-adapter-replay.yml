@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     env:
-      EVIDENCE_DIR: .phase5e-evidence
+      EVIDENCE_DIR: ${{ runner.temp }}/phase5e-evidence
       TOKENIZERS_PARALLELISM: "false"
       OMP_NUM_THREADS: "4"
       MKL_NUM_THREADS: "4"
@@ -254,8 +254,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: phase5e-multicluster-aggregate
-          path: .phase5e-evidence/replay-summary.json
-          if-no-files-found: warn
+          path: ${{ runner.temp }}/phase5e-evidence/
+          if-no-files-found: error
           retention-days: 14
 
       - name: Enforce dataset, adapter and package gates
