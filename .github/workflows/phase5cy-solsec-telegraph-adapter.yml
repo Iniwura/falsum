@@ -228,7 +228,6 @@ jobs:
                   "maintainer_readme_expectation_match": expectation_match,
                   "expectation_is_independent_gold": False,
               }
-            }
           license_path = solsec_root / "LICENSE"
           summary = {
               "status": "PHASE5CY_SOLSEC_TELEGRAPH_COMPATIBILITY_COMPLETED",
