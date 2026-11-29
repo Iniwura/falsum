@@ -13,9 +13,9 @@ import hashlib
 import json
 from pathlib import Path
 import re
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
+from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .phase4n_privy_account_readback import PRIVY_ADDRESS
 
@@ -40,6 +40,13 @@ class ContributorRowsError(ValueError):
     """Raised when the public contributor readback cannot be trusted."""
 
 
+class _NoRedirect(HTTPRedirectHandler):
+    """Do not forward a contributor identifier to a redirect target."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def _unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
     result: dict[str, object] = {}
     for key, value in pairs:
@@ -50,9 +57,29 @@ def _unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def fetch_json(url: str, timeout: float = TIMEOUT_SECONDS) -> dict:
-    """GET one fixed public Anjoman endpoint without credentials."""
-    if not url.startswith(MINE_ENDPOINT + "?"):
+    """GET the fixed public Anjoman endpoint without credentials or redirects."""
+    parsed = urlsplit(url)
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname != "devnode.telegraphprotocol.com"
+        or parsed.path != MINE_PATH
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.fragment
+    ):
         raise ContributorRowsError("refusing URL outside the fixed public mine endpoint")
+    query = parse_qs(parsed.query, strict_parsing=True)
+    if set(query) != {"submitter", "intent_id", "limit", "offset"}:
+        raise ContributorRowsError("mine endpoint query fields are incomplete or unexpected")
+    if (
+        len(query["submitter"]) != 1
+        or not ADDRESS_RE.fullmatch(query["submitter"][0])
+        or query["intent_id"] != [INTENT_ID]
+        or query["limit"] != [str(PAGE_SIZE)]
+        or len(query["offset"]) != 1
+        or not query["offset"][0].isdigit()
+    ):
+        raise ContributorRowsError("mine endpoint query values are invalid")
     request = Request(
         url,
         headers={
@@ -62,7 +89,8 @@ def fetch_json(url: str, timeout: float = TIMEOUT_SECONDS) -> dict:
         method="GET",
     )
     try:
-        with urlopen(request, timeout=timeout) as response:
+        opener = build_opener(_NoRedirect)
+        with opener.open(request, timeout=timeout) as response:
             if response.status != 200 or response.geturl() != url:
                 raise ContributorRowsError("non-200 response or unexpected redirect")
             raw = response.read(MAX_RESPONSE_BYTES + 1)
@@ -271,6 +299,10 @@ def main(argv: list[str] | None = None) -> int:
             "error_type": type(exc).__name__,
             "error": str(exc)[:240],
             "source": {"endpoint": MINE_ENDPOINT, "method": "GET", "network_write_performed": False},
+            "interpretation": {
+                "active_snapshot_membership_verified": False,
+                "ranking_use_verified": False,
+            },
             "safety": {
                 "wallet_or_signature_action": False,
                 "paid_request_made": False,
