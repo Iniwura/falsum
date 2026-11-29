@@ -1,78 +1,191 @@
 diff --git a/pkg/scoring/catalog/compiled_class.go b/pkg/scoring/catalog/compiled_class.go
 --- a/pkg/scoring/catalog/compiled_class.go
 +++ b/pkg/scoring/catalog/compiled_class.go
-@@ -17,8 +17,6 @@
-	"EVENT_OUTCOME_RESOLUTION":  {},
-	"WASH_TRADING_DETECTION":    {},
-	"OPTIMAL_EXECUTION_ROUTE":   {},
+@@ -1,9 +1,8 @@
+ package catalog
+ 
+-// compiledHybrid is the Hybrid ("comparator + adapter") subset of the
+-// compiled-in judgmentOrHybrid map, from the same final classification
+-// (intent-catalog-final-classification.md). Everything in judgmentOrHybrid that
+-// is not listed here is Judgment ("adapter only").
++// compiledHybrid is the Hybrid subset of the bounded compiled adapter whitelist.
++// The node-derived catalogue remains authoritative for the live family class;
++// this map is only the offline kit's adapter-supported subset.
+ //
+ // It exists for OFFLINE tools that must pick a scoring class without a
+ // database — cmd/adapterbuild decides which pinned embed host (judgment or
+@@ -12,33 +11,14 @@
+ // its conservative "report hybrid" fallback for the node; this does not change
+ // it.
+ var compiledHybrid = map[string]struct{}{
+-	"KYC_BIOMETRIC_LIVENESS":    {},
+-	"DOCUMENT_AUTHENTICITY":     {},
+-	"EVENT_OUTCOME_RESOLUTION":  {},
+-	"WASH_TRADING_DETECTION":    {},
+-	"OPTIMAL_EXECUTION_ROUTE":   {},
 -	"SECURITY_REVIEW":           {},
 -	"VULNERABILITY_TRIAGE":      {},
-	"URL_SAFE":                  {},
-	"EMAIL_SECURITY":            {},
-	"MALWARE_DETECTION":         {},
+-	"URL_SAFE":                  {},
+-	"EMAIL_SECURITY":            {},
+ 	"MALWARE_DETECTION":         {},
+ 	"THREAT_INTELLIGENCE":       {},
+-	"VENDOR_VERIFY":             {},
+-	"PRODUCT_AUTHENTICITY":      {},
+-	"SHIP_RATE_ETA":             {},
+-	"RETURN_POLICY_VERIFY":      {},
+-	"FARE_RULE_VERIFY":          {},
+-	"SANCTIONS_SCREENING_MATCH": {},
+-	"B2B_IDENTITY_ENRICHMENT":   {},
+-	"INVOICE_LEDGER_RECONCILE":  {},
+-	"LIVE_PORT_CONGESTION":      {},
+ }
+ 
+-// CompiledClassOf returns an intent's class from the compiled-in classification
+-// only — never the DB-loaded intent_classes table — distinguishing judgment
+-// from hybrid. Intents outside the model/adapter path (deterministic, or not in
+-// the catalog at all) return ("", false): the compiled-in data does not list
+-// deterministic intents, so callers must not read absence as "deterministic".
++// CompiledClassOf returns an intent's class from the compiled-in adapter
++// whitelist only — never the DB-loaded intent_classes table — distinguishing
++// judgment from hybrid. Intents outside this bounded whitelist return ("", false).
++// Absence is not a node-class assertion and must not be read as "deterministic".
+ func CompiledClassOf(intentID string) (Class, bool) {
+ 	if _, ok := judgmentOrHybrid[intentID]; !ok {
+ 		return "", false
 diff --git a/pkg/scoring/catalog/catalog.go b/pkg/scoring/catalog/catalog.go
 --- a/pkg/scoring/catalog/catalog.go
 +++ b/pkg/scoring/catalog/catalog.go
-@@ -12,12 +12,12 @@
+@@ -11,13 +11,13 @@
+ // map in sync with the classification doc when intents are added or reclassified.
  package catalog
  
- // judgmentOrHybrid is the set of intents that carry an evaluation adapter and so
+-// judgmentOrHybrid is the set of intents that carry an evaluation adapter and so
 -// are ranked against the hidden Evaluation Pool: the 11 Judgment ("adapter
 -// only") intents plus the 20 Hybrid ("comparator + adapter") intents from the
-+// are ranked against the hidden Evaluation Pool: the 13 Judgment ("adapter
-+// only") intents plus the 18 Hybrid ("comparator + adapter") intents from the
- // final classification. The 32 purely-deterministic ("comparator only") intents
- // are absent — they need no model and take the historical/comparator path.
+-// final classification. The 32 purely-deterministic ("comparator only") intents
+-// are absent — they need no model and take the historical/comparator path.
++// judgmentOrHybrid is the bounded set of families supported by this offline
++// adapter kit: the 29 Judgment ("adapter only") families plus the 2 Hybrid
++// ("comparator + adapter") families. Other on-network families may be
++// judgment/hybrid but are outside this kit's compiled adapter whitelist; absence
++// here is not a deterministic node-class assertion.
  var judgmentOrHybrid = map[string]struct{}{
 -	// ── Judgment (adapter only) — 11 ──────────────────────────────
-+	// ── Judgment (adapter only) — 13 ──────────────────────────────
++	// ── Judgment (adapter only) — 29 ──────────────────────────────
  	"CODE_REVIEW":                {},
  	"LLM_OUTPUT_EVALUATION":      {},
  	"CONTRACT_OBLIGATION_AUDIT":  {},
-@@ -29,15 +29,15 @@
- 	"SOCIAL_BOT_DETECTION":       {},
+@@ -30,7 +30,6 @@
  	"SATELLITE_IMAGERY_ANALYSIS": {},
  	"SHIPMENT_DELAY_RISK":        {},
-+	"SECURITY_REVIEW":            {},
-+	"VULNERABILITY_TRIAGE":       {},
  
 -	// ── Hybrid (comparator + adapter) — 20 ────────────────────────
-+	// ── Hybrid (comparator + adapter) — 18 ────────────────────────
  	"KYC_BIOMETRIC_LIVENESS":    {},
  	"DOCUMENT_AUTHENTICITY":     {},
  	"EVENT_OUTCOME_RESOLUTION":  {},
- 	"WASH_TRADING_DETECTION":    {},
- 	"OPTIMAL_EXECUTION_ROUTE":   {},
--	"SECURITY_REVIEW":           {},
--	"VULNERABILITY_TRIAGE":      {},
+@@ -40,8 +39,6 @@
+ 	"VULNERABILITY_TRIAGE":      {},
  	"URL_SAFE":                  {},
  	"EMAIL_SECURITY":            {},
- 	"MALWARE_DETECTION":         {},
+-	"MALWARE_DETECTION":         {},
+-	"THREAT_INTELLIGENCE":       {},
+ 	"VENDOR_VERIFY":             {},
+ 	"PRODUCT_AUTHENTICITY":      {},
+ 	"SHIP_RATE_ETA":             {},
+@@ -51,12 +48,16 @@
+ 	"B2B_IDENTITY_ENRICHMENT":   {},
+ 	"INVOICE_LEDGER_RECONCILE":  {},
+ 	"LIVE_PORT_CONGESTION":      {},
++
++	// ── Hybrid (comparator + adapter) — 2 ────────────────────────
++	"MALWARE_DETECTION":         {},
++	"THREAT_INTELLIGENCE":       {},
+ }
+ 
+-// IsJudgmentIntent reports whether intentID is scored on the model/adapter path
+-// (Judgment or Hybrid) and therefore ranked against the hidden Evaluation Pool.
+-// Deterministic (comparator-only) intents return false and keep the historical
+-// rank-agreement gate.
++// IsJudgmentIntent reports whether intentID is in this kit's compiled adapter
++// path (Judgment or Hybrid) when the DB class is unavailable. False means either
++// deterministic or outside this bounded whitelist; consult ClassOf or the
++// node-derived catalogue when that distinction matters.
+ func IsJudgmentIntent(intentID string) bool {
+ 	// Prefer the loaded classification; fall back to the map below when the
+ 	// table has not been read, so a node that cannot reach the database keeps
 diff --git a/pkg/adapterbuild/class_test.go b/pkg/adapterbuild/class_test.go
 --- a/pkg/adapterbuild/class_test.go
 +++ b/pkg/adapterbuild/class_test.go
-@@ -7,8 +7,12 @@
+@@ -6,23 +6,59 @@
+ )
  
  func TestResolveClass(t *testing.T) {
- 	ok := []struct{ intent, explicit, want string }{
+-	ok := []struct{ intent, explicit, want string }{
 -		{"VULNERABILITY_TRIAGE", "", "hybrid"},
 -		{"VULNERABILITY_TRIAGE", "hybrid", "hybrid"},
-+		{"VULNERABILITY_TRIAGE", "", "judgment"},
-+		{"VULNERABILITY_TRIAGE", "judgment", "judgment"},
-+		{"VULNERABILITY_TRIAGE_GENERAL", "", "judgment"},
-+		{"SECURITY_REVIEW", "", "judgment"},
-+		{"SECURITY_REVIEW", "judgment", "judgment"},
-+		{"SECURITY_REVIEW_GENERAL", "", "judgment"},
- 		{"EMAIL_SECURITY", "", "hybrid"},
- 		{"CODE_REVIEW", "", "judgment"},
- 		{"CODE_REVIEW", "judgment", "judgment"},
-@@ -22,7 +26,8 @@
+-		{"EMAIL_SECURITY", "", "hybrid"},
+-		{"CODE_REVIEW", "", "judgment"},
+-		{"CODE_REVIEW", "judgment", "judgment"},
+-		{"CODE_REVIEW_GENERAL", "", "judgment"},
+-		{"EMAIL_SECURITY_GENERAL", "", "hybrid"},
++	judgmentFamilies := []string{
++		"KYC_BIOMETRIC_LIVENESS",
++		"DOCUMENT_AUTHENTICITY",
++		"EVENT_OUTCOME_RESOLUTION",
++		"WASH_TRADING_DETECTION",
++		"OPTIMAL_EXECUTION_ROUTE",
++		"SECURITY_REVIEW",
++		"VULNERABILITY_TRIAGE",
++		"URL_SAFE",
++		"EMAIL_SECURITY",
++		"VENDOR_VERIFY",
++		"PRODUCT_AUTHENTICITY",
++		"SHIP_RATE_ETA",
++		"RETURN_POLICY_VERIFY",
++		"FARE_RULE_VERIFY",
++		"SANCTIONS_SCREENING_MATCH",
++		"B2B_IDENTITY_ENRICHMENT",
++		"INVOICE_LEDGER_RECONCILE",
++		"LIVE_PORT_CONGESTION",
+ 	}
+-	for _, c := range ok {
+-		got, err := ResolveClass(c.intent, c.explicit)
+-		if err != nil || got != c.want {
+-			t.Errorf("ResolveClass(%s,%q) = %q,%v want %s", c.intent, c.explicit, got, err, c.want)
++	for _, family := range judgmentFamilies {
++		for _, intent := range []string{family, family + "_GENERAL"} {
++			got, err := ResolveClass(intent, "")
++			if err != nil || got != "judgment" {
++				t.Errorf("ResolveClass(%s, empty) = %q,%v want judgment", intent, got, err)
++			}
++			got, err = ResolveClass(intent, "judgment")
++			if err != nil || got != "judgment" {
++				t.Errorf("ResolveClass(%s, judgment) = %q,%v want judgment", intent, got, err)
++			}
++			if _, err := ResolveClass(intent, "hybrid"); err == nil || !strings.Contains(err.Error(), "disagrees") {
++				t.Errorf("ResolveClass(%s, hybrid) err=%v, want disagreement", intent, err)
++			}
  		}
  	}
- 	bad := []struct{ intent, explicit, wantErr string}{
++
++	for _, family := range []string{"MALWARE_DETECTION", "THREAT_INTELLIGENCE"} {
++		for _, intent := range []string{family, family + "_GENERAL"} {
++			got, err := ResolveClass(intent, "")
++			if err != nil || got != "hybrid" {
++				t.Errorf("ResolveClass(%s, empty) = %q,%v want hybrid", intent, got, err)
++			}
++			got, err = ResolveClass(intent, "hybrid")
++			if err != nil || got != "hybrid" {
++				t.Errorf("ResolveClass(%s, hybrid) = %q,%v want hybrid", intent, got, err)
++			}
++			if _, err := ResolveClass(intent, "judgment"); err == nil || !strings.Contains(err.Error(), "disagrees") {
++				t.Errorf("ResolveClass(%s, judgment) err=%v, want disagreement", intent, err)
++			}
++		}
++	}
++
+ 	bad := []struct{ intent, explicit, wantErr string }{
 -		{"VULNERABILITY_TRIAGE", "judgment", "disagrees"},
-+		{"VULNERABILITY_TRIAGE", "hybrid", "disagrees"},
-+		{"SECURITY_REVIEW", "hybrid", "disagrees"},
  		{"CODE_REVIEW", "hybrid", "disagrees"},
  		{"FX_NOW", "", "deterministic"},
  		{"ROUTE_ETA", "hybrid", "deterministic"},
