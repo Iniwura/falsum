@@ -55,8 +55,8 @@ jobs:
           python - <<'PY'
           import json
           import os
-          import re
           from pathlib import Path
+          from falsum.phase4n_privy_account_readback import PRIVY_ADDRESS
 
           path = Path('phase5dg-evidence/contributor-row-readback.json')
           if not path.exists():
@@ -69,9 +69,20 @@ jobs:
           assert safety.get('submitter_address_persisted_or_logged') is False
           assert interpretation.get('active_snapshot_membership_verified', False) is False
           assert interpretation.get('ranking_use_verified', False) is False
-          serialized = path.read_text(encoding='utf-8')
-          if re.search(r'"(row_hash|case_id|prompt|chosen|rejected)"\s*:', serialized):
-              raise SystemExit('raw row field leaked into aggregate artifact')
+          forbidden = {'row_hash', 'case_id', 'prompt', 'chosen', 'rejected'}
+          def inspect(value):
+              if isinstance(value, dict):
+                  for key, child in value.items():
+                      if key in forbidden:
+                          raise SystemExit(f'raw row field leaked: {key}')
+                      inspect(child)
+              elif isinstance(value, list):
+                  for child in value:
+                      inspect(child)
+          inspect(report)
+          serialized = path.read_text(encoding='utf-8').casefold()
+          if PRIVY_ADDRESS.casefold() in serialized:
+              raise SystemExit('submitter address leaked into aggregate artifact')
           contributor = report.get('contributor', {})
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
               summary.write('# FALSUM contributor row-state readback\n\n')
