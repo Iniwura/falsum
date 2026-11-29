@@ -1,0 +1,85 @@
+# FALSUM pre-demo scorecard — 29 November 2026
+
+**Status: 78/100 internal; not demo-ready.** The user's strict pre-demo gate remains **at least 90/100**. No demo, official submission or external publication is authorized below that gate.
+
+## Fixed internal rubric
+
+| Criterion | Score | Maximum |
+|---|---:|---:|
+| Technical quality | 19 | 20 |
+| Evaluation coverage / originality | 17 | 20 |
+| Measured improvement | 13 | 20 |
+| Evidence / reproducibility | 18 | 20 |
+| Ecosystem impact / adoption | 11 | 20 |
+| **Total** | **78** | **100** |
+
+This sprint follows the exact user-provided 78-point reference split above. A prior 28 November working note temporarily reallocated one point between measured improvement and evidence/reproducibility (12/19); this 29 November scorecard preserves the user's explicit 13/18 reference split. Category maxima and weights remain 20 each. Phase 5CY earns no score increase. The total remains 78.
+
+## Official Evaluators scoring — separate
+
+The official rules page confirms a 70/100 overall competition floor and a 20-point organic growth / developer activation category. The Evaluators-specific criteria were extracted from the official client bundle on 27 November; provenance and bundle SHA-256 are recorded in [H2_EVALUATORS_RUBRIC_2026-11-27.md](H2_EVALUATORS_RUBRIC_2026-11-27.md).
+
+| Official Evaluators criterion | Maximum |
+|---|---:|
+| Measurement validity, quality discrimination and baseline evidence | 40 |
+| Integrity and robustness | 15 |
+| Reproducibility and protocol compatibility | 10 |
+| Useful evaluation coverage and demonstrated improvement | 10 |
+| Documentation and integration clarity | 5 |
+| Organic growth, education and developer activation | 20 |
+| **Total** | **100** |
+
+Official technical minimum: **28/40** on measurement validity. Official organizer score: **not assigned / unknown**. The user's internal 90/100 gate is independent and stricter than the official 70/100 floor.
+
+Official sources: [Season II rules](https://hackathon.telegraphprotocol.com/rules), [official Intent catalogue](https://github.com/telegraphprotocol/bounties/blob/main/docs/INTENTS.md), [evaluation-material contribution requirements](https://anjoman.ai/docs/scoring/contribute-evaluation-data).
+
+## Evidence since the previous handoff
+
+### ResQ full lockfile replay — negative benchmark result
+
+- [Phase 5CX report](PHASE5CX_RESQ_FULL_LOCKFILE_SCAN.md)
+- [Exact source replay](https://github.com/Iniwura/falsum/actions/runs/46218012979)
+- Pinned ResQ lockfile / RustSec roster: 168 pairs, including 160 pairs outside the six Phase5BY calibration advisory IDs.
+- FALSUM decided 152/160; semver 7.8.6 decided 155/160. Eight versus five abstentions. The eight positive cargo-audit references were all calibration cases; the 160 novel pairs contained no positive cargo-audit reference.
+- This does not establish new-positive sensitivity or a false-rejection rate. SemVer had better coverage. No measured-improvement point is awarded.
+
+### Phase 5CY SolSec integration — real Solana tool, negative fixture separation
+
+- [PR #170](https://github.com/Iniwura/falsum/pull/170)
+- [Pinned integration report](PHASE5CY_SOLSEC_TELEGRAPH_ADAPTER.md)
+- [Exact successful v2 workflow](https://github.com/Iniwura/falsum/actions/runs/46224064347)
+- [Aggregate-only artifact](https://github.com/Iniwura/falsum/actions/runs/46224064347/artifacts/15295191933)
+- External MIT-licensed SolSec source pinned at commit 98df9dda6f5c1572c0cb785b3e2048b6a1be52da, version 0.2.1.
+- Both actual published reentrancy fixtures emitted 9 findings: 4 high reentrancy and 5 medium unchecked_account. The README-labeled secure fixture expected zero and did not match. Both fixtures had the same rule-count and severity-count profiles.
+- Protocol v1 mapped unadjudicated high findings to Insecure, which emitted Insecure for both fixtures. Protocol v2 now maps all unadjudicated scanner output, including empty output, to Needs changes. It never emits Secure or Insecure without independent adjudication.
+- Both off-chain and bounded on-chain Telegraph response validations completed. This is owner-run interface compatibility, not independent AppSec gold, detection accuracy, external adoption or ranking impact.
+- The SolSec collaborator-permission lookup returned HTTP 403. No upstream write or issue was attempted.
+
+### Real external developer evidence already recorded
+
+- [Truvian discussion #97](https://github.com/Iniwura/falsum/issues/97): Truvian maintainer checked two stored memo fixtures field-for-field; Swiftbot Labs also reconciled original ledger counts. These are qualified confirmations of specific records, not general adoption.
+- [RealVuln issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues/68) and [upstream PR #70](https://github.com/kolega-ai/Real-Vuln-Benchmark/pull/70): maintainer merged and deployed the deterministic maximum-matching correction in v4.0.0 after the FALSUM reproduction. This is genuine external benchmark impact, not a Telegraph ranking improvement.
+- [FALSUM Solana reproduction request #113](https://github.com/Iniwura/falsum/issues/113): still awaiting an independent Solana developer replay. The owner-run SolSec workflow is not independent evidence.
+
+### Telegraph material status
+
+[Phase 5CF readback](PHASE5CF_ANJOMAN_CURRENT_READBACK_2026-11-28.md) records 20/20 currently eligible rows for the operator-reported address and an active aggregate pool of 1,379 rows / 11 submitters at epoch 72. The public endpoints do not expose per-row active-snapshot membership or ranking use. No maintainer acceptance or canonical live SECURITY_REVIEW adapter registration is verified. Eligibility is not network impact.
+
+## Current blockers
+
+1. No licensed, authentic, same-intent paired security-response corpus with independently authored, source-disjoint held-out references has passed the frozen inclusion gate.
+2. No independent SolSec or ResQ developer replay has been received.
+3. FALSUM's 20 rows are eligible, but per-row active-snapshot membership and actual ranking use remain unknown.
+4. The connected GitHub integration cannot write to the Telegraph Mission #202 repository (HTTP 403); no public progress comment was posted there.
+5. The SolSec repository permission lookup also returned HTTP 403; no upstream issue or patch submission was attempted.
+6. No recording capability has been established. No walkthrough was recorded.
+
+## Next actionable handoff
+
+1. Obtain one independent Solana developer replay of the pinned SolSec commands through the existing [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113). Keep the 9-versus-9 negative result visible.
+2. Continue searching for a licensed same-intent paired corpus; if unavailable, improve the reproducible real-source ingestion harness without inventing accuracy.
+3. Seek authorized maintainer confirmation of FALSUM row inclusion or actual evaluation use. Do not infer it from aggregate pool readiness.
+4. Keep the fixed 78-point baseline until independent evidence justifies a score change. Do not award points for owner-run CI, packaging, or compatibility alone.
+5. Do not record or publish a demo below 90. If 90 is reached, record a truthful 2–5 minute walkthrough only if recording is actually available; otherwise provide a runnable demo plan.
+
+**Deadline:** 1 December 2026, 23:59 UTC. If the score remains below 90 at that time, stop hackathon-specific work and report the shortfall. No official submission, external demo publication, paid calls, wallet actions, signatures, secrets or account-setting changes have been made.
