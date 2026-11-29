@@ -66,12 +66,22 @@ python3 scripts/phase5dn_resq_anchor_rc4_build.py \
 - [Runner](../scripts/phase5dn_resq_anchor_rc4_build.py)
 - [Toolchain and classification tests](../tests/test_phase5dn_resq_anchor_rc4_build.py)
 
-## Observed result
+## Observed result — 29 November 2026
 
-Pending exact-head hosted execution. The protocol does not imply that the RC4 toolchain works. Preserve Phase5DL and Phase5DM as separate results; do not retroactively relabel either one.
+- Exact PR head: `4b791f606ec667d564d9ca0718e58e77339a3ea7`.
+- [Exact Phase5DN workflow 46278648302](https://github.com/Iniwura/falsum/actions/runs/46278648302).
+- Aggregate-only artifact [15317233000](https://github.com/Iniwura/falsum/actions/runs/46278648302/artifacts/15317233000), ZIP SHA-256 `66641c7065d9125d565694e9637be1011389fed2f1d73d390e9d042d7f793805`.
+- All 11 PR-triggered workflows passed on this head. These are owner-run checks, not independent reproduction.
+- Verified toolchain: host Rust/Cargo 1.100.1, Anchor CLI 1.0.0-rc.4 at `750b9338820ee5708e21034df3c2ff0864a4936c`, Solana CLI 3.1.10, SBF platform-tools 1.52.
+- The original arm fails on the malformed Airspace program ID (exit 1, zero binaries). The ID-only arm exits 0 but emits no program binary.
+- The ID + workspace arm passes the Cargo metadata preflight with three packages and three workspace members. The Anchor CLI then exits 1 before program compilation, creates `target/deploy`, but emits zero `.so` files. The bounded diagnostic is `Program ID mismatch detected for program 'resq_delivery':`.
+- The independent source/config audit confirms the ResQ `resq_delivery` Anchor.toml entries match the Rust `declare_id!`; the CLI diagnostic therefore remains a separate unresolved keypair/source check. The actual keypair value and full diagnostic were not retained, so no root cause is assigned.
+- Classification: **INCONCLUSIVE**. The RC4/Solana 3.1.10 family did not produce a program binary.
+
+This result does not prove that the ResQ source is unbuildable. It shows only that the frozen, no-wallet, no-deployment build harness could not reach program compilation under this toolchain and configuration.
 
 ## Claim limits
 
 This is an owner-run build compatibility test on one pinned ResQ source revision. It is not independent reproduction, runtime correctness, security validation, deployment readiness, ResQ maintainer adoption, or Telegraph material acceptance/ranking impact. No ResQ upstream files are modified. No RPC, deployment, wallet, signature, transaction, paid service, official submission or public demo is used.
 
-**Score impact: none pending evidence.** The fixed internal FALSUM score remains 78/100. Official Evaluators scoring is separate.
+**Score impact: none.** The fixed internal FALSUM score remains 78/100. Official Evaluators scoring is separate.
