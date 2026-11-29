@@ -60,6 +60,19 @@ class Phase5DMClassificationTests(unittest.TestCase):
             "PROGRAM_BUILD_REACHED_BUT_BLOCKED",
         )
 
+    def test_actual_program_build_progress_takes_precedence_over_preflight_failure(self):
+        original = observation("MALFORMED_PROGRAM_ID")
+        id_only = observation("BUILD_OUTPUT_MISSING")
+        combined = observation(
+            "DEPENDENCY_OR_COMPILER",
+            metadata_exit=101,
+            attempted=True,
+        )
+        self.assertEqual(
+            m.classify(original, id_only, combined),
+            "PROGRAM_BUILD_REACHED_BUT_BLOCKED",
+        )
+
     def test_zero_exit_without_binary_remains_non_build(self):
         original = observation("MALFORMED_PROGRAM_ID")
         id_only = observation("BUILD_OUTPUT_MISSING")
