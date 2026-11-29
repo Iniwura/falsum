@@ -14,6 +14,7 @@ on:
       - feat/phase5da-solsec-guard-release-regression-20261129
     paths:
       - "data/phase5da-solsec-guard-release-patch-protocol.json"
+      - "data/phase5da-solsec-guard-release-patch-protocol-v2.json"
       - "scripts/phase5da_apply_solsec_guard_release_patch.py"
       - "docs/PHASE5DA_SOLSEC_GUARD_RELEASE_PATCH.md"
       - ".github/workflows/phase5da-solsec-guard-release-patch.yml"
