@@ -16,6 +16,7 @@ on:
     branches:
       - main
       - feat/phase5e-catalog-kit-class-drift-20261129
+      - fix/phase5e-class-audit-scope-20261129
     paths:
       - "data/phase5e-classification-drift-protocol.json"
       - "data/phase5e-current-adapter-protocol.json"

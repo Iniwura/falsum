@@ -95,13 +95,14 @@ def audit_catalog(
 
     class_counts = Counter()
     findings: list[dict[str, Any]] = []
-    matched = 0
+    adapter_class_matches = 0
+    outside_adapter_scope: list[dict[str, str]] = []
+    deterministic_outside_scope: list[dict[str, str]] = []
     child_class_mismatches = 0
 
     for row in sorted(network_rows, key=lambda item: item["name"]):
         family = row["name"]
         catalog_class = row.get("class")
-        family_has_finding = False
         if catalog_class not in {"deterministic", "judgment", "hybrid"}:
             raise ValueError(
                 f"Unsupported/missing class for on-network family {family}: "
@@ -123,7 +124,6 @@ def audit_catalog(
                         "catalog_child_class": child_class,
                     }
                 )
-                family_has_finding = True
 
         in_adapter_map = family in kit_adapter_families
         in_hybrid_map = family in kit_hybrid_families
@@ -135,35 +135,39 @@ def audit_catalog(
             else "not-listed"
         )
 
-        finding: dict[str, Any] | None = None
+        if not in_adapter_map:
+            if catalog_class in {"judgment", "hybrid"}:
+                # The kit comment defines judgmentOrHybrid as its adapter-carrying
+                # family whitelist. Absence is not a class mismatch by itself.
+                outside_adapter_scope.append(
+                    {"family": family, "catalog_class": catalog_class}
+                )
+            else:
+                deterministic_outside_scope.append(
+                    {"family": family, "catalog_class": catalog_class}
+                )
+            continue
+
         if catalog_class == "deterministic":
-            if in_adapter_map:
-                finding = {
+            findings.append(
+                {
                     "family": family,
                     "kind": "UNEXPECTED_ADAPTER_FOR_DETERMINISTIC",
                     "catalog_class": catalog_class,
                     "kit_class": kit_class,
                 }
-        elif not in_adapter_map:
-            finding = {
-                "family": family,
-                "kind": "MISSING_ADAPTER_FAMILY_IN_KIT",
-                "catalog_class": catalog_class,
-                "kit_class": "not-listed",
-            }
+            )
         elif catalog_class != kit_class:
-            finding = {
-                "family": family,
-                "kind": "CLASS_MISMATCH",
-                "catalog_class": catalog_class,
-                "kit_class": kit_class,
-            }
-
-        if finding is not None:
-            findings.append(finding)
-            family_has_finding = True
-        if not family_has_finding:
-            matched += 1
+            findings.append(
+                {
+                    "family": family,
+                    "kind": "CLASS_MISMATCH",
+                    "catalog_class": catalog_class,
+                    "kit_class": kit_class,
+                }
+            )
+        else:
+            adapter_class_matches += 1
 
     network_names = set(names)
     for family in sorted(kit_adapter_families - network_names):
@@ -190,12 +194,24 @@ def audit_catalog(
             "on_network_family_count": len(network_rows),
             "catalog_on_network_class_counts": dict(sorted(class_counts.items())),
             "kit_adapter_family_count": len(kit_adapter_families),
+            "kit_compiled_judgment_family_count": (
+                len(kit_adapter_families) - len(kit_hybrid_families)
+            ),
             "kit_compiled_hybrid_family_count": len(kit_hybrid_families),
-            "matched_on_network_family_count": matched,
+            "adapter_family_class_match_count": adapter_class_matches,
+            "adapter_family_class_mismatch_count": kind_counts["CLASS_MISMATCH"],
+            "judgment_hybrid_family_outside_adapter_scope_count": len(
+                outside_adapter_scope
+            ),
+            "deterministic_family_outside_adapter_scope_count": len(
+                deterministic_outside_scope
+            ),
             "finding_count": len(findings),
             "finding_counts": dict(sorted(kind_counts.items())),
             "child_family_class_mismatch_count": child_class_mismatches,
         },
+        "outside_adapter_scope": outside_adapter_scope,
+        "deterministic_outside_scope": deterministic_outside_scope,
         "findings": findings,
     }
 
@@ -214,10 +230,21 @@ def render_summary(report: dict[str, Any], protocol: dict[str, Any]) -> str:
         f"- Adapter kit commit: `{protocol['kit']['commit']}`",
         f"- On-network families: {summary['on_network_family_count']}",
         f"- Catalogue classes: {summary['catalog_on_network_class_counts']}",
-        f"- Kit adapter families: {summary['kit_adapter_family_count']}",
-        f"- Kit hybrid families: {summary['kit_compiled_hybrid_family_count']}",
-        f"- Matched on-network families: {summary['matched_on_network_family_count']}",
+        f"- Kit adapter whitelist: {summary['kit_adapter_family_count']} "
+        f"({summary['kit_compiled_judgment_family_count']} judgment, "
+        f"{summary['kit_compiled_hybrid_family_count']} hybrid)",
+        f"- Adapter-family class matches: {summary['adapter_family_class_match_count']}",
+        f"- Adapter-family class mismatches: {summary['adapter_family_class_mismatch_count']}",
+        f"- Judgment/hybrid families outside the kit adapter whitelist: "
+        f"{summary['judgment_hybrid_family_outside_adapter_scope_count']} "
+        "(not counted as class mismatches)",
+        f"- Deterministic families outside the adapter whitelist: "
+        f"{summary['deterministic_family_outside_adapter_scope_count']}",
         f"- Findings: {summary['finding_counts']}",
+        "",
+        "The kit source describes `judgmentOrHybrid` as the set of families that "
+        "carry an evaluation adapter. Families outside that whitelist are reported "
+        "as out of adapter scope, not as missing or erroneous classifications.",
         "",
         "## Security-review family",
         "",

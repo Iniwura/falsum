@@ -29,7 +29,9 @@
       "VULNERABILITY_TRIAGE"
     ],
     "comparison": "Node-derived catalogue family class versus the pinned kit's judgmentOrHybrid and compiledHybrid maps",
-    "no_mutation": true
+    "no_mutation": true,
+    "adapter_map_semantics": "The kit's catalog.go comment defines judgmentOrHybrid as the set of families that carry an evaluation adapter (11 judgment plus 20 hybrid in this pinned kit), not as an exhaustive list of all node judgment/hybrid families.",
+    "nonlisted_family_treatment": "Families in the node-derived catalogue but outside judgmentOrHybrid are reported as outside adapter scope, not as missing families or class mismatches."
   },
   "safety": {
     "no_provider_calls": true,
@@ -39,5 +41,36 @@
     "no_registration_or_upload": true,
     "no_model_training": true
   },
-  "decision_rule": "Do not build or register an adapter package for a family when the node-derived catalogue class and offline adapter-kit class differ or the family is absent from the pinned kit. Keep the adapter work draft until Telegraph maintainers reconcile the source versions."
+  "decision_rule": "Do not build or register an adapter for a family that is in the kit's adapter-carrying whitelist when the node-derived catalogue class and offline kit class differ. A family outside the whitelist is out of adapter scope, not automatically a classification error; do not assume the kit supports it.",
+  "interpretation_revision": {
+    "recorded_at_utc": "2026-11-29T20:55:00Z",
+    "reason": "Review of the pinned kit catalog.go comment after the first audit run.",
+    "previous_interpretation": "Non-listed node judgment/hybrid families were counted as missing from the kit and the decision rule treated absence as a blocker.",
+    "corrected_interpretation": "The kit's judgmentOrHybrid map is explicitly an adapter-carrying whitelist. Non-listed families are reported as outside adapter scope, not as class drift. The 18 class conflicts among the 31 whitelisted families remain blocking for the Phase5E target families."
+  },
+  "live_node_observation": {
+    "node_base_url": "https://devnode.telegraphprotocol.com",
+    "workflow_run_id": 46233242971,
+    "workflow_run_url": "https://github.com/Iniwura/falsum/actions/runs/46233242971",
+    "artifact_id": 15298742181,
+    "artifact_url": "https://github.com/Iniwura/falsum/actions/runs/46233242971/artifacts/15298742181",
+    "artifact_file_sha256": "5b3c9474b42a3592b0ccb25adaf14989430821c45757f416965a5e7180642563",
+    "checked_at_utc": "2026-11-29T06:23:27.299166+00:00",
+    "method": "Owner-run, read-only public GET probe. No /ask call, credentials, payment headers, wallet, or signature.",
+    "intents": {
+      "SECURITY_REVIEW_GENERAL": {
+        "class": "judgment",
+        "schema_state": "SCHEMA_COMPLETE",
+        "onchain_ready": true,
+        "detail_body_sha256": "adb8abaf859e586affd4fc156f3f1cebcf3cb0f1cce5197fe2e28763e27d7391"
+      },
+      "VULNERABILITY_TRIAGE_GENERAL": {
+        "class": "judgment",
+        "schema_state": "SCHEMA_COMPLETE",
+        "onchain_ready": true,
+        "detail_body_sha256": "a40532d9ed4dfa2e5d9a3be58284eed698bf25f2c0fb7d8505cfb89e2efce90d"
+      }
+    },
+    "interpretation": "This readback corroborates the node-derived catalogue classes at the stated timestamp. It is not independent developer reproduction and does not establish provider quality, ranking use, material acceptance, or adoption."
+  }
 }

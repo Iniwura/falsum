@@ -40,7 +40,7 @@ var judgmentOrHybrid = map[string]struct{}{
         with self.assertRaisesRegex(ValueError, "duplicate"):
             parse_go_string_set(source, "compiledHybrid")
 
-    def test_audit_distinguishes_match_mismatch_missing_and_kit_only(self) -> None:
+    def test_audit_distinguishes_match_mismatch_out_of_scope_and_kit_only(self) -> None:
         catalog = [
             {
                 "name": "JUDGMENT_MATCH",
@@ -61,10 +61,10 @@ var judgmentOrHybrid = map[string]struct{}{
                 "intents": [{"name": "CLASS_MISMATCH_GENERAL", "class": "judgment"}],
             },
             {
-                "name": "MISSING_FROM_KIT",
+                "name": "OUTSIDE_ADAPTER_SCOPE",
                 "class": "judgment",
                 "on_network": True,
-                "intents": [{"name": "MISSING_FROM_KIT_GENERAL", "class": "judgment"}],
+                "intents": [{"name": "OUTSIDE_ADAPTER_SCOPE_GENERAL", "class": "judgment"}],
             },
             {
                 "name": "DETERMINISTIC_MATCH",
@@ -93,15 +93,25 @@ var judgmentOrHybrid = map[string]struct{}{
         self.assertEqual(report["status"], "BLOCKED_CLASSIFICATION_DRIFT")
         self.assertEqual(report["summary"]["catalog_family_count"], 6)
         self.assertEqual(report["summary"]["on_network_family_count"], 5)
-        self.assertEqual(report["summary"]["matched_on_network_family_count"], 3)
+        self.assertEqual(report["summary"]["adapter_family_class_match_count"], 2)
+        self.assertEqual(report["summary"]["adapter_family_class_mismatch_count"], 1)
+        self.assertEqual(
+            report["summary"]["judgment_hybrid_family_outside_adapter_scope_count"],
+            1,
+        )
+        self.assertEqual(
+            report["summary"]["deterministic_family_outside_adapter_scope_count"],
+            1,
+        )
         self.assertEqual(
             report["summary"]["finding_counts"],
             {
                 "CLASS_MISMATCH": 1,
                 "KIT_ONLY_FAMILY_NOT_ON_NETWORK_CATALOGUE": 1,
-                "MISSING_ADAPTER_FAMILY_IN_KIT": 1,
             },
         )
+        self.assertEqual(len(report["outside_adapter_scope"]), 1)
+        self.assertEqual(len(report["deterministic_outside_scope"]), 1)
 
     def test_child_class_must_match_its_family(self) -> None:
         report = audit_catalog(
@@ -119,6 +129,7 @@ var judgmentOrHybrid = map[string]struct{}{
             kit_hybrid_families=set(),
         )
         self.assertEqual(report["summary"]["child_family_class_mismatch_count"], 1)
+        self.assertEqual(report["summary"]["adapter_family_class_match_count"], 1)
         self.assertEqual(
             report["findings"][0]["kind"],
             "CHILD_FAMILY_CLASS_MISMATCH",
