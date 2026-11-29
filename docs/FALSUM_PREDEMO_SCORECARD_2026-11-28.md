@@ -550,3 +550,20 @@ A separate metadata discrepancy is recorded without overclaiming: the two Verity
 **Score impact: none.** The repository's latest fixed internal score remains **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). The user-provided earlier handoff said 78; the current main scorecard had already moved to 79 on Phase5CP. Phase5CS adds no points because upstream acceptance and independent reproduction are absent. Official Evaluators scoring remains separate and unassigned.
 
 **Next handoff:** do not claim PR Guard adoption or score improvement. The upstream patch is ready, but submission requires write access or a maintainer-owned review channel; neither is available through the connected account. Continue seeking independent ResQ/Jito reproduction only through existing genuine discussions, without repeated outreach. Telegraph per-row active-snapshot membership and ranking use remain UNKNOWN. The Phase5CQ IronBee adapter remains quarantined after its negative result; do not tune on those seven cases.
+
+
+### Phase 5CT — Härtel labeled security-review corpus (29 November 2026)
+
+A directly relevant MIT-licensed source has been pinned: Johannes Härtel's EASE 2025 security-defect code-review dataset. The full Figshare archive was successfully preflighted once (1,087,114,415 bytes; SHA-256 605a44f00c9b6976ce2db1b07771b9f8d4d6b3a1f8fbfa420aaf4b185a3880d3; 1,838 ZIP entries). Its README identifies a 6,922,420-review unlabeled corpus, but the 1.01 GB archive is not needed for the labeled subset. The small public MIT GitHub mirror is pinned to commit ccba5c6b67df1f51f4d7e7acbd0f43ed137526d4, with final JSONL/CSV and pre-QA JSONL blob IDs recorded in the protocol.
+
+The pre-QA file was independently parsed: 1,420 records, 517 repositories, 1,420 unique review URLs, zero duplicates. Its pre-QA labels are 281 yes, 747 no, 189 unclear, 122 broken, 10 bot and 71 language. These are not the final labels. The paper reports 1,298 final labeled reviews and 246 security-related; the new CI will reconcile the final JSONL/CSV and freeze the exact post-QA source roster.
+
+The corpus contains original human-authored GitHub review comments and public source identities. The paper uses one human annotator (the author) and Claude-assisted quality assurance, so this is not independent multi-expert AppSec gold. The published Härtel model is excluded because its training script uses split=1.0 on the entire labeled dataset.
+
+[Phase 5CT precommit protocol](../data/phase5ct-hartel-security-review-protocol.json) freezes the source commit, file blobs, inclusion criteria, repository-only split and no-inference gate. The workflow publishes only a metadata manifest and source roster; it does not upload raw review text, code context or model outputs.
+
+**Status:** final label reconciliation and source-overlap audit pending. No candidate inference has run. No accuracy or adoption claim is made.
+
+**Score impact: none.** The conservative internal score remains **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). The earlier 78/100 handoff predates the documented Phase5CP evidence point. No official organizer score is assigned.
+
+**Next handoff:** run the pinned-source ingestion, reconcile final labels, freeze the source-roster hash, audit repository overlap against prior FALSUM corpora, fetch the exact review diff hunks using read-only GitHub API access, then pre-register the baselines and thresholds. No inference until those gates pass.
