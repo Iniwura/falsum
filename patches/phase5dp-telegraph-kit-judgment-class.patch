@@ -48,3 +48,31 @@ diff --git a/pkg/scoring/catalog/catalog.go b/pkg/scoring/catalog/catalog.go
  	"URL_SAFE":                  {},
  	"EMAIL_SECURITY":            {},
  	"MALWARE_DETECTION":         {},
+diff --git a/pkg/adapterbuild/class_test.go b/pkg/adapterbuild/class_test.go
+--- a/pkg/adapterbuild/class_test.go
++++ b/pkg/adapterbuild/class_test.go
+@@ -7,8 +7,12 @@
+ 
+ func TestResolveClass(t *testing.T) {
+ 	ok := []struct{ intent, explicit, want string }{
+-		{"VULNERABILITY_TRIAGE", "", "hybrid"},
+-		{"VULNERABILITY_TRIAGE", "hybrid", "hybrid"},
++		{"VULNERABILITY_TRIAGE", "", "judgment"},
++		{"VULNERABILITY_TRIAGE", "judgment", "judgment"},
++		{"VULNERABILITY_TRIAGE_GENERAL", "", "judgment"},
++		{"SECURITY_REVIEW", "", "judgment"},
++		{"SECURITY_REVIEW", "judgment", "judgment"},
++		{"SECURITY_REVIEW_GENERAL", "", "judgment"},
+ 		{"EMAIL_SECURITY", "", "hybrid"},
+ 		{"CODE_REVIEW", "", "judgment"},
+ 		{"CODE_REVIEW", "judgment", "judgment"},
+@@ -22,7 +26,8 @@
+ 		}
+ 	}
+ 	bad := []struct{ intent, explicit, wantErr string}{
+-		{"VULNERABILITY_TRIAGE", "judgment", "disagrees"},
++		{"VULNERABILITY_TRIAGE", "hybrid", "disagrees"},
++		{"SECURITY_REVIEW", "hybrid", "disagrees"},
+ 		{"CODE_REVIEW", "hybrid", "disagrees"},
+ 		{"FX_NOW", "", "deterministic"},
+ 		{"ROUTE_ETA", "hybrid", "deterministic"},
