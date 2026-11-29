@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5DP_RESQ_SOLANA_TRIAGE_EVIDENCE_FROZEN",
+  "frozen_at_utc": "2026-11-29T18:32:25Z",
+  "freeze_base_commit": "ce513c3b1de30e79936a6a35f3c933206ecf7e11",
+  "purpose": "Build a read-only evidence vector for four exact cargo-audit-positive dependency advisories in the pinned ResQ Solana workspace. Join the app's Cargo.lock and program manifests to pinned RustSec records, CVE Program CNA CVSS metadata, CISA KEV membership and a dated FIRST EPSS snapshot. This is an application integration artifact, not a provider-response benchmark or a scalar risk score.",
+  "application": {
+    "repository": "resq-software/programs",
+    "commit": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+    "license": "Apache-2.0",
+    "files": {
+      "Cargo.lock": {
+        "path": "Cargo.lock",
+        "git_blob_sha1": "73f06efd4b385fb1629ccf06d2e1f540d42c47d7"
+      },
+      "Cargo.toml": {
+        "path": "Cargo.toml",
+        "git_blob_sha1": "3bf709a937ed11bce023282cb7a2b86dde826374"
+      },
+      "Anchor.toml": {
+        "path": "Anchor.toml",
+        "git_blob_sha1": "cb1fabc6461f2d2e440569cfeb16f92a657a9bb8"
+      },
+      "resq-airspace/Cargo.toml": {
+        "path": "resq-airspace/Cargo.toml",
+        "git_blob_sha1": "3d529254884ea3ed593d06dbaf6e6ae2ad0828b2"
+      },
+      "resq-delivery/Cargo.toml": {
+        "path": "resq-delivery/Cargo.toml",
+        "git_blob_sha1": "b7e68aa024ad0681f907dfd14a839bfe6aa4f16f"
+      },
+      "resq-gating/Cargo.toml": {
+        "path": "resq-gating/Cargo.toml",
+        "git_blob_sha1": "bcf8bf21341e827e6d736e488b260b60143d70a8"
+      }
+    },
+    "workspace_members": [
+      "resq-delivery",
+      "resq-airspace",
+      "resq-gating"
+    ],
+    "anchor_program_keys": [
+      "resq_delivery",
+      "resq_airspace",
+      "resq_gating"
+    ],
+    "program_id_boundary": "Anchor.toml program IDs are configuration values only. This workflow performs no RPC or deployed-program identity check."
+  },
+  "baseline": {
+    "tool": "cargo-audit",
+    "version": "0.22.2",
+    "rust_toolchain": "1.88.0",
+    "prior_full_lockfile_run": "https://github.com/Iniwura/falsum/actions/runs/46125092512",
+    "full_lockfile_replay": "https://github.com/Iniwura/falsum/actions/runs/46214554995",
+    "full_lockfile_protocol_path": "data/phase5cx-resq-full-lockfile-scan-protocol.json",
+    "full_lockfile_protocol_git_blob_sha1": "3938f952a6617f239642809412496ae746fd82ca",
+    "full_lockfile_report_sha256": "fcd77ef9fd48c0ba2380b785d93e54761f9746ed9658711f5acf7b977abbb135",
+    "phase5by_protocol_path": "data/phase5by-resq-rustsec-advisory-expansion-protocol.json",
+    "phase5by_protocol_git_blob_sha1": "88f8150d86bf621a5380a250df46c0b080bde868",
+    "expected_positive_findings": 4
+  },
+  "advisory_database": {
+    "repository": "rustsec/advisory-db",
+    "commit": "c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd",
+    "license": "Retain source attribution; each pinned advisory record carries its own license metadata.",
+    "primary_findings": [
+      {
+        "id": "RUSTSEC-2026-0387",
+        "path": "crates/crypto-bigint/RUSTSEC-2026-0387.md",
+        "git_blob_sha1": "a642322bd704a5acfd221e1a61203512b33402cc",
+        "package": "crypto-bigint",
+        "locked_version": "0.5.5",
+        "aliases": [],
+        "patched": [
+          ">= 0.7.6"
+        ]
+      },
+      {
+        "id": "RUSTSEC-2024-0344",
+        "path": "crates/curve25519-dalek/RUSTSEC-2024-0344.md",
+        "git_blob_sha1": "67b854219fc9063d1c24c80ab5586b139754af9c",
+        "package": "curve25519-dalek",
+        "locked_version": "3.2.0",
+        "aliases": [
+          "CVE-2024-58262",
+          "GHSA-x4gp-pqpj-f43q"
+        ],
+        "patched": [
+          ">= 4.1.3"
+        ]
+      },
+      {
+        "id": "RUSTSEC-2022-0093",
+        "path": "crates/ed25519-dalek/RUSTSEC-2022-0093.md",
+        "git_blob_sha1": "36d43cfac0c23c39dee3802e113834b6cdf8b631",
+        "package": "ed25519-dalek",
+        "locked_version": "1.0.1",
+        "aliases": [
+          "CVE-2022-50237",
+          "GHSA-w5vr-6qhr-36cc"
+        ],
+        "patched": [
+          ">= 2"
+        ]
+      },
+      {
+        "id": "RUSTSEC-2026-0592",
+        "path": "crates/url/RUSTSEC-2026-0592.md",
+        "git_blob_sha1": "1e509a7c084d13aabbdc5e60349f9bf4e70d0a3d",
+        "package": "url",
+        "locked_version": "2.5.8",
+        "aliases": [
+          "GHSA-hrj5-67jp-wqp9"
+        ],
+        "patched": [
+          ">= 2.5.9"
+        ]
+      }
+    ],
+    "prior_calibration_controls": [
+      "RUSTSEC-2026-0144",
+      "RUSTSEC-2026-0146"
+    ]
+  },
+  "cve_program": {
+    "repository": "CVEProject/cvelistV5",
+    "commit": "1ce249afb15c70b9c583c447e65a4d371b5fbdec",
+    "terms": "Retain CVE IDs, source blob hashes and CVSS metadata only; do not redistribute raw CVE records.",
+    "records": [
+      {
+        "cve_id": "CVE-2024-58262",
+        "path": "cves/2024/58xxx/CVE-2024-58262.json",
+        "git_blob_sha1": "1f1ca9bbf9fc907d1307684a0154d64d5abc7edb",
+        "metric_container": "cna",
+        "cvss_v3_1": {
+          "base_score": 2.9,
+          "severity": "LOW",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        }
+      },
+      {
+        "cve_id": "CVE-2022-50237",
+        "path": "cves/2022/50xxx/CVE-2022-50237.json",
+        "git_blob_sha1": "54844def4714b7b11748ae8a4c3b7648995b68d3",
+        "metric_container": "cna",
+        "cvss_v3_1": {
+          "base_score": 5.9,
+          "severity": "MEDIUM",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:C/C:H/I:N/A:N"
+        }
+      }
+    ]
+  },
+  "cisa_kev": {
+    "repository": "CISAGov/kev-data",
+    "commit": "2e72167134c741e68926dacbbb632ab543b28f13",
+    "path": "known_exploited_vulnerabilities.json",
+    "git_blob_sha1": "605bab62c4453834e61965b3695e774f1ad7a898",
+    "catalog_version": "2026.11.27",
+    "date_released": "2026-11-27T18:03:12.5733Z",
+    "declared_count": 1808,
+    "license": "CC0-1.0",
+    "absence_semantics": "Not listed in this pinned catalog is not proof that exploitation has never occurred."
+  },
+  "first_epss": {
+    "api": "https://api.first.org/data/v1/epss",
+    "score_date": "2026-11-29",
+    "api_key_used": false,
+    "attribution": "FIRST EPSS",
+    "semantics": "30-day exploitation probability; not severity or proof of exploitation.",
+    "missing_value_policy": "null with explicit missing status; never zero-fill."
+  },
+  "telegraph_intent": {
+    "repository": "telegraphprotocol/bounties",
+    "commit": "d0789fe004372341bf53121e9468ee66bd8bd0b2",
+    "path": "docs/INTENTS.md",
+    "git_blob_sha1": "d3afba8ad9cc95695e59357d895e02e4cda5b5a6",
+    "live_readback": "https://github.com/Iniwura/falsum/actions/runs/46236376524",
+    "intent": "VULNERABILITY_TRIAGE_GENERAL",
+    "request_params": [
+      "cve_id"
+    ],
+    "response_fields": [
+      "cvss_base_score"
+    ],
+    "additional_local_evidence_only": [
+      "CISA KEV membership",
+      "FIRST EPSS probability",
+      "asset criticality supplied by caller",
+      "program dependency closure"
+    ],
+    "provider_call_made": false
+  },
+  "selection": {
+    "rule": "Use all four exact new package/version/advisory triples frozen in Phase5BY and reported positive by cargo-audit 0.22.2 on the pinned ResQ lockfile. No case is selected or removed based on FALSUM output.",
+    "candidate_dependent_filtering": false,
+    "baseline_dependent_filtering": false,
+    "primary_advisory_ids": [
+      "RUSTSEC-2026-0387",
+      "RUSTSEC-2024-0344",
+      "RUSTSEC-2022-0093",
+      "RUSTSEC-2026-0592"
+    ],
+    "calibration_advisory_ids": [
+      "RUSTSEC-2026-0144",
+      "RUSTSEC-2026-0146"
+    ],
+    "all_primary_findings_are_prior_cargo_audit_positives": true,
+    "benchmark_claim": false
+  },
+  "program_graph": {
+    "semantics": "Resolve exact Cargo.lock package nodes from each Anchor workspace member's declared normal/build dependencies, following workspace-member edges and registry dependency edges. Compute dev-dependency closure separately. Cargo.lock closure is feature/target agnostic and does not prove call-site use, source reachability, runtime execution, deployment or exploitability.",
+    "workspace_members_must_match_anchor_program_keys": true,
+    "program_ids_are_not_rpc_verified": true
+  },
+  "output_contract": {
+    "no_scalar_risk_score": true,
+    "asset_criticality": "null unless explicitly supplied by the consuming application; this run supplies none",
+    "missing_epss": "null, never zero",
+    "cisa_absence": "not listed in pinned catalog, not proof of no exploitation",
+    "cvss_source": "CNA container from CVE Program, not NVD-primary",
+    "live_intent_projection": "cve_id -> cvss_base_score only; no /ask request",
+    "no_claim_of_full_mission_triage": true
+  },
+  "non_claims": [
+    "No independent AppSec gold, provider-response accuracy, false-acceptance/rejection or model-improvement benchmark.",
+    "No source callsite reachability, feature resolution, deployed-binary, on-chain, runtime or exploitability analysis.",
+    "No asset criticality inferred or scalar priority score produced.",
+    "No Telegraph provider request, material upload, active-snapshot membership, ranking use or network improvement.",
+    "No external developer reproduction, maintainer adoption or independent reproduction."
+  ],
+  "safety": {
+    "read_only_public_source_gets_only": true,
+    "provider_calls": false,
+    "paid_calls": false,
+    "external_writes": false,
+    "wallet_or_signature_actions": false,
+    "official_submission": false,
+    "demo_publication": false,
+    "secrets_accessed": false
+  }
+}
