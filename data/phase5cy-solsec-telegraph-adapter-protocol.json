@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5CY_SOLSEC_TELEGRAPH_ADAPTER_FROZEN",
+  "frozen_before_implementation": true,
+  "freeze_date_utc": "2026-11-29",
+  "purpose": "Freeze a minimal read-only adapter from the published SolSec Solana static-analysis JSON interface to Telegraph SECURITY_REVIEW_GENERAL. This is a real application compatibility exercise, not a model-accuracy benchmark or independent security audit.",
+  "external_application": {
+    "repository": "hasip-timurtas/solsec",
+    "commit": "98df9dda6f5c1572c0cb785b3e2048b6a1be52da",
+    "version": "0.2.1",
+    "license": "MIT",
+    "interface": "solsec scan PATH --json-only --output REPORT.json --no-open",
+    "report_source": "src/report.rs",
+    "finding_source": "src/analyzer.rs",
+    "published_fixtures": [
+      {
+        "path": "examples/reentrancy/vulnerable.rs",
+        "maintainer_expected": "4+ findings",
+        "interpretation": "Published vulnerable example; expectation is maintainer-authored, not independent gold."
+      },
+      {
+        "path": "examples/reentrancy/secure.rs",
+        "maintainer_expected": "0 findings",
+        "interpretation": "Published secure example; expectation is maintainer-authored, not independent gold."
+      }
+    ]
+  },
+  "telegraph_contract": {
+    "intent": "SECURITY_REVIEW_GENERAL",
+    "judgment_family": "SECURITY_REVIEW",
+    "offchain_fields": ["verdict", "vulnerability_count", "issues", "summary"],
+    "verdict_values": ["Secure", "Needs changes", "Insecure"],
+    "onchain_projection": ["verdict", "vulnerability_count"],
+    "issue_item_schema": "Not published by the live contract; the adapter emits a documented FALSUM-local shape and does not claim item-level protocol validation."
+  },
+  "mapping_policy": {
+    "critical_or_high_findings": "Insecure",
+    "medium_or_low_findings": "Needs changes",
+    "zero_findings": "Needs changes",
+    "secure_verdict_policy": "Never emit Secure from this static analyzer alone. An empty report is not proof of security or complete coverage.",
+    "issue_provenance": "Every issue is marked as an unverified tool finding and includes the pinned SolSec source revision.",
+    "path_policy": "Every reported source path must resolve to an existing .rs file inside the pinned fixture root; path traversal and missing files are rejected.",
+    "line_policy": "A non-null line number must be a positive 1-based line within the source file."
+  },
+  "measurement_limits": [
+    "SolSec fixtures are authored by the SolSec maintainer and are not independent AppSec gold.",
+    "This replay tests the real published CLI, JSON report shape, source anchoring and Telegraph response compatibility only.",
+    "No precision, recall, false-acceptance, false-rejection, model-accuracy or vulnerability-detection claim is made.",
+    "No independent developer reproduction, upstream adoption, Telegraph material acceptance, active-snapshot membership or ranking use is inferred.",
+    "No paid model calls, wallet actions, signatures, external repository writes, official submission or demo publication."
+  ],
+  "score_impact": "None unless subsequent independent evidence or verified external adoption justifies a change. The internal score remains below the 90/100 pre-demo gate; official Evaluators scoring is separate and unassigned."
+}
