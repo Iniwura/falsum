@@ -21,7 +21,6 @@ from .phase5ci_telegraph_response_contract import (
 
 SOURCE_COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 SEVERITIES = ("critical", "high", "medium", "low")
-HIGH_RISK = frozenset(("critical", "high"))
 
 
 def _mapping(value: object, label: str) -> dict[str, Any]:
@@ -172,8 +171,10 @@ def convert_report(report: object, source_root: Path, source_commit: str) -> dic
 
     version, _ = _validate_report_accounting(payload, raw_paths, normalized)
     severity_counts = Counter(item["severity"] for item in normalized)
-    high_risk = any(item["severity"] in HIGH_RISK for item in normalized)
-    verdict = "Insecure" if high_risk else "Needs changes"
+    # SolSec findings are not independently adjudicated. A tool-reported
+    # critical/high severity is not sufficient to emit the final Insecure
+    # verdict, and an empty finite scan is not sufficient to emit Secure.
+    verdict = "Needs changes"
 
     for item in normalized:
         item["source"] = {
@@ -188,7 +189,8 @@ def convert_report(report: object, source_root: Path, source_commit: str) -> dic
         f"critical={severity_counts['critical']}, high={severity_counts['high']}, "
         f"medium={severity_counts['medium']}, low={severity_counts['low']}. "
         "Findings are tool-reported and have not been independently adjudicated. "
-        "This finite pattern-based scan does not establish exploitability or runtime reachability."
+        "This finite pattern-based scan does not establish exploitability or runtime reachability. "
+        "Without independent adjudication, this adapter never emits Secure or Insecure."
     )
     if not normalized:
         summary += " No findings were emitted; absence of findings is not proof of security. Manual review remains required."
