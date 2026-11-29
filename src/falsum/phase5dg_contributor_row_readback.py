@@ -61,7 +61,7 @@ def fetch_json(url: str, timeout: float = TIMEOUT_SECONDS) -> dict:
     parsed = urlsplit(url)
     if (
         parsed.scheme != "https"
-        or parsed.hostname != "devnode.telegraphprotocol.com"
+        or parsed.netloc != "devnode.telegraphprotocol.com"
         or parsed.path != MINE_PATH
         or parsed.username is not None
         or parsed.password is not None
@@ -80,6 +80,9 @@ def fetch_json(url: str, timeout: float = TIMEOUT_SECONDS) -> dict:
         or not query["offset"][0].isdigit()
     ):
         raise ContributorRowsError("mine endpoint query values are invalid")
+    offset = int(query["offset"][0])
+    if offset > MAX_ROWS or offset % PAGE_SIZE:
+        raise ContributorRowsError("mine endpoint offset is outside the frozen page plan")
     request = Request(
         url,
         headers={
