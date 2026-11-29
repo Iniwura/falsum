@@ -1,0 +1,82 @@
+name: Phase5E official SECURITY_REVIEW family class contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/phase5e-current-adapter-protocol.json"
+      - "docs/PHASE5E_CURRENT_SECURITY_REVIEW_ADAPTER.md"
+      - ".github/workflows/phase5e-official-kit-class-contract.yml"
+  push:
+    branches:
+      - feat/security-review-adapter-route
+    paths:
+      - "data/phase5e-current-adapter-protocol.json"
+      - "docs/PHASE5E_CURRENT_SECURITY_REVIEW_ADAPTER.md"
+      - ".github/workflows/phase5e-official-kit-class-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  official-kit-class-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.7"
+
+      - name: Checkout exact official adapter kit
+        shell: bash
+        run: |
+          set -euo pipefail
+          KIT="$RUNNER_TEMP/telegraph-wasm-baseline"
+          git init "$KIT"
+          git -C "$KIT" remote add origin https://github.com/telegraphprotocol/telegraph-wasm-baseline.git
+          git -C "$KIT" fetch --depth=1 origin a2f02cd52bff4e2969d5db01658806a2daa22cf5
+          git -C "$KIT" checkout --detach FETCH_HEAD
+          test "$(git -C "$KIT" rev-parse HEAD)" = "a2f02cd52bff4e2969d5db01658806a2daa22cf5"
+          echo "KIT=$KIT" >> "$GITHUB_ENV"
+          echo "Pinned official kit commit: $(git -C "$KIT" rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Execute the pinned kit's real family-class resolver
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$KIT/pkg/adapterbuild/phase5e_falsum_class_contract_test.go" <<'GO'
+          package adapterbuild
+
+          import "testing"
+
+          func TestFALSUMSecurityReviewFamilyClassContract(t *testing.T) {
+              for _, intent := range []string{"SECURITY_REVIEW", "SECURITY_REVIEW_GENERAL"} {
+                  got, err := ResolveClass(intent, "")
+                  if err != nil {
+                      t.Fatalf("ResolveClass(%q): %v", intent, err)
+                  }
+                  if got != "hybrid" {
+                      t.Fatalf("ResolveClass(%q) = %q, want hybrid", intent, got)
+                  }
+              }
+
+              if _, err := ResolveClass("SECURITY_REVIEW", "judgment"); err == nil {
+                  t.Fatal("explicit judgment class must be rejected for the SECURITY_REVIEW family")
+              }
+              if got, err := ResolveClass("SECURITY_REVIEW", "hybrid"); err != nil || got != "hybrid" {
+                  t.Fatalf("explicit hybrid class: got %q, err %v", got, err)
+              }
+          }
+          GO
+
+          cd "$KIT"
+          go test ./pkg/adapterbuild -run 'TestResolveClass|TestFALSUMSecurityReviewFamilyClassContract' -count=1
+          go build -o "$RUNNER_TEMP/adapterbuild" ./cmd/adapterbuild
+          git diff --check
+          {
+            echo
+            echo "The pinned official kit resolves SECURITY_REVIEW and SECURITY_REVIEW_GENERAL to hybrid."
+            echo "The former --class judgment invocation is a local configuration error."
+            echo "This test does not validate the unavailable FALSUM safetensors package or its model score."
+          } >> "$GITHUB_STEP_SUMMARY"
