@@ -17,6 +17,16 @@ The bounties repository's [CONTRIBUTING.md](https://github.com/telegraphprotocol
 
 The kit's [`ResolveClass`](https://github.com/telegraphprotocol/telegraph-wasm-baseline/blob/a2f02cd52bff4e2969d5db01658806a2daa22cf5/pkg/adapterbuild/class.go) uses a DB-loaded class only when one has been loaded in-process; otherwise it falls back to its compiled offline classification. The builder normally runs offline. The compiled maps are in [`catalog.go`](https://github.com/telegraphprotocol/telegraph-wasm-baseline/blob/a2f02cd52bff4e2969d5db01658806a2daa22cf5/pkg/scoring/catalog/catalog.go) and [`compiled_class.go`](https://github.com/telegraphprotocol/telegraph-wasm-baseline/blob/a2f02cd52bff4e2969d5db01658806a2daa22cf5/pkg/scoring/catalog/compiled_class.go).
 
+## Live node corroboration — 29 November 2026
+
+The existing [read-only Phase5DF node probe](https://github.com/Iniwura/falsum/actions/runs/46233242971) queried the public node at `2026-11-29T06:23:27.299166Z`. Its [artifact](https://github.com/Iniwura/falsum/actions/runs/46233242971/artifacts/15298742181) (JSON SHA-256 `5b3c9474b42a3592b0ccb25adaf14989430821c45757f416965a5e7180642563`) reports:
+
+- `SECURITY_REVIEW_GENERAL`: `class=judgment`, complete schema, `onchain.ready=true`
+- `VULNERABILITY_TRIAGE_GENERAL`: `class=judgment`, complete schema, `onchain.ready=true`
+
+The two detail-response body hashes are frozen in the protocol. This is an owner-run read-only GET probe, not independent developer reproduction. It corroborates that the node's class at that timestamp agrees with the node-derived bounties catalogue and disagrees with the kit's offline compiled class. It does not establish provider quality, ranking use, material acceptance or adoption.
+
+
 ## Exact result
 
 The source-pinned comparison covers every on-network family in the catalogue:
