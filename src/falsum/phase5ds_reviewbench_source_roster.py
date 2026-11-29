@@ -292,7 +292,7 @@ def _source_identity_audit(tasks: list[dict[str, Any]], token: str, root: Path,
             "commit_message_match_count": history.get("commit_message_match_count"),
         },
         "issue_query_count": len(queries),
-        "issue_search_hit_count": sum(row["total_count"] for row in issue_results),
+        "issue_search_hit_count_across_queries_not_deduplicated": sum(row["total_count"] for row in issue_results),
         "issue_results": issue_results,
         "repositories_with_exact_identity_hits": sorted(matched_repos),
         "status": ("EXACT_IDENTITY_MATCHES_EXCLUDED" if matched_repos else "NO_EXACT_MATCHES_IN_SCANNED_PRE_FREEZE_HISTORY_OR_SEARCHABLE_ISSUES"),
@@ -447,9 +447,9 @@ def build_roster(dataset_dir: Path, token: str, root: Path = ROOT) -> dict[str, 
     counts = {
         "full_manifest_tasks": len(manifest),
         "full_manifest_repositories": len({row["nwo"] for row in manifest}),
-        "security_prs_before_exclusions": sum(len(tasks) for tasks in tasks_by_repo.values()),
-        "security_repositories_before_exclusions": len(tasks_by_repo),
-        "security_findings_before_exclusions": sum(
+        "security_prs_after_prior_inventory_exclusion": sum(len(tasks) for tasks in tasks_by_repo.values()),
+        "security_repositories_after_prior_inventory_exclusion": len(tasks_by_repo),
+        "security_findings_after_prior_inventory_exclusion": sum(
             len(task["findings"]) for tasks in tasks_by_repo.values() for task in tasks
         ),
         "eligible_source_repositories": len(eligible_repos),
