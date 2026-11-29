@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 from falsum.phase5df_live_intent_probe import (
+    _pool_status_summary,
     _schema_summary,
     probe_node,
     select_mission_intents,
@@ -10,6 +11,34 @@ from falsum.phase5df_live_intent_probe import (
 
 
 class Phase5DFLiveIntentProbeTests(unittest.TestCase):
+    def test_incomplete_pool_snapshots_are_not_reported_as_active(self) -> None:
+        response = {
+            "http_status": 200,
+            "json": {
+                "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+                "snapshot": {},
+                "active_snapshot": {},
+            },
+        }
+        summary = _pool_status_summary("VULNERABILITY_TRIAGE_GENERAL", response)
+        self.assertIsNone(summary["latest_snapshot_is_active"])
+
+        partial = {
+            "http_status": 200,
+            "json": {
+                "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+                "snapshot": {
+                    "corpus_version": "v1",
+                    "rows": 16,
+                    "submitters": 4,
+                    "activation_epoch": 72,
+                },
+                "active_snapshot": {"corpus_version": "v1"},
+            },
+        }
+        summary = _pool_status_summary("VULNERABILITY_TRIAGE_GENERAL", partial)
+        self.assertIsNone(summary["latest_snapshot_is_active"])
+
     def test_selects_only_exact_node_published_mission_names(self) -> None:
         catalogue = {
             "intents": [
