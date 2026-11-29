@@ -1,0 +1,432 @@
+{
+  "schema_version": 1,
+  "phase": "Phase5DP",
+  "status": "FROZEN_FULL_ADAPTER_WHITELIST_CLASS_PATCH_PROPOSAL",
+  "frozen_at_utc": "2026-11-29T21:12:15Z",
+  "scope_freeze": {
+    "inclusion_rule": "All and only the families in the pinned 31-family adapter whitelist whose class differs from the pinned node-derived catalogue.",
+    "source_comparison_completed_before_full_patch_construction": true,
+    "mismatch_count": 18,
+    "no_post_freeze_roster_changes": true,
+    "supersedes_previous_two_family_draft": {
+      "patch_sha256": "2ed8e30114502f382f4ae4d3e0a9953b60a8ffab3cf22145fb0982f74d364a97",
+      "status": "superseded_before_merge",
+      "reason": "The complete source-pinned whitelist comparison showed the same mismatch pattern across 18 families; the expanded roster was frozen before constructing this full-scope patch."
+    }
+  },
+  "authority": {
+    "repository": "telegraphprotocol/bounties",
+    "commit": "d0789fe004372341bf53121e9468ee66bd8bd0b2",
+    "path": "catalog/intents.json",
+    "git_blob_sha1": "e1b2e6e46494d1911f4d607c9fa9d7770d715a27",
+    "on_network_class_counts": {
+      "judgment": 124,
+      "hybrid": 4,
+      "deterministic": 6
+    },
+    "rule": "The node-derived catalogue is authoritative for the live family and child Intent class."
+  },
+  "kit": {
+    "repository": "telegraphprotocol/telegraph-wasm-baseline",
+    "commit": "a2f02cd52bff4e2969d5db01658806a2daa22cf5",
+    "files": {
+      "pkg/scoring/catalog/compiled_class.go": "a720c805a9c5752d955841071ed3b9ae2e446d6f",
+      "pkg/scoring/catalog/catalog.go": "36b403031d6ee904c01bd82e6df89847c9785aed",
+      "pkg/adapterbuild/class.go": "583e3fe4c9f3806cc07e19cda493453b1e185998",
+      "pkg/adapterbuild/class_test.go": "e8cce71bba72315061b3aa5a8c9d1cce9ea4a651"
+    },
+    "adapter_whitelist_count": 31,
+    "hybrid_families_before": 20,
+    "judgment_families_before": 11,
+    "rule": "The offline resolver uses the compiled family map and strips the _GENERAL suffix; explicit class disagreement is rejected."
+  },
+  "targets": [
+    {
+      "family": "B2B_IDENTITY_ENRICHMENT",
+      "intent": "B2B_IDENTITY_ENRICHMENT_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "company"
+      ],
+      "answer_fields": [
+        "company",
+        "domain",
+        "employee_count",
+        "industry",
+        "headquarters"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "DOCUMENT_AUTHENTICITY",
+      "intent": "DOCUMENT_AUTHENTICITY_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "document"
+      ],
+      "answer_fields": [
+        "document",
+        "authentic",
+        "verdict",
+        "evidence"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "EMAIL_SECURITY",
+      "intent": "EMAIL_SECURITY_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "domain",
+        "record_type"
+      ],
+      "answer_fields": [
+        "lookup_ok"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "EVENT_OUTCOME_RESOLUTION",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "event"
+      ],
+      "answer_fields": [
+        "event",
+        "outcome",
+        "resolved_yes",
+        "winner",
+        "resolved_at",
+        "sources"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "FARE_RULE_VERIFY",
+      "intent": "FARE_RULE_VERIFY_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "fare"
+      ],
+      "answer_fields": [
+        "fare",
+        "refundable",
+        "change_fee",
+        "rules"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "INVOICE_LEDGER_RECONCILE",
+      "intent": "INVOICE_LEDGER_RECONCILE_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "invoice",
+        "ledger"
+      ],
+      "answer_fields": [
+        "reconciled",
+        "discrepancy",
+        "explanation"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "KYC_BIOMETRIC_LIVENESS",
+      "intent": "KYC_BIOMETRIC_LIVENESS_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "session"
+      ],
+      "answer_fields": [
+        "live",
+        "liveness_score",
+        "face_match",
+        "verdict"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "LIVE_PORT_CONGESTION",
+      "intent": "LIVE_PORT_CONGESTION_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "port"
+      ],
+      "answer_fields": [
+        "port",
+        "vessels_waiting",
+        "wait_hours",
+        "congestion_level",
+        "as_of"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "OPTIMAL_EXECUTION_ROUTE",
+      "intent": "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "pair"
+      ],
+      "answer_fields": [
+        "amount_out"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "PRODUCT_AUTHENTICITY",
+      "intent": "PRODUCT_AUTHENTICITY_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "product"
+      ],
+      "answer_fields": [
+        "product",
+        "verdict",
+        "authentic",
+        "evidence"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "RETURN_POLICY_VERIFY",
+      "intent": "RETURN_POLICY_VERIFY_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "retailer"
+      ],
+      "answer_fields": [
+        "retailer",
+        "return_window_days",
+        "conditions",
+        "verified",
+        "sources"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "SANCTIONS_SCREENING_MATCH",
+      "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "name"
+      ],
+      "answer_fields": [
+        "name",
+        "matched",
+        "matches",
+        "lists",
+        "match_score"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "SECURITY_REVIEW",
+      "intent": "SECURITY_REVIEW_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "target"
+      ],
+      "answer_fields": [
+        "verdict",
+        "vulnerability_count",
+        "issues",
+        "summary"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "SHIP_RATE_ETA",
+      "intent": "SHIP_RATE_ETA_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "origin",
+        "destination",
+        "weight_kg"
+      ],
+      "answer_fields": [
+        "carrier",
+        "rate",
+        "currency",
+        "transit_days",
+        "eta"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "URL_SAFE",
+      "intent": "URL_SAFE_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "url"
+      ],
+      "answer_fields": [
+        "url",
+        "verdict",
+        "detections",
+        "summary"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "VENDOR_VERIFY",
+      "intent": "VENDOR_VERIFY_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "vendor",
+        "vat_number"
+      ],
+      "answer_fields": [
+        "vendor",
+        "vat_number",
+        "valid",
+        "registered_name",
+        "registered_address"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "VULNERABILITY_TRIAGE",
+      "intent": "VULNERABILITY_TRIAGE_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "cve_id"
+      ],
+      "answer_fields": [
+        "cvss_base_score"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "WASH_TRADING_DETECTION",
+      "intent": "WASH_TRADING_DETECTION_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "subject"
+      ],
+      "answer_fields": [
+        "subject",
+        "verdict",
+        "wash_volume_pct",
+        "signals",
+        "summary"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    }
+  ],
+  "hybrid_controls": [
+    {
+      "family": "MALWARE_DETECTION",
+      "intent": "MALWARE_DETECTION_GENERAL",
+      "node_family_class": "hybrid",
+      "node_intent_class": "hybrid"
+    },
+    {
+      "family": "THREAT_INTELLIGENCE",
+      "intent": "THREAT_INTELLIGENCE_GENERAL",
+      "node_family_class": "hybrid",
+      "node_intent_class": "hybrid"
+    }
+  ],
+  "patch": {
+    "path": "patches/phase5dp-telegraph-kit-judgment-class.patch",
+    "sha256": "d5c8c1689c4219a4984cea0c212538a2fd4afaf6d7b87b2b755c8e086bfc7132",
+    "git_blob_sha1": "0530a32020ee309bf5b6ccffa0f95f92f664a37e",
+    "modified_files": [
+      "pkg/scoring/catalog/compiled_class.go",
+      "pkg/scoring/catalog/catalog.go",
+      "pkg/adapterbuild/class_test.go"
+    ],
+    "whitelist_count_before": 31,
+    "whitelist_count_after": 31,
+    "judgment_count_before": 11,
+    "judgment_count_after": 29,
+    "hybrid_count_before": 20,
+    "hybrid_count_after": 2,
+    "families_changed": [
+      "B2B_IDENTITY_ENRICHMENT",
+      "DOCUMENT_AUTHENTICITY",
+      "EMAIL_SECURITY",
+      "EVENT_OUTCOME_RESOLUTION",
+      "FARE_RULE_VERIFY",
+      "INVOICE_LEDGER_RECONCILE",
+      "KYC_BIOMETRIC_LIVENESS",
+      "LIVE_PORT_CONGESTION",
+      "OPTIMAL_EXECUTION_ROUTE",
+      "PRODUCT_AUTHENTICITY",
+      "RETURN_POLICY_VERIFY",
+      "SANCTIONS_SCREENING_MATCH",
+      "SECURITY_REVIEW",
+      "SHIP_RATE_ETA",
+      "URL_SAFE",
+      "VENDOR_VERIFY",
+      "VULNERABILITY_TRIAGE",
+      "WASH_TRADING_DETECTION"
+    ],
+    "existing_resolver_test_updated": true
+  },
+  "residual_scope": {
+    "audited_class_mismatches_before": 18,
+    "target_mismatches_addressed": 18,
+    "remaining_mismatches_within_adapter_whitelist": 0,
+    "node_judgment_hybrid_families_outside_adapter_whitelist": 97,
+    "statement": "The full 31-family adapter whitelist is aligned with the pinned node catalogue after this proposal. The 97 other on-network Judgment/Hybrid families remain outside this kit whitelist; this patch does not add or classify them."
+  },
+  "validation": [
+    "Verify exact node catalogue and official kit commits and source blob IDs.",
+    "Recompute the complete 31-family mismatch roster from the two pinned sources and require exact equality with the frozen 18-family list.",
+    "Verify all 18 family and _GENERAL child Intent classes and schemas against the node catalogue.",
+    "Apply the frozen patch to exactly three official-kit files.",
+    "Run official catalog and adapterbuild Go tests plus FALSUM regression tests for all 18 Judgment families and the two remaining Hybrid controls.",
+    "Build the official adapterbuild binary."
+  ],
+  "safety": {
+    "provider_calls": false,
+    "paid_calls": false,
+    "wallet_or_signature": false,
+    "external_repository_write": false,
+    "package_export": false,
+    "registration_or_upload": false,
+    "model_training": false,
+    "official_submission": false
+  },
+  "claim_boundary": "A locally tested patch proposal is not an upstream merge, maintainer acceptance, valid FALSUM model, adapter package, Anjoman acceptance, ranking improvement, or external adoption."
+}
