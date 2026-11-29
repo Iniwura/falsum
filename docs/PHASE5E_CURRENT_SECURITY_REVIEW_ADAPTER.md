@@ -6,12 +6,26 @@ candidate packet.
 
 ## Contract
 
-The live node read on 29 November 2026 returned `SECURITY_REVIEW_GENERAL` as a
-`judgment` child of the `SECURITY_REVIEW` family. The node explicitly says the
-adapter registers on the `SECURITY_REVIEW` family and is tested as
-`class=judgment`; the child is served by that family module. The read showed no
-active family champion after the Foundation update. That is current node state,
-not a claim that FALSUM is registered.
+The live node detail read on 29 November 2026 returned
+`SECURITY_REVIEW_GENERAL` with child class `judgment`. That child-detail label
+is not the package class used for family registration. Registration uses the
+family prefix `SECURITY_REVIEW`.
+
+The pinned official kit at
+[`a2f02cd`](https://github.com/telegraphprotocol/telegraph-wasm-baseline/tree/a2f02cd52bff4e2969d5db01658806a2daa22cf5)
+resolves package class from the compiled family catalog. Its
+`pkg/adapterbuild/class.go` resolves the supplied intent, then retries after
+trimming the `_GENERAL` suffix. Its
+`pkg/scoring/catalog/compiled_class.go` lists `SECURITY_REVIEW` in
+`compiledHybrid`. Therefore both `SECURITY_REVIEW` and
+`SECURITY_REVIEW_GENERAL` resolve to package class `hybrid`.
+
+The earlier export used `--class judgment`; the official `adapterbuild`
+rejected that package with `class_mismatch: class judgment, intent needs
+hybrid`. This is a local export-class misconfiguration, not evidence of
+node/kit classification drift. The pinned source identities and exact resolver
+rule are recorded in the protocol. No active family champion was observed in
+the prior read; this does not imply FALSUM is registered.
 
 The required foundation is MiniCheck-DeBERTa-v3-Large at 512 tokens. The
 current kit is pinned in
@@ -44,13 +58,15 @@ external `manual_review` ledger then scores the actual claim status, category
 and remediation action. Tied or identical candidates are discarded rather
 than turned into preference signal.
 
-The read-only claim/action audit is not an adapter score. On the current
-repository-disjoint holdout it reports 75% complete-quality accuracy for the
-source-dataflow candidate versus 50% for both always-issue and always-no-issue
-status controls; the lexical candidate reports 0% complete quality. The
-answer surfaces remain FALSUM-derived, not human-authored preferences, are
-not eligible Anjoman material, and must not be described as independent
-adjudication of the answer wording.
+The read-only claim/action audit is not an adapter score. It reports 75%
+complete-quality accuracy (6/8 rows) for the source-dataflow candidate versus
+50% for both always-issue and always-no-issue status controls; the lexical
+candidate reports 0% complete quality. The eight holdout rows all come from
+one held-out repository, so the repository-cluster count is one. They are not
+eight independent repository clusters, and this small derived-answer audit is
+not a provider benchmark or independent adjudication of answer wording. The
+answer surfaces remain FALSUM-derived, not human-authored preferences, and
+are not eligible Anjoman material.
 
 ## Current kit commands
 
@@ -73,7 +89,7 @@ python -m float_runtime.train_adapter \
 python tools/minicheck/export_adapter.py \
   --peft runs/SECURITY_REVIEW/adapter \
   --manifest foundation/foundation.json \
-  --class judgment --intent SECURITY_REVIEW --max-tokens 512 \
+  --class hybrid --intent SECURITY_REVIEW --max-tokens 512 \
   --out runs/SECURITY_REVIEW/SECURITY_REVIEW.safetensors
 ./adapterbuild lora \
   --intent SECURITY_REVIEW \
@@ -85,24 +101,31 @@ python tools/minicheck/export_adapter.py \
 
 The corrected structured-claim training run passed the official dataset gate
 but failed the official held-out adapter gate at 0.1250 (1/8), so it is a
-negative adapter result, not a registration candidate. The earlier
+negative adapter result, not a registration candidate. The class-resolution
+correction does not change that model-quality failure. The prior local
+safetensors package was exported with the wrong `judgment` class and is not
+available in the repository or current hosted artifacts. No corrected
+`hybrid` package has been rebuilt, checked or scored in this run. The earlier
 label-derived run is preserved separately and is not silently reused.
 
-There is also a current external compatibility blocker. The live node reports
-`SECURITY_REVIEW` as `judgment`, but the pinned official kit's offline catalog
-classifies the same family as `hybrid`. The exported judgment package therefore
-fails the kit's authoritative `adapterbuild` preflight with:
-`class_mismatch: class "judgment", the intent needs "hybrid"`. FALSUM does not
-work around this by changing the package class or modifying the official kit;
-the kit/node classification drift must be resolved upstream before a valid
-package can be scored or registered.
+There is no demonstrated node/kit class drift. The correct family package
+class is `hybrid`, and the export command above now uses that class. The
+pinned official resolver contract is covered by a new hosted test that runs
+the actual kit code at its exact commit for both
+`SECURITY_REVIEW` and `SECURITY_REVIEW_GENERAL`. That test verifies class
+resolution only; it does not substitute for rebuilding the real package.
 
-The package must then be served by the kit's `adapterexec` and tested with a
-batch request that echoes the foundation, adapter and tokenizer identities.
+After regenerating the package from the existing checkpoint with
+`--class hybrid`, run `adapterbuild` against the registered family prefix,
+then test `adapterexec` with a batch request that echoes the foundation,
+adapter and tokenizer identities. The official held-out quality gate remains
+failed at 1/8, so registration remains blocked even if structural validation
+passes.
 
 ## Registration requirements (not performed)
 
-When the live-node/kit class conflict is resolved, the official route is
+Only after a corrected package passes the official build, full-model score
+and executor checks would the official route be
 `registerWasm(bytes32 wasmHash, string wasmUrl, string intent,
 address feeAddress, string wasmRunnableUrl)` on the Evaluator registration
 contract. `intent` is the family prefix `SECURITY_REVIEW`, not the child
