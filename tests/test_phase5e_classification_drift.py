@@ -40,7 +40,7 @@ var judgmentOrHybrid = map[string]struct{}{
         with self.assertRaisesRegex(ValueError, "duplicate"):
             parse_go_string_set(source, "compiledHybrid")
 
-    def test_audit_distinguishes_match_mismatch_missing_and_kit_only(self) -> None:
+    def test_audit_distinguishes_match_mismatch_out_of_scope_and_kit_only(self) -> None:
         catalog = [
             {
                 "name": "JUDGMENT_MATCH",
@@ -61,10 +61,10 @@ var judgmentOrHybrid = map[string]struct{}{
                 "intents": [{"name": "CLASS_MISMATCH_GENERAL", "class": "judgment"}],
             },
             {
-                "name": "MISSING_FROM_KIT",
+                "name": "OUTSIDE_ADAPTER_SCOPE",
                 "class": "judgment",
                 "on_network": True,
-                "intents": [{"name": "MISSING_FROM_KIT_GENERAL", "class": "judgment"}],
+                "intents": [{"name": "OUTSIDE_ADAPTER_SCOPE_GENERAL", "class": "judgment"}],
             },
             {
                 "name": "DETERMINISTIC_MATCH",
