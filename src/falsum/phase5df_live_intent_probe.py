@@ -199,10 +199,21 @@ def _pool_status_summary(name: str, response: dict[str, Any]) -> dict[str, Any]:
 
     snapshot = snapshot_summary(body.get("snapshot")) if isinstance(body, dict) else None
     active_snapshot = snapshot_summary(body.get("active_snapshot")) if isinstance(body, dict) else None
-    if snapshot is not None and active_snapshot is not None:
-        snapshot_keys = ("corpus_version", "rows", "submitters", "activation_epoch")
+    snapshot_keys = ("corpus_version", "rows", "submitters", "activation_epoch")
+
+    def snapshot_is_complete(value: dict[str, Any] | None) -> bool:
+        if value is None or any(key not in value or value[key] is None for key in snapshot_keys):
+            return False
+        if not isinstance(value["corpus_version"], str) or not value["corpus_version"].strip():
+            return False
+        return all(
+            isinstance(value[key], int) and not isinstance(value[key], bool) and value[key] >= 0
+            for key in ("rows", "submitters", "activation_epoch")
+        )
+
+    if snapshot_is_complete(snapshot) and snapshot_is_complete(active_snapshot):
         latest_snapshot_is_active = all(
-            snapshot.get(key) == active_snapshot.get(key) for key in snapshot_keys
+            snapshot[key] == active_snapshot[key] for key in snapshot_keys
         )
     else:
         latest_snapshot_is_active = None
