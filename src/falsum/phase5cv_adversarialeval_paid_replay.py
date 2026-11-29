@@ -38,25 +38,25 @@ ECOSYSTEMS = {
     "gem": "RubyGems",
 }
 ADVISORY_ID = re.compile(
-    r"\\b(?:GHSA(?:-[23456789cfghjmpqrvwx]{4}){3}|CVE-\\d{4}-\\d{4,}"
-    r"|PYSEC-\\d{4}-\\d+|GO-\\d{4}-\\d{4,}|RUSTSEC-\\d{4}-\\d{4}"
-    r"|RUBYSEC-\\d{4}-\\d{4})\\b",
+    r"\b(?:GHSA(?:-[23456789cfghjmpqrvwx]{4}){3}|CVE-\d{4}-\d{4,}"
+    r"|PYSEC-\d{4}-\d+|GO-\d{4}-\d{4,}|RUSTSEC-\d{4}-\d{4}"
+    r"|RUBYSEC-\d{4}-\d{4})\b",
     re.I,
 )
 VERSION_TOKEN = re.compile(
-    r"(?<![A-Za-z0-9])v?(\\d+(?:\\.\\d+){1,3}(?:[-+][0-9A-Za-z.-]+)?)(?![A-Za-z0-9])"
+    r"(?<![A-Za-z0-9])v?(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.-]+)?)(?![A-Za-z0-9])"
 )
 AFFECTED_WORD = re.compile(
-    r"\\b(?:affected|vulnerable|in\\s+range|within|inside|applies|affects|affecting)\\b",
+    r"\b(?:affected|vulnerable|in\s+range|within|inside|applies|affects|affecting)\b",
     re.I,
 )
 UNAFFECTED_WORD = re.compile(
-    r"\\b(?:unaffected|fixed|patched|safe|resolved|resolves|upgrade(?:d)?\\s+to)\\b",
+    r"\b(?:unaffected|fixed|patched|safe|resolved|resolves|upgrade(?:d)?\s+to)\b",
     re.I,
 )
-NEGATION_WORD = re.compile(r"\\b(?:not|never|no\\s+longer)\\b", re.I)
+NEGATION_WORD = re.compile(r"\b(?:not|never|no\s+longer)\b", re.I)
 RANGE_WORD = re.compile(
-    r"(?:<=|>=|<|>)|\\b(?:before|after|below|above|earlier|later|prior|through|between|since|until)\\b",
+    r"(?:<=|>=|<|>)|\b(?:before|after|below|above|earlier|later|prior|through|between|since|until)\b",
     re.I,
 )
 FORBIDDEN_REPORT_KEYS = {
@@ -87,12 +87,12 @@ def need(condition: bool, message: str) -> None:
 
 
 def git_blob(raw: bytes) -> str:
-    header = f"blob {len(raw)}\\0".encode("ascii")
+    header = f"blob {len(raw)}\0".encode("ascii")
     return hashlib.sha1(header + raw).hexdigest()
 
 
 def parse_purl(target: str) -> PackageRef:
-    match = re.fullmatch(r"pkg:([a-z]+)/(.+)@([^@\\s]+)", target or "")
+    match = re.fullmatch(r"pkg:([a-z]+)/(.+)@([^@\s]+)", target or "")
     if not match:
         raise ReplayError("selected target is not an exact package URL")
     purl_type, name, version = match.groups()
@@ -437,7 +437,7 @@ def _load_cases(source_root: Path, protocol: dict) -> tuple[dict, dict, dict]:
 
 
 def _load_external_calls(
-    source_root: Path, protocol: dict, selected: dict, by_id: dict
+    source_root: Path, protocol: dict, selected: dict
 ) -> tuple[list[dict], dict]:
     ext = protocol["external_source"]
     rows: list[dict] = []
@@ -559,7 +559,7 @@ def _replay_verified_ask(
 
 def _load_osv_queries(
     source_root: Path, protocol: dict, selected: dict, packages: dict
-) -> tuple[dict, dict, dict]:
+) -> tuple[dict, dict, dict, dict]:
     ext = protocol["external_source"]
     sys.path.insert(0, str(source_root))
     from verify.sources import LiveSources  # pinned external baseline's cache reader
@@ -593,8 +593,8 @@ def _load_osv_queries(
         }
         status_by_version[(pkg.purl_type, pkg.name, pkg.version)] = item["expected_status"]
 
-    # Re-check all source-disjoint case versions against every advisory record
-    # from that package's affected case. Unsupported range semantics stay unknown.
+    # Re-check each paired version against every advisory record from its affected case.
+    # Unsupported ranges remain unknown and therefore cannot support a version claim.
     range_claim_status = {}
     range_counts: dict[str, Counter] = defaultdict(Counter)
     range_conflicts = []
@@ -618,7 +618,7 @@ def _load_osv_queries(
             range_claim_status[(pkg.purl_type, pkg.name, pkg.version)] = (
                 expected if supported else "unknown"
             )
-            if any(x not in {expected} for x in observed):
+            if any(x != expected for x in observed):
                 range_conflicts.append({
                     "family": affected_item["family"],
                     "version_role": expected,
@@ -647,6 +647,7 @@ def _score(
     range_claim_status: dict,
     verified_labels: dict,
     source_root: Path,
+    protocol: dict,
 ) -> tuple[list[dict], dict]:
     sys.path.insert(0, str(source_root / "bench"))
     from benchlib import answer, grade
@@ -688,13 +689,10 @@ def _score(
             "_reason": reason,
         })
 
-    expected = protocol_expected = {
-        "selected_grades": {"no answer": 1263, "correct": 95, "wrong": 82},
-        "selected_labels": {"invalid": 1263, "verified": 93, "contradicted": 56, "unconfirmed": 28},
-    }
-    need(dict(grade_counts) == protocol_expected["selected_grades"],
+    expected = protocol["expected_ingestion"]
+    need(dict(grade_counts) == expected["selected_grades"],
          "published benchmark grades differ from frozen protocol")
-    need(dict(label_counts) == protocol_expected["selected_labels"],
+    need(dict(label_counts) == expected["selected_labels"],
          "Verified Ask label distribution differs from frozen protocol")
     return scored, {
         "grade_counts": dict(sorted(grade_counts.items())),
@@ -707,8 +705,8 @@ def audit(root: Path = ROOT, *, source_root: Path) -> dict:
     protocol = _load_protocol(root)
     source_root = source_root.resolve()
     source_manifest = _source_manifest(source_root, protocol)
-    selected, packages, all_cases = _load_cases(source_root, protocol)
-    calls, call_manifest = _load_external_calls(source_root, protocol, selected, all_cases)
+    selected, packages, _ = _load_cases(source_root, protocol)
+    calls, call_manifest = _load_external_calls(source_root, protocol, selected)
 
     with tempfile.TemporaryDirectory(prefix="phase5cv-") as temp:
         temp_root = Path(temp)
@@ -720,7 +718,7 @@ def audit(root: Path = ROOT, *, source_root: Path) -> dict:
         )
         scored, replay_counts = _score(
             calls, selected, query_by_case, range_claim_status,
-            verified_labels, source_root,
+            verified_labels, source_root, protocol,
         )
 
     primary = [row for row in scored if row["grade"] in {"correct", "wrong"}]
@@ -765,11 +763,6 @@ def audit(root: Path = ROOT, *, source_root: Path) -> dict:
                 }
             }
 
-    need(sum(x["correct_reference_answers"] for x in [methods["verdict_only"]]) == 95,
-         "primary correct-reference count changed")
-    need(sum(x["wrong_reference_answers"] for x in [methods["verdict_only"]]) == 82,
-         "primary wrong-reference count changed")
-
     report = {
         "schema_version": 1,
         "status": STATUS,
@@ -808,6 +801,7 @@ def audit(root: Path = ROOT, *, source_root: Path) -> dict:
                 for query in query_by_case.values()
                 for identifier in query["ids"]
             }),
+            "osv_query_versions_reauthenticated": len(status_by_version),
             "range_semantics": range_report,
         },
         "methods": methods,
@@ -821,7 +815,6 @@ def audit(root: Path = ROOT, *, source_root: Path) -> dict:
             "verdict_only": "same delivered result; only verdict compared with frozen OSV affected/clean status",
             "human_appsec_gold": False,
             "private_or_pretraining_contamination_excluded": False,
-            "measurement_improvement_claimed": False,
             "telegraph_material_acceptance": False,
             "telegraph_ranking_change": False,
             "independent_developer_adoption": False,
@@ -849,9 +842,9 @@ def _write_once(path: Path, report: dict) -> None:
     need(path.suffix == ".json" and not path.exists() and not path.is_symlink(),
          "output must be a fresh write-once JSON file")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("x", encoding="utf-8", newline="\\n") as handle:
+    with path.open("x", encoding="utf-8", newline="\n") as handle:
         json.dump(report, handle, indent=2, sort_keys=True, allow_nan=False)
-        handle.write("\\n")
+        handle.write("\n")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -872,7 +865,7 @@ def main(argv: list[str] | None = None) -> int:
         }, sort_keys=True))
         return 0
     except (OSError, ValueError, TypeError, KeyError, AssertionError, subprocess.SubprocessError) as exc:
-        parser.exit(1, "PHASE5CV FAIL-CLOSED REPLAY: " + str(exc)[:320] + "\\n")
+        parser.exit(1, "PHASE5CV FAIL-CLOSED REPLAY: " + str(exc)[:320] + "\n")
 
 
 if __name__ == "__main__":
