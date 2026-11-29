@@ -1,0 +1,106 @@
+name: Phase5DK - ResQ Anchor build compatibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/phase5dk-resq-anchor-build-protocol.json"
+      - "data/phase5dk-resq-anchor-build-protocol-amendment.json"
+      - "patches/phase5dc-resq-airspace-program-id.patch"
+      - "scripts/phase5dk_resq_anchor_build.py"
+      - "tests/test_phase5dk_resq_anchor_build.py"
+      - ".github/workflows/phase5dk-resq-anchor-build.yml"
+      - "docs/PHASE5DK_RESQ_ANCHOR_BUILD.md"
+  push:
+    branches: [main]
+    paths:
+      - "data/phase5dk-resq-anchor-build-protocol.json"
+      - "data/phase5dk-resq-anchor-build-protocol-amendment.json"
+      - "patches/phase5dc-resq-airspace-program-id.patch"
+      - "scripts/phase5dk_resq_anchor_build.py"
+      - "tests/test_phase5dk_resq_anchor_build.py"
+      - ".github/workflows/phase5dk-resq-anchor-build.yml"
+      - "docs/PHASE5DK_RESQ_ANCHOR_BUILD.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase5dk-resq-anchor-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  matched-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify harness syntax and classification contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/phase5dk_resq_anchor_build.py
+          python3 -m unittest discover -s tests -p 'test_phase5dk_resq_anchor_build.py' -v
+
+      - name: Install documented build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            pkg-config \
+            libudev-dev \
+            libssl-dev \
+            llvm \
+            clang \
+            libclang-dev \
+            protobuf-compiler \
+            cmake
+
+      - name: Install stable Rust, Solana CLI 2.1.0, and Anchor CLI 0.30.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+          sh -c "$(curl -sSfL https://release.anza.xyz/v2.1.0/install)"
+
+          cargo install \
+            --git https://github.com/coral-xyz/anchor \
+            --tag v0.30.1 \
+            --locked \
+            anchor-cli \
+            --root "$RUNNER_TEMP/anchor-cli"
+
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/anchor-cli/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/share/solana/install/active_release/bin:$RUNNER_TEMP/anchor-cli/bin:$PATH"
+
+          rustc --version
+          cargo --version
+          rustup show active-toolchain
+          anchor --version
+          solana --version
+          cargo build-sbf --help >/dev/null
+
+      - name: Run exact-source matched before/after Anchor builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/share/solana/install/active_release/bin:$RUNNER_TEMP/anchor-cli/bin:$PATH"
+          python3 scripts/phase5dk_resq_anchor_build.py \
+            --patch patches/phase5dc-resq-airspace-program-id.patch \
+            --output "$RUNNER_TEMP/phase5dk-resq-anchor-build.json" \
+            | tee "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload aggregate-only build result
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5dk-resq-anchor-build-aggregate
+          path: ${{ runner.temp }}/phase5dk-resq-anchor-build.json
+          if-no-files-found: error
+          retention-days: 30
