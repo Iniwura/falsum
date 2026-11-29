@@ -199,5 +199,48 @@ class TestOSV(unittest.TestCase):
             self.assertEqual(main(params[:]) , 0)
 
 
+class TestAdditionalOSVEcosystems(unittest.TestCase):
+    @staticmethod
+    def ranged(ecosystem, package, fixed, range_type='ECOSYSTEM'):
+        return {
+            'id': 'GO-2026-6860',
+            'affected': [{
+                'package': {'ecosystem': ecosystem, 'name': package},
+                'ranges': [{'type': range_type, 'events': [
+                    {'introduced': '0'}, {'fixed': fixed},
+                ]}],
+            }],
+        }
+
+    def test_go_module_semver_accepts_v_prefix(self):
+        r = self.ranged('Go', 'github.com/gin-gonic/gin', 'v1.6.0')
+        self.assertEqual(version_status(r, 'Go', 'github.com/gin-gonic/gin', 'v1.5.0'), 'affected')
+        self.assertEqual(version_status(r, 'Go', 'github.com/gin-gonic/gin', 'v1.12.0'), 'unaffected')
+        self.assertEqual(version_status(r, 'Go', 'github.com/gin-gonic/gin', 'v1.5.0-rc.1'), 'affected')
+
+    def test_cargo_ecosystem_semver(self):
+        r = self.ranged('crates.io', 'hyper', '0.14.12')
+        self.assertEqual(version_status(r, 'crates.io', 'hyper', '0.14.11'), 'affected')
+        self.assertEqual(version_status(r, 'crates.io', 'hyper', '1.12.0'), 'unaffected')
+
+    def test_maven_stable_numeric_dotted(self):
+        r = self.ranged('Maven', 'com.fasterxml.jackson.core:jackson-databind', '2.23.0')
+        self.assertEqual(version_status(r, 'Maven', 'com.fasterxml.jackson.core:jackson-databind', '2.21.6'), 'affected')
+        self.assertEqual(version_status(r, 'Maven', 'com.fasterxml.jackson.core:jackson-databind', '2.23.0'), 'unaffected')
+        self.assertEqual(version_status(r, 'Maven', 'com.fasterxml.jackson.core:jackson-databind', '2.23.0-rc1'), 'unknown')
+
+    def test_rubygems_stable_numeric_dotted(self):
+        r = self.ranged('RubyGems', 'rack', '3.2.9')
+        self.assertEqual(version_status(r, 'RubyGems', 'rack', '2.2.9'), 'affected')
+        self.assertEqual(version_status(r, 'RubyGems', 'rack', '3.2.9'), 'unaffected')
+        self.assertEqual(version_status(r, 'RubyGems', 'rack', '3.2.9.pre'), 'unknown')
+
+    def test_go_and_rustsec_ids_are_valid_osv_identifiers(self):
+        for advisory_id in ('GO-2026-6860', 'RUSTSEC-2022-0022', 'PYSEC-2026-1471'):
+            payload = {'id': advisory_id, 'affected': []}
+            parsed = parse_osv(json.dumps(payload).encode(), advisory_id)
+            self.assertEqual(parsed['id'], advisory_id)
+
+
 if __name__ == '__main__':
     unittest.main()
