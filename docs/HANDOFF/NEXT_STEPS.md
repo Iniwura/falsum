@@ -1,7 +1,8 @@
 # Exact continuation point
 
 **Snapshot:** 29 November 2026  
-**Main head:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
+**Current main after handoff merge:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d`  
+**Underlying project code/evidence snapshot:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
 **Deadline:** 1 December 2026, 23:59 UTC  
 **Internal score:** 78/100  
 **Required before demo:** 90/100
