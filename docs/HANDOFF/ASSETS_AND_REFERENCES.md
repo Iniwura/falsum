@@ -39,7 +39,6 @@ This is an index of the assets already in the repository. Do not duplicate the e
 - [Phase5BO ecosystem semantics](../PHASE5BO_ECOSYSTEM_SEMANTICS.md): 14/14 structured decision and claim/action selections; display prose is not natural-language scoring.
 - [Phase5BQ Anjoman packet preparation](../PHASE5BQ_ANJOMAN_PAIR_PREPARATION.md) and [upload checklist](../PHASE5BQ_ANJOMAN_UPLOAD_CHECKLIST.md): 14 generated/unverified candidates, not submitted.
 - [Phase5CY SolSec Telegraph adapter](../PHASE5CY_SOLSEC_TELEGRAPH_ADAPTER.md): safe response mapping; unadjudicated scanner results never become Secure/Insecure.
-- [Phase5CZ SolSec source-anchor integrity](../PHASE5CZ_SOLSEC_SOURCE_ANCHOR_INTEGRITY.md) if present in the current tree; verify path before linking from any new report.
 - [Phase5DF live Intent readback](../PHASE5DF_LIVE_INTENT_READBACK.md): exact live schemas and provider roster observations.
 - [Phase5DG contributor row readback](../PHASE5DG_CONTRIBUTOR_ROW_READBACK.md): per-contributor state/provenance readback; historical result only.
 - [Phase5CX ResQ full lockfile scan](../PHASE5CX_RESQ_FULL_LOCKFILE_SCAN.md): 160 non-calibration pairs; SemVer decided more cases than FALSUM.
