@@ -213,3 +213,53 @@ Latest exact-head validation: PR head `b822f543f775b21ae0e8be843348223ec839e55d`
 3. Inspect other already-published live Intents only if they can provide active-exploitation evidence or asset context without paid calls. Keep the Smart Contract Audit schema blocker visible.
 4. Do not submit or upload evaluation material, purchase provider requests, or claim Mission #202 completion without authorization and a valid end-to-end workflow.
 5. Keep 78/100 until genuinely new measurement, accepted Telegraph material, or independent developer evidence changes a fixed category. No demo below 90.
+
+## Latest exact-head update — 29 November 2026, 11:11 UTC
+
+### Fixed internal score remains 78/100
+
+| Criterion | Score |
+| --- | ---: |
+| Technical quality | 19/20 |
+| Evaluation coverage / originality | 17/20 |
+| Measured improvement | 13/20 |
+| Evidence / reproducibility | 18/20 |
+| Ecosystem impact / adoption | 11/20 |
+| **Total** | **78/100** |
+
+No point is awarded for the work below. The official Evaluators rubric remains separate (40/15/10/10/5/20 in the 27 November client-bundle extraction, 28/40 measurement-validity minimum, 70/100 common overall floor); no organizer score is assigned. The user's stricter 90/100 internal pre-demo gate is not met.
+
+### Phase5DG — live contributor provenance readback
+
+- [Exact readback run 46241365420](https://github.com/Iniwura/falsum/actions/runs/46241365420); [aggregate-only artifact 15302425647](https://github.com/Iniwura/falsum/actions/runs/46241365420/artifacts/15302425647).
+- The public per-contributor endpoint returned 20 total rows and 20 eligible rows for the already operator-reported SECURITY_REVIEW_GENERAL contributor address.
+- **All 20/20 eligible rows have provenance class unverified; 0/20 are attested.** The endpoint did not return row content, and the workflow persisted only aggregate counts.
+- Eligible means a row is in a frozen snapshot. The public endpoint does not map a row to the current active snapshot, and no per-row ranking-use endpoint is published. Therefore active-snapshot membership and ranking use remain unverified.
+- No upload, POST, wallet action, signature, payment or external write occurred.
+
+This is a material provenance limitation, not a reason to relabel rows or infer rejection. It does not establish independent semantic validation or Telegraph network impact.
+
+### Phase5DH — public VulnRank code-path compatibility reproducer merged
+
+- [PR #183](https://github.com/Iniwura/falsum/pull/183) merged as [commit d44506815037cd09765c18ae5b00f1cc7af17e30](https://github.com/Iniwura/falsum/commit/d44506815037cd09765c18ae5b00f1cc7af17e30).
+- [Exact-head workflow 46249186379](https://github.com/Iniwura/falsum/actions/runs/46249186379) passed; aggregate-only [artifact 15305019143](https://github.com/Iniwura/falsum/actions/runs/46249186379/artifacts/15305019143).
+- The source-pinned VulnRank implementation at eca43a1e4e260cd4a4bbb985b7606caaf97f6848 selects a secondary/CNA CVSS v3.1 score (8.1, cve@mitre.org) for CVE-2026-123158, marks it non-authoritative, then projects 8.1 into cvss_base_score. Its manifest describes that scored field as NVD-primary and maps only cvss_base_score; the additive cvss_is_nvd_primary=false flag is outside that mapping.
+- The NVD fixture is explicitly reconstructed from the Phase5DG aggregate because raw response bodies were not retained. This is one source-bound code-path reproduction, not an actual provider HTTP response, provider registration/routing check, independent reproduction, or accuracy benchmark. The CNA score is not asserted to be wrong; the issue is the declared-field provenance ambiguity.
+- All eight PR-triggered GitHub Actions workflows passed. The separate Vercel check failed because the free-tier daily deployment cap was reached; no upgrade or payment was attempted.
+
+### Phase5DI — exact 15-response replay blocked by NVD raw-body drift
+
+- Draft [PR #184](https://github.com/Iniwura/falsum/pull/184) remains unmerged and blocked.
+- [Exact-head run 46250796401](https://github.com/Iniwura/falsum/actions/runs/46250796401) passed its four protocol tests, then failed closed on the first NVD record before any provider comparison.
+- For CVE-2026-136716, frozen SHA-256 was ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3; the re-fetched response SHA-256 was 3e2a6729af62e992bd1e40c76a57f11bc1b2eba5860f2e7e4c94d70e6a5cddf3.
+- The previous audit retained response digests and extracted metrics, not raw NVD bodies. This failure cannot distinguish a material metric change from a byte-level response-envelope/serialization change. Do not replace the frozen digest, relax the gate, or report the planned 15-case replay as completed. A fresh source snapshot would be a new observation, not an exact replay of the earlier bodies.
+
+### Current external blockers and next action
+
+1. No licensed, source-disjoint same-intent provider-response corpus with independently adjudicated references has passed the frozen gate. The Härtel dataset is comment-topic classification, not provider-answer correctness; the VADER source remains inconsistent; the eight-pair AdversarialEval preference result remains exploratory.
+2. No independent Solana developer replay has arrived through [issue #113](https://github.com/Iniwura/falsum/issues/113). Do not repeat the same request without a substantive external response.
+3. The connected GitHub integration has read-only access to VulnRank, ResQ and SolSec repositories; prior issue/permission attempts returned HTTP 403. No alternate identity or external write is authorized.
+4. The Telegraph Mission #202 repository remains non-writable to the connected integration (HTTP 403). No progress comment or /submit was posted. The public node does not expose per-row active-snapshot membership or ranking-use records.
+5. Keep the Phase5DI raw-body drift as a failed replay, not a benchmark result. The next useful work is a separately frozen source-disjoint same-intent provider-response corpus or a genuinely independent Solana application reproduction, if a licensed source and permitted channel become available. Do not keep expanding the same CVE cohort or claim CVSS-only schema coverage satisfies Mission #202's broader active-exploitation and asset-criticality workflow.
+
+**Score impact: none.** Preserve 78/100 exactly. No demo, official submission, external publication, paid request, wallet/signature action, or account-setting change occurred. No recording capability has been established. The Season II deadline remains **1 December 2026, 23:59 UTC**; if the score is still below 90 at that time, stop hackathon-specific work unless new permission is given.
