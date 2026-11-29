@@ -1,0 +1,76 @@
+import hashlib
+import unittest
+
+from scripts import phase5dk_resq_anchor_build as m
+
+
+def observation(code, category, *, malformed=False, signature="same"):
+    return {
+        "exit_code": code,
+        "first_error_category": category,
+        "first_error_signature_sha256": (
+            hashlib.sha256(signature.encode()).hexdigest() if signature else None
+        ),
+        "malformed_program_id_error": malformed,
+    }
+
+
+class Phase5DKClassificationTests(unittest.TestCase):
+    def test_program_id_parse_error_cleared_but_later_build_blocked(self):
+        before = observation(1, "MALFORMED_PROGRAM_ID", malformed=True, signature="bad id")
+        after = observation(1, "TOOLCHAIN_MISMATCH", signature="cargo mismatch")
+        self.assertEqual(
+            m.classify(before, after),
+            "ID_PARSE_CORRECTED_BUT_BUILD_BLOCKED",
+        )
+
+    def test_program_id_blocker_resolved_only_when_after_build_succeeds(self):
+        before = observation(1, "MALFORMED_PROGRAM_ID", malformed=True, signature="bad id")
+        after = observation(0, "NONE", signature=None)
+        self.assertEqual(m.classify(before, after), "ID_BLOCKER_RESOLVED")
+
+    def test_same_successful_build_means_static_only(self):
+        before = observation(0, "NONE", signature=None)
+        after = observation(0, "NONE", signature=None)
+        self.assertEqual(m.classify(before, after), "STATIC_ONLY_NO_BUILD_EFFECT")
+
+    def test_post_patch_failure_after_pre_patch_success_is_regression(self):
+        before = observation(0, "NONE", signature=None)
+        after = observation(1, "DEPENDENCY_OR_COMPILER", signature="compiler error")
+        self.assertEqual(m.classify(before, after), "PATCH_REGRESSION")
+
+    def test_same_toolchain_error_is_not_attributed_to_program_id_patch(self):
+        before = observation(1, "TOOLCHAIN_MISMATCH", signature="rust version mismatch")
+        after = observation(1, "TOOLCHAIN_MISMATCH", signature="rust version mismatch")
+        self.assertEqual(m.classify(before, after), "TOOLCHAIN_MISMATCH")
+
+    def test_same_unrelated_dependency_error_is_separated_from_toolchain(self):
+        before = observation(1, "DEPENDENCY_OR_COMPILER", signature="missing native library")
+        after = observation(1, "DEPENDENCY_OR_COMPILER", signature="missing native library")
+        self.assertEqual(m.classify(before, after), "UNRELATED_BUILD_BLOCKER")
+
+    def test_different_errors_remain_inconclusive(self):
+        before = observation(1, "DEPENDENCY_OR_COMPILER", signature="missing library a")
+        after = observation(1, "DEPENDENCY_OR_COMPILER", signature="missing library b")
+        self.assertEqual(m.classify(before, after), "INCONCLUSIVE")
+
+    def test_timeout_is_not_misreported_as_a_build_blocker_correction(self):
+        before = observation(1, "MALFORMED_PROGRAM_ID", malformed=True, signature="bad id")
+        after = observation(None, "TIMEOUT", signature="timeout")
+        self.assertEqual(m.classify(before, after), "INCONCLUSIVE")
+
+    def test_malformed_program_id_patterns_are_narrow(self):
+        self.assertTrue(m.ID_ERROR_RE.search("Error: failed to parse program id"))
+        self.assertTrue(m.ID_ERROR_RE.search("invalid base58 public key"))
+        self.assertFalse(m.ID_ERROR_RE.search("warning: program id was configured"))
+        self.assertFalse(m.ID_ERROR_RE.search("error[E0308]: mismatched types"))
+
+    def test_toolchain_patterns_do_not_absorb_generic_compiler_errors(self):
+        self.assertTrue(m.TOOLCHAIN_RE.search("package anchor-lang depends on incompatible solana versions"))
+        self.assertTrue(m.TOOLCHAIN_RE.search("error: no such command: build-sbf"))
+        self.assertFalse(m.TOOLCHAIN_RE.search("error[E0308]: mismatched types"))
+        self.assertTrue(m.DEPENDENCY_RE.search("error[E0308]: mismatched types"))
+
+
+if __name__ == "__main__":
+    unittest.main()
