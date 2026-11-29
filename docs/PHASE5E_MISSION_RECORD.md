@@ -2,7 +2,9 @@
 
 This is a reviewer-facing record of verified local work. It is not a claim of
 Telegraph registration, ranking, adoption, paid execution or Anjoman
-eligibility. No issue comment or network upload has been made by this change.
+eligibility. The draft PR records only the verified local and hosted evidence;
+no bounty comment on issues #198 or #202, Anjoman upload, registration or paid
+execution has been made.
 
 ## Public competitive context read on 29 November 2026
 
