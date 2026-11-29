@@ -33,6 +33,8 @@ Official technical minimum: **28/40** on measurement validity. Official organize
 
 Official sources: [Season II rules](https://hackathon.telegraphprotocol.com/rules), [official Intent catalogue](https://github.com/telegraphprotocol/bounties/blob/main/docs/INTENTS.md), [evaluation-material contribution requirements](https://anjoman.ai/docs/scoring/contribute-evaluation-data).
 
+**Live rules-page recheck — 29 November 2026.** The [official rules page](https://hackathon.telegraphprotocol.com/rules) was re-read and confirms the 1 December 2026, 23:59 UTC deadline, the Evaluators contribution definition (adapter, evaluation material, or both), and the common Section 5 requirements: a working contribution, real Telegraph integration, repeatable results, safe handling, accurate claims, and the bounties-repository star. The rendered text view defaults to Apps & Agents and does not independently expose the Evaluators-specific scoring table. The 40/15/10/10/5/20 Evaluators table above therefore remains based on the 27 November official client-bundle extraction and its pinned provenance note; the bundle was not independently re-fetched on 29 November. No organizer score is available.
+
 ## Evidence since the previous handoff
 
 ### ResQ full lockfile replay — negative benchmark result
@@ -96,6 +98,7 @@ The fixed internal score remains **78/100**: 19 technical, 17 coverage/originali
 
 ### Phase 5DB — source-disjoint SolSec regression replay (29 November 2026)
 
+- [Detailed result and limitations](PHASE5DB_AIOILSHIELD_SOLSEC_HELDOUT_RESULTS_2026-11-29.md).
 - [Merged PR #172](https://github.com/Iniwura/falsum/pull/172), squash commit [e50159f](https://github.com/Iniwura/falsum/commit/e50159fb5bc409c06c58717189187f8608730efd).
 - Final head before merge: `1a0af25bd06792cfc7072c1ae46eb159e3a21ce3`.
 - [Exact-head replay 46227035373](https://github.com/Iniwura/falsum/actions/runs/46227035373) passed; [aggregate-only artifact 15296670271](https://github.com/Iniwura/falsum/actions/runs/46227035373/artifacts/15296670271), SHA-256 `f30f4fb809894c7fff7b86f71c6709b2cc614ac064e5145b8e784e789ed6fe85`.
