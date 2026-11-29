@@ -79,6 +79,21 @@ Official sources: [Season II rules](https://hackathon.telegraphprotocol.com/rule
 
 **Score impact: none.** The exact user-provided internal score remains 78/100 (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Owner-run compatibility and CI do not establish independent adoption, measurement improvement, accepted material, or ranking use.
 
+
+
+### Phase 5DA — SolSec guard-release regression proposal (29 November 2026)
+
+[PR #171](https://github.com/Iniwura/falsum/pull/171) contains a pinned, fail-closed patch proposal and matched-input replay against SolSec 0.2.1. [Protocol v2](../data/phase5da-solsec-guard-release-patch-protocol-v2.json) was frozen after the v1 ten-line attempt failed on the fourth secure fixture (guard set at line 126, `invoke_signed` at line 140). The failed [v1 run](https://github.com/Iniwura/falsum/actions/runs/46225449157) remains recorded.
+
+- [Exact v2 replay](https://github.com/Iniwura/falsum/actions/runs/46225690367), head `a6bdb5ae686f6bf8e634a0df08bbf0771f85b8bc`.
+- Upstream ReentrancyRule tests: 2 passed, 0 failed, using the actual published fixtures.
+- Matched inputs: vulnerable reentrancy 4 → 4; secure reentrancy 4 → 0; unchecked_account 5 → 5 on each fixture.
+- Aggregate-only artifact [15295512718](https://github.com/Iniwura/falsum/actions/runs/46225690367/artifacts/15295512718), SHA-256 `66c81720952cd2c5a9242ea10af545b8f41368d5c0322165015e5838ee01d1d5`.
+
+The patch remains a narrow owner-run proposal on maintainer-authored fixtures. It is not independent AppSec gold, general scanner accuracy, or upstream adoption. SolSec write permission is blocked (HTTP 403). **Score impact: none.**
+
+The fixed internal score remains **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. No official organizer score is assigned.
+
 ## Current blockers
 
 1. No licensed, authentic, same-intent paired security-response corpus with independently authored, source-disjoint held-out references has passed the frozen inclusion gate.
