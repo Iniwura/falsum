@@ -291,13 +291,7 @@ def run_experiment(patch: Path, output: Path) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="phase5dk-resq-build-") as temporary:
         work_root = Path(temporary)
         config = work_root / "empty-solana-config.yml"
-        config.write_text(
-            'json_rpc_url: "http://127.0.0.1:8899"\n'
-            'websocket_url: ""\n'
-            f'keypair_path: "{work_root / "no-wallet.json"}"\n'
-            'commitment: "confirmed"\n',
-            encoding="utf-8",
-        )
+        config.write_text("", encoding="utf-8")
         env = os.environ.copy()
         env["ANCHOR_WALLET"] = str(work_root / "no-anchor-wallet.json")
         env["SOLANA_CONFIG_FILE"] = str(config)
@@ -390,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        report = run_experiment(args.patch.resolve(strict=True), args.output.resolve())
+        report = run_experiment(args.patch.resolve(strict=True), args.output.absolute())
     except (BuildHarnessError, OSError, ValueError, subprocess.SubprocessError) as exc:
         parser.exit(1, "PHASE5DK FAIL-CLOSED: " + str(exc)[:400] + "\n")
     print(json.dumps({
