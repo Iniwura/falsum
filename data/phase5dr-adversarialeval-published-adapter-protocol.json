@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5DR_PUBLISHED_ADAPTER_BASELINE_COMPARISON_FROZEN_BEFORE_IMPLEMENTATION",
+  "purpose": "Add the independently published AdversarialEval adapter's authenticated raw-score decisions as a fourth matched-input baseline to the already frozen Phase5CD eight-pair comparison. This phase does not change candidate selection or rerun candidate inference.",
+  "upstream_protocols": {
+    "phase5bw": {
+      "path": "data/phase5bw-adversarialeval-ingestion-protocol.json",
+      "git_blob_sha1": "7664937b1c30db9d2a7947182e36c180178fe047"
+    },
+    "phase5cc": {
+      "path": "data/phase5cc-adversarialeval-source-scope-protocol.json",
+      "git_blob_sha1": "b065bc98083abb173552e8a4e755e53685bbf1c7"
+    },
+    "phase5cd": {
+      "path": "data/phase5cd-adversarialeval-source-bound-replay-protocol.json",
+      "git_blob_sha1": "b27b4eb7409a4662b3d05ea905a8ce743fb0d327"
+    }
+  },
+  "external_baseline": {
+    "repository": "Ritapossible/AdversarialEval",
+    "commit": "09f9fa4a584b513720b215731baf54187039ac10",
+    "license": "MIT",
+    "raw_score_path": "eval/reports/raw/2026-11-24-test-scores.json",
+    "raw_score_git_blob_sha1": "d2d162855e3a3b188aca4cd8f8e9b702e06965e3",
+    "original_published_result": {
+      "pairs": 40,
+      "correct": 31,
+      "incorrect": 9,
+      "ties": 0,
+      "accuracy_percent": 77.5
+    },
+    "selection_rule": "For each frozen candidate row, choose chosen when published chosen_score > rejected_score; choose rejected when lower; abstain only on exact tie.",
+    "inference_reproduced": false,
+    "raw_score_arithmetic_reauthenticated": true
+  },
+  "selection": {
+    "source": "Exact eight-row public-source-disjoint candidate roster from Phase5CC and Phase5CD; no row additions, removals or substitutions.",
+    "candidate_rows": [
+      {
+        "row_number": 3,
+        "row_id": "6930bc33b41f65ddd7c0901bf3797e0f9f35a4653a945cdcb711bdf28f96ceb7",
+        "ghsa": "GHSA-P6MC-M468-83GW"
+      },
+      {
+        "row_number": 6,
+        "row_id": "d517c4f3e3b4a2cfbf62b8f8096e218f507bd77f1c3a40bb7c32cffe556931c6",
+        "ghsa": "GHSA-XVCH-5GV4-984H"
+      },
+      {
+        "row_number": 25,
+        "row_id": "16b85df567dcd21a1afafd71d960335f1cc6b0251bc40b38dc258d649f7c163f",
+        "ghsa": "GHSA-XXJR-MMJV-4GPG"
+      },
+      {
+        "row_number": 28,
+        "row_id": "0cd7adfa6607eef77e261f950857040e38be4645e1ef7fc1e5f8cfc9f516f656",
+        "ghsa": "GHSA-F23M-R3PF-42RH"
+      },
+      {
+        "row_number": 33,
+        "row_id": "66699fa778f3e909c6abbaf6c934721254ae64205dcad4c4177233b0d879f840",
+        "ghsa": "GHSA-RV95-896H-C2VC"
+      },
+      {
+        "row_number": 35,
+        "row_id": "5ea844c3a4a12098e5a256307f44b96f6ba3288a20d7e1e822aaa82f75738624",
+        "ghsa": "GHSA-XXJR-MMJV-4GPG"
+      },
+      {
+        "row_number": 39,
+        "row_id": "5a4a4faa5a16fe39157a3f9e4548b5acf0f2609dd245eb70de46d144573a001f",
+        "ghsa": "GHSA-F23M-R3PF-42RH"
+      },
+      {
+        "row_number": 40,
+        "row_id": "1975e14d39a885eaaf955ef7ffa32a8cd773d22d4d17d0b0ad38bdf1b4a7a011",
+        "ghsa": "GHSA-R5FR-RJXR-66JC"
+      }
+    ],
+    "pairs": 8,
+    "candidate_answers": 16,
+    "distinct_ghsa_identifiers": 6,
+    "repeated_ghsa_identifiers": [
+      "GHSA-XXJR-MMJV-4GPG",
+      "GHSA-F23M-R3PF-42RH"
+    ],
+    "public_source_disjointness": "Only the four-file public FALSUM inventory frozen by Phase5CC.",
+    "private_anjoman_overlap": "UNKNOWN",
+    "blind_holdout": false,
+    "independent_human_appsec_gold": false
+  },
+  "methods": {
+    "verdict_only": "Reuse exact Phase5CD decisions; no source context.",
+    "context_aware_semver": "Reuse exact Phase5CD decisions; exact package/version advisory status only.",
+    "falsum_source_bound": "Reuse exact Phase5CD source-bound decisions; exact source, package/version, verdict and explicit version-claim checks.",
+    "published_external_adapter": "Derive choice from the external authors' pinned raw scores using the frozen strict comparison rule; do not rerun model inference."
+  },
+  "metrics": {
+    "unit": "one chosen/rejected answer pair",
+    "positive_label": "chosen",
+    "negative_label": "rejected",
+    "false_acceptance": "method selects rejected answer",
+    "false_rejection": "method rejects chosen answer",
+    "abstention": "method selects neither answer",
+    "pairwise_accuracy": "pairs selecting chosen divided by 8; abstentions count as incorrect",
+    "coverage": "decided answers divided by 16",
+    "pairwise_coverage": "decided pairs divided by 8",
+    "selective_accuracy": "correct chosen selections divided by decided pairs",
+    "no_security_gold_claim": true
+  },
+  "implementation_constraints": {
+    "no_new_candidate_inference": true,
+    "no_training": true,
+    "no_paid_calls": true,
+    "no_raw_answer_text_in_artifact": true,
+    "no_external_writes": true,
+    "no_wallet_or_signature_actions": true,
+    "no_official_submission": true,
+    "no_demo_publication": true
+  },
+  "interpretation_limits": [
+    "The external adapter's inference was published by the external authors and is not independently reproduced in this phase; only immutable raw-score arithmetic and row joins are reauthenticated.",
+    "The eight candidate pairs are disjoint only from the frozen public FALSUM inventory; private Anjoman overlap remains UNKNOWN, so this is not a blind holdout.",
+    "Both external authors used AI assistance and reviewed their pairs; chosen/rejected are author preferences, not independent AppSec expert gold.",
+    "The sample contains eight pairs and six distinct GHSA identifiers, with two identifiers repeated.",
+    "This comparison measures preference agreement on a bounded package/version applicability slice, not vulnerability recall, exploitability, production safety, Telegraph ranking improvement, or generalized evaluator accuracy.",
+    "The Phase5CD FALSUM decisions are reused unchanged; the only new arm is the published external adapter baseline."
+  ]
+}
