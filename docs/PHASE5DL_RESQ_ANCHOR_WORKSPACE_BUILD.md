@@ -21,7 +21,7 @@ The source also has three Anchor program crates at repository-root paths. The ro
 - Commit: `76ac2d3765b7d5defa403c1b141e898782b4c923`
 - Nine Git blob IDs: fixed in [the protocol](../data/phase5dl-resq-anchor-workspace-protocol.json)
 - ID-only patch: Phase5DK's existing SHA-256 `4b1f254cc33d7168dc4dfb21ab604e3585d4b9fd3c617b498fdde2fc3f31a2b8`
-- Combined patch: [phase5dl-resq-anchor-workspace-members.patch](../patches/phase5dl-resq-anchor-workspace-members.patch), SHA-256 `2d090b81f6b864e63624cdcf33f7abf4ebf50192bb196a559c2a75dd74c423`
+- Combined patch: [phase5dl-resq-anchor-workspace-members.patch](../patches/phase5dl-resq-anchor-workspace-members.patch), SHA-256 `d3e099315e447612370f1333a91aa5a093aaee9cc66e2d58a69632d65892ee82`
 - Combined patch changes only `Anchor.toml`: 9 insertions, 2 deletions. It adds the three exact root-level workspace members and makes both airspace program-ID entries match the already-declared source ID.
 
 ## Three-arm experiment
