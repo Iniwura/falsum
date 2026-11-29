@@ -1,7 +1,8 @@
 # FALSUM project state
 
 **Snapshot date:** 29 November 2026  
-**Main:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
+**Project code/evidence snapshot:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
+**Current main after handoff merge:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d` (docs-only merge)  
 **Last main commit:** `Phase5DL-DN: preserve ResQ Anchor build compatibility findings`
 
 ## Product and architecture
