@@ -16,6 +16,8 @@ on:
       - 'data/phase5cc-adversarialeval-source-scope-protocol.json'
       - 'data/phase5cd-adversarialeval-source-bound-replay-protocol.json'
       - 'tests/test_phase5dr_published_adapter_baseline.py'
+      - 'docs/PHASE5DR_PUBLISHED_ADAPTER_BASELINE.md'
+      - 'docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md'
       - '.github/workflows/phase5dr-published-adapter-baseline.yml'
   pull_request:
     paths:
@@ -29,6 +31,8 @@ on:
       - 'data/phase5cc-adversarialeval-source-scope-protocol.json'
       - 'data/phase5cd-adversarialeval-source-bound-replay-protocol.json'
       - 'tests/test_phase5dr_published_adapter_baseline.py'
+      - 'docs/PHASE5DR_PUBLISHED_ADAPTER_BASELINE.md'
+      - 'docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md'
       - '.github/workflows/phase5dr-published-adapter-baseline.yml'
   workflow_dispatch:
 
