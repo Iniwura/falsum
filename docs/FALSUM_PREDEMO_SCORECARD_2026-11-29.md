@@ -291,8 +291,15 @@ This is a material provenance limitation, not a reason to relabel rows or infer 
 
 The pinned ResQ root Cargo.toml declares Anchor 1.0.0-rc.4 / anchor-client 1.0.0-rc.2 and Solana 3.x/4.x crates, while README/AGENTS/flake still say Anchor 0.30.1 / Solana 2.1.0. Upstream CI uses Rust stable. Phase5DL used Rust 1.79.0. This is a plausible toolchain confounder, not a proven cause. [Rust 1.100.1](https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/) was the current stable release on 29 November.
 
-### Next actionable handoff: Phase5DM
+### Phase5DM and Phase5DN — completed toolchain follow-ups (29 November 2026)
 
-Run the same three exact-source configuration arms with host Rust 1.100.1, retaining the documented Anchor 0.30.1 / Solana 2.1.0 pair. Preserve the Phase5DL result, record exact tool versions, and capture only a bounded sanitized Cargo metadata error tail. Require at least one actual `target/deploy/*.so` for build success. Do not modify ResQ upstream or claim runtime/deployment safety.
+Both follow-ups are complete on PR #189's exact head `4b791f606ec667d564d9ca0718e58e77339a3ea7`:
 
-**Score impact: none.** Preserve the user's fixed internal score at **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. This owner-run compatibility experiment is not independent reproduction, maintainer adoption, or Telegraph ranking impact. Official Evaluators scoring remains separate; no organizer score is assigned.
+- [Phase5DM / Anchor 0.30.1 + Solana 2.1.0, host Rust 1.100.1](PHASE5DM_RESQ_ANCHOR_RUST100_BUILD.md) — [run 46278648259](https://github.com/Iniwura/falsum/actions/runs/46278648259), artifact [15317795479](https://github.com/Iniwura/falsum/actions/runs/46278648259/artifacts/15317795479). Cargo metadata preflight passes, but Anchor build stops at a manifest-parse diagnostic before program compilation; no `.so`.
+- [Phase5DN / Anchor 1.0.0-rc.4 + Solana 3.1.10](PHASE5DN_RESQ_ANCHOR_RC4_BUILD.md) — [run 46278648302](https://github.com/Iniwura/falsum/actions/runs/46278648302), artifact [15317233000](https://github.com/Iniwura/falsum/actions/runs/46278648302/artifacts/15317233000). Cargo metadata passes, but Anchor stops on a `resq_delivery` program-keypair/source mismatch diagnostic before compilation; no `.so`.
+
+All three ResQ build experiments (Phase5DL, DM and DN) remain **INCONCLUSIVE**. The program-ID and workspace-member corrections are source-verified, but neither host-toolchain substitution nor the RC4/Solana 3.1.10 family produced a binary. The underlying diagnostics are intentionally bounded and do not establish the full root cause.
+
+**Stop the ResQ build matrix here.** Do not add more toolchain variants without new maintainer evidence or an independent reproduction. Return priority to a licensed, source-disjoint same-intent provider-response corpus and independent developer reproduction. The existing SolSec/ResQ owner-run integrations remain compatibility evidence only.
+
+**Score impact: none.** Preserve the user's fixed internal score at **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. No independent reproduction, ResQ maintainer adoption, Telegraph material acceptance or ranking impact is established. Official Evaluators scoring remains separate; no organizer score is assigned.
