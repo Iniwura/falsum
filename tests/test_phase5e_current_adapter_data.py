@@ -200,5 +200,30 @@ class Phase5ECurrentAdapterDataTests(unittest.TestCase):
 
 
 
+    def test_frozen_multicluster_protocol_has_owner_disjoint_splits(self):
+        protocol_path = Path(__file__).resolve().parents[1] / "data" / "phase5e-expanded-source-disjoint-protocol.json"
+        protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+        repositories = protocol["repositories"]
+        owners = {source["id"]: source["owner"] for source in repositories}
+        plan = protocol["split_plan"]
+        self.assertEqual(len(repositories), 26)
+        self.assertEqual(protocol["cohort_summary"]["distinct_source_owners"], 18)
+        self.assertEqual(len(plan["train"]), 18)
+        self.assertEqual(len(plan["validation"]), 4)
+        self.assertEqual(len(plan["holdout"]), 4)
+        self.assertEqual(set(plan["train"] + plan["validation"] + plan["holdout"]), set(owners))
+        owner_sets = {
+            name: {owners[repo] for repo in repo_ids}
+            for name, repo_ids in plan.items()
+        }
+        self.assertFalse(owner_sets["train"] & owner_sets["validation"])
+        self.assertFalse(owner_sets["train"] & owner_sets["holdout"])
+        self.assertFalse(owner_sets["validation"] & owner_sets["holdout"])
+        self.assertFalse(protocol["answer_provenance"]["human_authored_answers"])
+        self.assertFalse(protocol["answer_provenance"]["eligible_for_anjoman"])
+        self.assertFalse(protocol["answer_provenance"]["provider_responses"])
+
+
+
 if __name__ == "__main__":
     unittest.main()
