@@ -12,10 +12,17 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import tomllib
 from pathlib import Path
 from typing import Any
+
+# Direct execution sets sys.path[0] to scripts/, not the repository root.
+# Add the root explicitly so the shared Phase5DK harness is importable in CI.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from scripts import phase5dk_resq_anchor_build as dk
 
