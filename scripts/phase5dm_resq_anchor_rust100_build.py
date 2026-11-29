@@ -39,8 +39,8 @@ DIAGNOSTIC_LIMIT = 8
 DIAGNOSTIC_LINE_LIMIT = 240
 
 DIAGNOSTIC_RE = re.compile(
-    r"(error(?:\\[E\\d+\\])?:|failed to|could not|cannot find|no such command|"
-    r"invalid|unsupported|updating crates\\.io index|caused by:)",
+    r"(error(?:\[E\d+\])?:|failed to|could not|cannot find|no such command|"
+    r"invalid|unsupported|updating crates\.io index|caused by:)",
     re.IGNORECASE,
 )
 
