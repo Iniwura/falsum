@@ -18,7 +18,7 @@ organizer score is available. See the [current pre-demo scorecard](docs/FALSUM_P
 Independent adoption, expert AppSec gold, current paid execution and final
 owner-controlled form actions remain unverified.
 
-The latest [Phase5DB SolSec regression](docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md#phase-5db--source-disjoint-solsec-regression-replay-29-november-2026)
+The latest [Phase5DB SolSec regression report](docs/PHASE5DB_AIOILSHIELD_SOLSEC_HELDOUT_RESULTS_2026-11-29.md)
 replayed original and patched SolSec 0.2.1 on 26 source-disjoint MIT-licensed
 Solana files: 20 findings were identical (12 integer_overflow, 8
 unchecked_account), with zero added or removed. The corpus labels are not gold,
