@@ -97,6 +97,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
           FALSUM_PHASE5CX_DB_DIR: ${{ runner.temp }}/phase5cx-rustsec-db
+          FALSUM_PHASE5CX_BASELINE_REPORT: ${{ github.workspace }}/phase5cx-evidence/baseline/RESQ-CARGO-AUDIT-BASELINE.json
         run: |
           python -m unittest discover -s tests -p 'test_phase5cx_resq_full_lockfile_scan.py' -v
 
