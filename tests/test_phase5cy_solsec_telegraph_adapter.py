@@ -1,0 +1,119 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from collections import Counter
+from pathlib import Path
+
+from falsum.phase5ci_telegraph_response_contract import (
+    project_onchain_response,
+    validate_onchain_response,
+    validate_response,
+)
+from falsum.phase5cy_solsec_telegraph_adapter import convert_report
+
+
+SOURCE_COMMIT = "98df9dda6f5c1572c0cb785b3e2048b6a1be52da"
+
+
+class SolSecTelegraphAdapterTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.base = Path(self.temp.name)
+        self.root = self.base / "fixture"
+        self.root.mkdir()
+        self.source = self.root / "vulnerable.rs"
+        self.source.write_text(
+            "pub fn withdraw() {\n    invoke(&instruction, &accounts).unwrap();\n    balance -= amount;\n}\n",
+            encoding="utf-8",
+        )
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def finding(self, *, severity: str = "high", path: Path | None = None, line: int | None = 2) -> dict:
+        return {
+            "rule_name": "reentrancy",
+            "severity": severity,
+            "message": "State changes after an external invocation.",
+            "file_path": str(path or self.source),
+            "line_number": line,
+            "column": 5,
+            "code_snippet": "invoke(&instruction, &accounts).unwrap();",
+            "suggestion": "Apply checks-effects-interactions before the invocation.",
+        }
+
+    def report(self, findings: list[dict] | None = None) -> dict:
+        findings = list(findings or [])
+        severity = Counter(item["severity"] for item in findings)
+        rules = Counter(item["rule_name"] for item in findings)
+        paths = sorted({item["file_path"] for item in findings})
+        return {
+            "metadata": {
+                "generated_at": "2026-11-29T00:00:00Z",
+                "solsec_version": "0.2.1",
+                "scan_target": "N/A",
+                "total_files_scanned": len(paths),
+                "scan_duration_ms": 0,
+            },
+            "summary": {
+                "total_issues": len(findings),
+                "critical_issues": severity["critical"],
+                "high_issues": severity["high"],
+                "medium_issues": severity["medium"],
+                "low_issues": severity["low"],
+                "issues_by_rule": dict(rules),
+                "files_with_issues": paths,
+            },
+            "analysis_results": findings,
+            "fuzz_results": None,
+            "recommendations": [],
+        }
+
+    def test_high_finding_maps_to_insecure_and_valid_contract(self) -> None:
+        response = convert_report(self.report([self.finding()]), self.root, SOURCE_COMMIT)
+        self.assertEqual(response["verdict"], "Insecure")
+        self.assertEqual(response["vulnerability_count"], 1)
+        self.assertEqual(response["issues"][0]["file"], "vulnerable.rs")
+        self.assertEqual(response["issues"][0]["verification"], "unverified_tool_finding")
+        self.assertEqual(response["issues"][0]["source"]["commit"], SOURCE_COMMIT)
+        self.assertTrue(validate_response(response)["complete"])
+        self.assertTrue(validate_onchain_response(project_onchain_response(response))["complete"])
+
+    def test_medium_finding_maps_to_needs_changes(self) -> None:
+        response = convert_report(self.report([self.finding(severity="medium")]), self.root, SOURCE_COMMIT)
+        self.assertEqual(response["verdict"], "Needs changes")
+
+    def test_empty_static_scan_never_maps_to_secure(self) -> None:
+        response = convert_report(self.report([]), self.root, SOURCE_COMMIT)
+        self.assertEqual(response["verdict"], "Needs changes")
+        self.assertEqual(response["vulnerability_count"], 0)
+        self.assertIn("absence of findings is not proof of security", response["summary"])
+
+    def test_rejects_path_escape(self) -> None:
+        outside = self.base / "outside.rs"
+        outside.write_text("pub fn outside() {}\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "escapes the pinned source root"):
+            convert_report(self.report([self.finding(path=outside)]), self.root, SOURCE_COMMIT)
+
+    def test_rejects_line_outside_source_file(self) -> None:
+        with self.assertRaisesRegex(ValueError, "outside the pinned source file"):
+            convert_report(self.report([self.finding(line=99)]), self.root, SOURCE_COMMIT)
+
+    def test_rejects_summary_count_drift(self) -> None:
+        report = self.report([self.finding()])
+        report["summary"]["total_issues"] = 2
+        with self.assertRaisesRegex(ValueError, "summary mismatch for total_issues"):
+            convert_report(report, self.root, SOURCE_COMMIT)
+
+    def test_rejects_unknown_severity(self) -> None:
+        with self.assertRaisesRegex(ValueError, "unsupported SolSec severity"):
+            convert_report(self.report([self.finding(severity="blocker")]), self.root, SOURCE_COMMIT)
+
+    def test_rejects_noncanonical_source_commit(self) -> None:
+        with self.assertRaisesRegex(ValueError, "40-character lowercase Git SHA"):
+            convert_report(self.report([self.finding()]), self.root, "not-a-commit")
+
+
+if __name__ == "__main__":
+    unittest.main()
