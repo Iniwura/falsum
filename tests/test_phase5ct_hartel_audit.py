@@ -14,7 +14,7 @@ class Phase5CTCsvAuditTests(unittest.TestCase):
             (root/"data/final.json").write_text("".join(json.dumps(row)+"\n" for row in rows),encoding="utf-8")
             with (root/"data/final.csv").open("w",encoding="utf-8",newline="") as handle:
                 writer=csv.DictWriter(handle,fieldnames=["repo","url","body","tag"]); writer.writeheader()
-                for row in rows[:2]: writer.writerow({"repo":row["repo"],"url":row["url"],"body":row["body"],"tag":row["tag_post_qa"]})
+                for row in rows[:2]: writer.writerow({"repo":row["repo"],"url":row["url"],"body":row["body"],"tag":row["tag_pre_qa"]})
             result=audit_csv_export(root)
             self.assertEqual(result["status"],"EXACT_PRE_QA_SUBSET_OF_JSON")
             self.assertTrue(result["csv_is_exact_subset_of_json"])
