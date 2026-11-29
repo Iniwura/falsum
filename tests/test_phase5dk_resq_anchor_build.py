@@ -4,14 +4,20 @@ import unittest
 from scripts import phase5dk_resq_anchor_build as m
 
 
-def observation(code, category, *, malformed=False, signature="same"):
+def observation(code, category, *, malformed=False, signature="same", binaries=None):
+    if binaries is None:
+        binaries = 1 if code == 0 else 0
     return {
         "exit_code": code,
+        "build_succeeded": code == 0 and binaries > 0,
         "first_error_category": category,
         "first_error_signature_sha256": (
             hashlib.sha256(signature.encode()).hexdigest() if signature else None
         ),
+        "first_error_excerpt": "sanitized error" if signature else None,
         "malformed_program_id_error": malformed,
+        "target_deploy_directory_exists": binaries > 0,
+        "program_binary_count": binaries,
     }
 
 
@@ -68,6 +74,24 @@ class Phase5DKClassificationTests(unittest.TestCase):
         before = observation(1, "MALFORMED_PROGRAM_ID", malformed=True, signature="bad id")
         after = observation(1, "BUILD_OUTPUT_MISSING", signature="no binary")
         self.assertEqual(m.classify(before, after), "INCONCLUSIVE")
+
+    def test_zero_exit_without_binary_is_not_a_successful_build(self):
+        before = observation(1, "MALFORMED_PROGRAM_ID", malformed=True, signature="bad id")
+        after = observation(0, "BUILD_OUTPUT_MISSING", signature=None, binaries=0)
+        self.assertFalse(after["build_succeeded"])
+        self.assertEqual(m.classify(before, after), "INCONCLUSIVE")
+
+    def test_error_excerpt_redacts_urls_and_credentials(self):
+        from pathlib import Path
+        excerpt = m._normalise_error_line(
+            "error: https://example.invalid/path token=private /tmp/build/output",
+            Path("/tmp/build"),
+        )
+        self.assertNotIn("example.invalid", excerpt)
+        self.assertNotIn("private", excerpt)
+        self.assertNotIn("/tmp/build", excerpt)
+        self.assertIn("<URL>", excerpt)
+        self.assertIn("<REDACTED>", excerpt)
 
     def test_malformed_program_id_patterns_are_narrow(self):
         self.assertTrue(m.ID_ERROR_RE.search("Error: failed to parse program id"))
