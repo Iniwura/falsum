@@ -41,11 +41,11 @@
     "no_registration_or_upload": true,
     "no_model_training": true
   },
-  "decision_rule": "Do not build or register an adapter package for a family when the node-derived catalogue class and offline adapter-kit class differ or the family is absent from the pinned kit. Keep the adapter work draft until Telegraph maintainers reconcile the source versions.",
+  "decision_rule": "Do not build or register an adapter for a family that is in the kit's adapter-carrying whitelist when the node-derived catalogue class and offline kit class differ. A family outside the whitelist is out of adapter scope, not automatically a classification error; do not assume the kit supports it.",
   "interpretation_revision": {
     "recorded_at_utc": "2026-11-29T20:55:00Z",
     "reason": "Review of the pinned kit catalog.go comment after the first audit run.",
-    "previous_interpretation": "Non-listed node judgment/hybrid families were counted as missing from the kit.",
-    "corrected_interpretation": "Non-listed families are outside the kit's adapter-carrying whitelist and are not counted as class drift. Only conflicts among listed adapter families and other explicit contract violations block the adapter."
+    "previous_interpretation": "Non-listed node judgment/hybrid families were counted as missing from the kit and the decision rule treated absence as a blocker.",
+    "corrected_interpretation": "The kit's judgmentOrHybrid map is explicitly an adapter-carrying whitelist. Non-listed families are reported as outside adapter scope, not as class drift. The 18 class conflicts among the 31 whitelisted families remain blocking for the Phase5E target families."
   }
 }
