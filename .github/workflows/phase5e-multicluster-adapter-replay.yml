@@ -151,7 +151,6 @@ jobs:
           cp "$OUT_DIR/result.json" "$EVIDENCE_DIR/model-result.json"
 
       - name: Run official Go tests and build adapter validator
-        if: steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1'
         shell: bash
         run: |
           set -euo pipefail
@@ -160,7 +159,7 @@ jobs:
           go build -o "${RUNNER_TEMP}/adapterbuild" ./cmd/adapterbuild
 
       - name: Download and verify released 512-token foundation
-        if: steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1'
+        if: steps.dataset_gate.outputs.exit_code == '0' && (steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1')
         shell: bash
         run: |
           set -euo pipefail
@@ -168,7 +167,7 @@ jobs:
           bash scripts/download-foundation.sh foundation
 
       - name: Export the trained adapter with the registered hybrid class
-        if: steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1'
+        if: steps.dataset_gate.outputs.exit_code == '0' && (steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1')
         shell: bash
         run: |
           set -euo pipefail
@@ -182,7 +181,7 @@ jobs:
             --out "$OUT_DIR/SECURITY_REVIEW_GENERAL.safetensors"
 
       - name: Validate and score the exact hybrid package with the released foundation
-        if: steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1'
+        if: steps.dataset_gate.outputs.exit_code == '0' && (steps.train.outputs.exit_code == '0' || steps.train.outputs.exit_code == '1')
         shell: bash
         run: |
           set -euo pipefail
@@ -254,9 +253,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p .phase5e-evidence
+          mkdir -p phase5e-evidence
           if [ -n "${EVIDENCE_DIR:-}" ] && [ -d "$EVIDENCE_DIR" ]; then
-            cp -a "$EVIDENCE_DIR/." .phase5e-evidence/
+            cp -a "$EVIDENCE_DIR/." phase5e-evidence/
           fi
 
       - name: Upload aggregate-only evidence
@@ -264,7 +263,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: phase5e-multicluster-aggregate
-          path: .phase5e-evidence/
+          path: phase5e-evidence/
           if-no-files-found: error
           retention-days: 14
 
