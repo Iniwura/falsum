@@ -174,16 +174,58 @@ def _pool_status_summary(name: str, response: dict[str, Any]) -> dict[str, Any]:
             if isinstance(value, int) and not isinstance(value, bool) and value >= 0
         }
 
+    count_rows = []
+    if isinstance(body, dict) and isinstance(body.get("counts"), list):
+        for item in body["counts"]:
+            if not isinstance(item, dict):
+                continue
+            status_name = item.get("status")
+            count = item.get("count")
+            if isinstance(status_name, str) and isinstance(count, int) and not isinstance(count, bool):
+                count_rows.append({
+                    "status": status_name,
+                    "reason": item.get("reason"),
+                    "count": count,
+                })
+
+    def snapshot_summary(value: Any) -> dict[str, Any] | None:
+        if not isinstance(value, dict):
+            return None
+        return {
+            key: value.get(key)
+            for key in ("corpus_version", "rows", "submitters", "activation_epoch")
+            if key in value
+        }
+
+    snapshot = snapshot_summary(body.get("snapshot")) if isinstance(body, dict) else None
+    active_snapshot = snapshot_summary(body.get("active_snapshot")) if isinstance(body, dict) else None
+    if snapshot is not None and active_snapshot is not None:
+        snapshot_keys = ("corpus_version", "rows", "submitters", "activation_epoch")
+        latest_snapshot_is_active = all(
+            snapshot.get(key) == active_snapshot.get(key) for key in snapshot_keys
+        )
+    else:
+        latest_snapshot_is_active = None
+
+    current_epoch = None
+    if isinstance(body, dict):
+        current_epoch = body.get("current_epoch", body.get("epoch"))
+
     return {
         "state": state,
         "http_status": response.get("http_status"),
         "body_sha256": response.get("body_sha256"),
         "intent_id": body.get("intent_id") if isinstance(body, dict) else None,
+        "counts": count_rows,
         "by_state": counts,
         "total_rows_by_state_sum": sum(counts.values()) if counts else None,
         "submitters": body.get("submitters") if isinstance(body, dict) else None,
         "eligible_submitters": body.get("eligible_submitters") if isinstance(body, dict) else None,
-        "epoch": body.get("epoch") if isinstance(body, dict) else None,
+        "min_submitters": body.get("min_submitters") if isinstance(body, dict) else None,
+        "snapshot": snapshot,
+        "active_snapshot": active_snapshot,
+        "latest_snapshot_is_active": latest_snapshot_is_active,
+        "current_epoch": current_epoch,
         "error": response.get("error"),
     }
 
@@ -376,7 +418,15 @@ def audit_evalpool_material(packet: Any, jsonl_text: str) -> dict[str, Any]:
         "intent_id_counts": intent_ids,
         "unique_normalized_prompts": len(seen_prompts),
         "rule_failures_by_line": counts,
-        "external_validator_compatible": all_external_checks_clear,
+        "third_party_validator_compatible": all_external_checks_clear,
+        "official_provenance_class_counts": {
+            (
+                "attested"
+                if source_kind not in REJECTED_SOURCE_KINDS and source_kind != "<missing>"
+                else "unverified"
+            ): count
+            for source_kind, count in source_kinds.items()
+        },
         "packet_flags_ready": packet_flags_ready,
         "submission_ready": all_external_checks_clear and packet_flags_ready,
         "decision": (
@@ -511,7 +561,11 @@ def probe_node(
                     "total_rows_by_state_sum": item["pool_status"]["total_rows_by_state_sum"],
                     "submitters": item["pool_status"]["submitters"],
                     "eligible_submitters": item["pool_status"]["eligible_submitters"],
-                    "epoch": item["pool_status"]["epoch"],
+                    "min_submitters": item["pool_status"]["min_submitters"],
+                    "snapshot": item["pool_status"]["snapshot"],
+                    "active_snapshot": item["pool_status"]["active_snapshot"],
+                    "latest_snapshot_is_active": item["pool_status"]["latest_snapshot_is_active"],
+                    "current_epoch": item["pool_status"]["current_epoch"],
                 }
                 for item in candidates
             ],
@@ -586,7 +640,8 @@ def main() -> int:
                 "intent",
                 "parsed_jsonl_rows",
                 "source_kind_counts",
-                "external_validator_compatible",
+                "third_party_validator_compatible",
+                "official_provenance_class_counts",
                 "packet_flags_ready",
                 "submission_ready",
                 "decision",
