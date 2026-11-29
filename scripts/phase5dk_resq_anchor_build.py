@@ -45,12 +45,10 @@ ID_ERROR_RE = re.compile(
 TOOLCHAIN_RE = re.compile(
     r"(requires rustc|rustc.{0,60}(?:unsupported|not supported|incompatible)|"
     r"unsupported rustc|toolchain.{0,40}mismatch|"
-    r"failed to select a version|no matching package named|"
-    r"package .{0,160} depends on|"
     r"no such command.{0,80}build-sbf|"
     r"platform tools.{0,80}incompatible|"
-    r"anchor.{0,40}version.{0,40}(?:incompatible|unsupported)|"
-    r"solana.{0,40}version.{0,40}(?:incompatible|unsupported))",
+    r"anchor.{0,40}version.{0,40}(?:incompatible|unsupported|not supported)|"
+    r"solana.{0,40}version.{0,40}(?:incompatible|unsupported|not supported))",
     re.IGNORECASE | re.DOTALL,
 )
 DEPENDENCY_RE = re.compile(
@@ -239,9 +237,15 @@ def classify(before: dict[str, Any], after: dict[str, Any]) -> str:
 
     if before_code == 0 and after_code != 0:
         return "PATCH_REGRESSION"
-    if before_id and after_code == 0:
+    if before_id and before_code not in (None, 0) and after_code == 0:
         return "ID_BLOCKER_RESOLVED"
-    if before_id and not after_id and after_code not in (None, 0):
+    if (
+        before_id
+        and before_code not in (None, 0)
+        and not after_id
+        and after_code not in (None, 0)
+        and after_category in {"TOOLCHAIN_MISMATCH", "DEPENDENCY_OR_COMPILER"}
+    ):
         return "ID_PARSE_CORRECTED_BUT_BUILD_BLOCKED"
     if before_code == 0 and after_code == 0:
         return "STATIC_ONLY_NO_BUILD_EFFECT"
@@ -334,6 +338,8 @@ def run_experiment(patch: Path, output: Path) -> dict[str, Any]:
             "malformed_id_error_cleared": (
                 before["malformed_program_id_error"]
                 and not after["malformed_program_id_error"]
+                and not after["timed_out"]
+                and after["exit_code"] is not None
             ),
             "classification": classification,
             "interpretation": {
@@ -342,6 +348,8 @@ def run_experiment(patch: Path, output: Path) -> dict[str, Any]:
                 "id_parse_error_cleared": (
                     before["malformed_program_id_error"]
                     and not after["malformed_program_id_error"]
+                    and not after["timed_out"]
+                    and after["exit_code"] is not None
                 ),
                 "independent_reproduction": False,
                 "resq_maintainer_adoption": False,
