@@ -247,12 +247,12 @@ def classify(original: dict[str, Any], id_only: dict[str, Any], combined: dict[s
         return "ID_ONLY_RESULT_CHANGED_OR_INCONCLUSIVE"
     if combined["build_succeeded"]:
         return "WORKSPACE_MEMBERS_BUILD_SUCCEEDED"
-    if combined["cargo_metadata_preflight"]["exit_code"] not in (0,):
-        return "HOST_CARGO_METADATA_BLOCKED"
     if combined["program_build_attempted"] and combined["first_error_category"] in {
         "TOOLCHAIN_MISMATCH", "DEPENDENCY_OR_COMPILER"
     }:
         return "PROGRAM_BUILD_REACHED_BUT_BLOCKED"
+    if combined["cargo_metadata_preflight"]["exit_code"] not in (0,):
+        return "HOST_CARGO_METADATA_BLOCKED"
     if combined["first_error_category"] == "BUILD_OUTPUT_MISSING":
         return "NO_PROGRAM_OUTPUT_AFTER_MEMBERS"
     return "INCONCLUSIVE"
