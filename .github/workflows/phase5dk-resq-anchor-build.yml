@@ -124,3 +124,9 @@ jobs:
           path: ${{ runner.temp }}/phase5dk-resq-anchor-build.json
           if-no-files-found: error
           retention-days: 30
+
+      - name: Remove temporary Anchor installer source and binary
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "$RUNNER_TEMP/anchor-source" "$RUNNER_TEMP/anchor-cli"
