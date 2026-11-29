@@ -5,7 +5,7 @@ diff --git a/Anchor.toml b/Anchor.toml
  [features]
  seeds = true
  skip-lint = false
- 
+
 +[workspace]
 +members = [
 +    "resq-delivery",
