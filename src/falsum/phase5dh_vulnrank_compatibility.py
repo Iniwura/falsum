@@ -35,6 +35,7 @@ def _extract_functions(source_path: Path, names: set[str], extra_globals: dict[s
         body=[ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0), *selected],
         type_ignores=[],
     )
+    ast.fix_missing_locations(module)
     namespace: dict[str, Any] = {"Any": Any}
     if extra_globals:
         namespace.update(extra_globals)
