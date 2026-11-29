@@ -71,6 +71,17 @@ class Phase5CXRealSourceTests(unittest.TestCase):
         for key in expected:
             self.assertTrue(pairs[key], key)
 
+    def test_roster_hash_authenticates_manifest_and_selected_pairs(self):
+        import copy
+        tampered = copy.deepcopy(self.roster)
+        tampered["manifest"]["selected_pair_count"] += 1
+        with self.assertRaises(m.FullLockfileScanError):
+            m.evaluate(self.db_dir, tampered)
+        tampered = copy.deepcopy(self.roster)
+        tampered["pairs"][0]["version"] = "0.0.0"
+        with self.assertRaises(m.FullLockfileScanError):
+            m.evaluate(self.db_dir, tampered)
+
     def test_roster_hash_is_deterministic(self):
         second = m.build_roster(self.db_dir)
         self.assertEqual(self.roster["sha256"], second["sha256"])
