@@ -569,7 +569,10 @@ def write_outputs(
             "answer_surfaces": "FALSUM-derived source-analysis candidates; not human-authored",
             "selection_policy": "candidates are generated without is_vulnerable; manual_review adjudicates their claims/actions afterwards",
             "anjoman_eligible": False,
-            "independent_evaluation": "holdout is repository-disjoint and must be scored separately",
+            "independent_evaluation": (
+                "holdout is repository- and source-owner-disjoint; all manual-review labels "
+                "still come from the same RealVuln benchmark publisher"
+            ),
         },
         "audit": audit_rows(splits),
     }
