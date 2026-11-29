@@ -564,7 +564,7 @@ A separate metadata discrepancy is recorded without overclaiming: the two Verity
 
 **Task-fit gate: no primary-benchmark inference.** The corpus labels whether a code-review comment discusses a potential security defect. It has no provider-answer pairs, better/worse answer pairs, per-answer correctness references or raw candidate provider traces. That is not the same target as whether a `SECURITY_REVIEW_GENERAL` provider answer is correct and complete. The published Härtel model is also excluded because its training script uses the full labeled set (`split=1.0`). The paper describes one human annotator with Claude-assisted QA, not independent multi-expert AppSec gold. This is a useful auxiliary comment-triage source only, not a primary same-intent Evaluators benchmark. No candidate inference was run.
 
-**Score impact: none.** The fixed internal score remains **78/100** (19 technical, 17 coverage/originality, 12 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate and unassigned.
+**Score impact: none.** At the Phase5CT handoff, the fixed internal score remained **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate and unassigned.
 
 ### Phase 5CV — frozen external paid-response replay (29 November 2026)
 
