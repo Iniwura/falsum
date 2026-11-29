@@ -1,0 +1,51 @@
+name: Phase 5DC - verify proposed ResQ Anchor program ID correction
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "patches/phase5dc-resq-airspace-program-id.patch"
+      - "scripts/verify_phase5dc_resq_anchor_id_patch.py"
+      - ".github/workflows/phase5dc-resq-anchor-id-patch-verification.yml"
+  push:
+    branches: [main]
+    paths:
+      - "patches/phase5dc-resq-airspace-program-id.patch"
+      - "scripts/verify_phase5dc_resq_anchor_id_patch.py"
+      - ".github/workflows/phase5dc-resq-anchor-id-patch-verification.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-local-proposal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch exact ResQ commit into disposable local clone
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESQ="$RUNNER_TEMP/resq-programs"
+          mkdir -p "$RESQ"
+          git -C "$RESQ" init
+          git -C "$RESQ" remote add origin https://github.com/resq-software/programs.git
+          git -C "$RESQ" fetch --depth 1 origin 76ac2d3765b7d5defa403c1b141e898782b4c923
+          git -C "$RESQ" checkout --detach FETCH_HEAD
+          test "$(git -C "$RESQ" rev-parse HEAD)" = "76ac2d3765b7d5defa403c1b141e898782b4c923"
+          python scripts/verify_phase5dc_resq_anchor_id_patch.py \
+            --repo "$RESQ" \
+            --patch patches/phase5dc-resq-airspace-program-id.patch \
+            --output "$RUNNER_TEMP/phase5dc-anchor-id-patch-summary.json" \
+            | tee "$GITHUB_STEP_SUMMARY"
+      - name: Upload aggregate-only patch verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5dc-resq-anchor-id-patch-verification
+          path: ${{ runner.temp }}/phase5dc-anchor-id-patch-summary.json
+          if-no-files-found: error
+          retention-days: 90

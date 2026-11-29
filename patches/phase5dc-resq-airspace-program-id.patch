@@ -1,0 +1,15 @@
+diff --git a/Anchor.toml b/Anchor.toml
+--- a/Anchor.toml
++++ b/Anchor.toml
+@@ -19,9 +19,9 @@
+ [programs.localnet]
+ resq_delivery = "DeL1v3ry111111111111111111111111111111111111"
+-resq_airspace = "A1rSpAcE1111111111111111111111111111111111111"
++resq_airspace = "A1rSpAcE111111111111111111111111111111111111"
+ resq_gating = "GaT1ngA1rSpAcE111111111111111111111111111111"
+
+ [programs.devnet]
+ resq_delivery = "DeL1v3ry111111111111111111111111111111111111"
+-resq_airspace = "A1rSpAcE1111111111111111111111111111111111111"
++resq_airspace = "A1rSpAcE111111111111111111111111111111111111"
+ resq_gating = "GaT1ngA1rSpAcE111111111111111111111111111111"
