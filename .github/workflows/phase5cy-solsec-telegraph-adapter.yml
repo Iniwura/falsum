@@ -149,6 +149,7 @@ jobs:
               assert onchain["valid"] and onchain["complete"]
               results = raw["analysis_results"]
               counts = dict(Counter(item["severity"] for item in results))
+              rule_counts = dict(sorted(Counter(item["rule_name"] for item in results).items()))
               count = len(results)
               if expected_exact is not None:
                   expectation_match = count == expected_exact
@@ -157,6 +158,57 @@ jobs:
               source_file = (
                   solsec_root / "examples" / "reentrancy" / f"{name}.rs"
               )
+              fixture_root = solsec_root / "examples" / "reentrancy"
+              finding_records = []
+              full_signatures = []
+              rule_message_signatures = []
+              for item in results:
+                  relative_file = Path(item["file_path"]).resolve().relative_to(
+                      fixture_root.resolve()
+                  ).as_posix()
+                  snippet = item.get("code_snippet") or ""
+                  suggestion = item.get("suggestion") or ""
+                  canonical = {
+                      "file": relative_file,
+                      "line": item.get("line_number"),
+                      "rule": item["rule_name"],
+                      "severity": item["severity"],
+                      "message": item["message"],
+                      "code_snippet": snippet,
+                      "suggestion": suggestion,
+                  }
+                  full_sha = hashlib.sha256(
+                      json.dumps(canonical, ensure_ascii=False, sort_keys=True).encode("utf-8")
+                  ).hexdigest()
+                  rule_message_sha = hashlib.sha256(
+                      "\u0000".join(
+                          (item["rule_name"], item["severity"], item["message"])
+                      ).encode("utf-8")
+                  ).hexdigest()
+                  snippet_sha = hashlib.sha256(snippet.encode("utf-8")).hexdigest()
+                  suggestion_sha = hashlib.sha256(suggestion.encode("utf-8")).hexdigest()
+                  full_signatures.append(full_sha)
+                  rule_message_signatures.append(rule_message_sha)
+                  finding_records.append({
+                      "rule": item["rule_name"],
+                      "severity": item["severity"],
+                      "file": relative_file,
+                      "line": item.get("line_number"),
+                      "message": item["message"],
+                      "finding_sha256": full_sha,
+                      "rule_message_sha256": rule_message_sha,
+                      "code_snippet_sha256": snippet_sha,
+                      "suggestion_sha256": suggestion_sha,
+                  })
+              finding_records.sort(
+                  key=lambda item: (
+                      item["file"],
+                      item["line"] if item["line"] is not None else 0,
+                      item["rule"],
+                      item["severity"],
+                      item["finding_sha256"],
+                  )
+              )
               fixtures[name] = {
                   "published_fixture": f"examples/reentrancy/{name}.rs",
                   "fixture_sha256": digest(source_file),
@@ -164,13 +216,19 @@ jobs:
                   "response_sha256": digest(response_path),
                   "reported_findings": count,
                   "severity_counts": counts,
+                  "rule_counts": rule_counts,
+                  "finding_records": finding_records,
+                  "finding_signatures": {
+                      "full": sorted(full_signatures),
+                      "rule_message": sorted(rule_message_signatures),
+                  },
                   "response_verdict": response["verdict"],
                   "offchain_contract_complete": offchain["complete"],
                   "onchain_contract_complete": onchain["complete"],
                   "maintainer_readme_expectation_match": expectation_match,
                   "expectation_is_independent_gold": False,
               }
-
+            }
           license_path = solsec_root / "LICENSE"
           summary = {
               "status": "PHASE5CY_SOLSEC_TELEGRAPH_COMPATIBILITY_COMPLETED",
@@ -190,6 +248,17 @@ jobs:
                   "claim is made. Empty static scans map to Needs changes, never Secure."
               ),
           }
+          vulnerable_rules = set(fixtures["vulnerable"]["finding_signatures"]["rule_message"])
+          secure_rules = set(fixtures["secure"]["finding_signatures"]["rule_message"])
+          vulnerable_full = set(fixtures["vulnerable"]["finding_signatures"]["full"])
+          secure_full = set(fixtures["secure"]["finding_signatures"]["full"])
+          summary["fixture_comparison"] = {
+              "shared_rule_message_signatures": len(vulnerable_rules & secure_rules),
+              "vulnerable_only_rule_message_signatures": len(vulnerable_rules - secure_rules),
+              "secure_only_rule_message_signatures": len(secure_rules - vulnerable_rules),
+              "shared_full_finding_signatures": len(vulnerable_full & secure_full),
+              "same_rule_message_signature_set": vulnerable_rules == secure_rules,
+          }
           summary_path = root / "summary.json"
           summary_path.write_text(
               json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
@@ -200,13 +269,14 @@ jobs:
               for name, item in fixtures.items():
                   stream.write(
                       f"- **{name}**: {item['reported_findings']} findings; "
-                      f"verdict {item['response_verdict']}; "
-                      f"off-chain/on-chain contract complete; "
+                      f"rules {item['rule_counts']}; verdict {item['response_verdict']}; "
                       f"maintainer fixture expectation match: "
                       f"{item['maintainer_readme_expectation_match']}.\n"
                   )
               stream.write(
-                  "\nThe README expectations are not independent gold. "
+                  f"\nShared rule/message signatures across fixtures: "
+                  f"{summary['fixture_comparison']['shared_rule_message_signatures']}.\n\n"
+                  "The README expectations are not independent gold. "
                   "This is owner-run compatibility, not accuracy or adoption evidence.\n"
               )
           PY
