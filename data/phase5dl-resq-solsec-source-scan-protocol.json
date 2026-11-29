@@ -1,0 +1,143 @@
+{
+  "protocol": "FALSUM Phase5DL ResQ production-source SolSec integration",
+  "version": 1,
+  "frozen_date": "2026-11-29",
+  "purpose": "Run the already-pinned SolSec 0.2.1 CLI against the exact production Rust source trees of the ResQ Solana programs, then validate the real reports through FALSUM's existing fail-closed SECURITY_REVIEW_GENERAL response adapter. This is an owner-run compatibility experiment, not a security-accuracy benchmark.",
+  "falsum_base_commit": "3b8796cc188727dbf6fdcad088f8abf1fcc979fc",
+  "source": {
+    "repository": "resq-software/programs",
+    "commit": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+    "tree_sha": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+    "license": "Apache-2.0",
+    "license_git_blob_sha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "scan_roots": [
+      "resq-airspace/src",
+      "resq-delivery/src",
+      "resq-gating/src"
+    ],
+    "production_rust_source_file_count": 20,
+    "source_files": [
+      {
+        "path": "resq-airspace/src/error.rs",
+        "git_blob_sha1": "f8446b810937fed9731ccff0926078bfa2878ea1"
+      },
+      {
+        "path": "resq-airspace/src/instructions/close_permit.rs",
+        "git_blob_sha1": "6dc3e8be5620baf69060e1d7b257ccfcc91778cf"
+      },
+      {
+        "path": "resq-airspace/src/instructions/grant_permit.rs",
+        "git_blob_sha1": "75fd02547e552c8ac60c0fe7859b9fa7d90d9576"
+      },
+      {
+        "path": "resq-airspace/src/instructions/initialize_property.rs",
+        "git_blob_sha1": "ffa85b6d65f0ecbb81c4c9c5735092db899fc24c"
+      },
+      {
+        "path": "resq-airspace/src/instructions/mod.rs",
+        "git_blob_sha1": "a684d670d30d776d27f665fcaae149478d4597bf"
+      },
+      {
+        "path": "resq-airspace/src/instructions/record_crossing.rs",
+        "git_blob_sha1": "5a9e3edb634ad745c0d4cfa35fb6141d16791f8a"
+      },
+      {
+        "path": "resq-airspace/src/instructions/transfer_ownership.rs",
+        "git_blob_sha1": "e9a15cba2ce2887bde8814979cb51b5acbeb31f9"
+      },
+      {
+        "path": "resq-airspace/src/instructions/update_policy.rs",
+        "git_blob_sha1": "c1254c371225e9e0c129d31eb3107399d1c8b4aa"
+      },
+      {
+        "path": "resq-airspace/src/instructions/update_treasury.rs",
+        "git_blob_sha1": "78ae8d00c5c5b4017ab12c44aec66dbe7eafaa49"
+      },
+      {
+        "path": "resq-airspace/src/lib.rs",
+        "git_blob_sha1": "c12f50a6e601adee057383a9a7f4d4852ddbf9a5"
+      },
+      {
+        "path": "resq-airspace/src/state/airspace_account.rs",
+        "git_blob_sha1": "99f8705696ad0b435b342b3e6e96d8984e9de2b5"
+      },
+      {
+        "path": "resq-airspace/src/state/mod.rs",
+        "git_blob_sha1": "84e32edc864a109443cc71d1b3b9e549a55c2deb"
+      },
+      {
+        "path": "resq-airspace/src/state/permit.rs",
+        "git_blob_sha1": "e95f3441f15e63bb457201466530704c62b935c9"
+      },
+      {
+        "path": "resq-delivery/src/error.rs",
+        "git_blob_sha1": "7db6b3c784f1f5e27c27619438ae4239034cbb55"
+      },
+      {
+        "path": "resq-delivery/src/instructions/mod.rs",
+        "git_blob_sha1": "a0bb8ff36dc121b3a10ee04318c189bb74509a86"
+      },
+      {
+        "path": "resq-delivery/src/instructions/record_delivery.rs",
+        "git_blob_sha1": "2ed3c7a5c79d9474451115f6f76dc93f018417c7"
+      },
+      {
+        "path": "resq-delivery/src/lib.rs",
+        "git_blob_sha1": "317aef920f0a53f307c8407273cf5ff580c6e0b9"
+      },
+      {
+        "path": "resq-delivery/src/state/delivery_record.rs",
+        "git_blob_sha1": "52ff352295af80de1dcbff4f41ce851b3287c73d"
+      },
+      {
+        "path": "resq-delivery/src/state/mod.rs",
+        "git_blob_sha1": "36b6a9380aca1f9db022598993f11371dd6a616b"
+      },
+      {
+        "path": "resq-gating/src/lib.rs",
+        "git_blob_sha1": "6e8e763840803aa73e8da0e3927e41cebf7b73d3"
+      }
+    ]
+  },
+  "scanner": {
+    "repository": "hasip-timurtas/solsec",
+    "commit": "98df9dda6f5c1572c0cb785b3e2048b6a1be52da",
+    "version": "0.2.1",
+    "license": "MIT",
+    "license_git_blob_sha1": "b9991e2225a2f3319b77d96650164262c555ca93",
+    "cargo_toml_git_blob_sha1": "b1ea065a85250eb6a8fa77896aea7165465c1f2b",
+    "command": "solsec scan <one-frozen-program-src-directory> --json-only --output <temporary-report.json> --no-open"
+  },
+  "adapter": {
+    "path": "src/falsum/phase5cy_solsec_telegraph_adapter.py",
+    "contract": "SECURITY_REVIEW_GENERAL",
+    "source_commit_binding": true,
+    "source_path_and_line_binding": true,
+    "snippet_exact_line_binding": true,
+    "verdict_policy": "Needs changes for all unadjudicated scanner output, including empty reports; never emit Secure or Insecure without independent adjudication."
+  },
+  "method": [
+    "Authenticate the exact ResQ commit, Apache-2.0 license blob and all 20 production Rust source blobs before scanning.",
+    "Verify the complete .rs roster under the three frozen src roots equals the 20-file protocol roster; do not scan integration tests.",
+    "Authenticate the exact SolSec commit, MIT license blob and Cargo.toml blob.",
+    "Build the pinned SolSec CLI once with cargo build --locked.",
+    "Run the same CLI against each of the three frozen production src directories, preserving the command exit code and requiring a valid report file. SolSec may return exit 1 after writing a report when its critical-finding gate fires; this is not treated as a clean scan or as a build error.",
+    "Pass each actual report through FALSUM's existing source-anchor validator and off-chain/on-chain Telegraph response contract checks.",
+    "Persist only source identities, report/response hashes, finding counts, severity/rule counts, file/line anchors and hashes of message/snippet/suggestion. Do not upload raw reports, messages, snippets or source files."
+  ],
+  "acceptance": [
+    "All 20 source blobs and the full .rs roster under the three src roots match the frozen protocol.",
+    "Pinned SolSec version is exactly 0.2.1 and both upstream license blobs match.",
+    "All three real reports parse and pass the existing FALSUM adapter's exact source-path, line, column, snippet and report-accounting checks.",
+    "Each generated response passes both off-chain and bounded on-chain response validation.",
+    "Every response verdict is Needs changes; no unadjudicated finding is promoted to a confirmed vulnerability and zero findings is not treated as proof of security.",
+    "Only the aggregate artifact is uploaded."
+  ],
+  "interpretation_limits": [
+    "This is an owner-run scan of public production source code and an application-interface compatibility result.",
+    "SolSec findings are unverified tool findings; no independent AppSec adjudication or maintainer confirmation is present.",
+    "No precision, recall, accuracy, false-acceptance, false-rejection, security certification, exploitability, runtime reachability or improvement claim is permitted.",
+    "No ResQ upstream write, issue, pull request, deployment, RPC, wallet, signature, transaction, paid service, model inference or Telegraph submission is performed.",
+    "No score increase is automatic; owner-run integration does not establish independent developer adoption or Telegraph ranking impact."
+  ]
+}
