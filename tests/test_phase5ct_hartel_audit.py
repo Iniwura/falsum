@@ -1,6 +1,6 @@
 import csv, json, subprocess, tempfile, unittest
 from pathlib import Path
-from falsum.phase5ct_hartel_audit import audit_csv_export, scan_git_history
+from falsum.phase5ct_hartel_audit import AuditError, audit_csv_export, scan_git_history
 
 class Phase5CTCsvAuditTests(unittest.TestCase):
     def test_reports_exact_subset_without_calling_it_full_reconciliation(self):
@@ -14,7 +14,7 @@ class Phase5CTCsvAuditTests(unittest.TestCase):
             (root/"data/final.json").write_text("".join(json.dumps(row)+"\n" for row in rows),encoding="utf-8")
             with (root/"data/final.csv").open("w",encoding="utf-8",newline="") as handle:
                 writer=csv.DictWriter(handle,fieldnames=["repo","url","body","tag"]); writer.writeheader()
-                for row in rows[:2]: writer.writerow({**row,"tag":row["tag_post_qa"]})
+                for row in rows[:2]: writer.writerow({"repo":row["repo"],"url":row["url"],"body":row["body"],"tag":row["tag_post_qa"]})
             result=audit_csv_export(root)
             self.assertEqual(result["status"],"EXACT_CSV_SUBSET_OF_JSON")
             self.assertTrue(result["csv_is_exact_subset_of_json"])
@@ -63,7 +63,7 @@ class Phase5CTHistoryOverlapTests(unittest.TestCase):
             subprocess.run(["git","add","file.txt"],cwd=root,check=True)
             subprocess.run(["git","commit","-q","-m","fixture"],cwd=root,check=True)
             cutoff=subprocess.run(["git","rev-parse","HEAD"],cwd=root,check=True,capture_output=True,text=True).stdout.strip()
-            with self.assertRaises(Exception):
+            with self.assertRaises(AuditError):
                 scan_git_history([],cutoff_sha=cutoff,repo_dir=root)
 
 if __name__=="__main__":
