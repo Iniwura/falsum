@@ -101,6 +101,13 @@ def _checked(args: list[str], *, cwd: Path | None = None, timeout: int = 120) ->
     return result.stdout.strip()
 
 
+def _require_pinned_rust_profile(rustc: str, active: str) -> None:
+    if not rustc.startswith("rustc 1.79.0 "):
+        raise BuildHarnessError("host Rust compiler is not the separately frozen stable 1.79.0 release")
+    if not active.startswith("1.79.0-"):
+        raise BuildHarnessError("active Rust toolchain is not the separately frozen 1.79.0 release")
+
+
 def verify_toolchain() -> dict[str, str]:
     versions = {
         "rustc": _checked(["rustc", "--version"]),
@@ -109,8 +116,10 @@ def verify_toolchain() -> dict[str, str]:
         "anchor": _checked(["anchor", "--version"]),
         "solana": _checked(["solana", "--version"]),
     }
-    if not versions["rustup_active_toolchain"].startswith("stable-"):
-        raise BuildHarnessError("active Rust toolchain is not the documented stable channel")
+    _require_pinned_rust_profile(
+        versions["rustc"],
+        versions["rustup_active_toolchain"],
+    )
     if not versions["anchor"].startswith("anchor-cli 0.30.1"):
         raise BuildHarnessError("Anchor CLI is not exactly 0.30.1")
     if not versions["solana"].startswith("solana-cli 2.1.0"):
@@ -131,6 +140,8 @@ def verify_toolchain() -> dict[str, str]:
     if build_sbf.returncode != 0:
         raise BuildHarnessError("cargo build-sbf is unavailable in the pinned Solana toolchain")
     versions["cargo_build_sbf_available"] = "true"
+    versions["cargo_build_sbf_version"] = _checked(["cargo", "build-sbf", "--version"], timeout=60)
+    versions["host_rust_profile"] = "stable-1.79.0-pinned"
     return versions
 
 
@@ -338,7 +349,7 @@ def run_experiment(patch: Path, output: Path) -> dict[str, Any]:
                 "cargo_install_locked": True,
                 "time_dependency_version": toolchain["anchor_cli_time_dependency"],
                 "temporary_cargo_lock_sha256": toolchain["anchor_cli_cargo_lock_sha256"],
-                "reason": "The upstream v0.30.1 Cargo.lock pins time 0.3.29, which fails with E0282 on current stable Rust. A disposable copy of the exact tag updates only its Cargo.lock time dependency to 0.3.36 before a --locked local-path install; the resulting CLI must still report exactly 0.30.1.",
+                "reason": "The original moving-stable profile (rustc 1.100.1) failed while compiling solana-client 1.18.17 with E0277 after the never-type fallback change. This separate profile pins host Rust 1.79.0; the disposable exact Anchor v0.30.1 checkout still changes only its installer Cargo.lock time dependency to 0.3.36 and installs with --locked. The ResQ source, patch, Anchor CLI tag, Solana CLI and anchor build command remain unchanged.",
             },
             "command": "anchor build",
             "before": before,

@@ -1,6 +1,6 @@
 # Phase5DK — matched ResQ Anchor build compatibility
 
-**Status:** implementation added; exact-head hosted build pending.  
+**Status:** the moving-stable attempt is preserved as a setup failure; a separately frozen stable-1.79.0 compatibility profile is now queued.  
 **Frozen application:** [resq-software/programs at commit 76ac2d3765b7d5defa403c1b141e898782b4c923](https://github.com/resq-software/programs/commit/76ac2d3765b7d5defa403c1b141e898782b4c923).  
 **Protocol:** [precommitted source/toolchain protocol](../data/phase5dk-resq-anchor-build-protocol.json), [classification amendment](../data/phase5dk-resq-anchor-build-protocol-amendment.json), [initial provisioning amendment](../data/phase5dk-resq-anchor-build-provisioning-amendment.json), and [pinned provisioning amendment v3](../data/phase5dk-resq-anchor-build-provisioning-amendment-v3.json).  
 **Implementation:** [build harness](../scripts/phase5dk_resq_anchor_build.py), [workflow](../.github/workflows/phase5dk-resq-anchor-build.yml).
@@ -19,7 +19,7 @@ This is a build-only compatibility experiment. It is not a vulnerability benchma
 - Patch SHA-256: 4b1f254cc33d7168dc4dfb21ab604e3585d4b9fd3c617b498fdde2fc3f31a2b8
 - Allowed patch: exactly two resq_airspace value replacements in Anchor.toml.
 - Runner: ubuntu-24.04
-- Rust: stable channel, exact version recorded by the workflow.
+- Host Rust for the secondary profile: stable release 1.79.0, pinned and checked exactly. The Solana CLI's separate SBF compiler is recorded with `cargo build-sbf --version`.
 - Anchor CLI: 0.30.1
 - Solana CLI: 2.1.0
 - Command: anchor build
@@ -41,7 +41,7 @@ The harness does not change source, patch, toolchain, command, or classification
 
 ## Reproduction
 
-Requirements: Ubuntu 24.04, Git, Python 3.11+, stable Rust, Anchor CLI 0.30.1, Solana CLI 2.1.0 and cargo build-sbf.
+Requirements: Ubuntu 24.04, Git, Python 3.11+, host Rust 1.79.0, Anchor CLI 0.30.1, Solana CLI 2.1.0 and cargo build-sbf.
 
 The workflow installs the pinned tools with the official Anza release installer and the Anchor v0.30.1 source tag. Two provisioning attempts failed before any ResQ clone or anchor build:
 
@@ -50,7 +50,11 @@ The workflow installs the pinned tools with the official Anza release installer 
 
 Anchor upstream issues [#3239](https://github.com/otter-sec/anchor/issues/3239) and [#3300](https://github.com/otter-sec/anchor/issues/3300) document this Rust 1.80+ incompatibility. The new pre-build provisioning amendment v3 keeps the exact Anchor v0.30.1 source commit, updates only the disposable Anchor installer Cargo.lock time dependency to exactly 0.3.36, records that lockfile's SHA-256, then installs from the local cli path with --locked. It requires the resulting CLI to report exactly 0.30.1. This does not alter the ResQ Cargo.lock, stable Rust channel, Solana CLI, patch, runner or anchor build command.
 
-No candidate build ran in either failed setup. The next exact-head workflow must first pass the frozen source/CLI/toolchain checks before it can execute either ResQ build.
+The first two attempts failed on the Anchor installer time 0.3.29 / Rust E0282 issue. The third attempt, [run 46255356845](https://github.com/Iniwura/falsum/actions/runs/46255356845), authenticated the exact Anchor v0.30.1 tag and resolved time to 0.3.36, but then failed compiling `solana-client 1.18.17` with E0277 under moving stable `rustc 1.100.1` (the never-type fallback change tracked by [Rust issue #148922](https://github.com/rust-lang/rust/issues/148922)). No ResQ source clone or `anchor build` ran in that attempt.
+
+### Separate secondary profile — pinned stable Rust 1.79.0
+
+The original moving-stable result is not overwritten. A separate, precommitted compatibility profile now pins host Rust to stable release 1.79.0, which predates the observed compiler behavior. It keeps the ResQ commit and nine blobs, two-line patch, Anchor CLI source tag/version, Solana CLI 2.1.0, Ubuntu runner, and `anchor build` command unchanged. The temporary Anchor installer lockfile still changes only `time` to 0.3.36. The workflow records `cargo build-sbf --version` so the separate SBF compiler version is visible. This is a second diagnostic profile, not a retroactive repair of the original moving-stable experiment. The result may still be a dependency/toolchain blocker from ResQ's newer locked Anchor/Solana crates; no successful build is assumed.
 
 The harness and classification tests run before tool installation:
 

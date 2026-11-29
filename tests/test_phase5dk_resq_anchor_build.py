@@ -83,5 +83,27 @@ class Phase5DKClassificationTests(unittest.TestCase):
         self.assertTrue(m.DEPENDENCY_RE.search("error[E0308]: mismatched types"))
 
 
+class Phase5DKPinnedRustProfileTests(unittest.TestCase):
+    def test_exact_stable_179_profile_is_accepted(self):
+        m._require_pinned_rust_profile(
+            "rustc 1.79.0 (129f3b996 2024-06-10)",
+            "1.79.0-x86_64-unknown-linux-gnu (default)",
+        )
+
+    def test_moving_latest_stable_is_rejected(self):
+        with self.assertRaises(m.BuildHarnessError):
+            m._require_pinned_rust_profile(
+                "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                "stable-x86_64-unknown-linux-gnu",
+            )
+
+    def test_wrong_active_toolchain_is_rejected_even_with_old_rustc_text(self):
+        with self.assertRaises(m.BuildHarnessError):
+            m._require_pinned_rust_profile(
+                "rustc 1.79.0 (129f3b996 2024-06-10)",
+                "stable-x86_64-unknown-linux-gnu",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
