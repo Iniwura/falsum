@@ -202,7 +202,7 @@ The exact readback status is `SCHEMA_READBACK_INCOMPLETE` due to the Smart Contr
 
 The workflow made no paid `/ask` request, used no API key, and performed no wallet, signature, transaction or purchase. A green readback job confirms probe completion, not mission readiness.
 
-Latest exact-head validation: PR head `227296689439b4b645168eddd7a3127666e7de04` passed all eight PR workflows. [Phase 5DF run 46235908119](https://github.com/Iniwura/falsum/actions/runs/46235908119) passed all 11 offline contract tests and the live GET readback; [artifact 15299528879](https://github.com/Iniwura/falsum/actions/runs/46235908119/artifacts/15299528879) has ZIP SHA-256 `01ca6f8523df358d354c3b85327539bf840ffcba7e5281ca0269602249a712b1`. These are owner-run checks, not independent reproduction.
+Latest exact-head validation: PR head `b822f543f775b21ae0e8be843348223ec839e55d` passed all eight PR workflows. [Phase 5DF run 46236376524](https://github.com/Iniwura/falsum/actions/runs/46236376524) passed all 12 offline contract tests and the live GET readback; [artifact 15299597843](https://github.com/Iniwura/falsum/actions/runs/46236376524/artifacts/15299597843) has ZIP SHA-256 `53b86d8b8c49e88c268faebcac327a6e532235fc9022d65ae36d66d3a0f1b26d`. These are owner-run checks, not independent reproduction.
 
 **Score impact: none.** No matched-input accuracy comparison, independent reproduction, accepted evaluation material, ranking use or adoption was established. Preserve the exact fixed internal score at **78/100** (19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate and no organizer score is assigned.
 
