@@ -24,7 +24,6 @@ from .phase5by_resq_rustsec_advisory_expansion import (
     _candidate_range_matches,
     _load_lockfile,
 )
-from .phase5bx_cargo_audit_resq_baseline import run as run_phase5bx
 from .phase5m_real_source_sensitive_model import ROOT
 
 PROTOCOL_BLOB = "3938f952a6617f239642809412496ae746fd82ca"
@@ -309,7 +308,7 @@ def _metrics(rows: list[dict], method: str) -> dict:
     }
 
 
-def evaluate(db_dir: Path, roster: dict, root: Path = ROOT) -> dict:
+def evaluate(db_dir: Path, roster: dict, baseline_report_path: Path, root: Path = ROOT) -> dict:
     protocol = _load_protocol(root)
     provided_sha = roster.get("sha256")
     unhashed_roster = {key: value for key, value in roster.items() if key != "sha256"}
@@ -327,11 +326,32 @@ def evaluate(db_dir: Path, roster: dict, root: Path = ROOT) -> dict:
     _require(len(pairs) == roster["selected_package_advisory_pairs"],
              "Phase5CX roster pair count changed")
 
-    baseline_report = run_phase5bx(db_dir, root)
+    baseline_bytes = baseline_report_path.read_bytes()
+    baseline_sha256 = hashlib.sha256(baseline_bytes).hexdigest()
+    baseline_report = json.loads(baseline_bytes.decode("utf-8", "strict"))
+    baseline = baseline_report.get("baseline", {})
+    _require(baseline_report.get("status") == "PHASE5BX_RESQ_CARGO_AUDIT_BASELINE",
+             "pinned prior cargo-audit artifact has an unexpected status")
+    _require(baseline_report.get("application", {}).get("commit") == protocol["application"]["commit"] and
+             baseline_report.get("application", {}).get("lockfile_git_blob") == protocol["application"]["lockfile_git_blob"],
+             "pinned cargo-audit artifact does not match the frozen ResQ application")
+    _require(baseline_report.get("advisory_database", {}).get("commit") == protocol["advisory_database"]["commit"],
+             "pinned cargo-audit artifact does not match the frozen RustSec database")
+    _require(baseline.get("tool") == protocol["baseline"]["cargo_audit"]["tool"] and
+             baseline.get("version") == protocol["baseline"]["cargo_audit"]["version"],
+             "pinned cargo-audit artifact uses an unexpected tool/version")
+    _require(baseline.get("lockfile_dependency_count") == protocol["application"]["prior_cargo_audit_dependency_count"] and
+             baseline.get("full_lockfile_vulnerability_count") == protocol["baseline"]["cargo_audit"]["expected_prior_findings"],
+             "pinned cargo-audit artifact sample sizes differ from the frozen protocol")
+    _require(baseline_report.get("execution", {}).get("project_code_executed") is False and
+             baseline_report.get("execution", {}).get("runs_outside_application_repository") is True,
+             "pinned cargo-audit baseline did not run outside the application repository")
     baseline_findings = {
         (row["package"], row["version"], row["advisory_id"])
-        for row in baseline_report["baseline"]["full_lockfile_findings"]
+        for row in baseline.get("full_lockfile_findings", [])
     }
+    _require(len(baseline_findings) == baseline.get("full_lockfile_vulnerability_count"),
+             "pinned cargo-audit finding list is incomplete or duplicated")
     pair_keys = {(row["package"], row["version"], row["advisory_id"]) for row in pairs}
     unmatched_findings = sorted(baseline_findings - pair_keys)
     _require(not unmatched_findings,
@@ -401,8 +421,8 @@ def evaluate(db_dir: Path, roster: dict, root: Path = ROOT) -> dict:
             "package_advisory_pairs": len(rows),
             "novel_pairs": len(novel),
             "prior_used_calibration_pairs": len(calibration),
-            "cargo_audit_full_lockfile_dependencies": baseline_report["baseline"]["lockfile_dependency_count"],
-            "cargo_audit_full_lockfile_findings": baseline_report["baseline"]["full_lockfile_vulnerability_count"],
+            "cargo_audit_full_lockfile_dependencies": baseline["lockfile_dependency_count"],
+            "cargo_audit_full_lockfile_findings": baseline["full_lockfile_vulnerability_count"],
         },
         "methods": {
             "falsum_source_bound": {
@@ -417,11 +437,15 @@ def evaluate(db_dir: Path, roster: dict, root: Path = ROOT) -> dict:
             },
         },
         "baseline": {
-            "tool": "cargo-audit",
-            "version": baseline_report["baseline"]["version"],
-            "dependency_count": baseline_report["baseline"]["lockfile_dependency_count"],
-            "finding_count": baseline_report["baseline"]["full_lockfile_vulnerability_count"],
-            "findings": baseline_report["baseline"]["full_lockfile_findings"],
+            "tool": baseline["tool"],
+            "version": baseline["version"],
+            "dependency_count": baseline["lockfile_dependency_count"],
+            "finding_count": baseline["full_lockfile_vulnerability_count"],
+            "findings": baseline["full_lockfile_findings"],
+            "source_run": "https://github.com/Iniwura/falsum/actions/runs/46129715492",
+            "source_artifact_id": 15256809981,
+            "source_artifact_zip_sha256": "42b2b8e6b51787afdba97b50c1cd34d7e6e2c5783e15989ffbe0a03ba383e593",
+            "source_report_sha256": baseline_sha256,
         },
         "unmatched_baseline_findings": unmatched_findings,
         "rows": rows,
@@ -473,10 +497,10 @@ def main(argv: list[str] | None = None) -> int:
             _write_once(args.roster_out, build_roster(args.db_dir))
             print(json.dumps({"status": "PHASE5CX_SOURCE_ROSTER_FROZEN"}, sort_keys=True))
             return 0
-        _require(args.roster is not None and args.out is not None,
+        _require(args.roster is not None and args.out is not None and args.baseline_report is not None,
                  "provide --roster-out or both --roster and --out")
         roster = json.loads(args.roster.read_text(encoding="utf-8"))
-        report = evaluate(args.db_dir, roster)
+        report = evaluate(args.db_dir, roster, args.baseline_report)
         _write_once(args.out, report)
         print(json.dumps({
             "status": report["status"],
