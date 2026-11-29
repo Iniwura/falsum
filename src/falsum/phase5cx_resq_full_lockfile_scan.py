@@ -309,6 +309,48 @@ def _metrics(rows: list[dict], method: str) -> dict:
     }
 
 
+def _load_baseline_report(path: Path, protocol: dict) -> tuple[dict, dict, str]:
+    baseline_bytes = path.read_bytes()
+    baseline_sha256 = hashlib.sha256(baseline_bytes).hexdigest()
+    _require(baseline_sha256 == BASELINE_REPORT_SHA256,
+             "pinned prior cargo-audit report JSON hash mismatch")
+    report = json.loads(baseline_bytes.decode("utf-8", "strict"))
+    baseline = report.get("baseline", {})
+    execution = report.get("execution", {})
+    interpretation = report.get("interpretation", {})
+    command = execution.get("command", [])
+    _require(report.get("status") == "PHASE5BX_RESQ_CARGO_AUDIT_BASELINE",
+             "pinned prior cargo-audit artifact has an unexpected status")
+    _require(report.get("application", {}).get("commit") == protocol["application"]["commit"] and
+             report.get("application", {}).get("lockfile_git_blob") == protocol["application"]["lockfile_git_blob"],
+             "pinned cargo-audit artifact does not match the frozen ResQ application")
+    _require(report.get("advisory_database", {}).get("commit") == protocol["advisory_database"]["commit"],
+             "pinned cargo-audit artifact does not match the frozen RustSec database")
+    _require(baseline.get("tool") == protocol["baseline"]["cargo_audit"]["tool"] and
+             baseline.get("version") == protocol["baseline"]["cargo_audit"]["version"],
+             "pinned cargo-audit artifact uses an unexpected tool/version")
+    _require(baseline.get("lockfile_dependency_count") == protocol["application"]["prior_cargo_audit_dependency_count"] and
+             baseline.get("full_lockfile_vulnerability_count") == protocol["baseline"]["cargo_audit"]["expected_prior_findings"],
+             "pinned cargo-audit artifact sample sizes differ from the frozen protocol")
+    _require(execution.get("working_directory") == "temporary directory outside the pinned application repository",
+             "pinned cargo-audit baseline was not executed in its recorded temporary directory")
+    _require(isinstance(command, list) and command[:2] == ["cargo", "audit"] and
+             all(flag in command for flag in ("--no-fetch", "--stale", "--no-yanked", "--db", "--file", "--json")),
+             "pinned baseline command is not the expected offline full-lockfile cargo-audit invocation")
+    _require(interpretation.get("program_source_analysis") is False and
+             interpretation.get("full_lockfile_scan_is_falsum") is False and
+             interpretation.get("cargo_audit_is_human_appsec_gold") is False,
+             "pinned baseline does not preserve its package-only, non-gold limitations")
+    findings = baseline.get("full_lockfile_findings", [])
+    finding_keys = {
+        (row["package"], row["version"], row["advisory_id"])
+        for row in findings
+    }
+    _require(len(finding_keys) == baseline.get("full_lockfile_vulnerability_count"),
+             "pinned cargo-audit finding list is incomplete or duplicated")
+    return report, baseline, baseline_sha256
+
+
 def evaluate(db_dir: Path, roster: dict, baseline_report_path: Path, root: Path = ROOT) -> dict:
     protocol = _load_protocol(root)
     provided_sha = roster.get("sha256")
@@ -327,31 +369,12 @@ def evaluate(db_dir: Path, roster: dict, baseline_report_path: Path, root: Path 
     _require(len(pairs) == roster["selected_package_advisory_pairs"],
              "Phase5CX roster pair count changed")
 
-    baseline_bytes = baseline_report_path.read_bytes()
-    baseline_sha256 = hashlib.sha256(baseline_bytes).hexdigest()
-    _require(baseline_sha256 == BASELINE_REPORT_SHA256,
-             "pinned prior cargo-audit report JSON hash mismatch")
-    baseline_report = json.loads(baseline_bytes.decode("utf-8", "strict"))
-    baseline_meta = baseline_report.get("baseline", {})
-    _require(baseline_report.get("status") == "PHASE5BX_RESQ_CARGO_AUDIT_BASELINE",
-             "pinned prior cargo-audit artifact has an unexpected status")
-    _require(baseline_report.get("application", {}).get("commit") == protocol["application"]["commit"] and
-             baseline_report.get("application", {}).get("lockfile_git_blob") == protocol["application"]["lockfile_git_blob"],
-             "pinned cargo-audit artifact does not match the frozen ResQ application")
-    _require(baseline_report.get("advisory_database", {}).get("commit") == protocol["advisory_database"]["commit"],
-             "pinned cargo-audit artifact does not match the frozen RustSec database")
-    _require(baseline_meta.get("tool") == protocol["baseline"]["cargo_audit"]["tool"] and
-             baseline_meta.get("version") == protocol["baseline"]["cargo_audit"]["version"],
-             "pinned cargo-audit artifact uses an unexpected tool/version")
-    _require(baseline_meta.get("lockfile_dependency_count") == protocol["application"]["prior_cargo_audit_dependency_count"] and
-             baseline_meta.get("full_lockfile_vulnerability_count") == protocol["baseline"]["cargo_audit"]["expected_prior_findings"],
-             "pinned cargo-audit artifact sample sizes differ from the frozen protocol")
-    _require(baseline_report.get("execution", {}).get("project_code_executed") is False and
-             baseline_report.get("execution", {}).get("runs_outside_application_repository") is True,
-             "pinned cargo-audit baseline did not run outside the application repository")
+    baseline_report, baseline_meta, baseline_sha256 = _load_baseline_report(
+        baseline_report_path, protocol
+    )
     baseline_findings = {
         (row["package"], row["version"], row["advisory_id"])
-        for row in baseline_meta.get("full_lockfile_findings", [])
+        for row in baseline_meta["full_lockfile_findings"]
     }
     _require(len(baseline_findings) == baseline_meta.get("full_lockfile_vulnerability_count"),
              "pinned cargo-audit finding list is incomplete or duplicated")
