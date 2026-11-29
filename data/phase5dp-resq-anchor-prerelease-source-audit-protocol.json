@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5DP_RESQ_ANCHOR_PRERELEASE_SOURCE_AUDIT_FROZEN",
+  "frozen_before_candidate_implementation": true,
+  "freeze_time_utc": "2026-11-29T20:18:43.789Z",
+  "freeze_base_commit": "c648e22bec30646e30223e6bc7117dc81804d2d3",
+  "purpose": "Precommit a source-authenticated review of the current ResQ Solana workspace's pinned anchor-lang prerelease against two RustSec Anchor advisories. Compare the existing package-version-only result, an independently implemented upstream source comparison, and a FALSUM source-and-callsite check. This is a source-specific compatibility/security audit, not a provider-response accuracy benchmark.",
+  "application": {
+    "repository": "resq-software/programs",
+    "default_branch": "main",
+    "commit": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+    "commit_is_current_main_at_freeze": true,
+    "license": "Apache-2.0",
+    "cargo_toml_path": "Cargo.toml",
+    "cargo_toml_git_blob": "3bf709a937ed11bce023282cb7a2b86dde826374",
+    "cargo_lock_path": "Cargo.lock",
+    "cargo_lock_git_blob": "73f06efd4b385fb1629ccf06d2e1f540d42c47d7",
+    "package": "anchor-lang",
+    "version": "1.0.0-rc.4",
+    "crates_io_checksum": "d64764977af5f54c8ee481bbbbdb1341b60ee7b7b913d325c8d96d1dd7096ee3",
+    "source_license": "Apache-2.0",
+    "source_files": [
+      {
+        "path": "resq-airspace/src/instructions/record_crossing.rs",
+        "git_blob": "5a9e3edb634ad745c0d4cfa35fb6141d16791f8a"
+      },
+      {
+        "path": "resq-airspace/src/instructions/grant_permit.rs",
+        "git_blob": "75fd02547e552c8ac60c0fe7859b9fa7d90d9576"
+      },
+      {
+        "path": "resq-airspace/src/instructions/initialize_property.rs",
+        "git_blob": "ffa85b6d65f0ecbb81c4c9c5735092db899fc24c"
+      },
+      {
+        "path": "resq-delivery/src/instructions/record_delivery.rs",
+        "git_blob": "2ed3c7a5c79d9474451115f6f76dc93f018417c7"
+      }
+    ]
+  },
+  "anchor_source": {
+    "repository": "otter-sec/anchor",
+    "license": "Apache-2.0",
+    "vulnerable_reference": {
+      "commit": "5ff3f96eeda91cc54b7fa525631eb8c1394fda04",
+      "path": "lang/src/accounts/program.rs",
+      "git_blob": "1d5bb9b9fddd5c83a77a1c573d611a339fe14f9a"
+    },
+    "locked_release_tag": {
+      "tag": "v1.0.0-rc.4",
+      "path": "lang/src/accounts/program.rs",
+      "git_blob": "f03f3a53950d0b025411112ab1f61df52d99bde8",
+      "lang_cargo_toml_blob": "6b1706f144d34d36277dacc1139b4bdd0dcdaa0e"
+    },
+    "fixed_release_tag": {
+      "tag": "v1.0.2",
+      "path": "lang/src/accounts/program.rs",
+      "git_blob": "4ff621a31a94356e28fad1d1e4df51c0ea2ed06b",
+      "root_cargo_toml_blob": "8dca4f16521aca6e70ca93c593bc3be5dba5ea18"
+    },
+    "source_archive_verification": "Fetch the exact published anchor-lang 1.0.0-rc.4 and 1.0.2 crates through Cargo, verify the lockfile checksums, and compare src/accounts/program.rs bytes with the corresponding upstream release-tag source."
+  },
+  "advisories": {
+    "RUSTSEC-2026-0144": {
+      "repository": "rustsec/advisory-db",
+      "commit": "c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd",
+      "path": "crates/anchor-lang/RUSTSEC-2026-0144.md",
+      "git_blob": "326e19060236047b244fbb35c2c6f231b3c6753e",
+      "alias": "GHSA-c6rc-8jpp-2fgc",
+      "cve": "CVE-2026-45137",
+      "official_advisory_url": "https://github.com/advisories/GHSA-c6rc-8jpp-2fgc",
+      "published_affected_range": ">=1.0.0, <1.0.2",
+      "patched": "1.0.2",
+      "rustsec_patched": [
+        ">= 1.0.2"
+      ],
+      "rustsec_unaffected": [
+        "< 1.0.0"
+      ],
+      "advisory_license": "CC-BY-4.0"
+    },
+    "RUSTSEC-2026-0146": {
+      "repository": "rustsec/advisory-db",
+      "commit": "c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd",
+      "path": "crates/anchor-lang/RUSTSEC-2026-0146.md",
+      "git_blob": "6c48a77b69fe362e3cc90bcf272f1b0d8f5e19cb",
+      "alias": "GHSA-429q-fhh4-r6hj",
+      "rustsec_patched": [
+        ">= 1.0.0-rc.2"
+      ],
+      "rustsec_unaffected": [
+        "< 1.0.0-rc.1"
+      ],
+      "advisory_license": "CC-BY-4.0",
+      "role": "natural negative control for the same locked anchor-lang prerelease"
+    }
+  },
+  "baseline": {
+    "phase5cx_run": "https://github.com/Iniwura/falsum/actions/runs/46214554995",
+    "artifact_id": 15291620597,
+    "artifact_zip_sha256": "ff929c10bbae59e111b1d2cafc591b3eccdf28c6aa9f0e0f3df8f5ae4acdfd5d",
+    "report_json_sha256": "2a1d6d86c8fb8611402faef9e5f1c8ffeeee9c37bbc0698a3b599e5e302659c",
+    "version_only_methods": [
+      "FALSUM Phase5CX package-version result",
+      "cargo-audit 0.22.2",
+      "semver@7.8.6"
+    ],
+    "baseline_scope": "Reuse the already-frozen Phase5CX result for the two anchor-lang advisory pairs; do not alter or reclassify that cohort."
+  },
+  "selection": {
+    "application_scope": "All frozen ResQ source files that declare Program<'info, System>, use Anchor init with that field, or forward the supplied system-program key into a CPI.",
+    "advisory_scope": [
+      "RUSTSEC-2026-0144",
+      "RUSTSEC-2026-0146"
+    ],
+    "source_comparison": "Compare the exact locked crate's Program<T>::try_from implementation with the advisory's vulnerable source and the 1.0.2 patched source. Compare InterfaceAccount::try_from against the RUSTSEC-2026-0146 fix as a negative control.",
+    "candidate_dependent_filtering": false,
+    "baseline_dependent_filtering": false,
+    "no_post_result_source_or_advisory_substitution": true
+  },
+  "methods": {
+    "verdict_only": "Existing package-version-only FALSUM and pinned cargo-audit 0.22.2 result from Phase5CX.",
+    "context_aware_baseline": "Independent exact-source comparison of the locked Anchor crate against the pinned vulnerable and patched upstream source files, plus a read-only inspection of the ResQ callsite.",
+    "falsum_source_aware": "Authenticate the exact Cargo package archive checksum, compare source files to pinned upstream blobs, authenticate the ResQ callsite blobs, and emit a conservative source-level status that distinguishes potential exposure from confirmed runtime exploitability."
+  },
+  "metrics": [
+    "exact package version and crates.io checksum match",
+    "exact source file hash equality with the locked release tag",
+    "vulnerable and patched source-signature outcomes for each advisory",
+    "number of ResQ Program<System> callsites, init contexts, and direct system-program CPI callsites",
+    "version-only versus source-aware classification for the two frozen advisories"
+  ],
+  "limits": [
+    "One Solana application, one locked Anchor package, and two related advisories; not a source-disjoint accuracy benchmark.",
+    "The published GHSA/RustSec version range excludes the 1.0.0-rc.4 prerelease; a source-level match is a potential exposure outside that published interval, not an official affected-version declaration.",
+    "Static source evidence does not prove a deployed binary, runtime exploit, transaction success, or current production exposure.",
+    "No local validator PoC will be executed because the published PoC signs and submits local transactions.",
+    "No maintainer confirmation, independent developer reproduction, Telegraph material acceptance, or ranking impact is inferred.",
+    "Do not award score points for a single static finding or owner-run CI."
+  ],
+  "no_paid_calls": true,
+  "no_wallet_actions": true,
+  "no_signatures": true,
+  "no_rpc_or_validator": true,
+  "no_external_writes": true,
+  "no_external_contact": true,
+  "no_official_submission": true,
+  "no_demo_publication": true
+}
