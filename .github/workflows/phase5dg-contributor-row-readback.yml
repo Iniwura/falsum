@@ -69,16 +69,18 @@ jobs:
           assert safety.get('submitter_address_persisted_or_logged') is False
           assert interpretation.get('active_snapshot_membership_verified', False) is False
           assert interpretation.get('ranking_use_verified', False) is False
-          forbidden = {'row_hash', 'case_id', 'prompt', 'chosen', 'rejected'}
-          def inspect(value):
+          forbidden = {'row_hash', 'case_id', 'prompt', 'chosen'}
+          def inspect(value, parent=None):
               if isinstance(value, dict):
                   for key, child in value.items():
                       if key in forbidden:
                           raise SystemExit(f'raw row field leaked: {key}')
-                      inspect(child)
+                      if key == 'rejected' and not (parent == 'state_counts' and type(child) is int):
+                          raise SystemExit('raw rejected-answer field leaked')
+                      inspect(child, key)
               elif isinstance(value, list):
                   for child in value:
-                      inspect(child)
+                      inspect(child, parent)
           inspect(report)
           serialized = path.read_text(encoding='utf-8').casefold()
           if PRIVY_ADDRESS.casefold() in serialized:
