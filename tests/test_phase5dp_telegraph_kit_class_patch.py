@@ -30,6 +30,10 @@ class Phase5DPTelegraphKitClassPatchTests(unittest.TestCase):
             "a2f02cd52bff4e2969d5db01658806a2daa22cf5",
         )
         self.assertEqual(
+            self.protocol["kit"]["files"]["pkg/adapterbuild/class_test.go"],
+            "e8cce71bba72315061b3aa5a8c9d1cce9ea4a651",
+        )
+        self.assertEqual(
             [row["family"] for row in self.protocol["targets"]],
             ["SECURITY_REVIEW", "VULNERABILITY_TRIAGE"],
         )
@@ -49,6 +53,7 @@ class Phase5DPTelegraphKitClassPatchTests(unittest.TestCase):
                 [
                     "pkg/scoring/catalog/compiled_class.go",
                     "pkg/scoring/catalog/catalog.go",
+                    "pkg/adapterbuild/class_test.go",
                 ]
             ),
         )
@@ -62,6 +67,7 @@ class Phase5DPTelegraphKitClassPatchTests(unittest.TestCase):
         self.assertEqual(residual["target_mismatches_addressed"], 2)
         self.assertEqual(residual["remaining_mismatches"], 16)
         self.assertEqual(self.protocol["patch"]["whitelist_count_after"], 31)
+        self.assertTrue(self.protocol["patch"]["existing_resolver_test_updated"])
 
 
 if __name__ == "__main__":
