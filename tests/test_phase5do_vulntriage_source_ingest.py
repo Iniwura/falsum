@@ -42,7 +42,7 @@ class Phase5DOVulnerabilityTriageSourceTests(unittest.TestCase):
         self.assertEqual(epss["score_date"], "2026-11-29")
         self.assertFalse(epss["api_key_used"])
         self.assertIn("not severity", epss["use_boundary"].lower())
-        self.assertIn("not converted to zero", " ".join(protocol["cohort_policy"]["inclusion"] + protocol["non_claims"]).lower())
+        self.assertIn("never converted to zero", " ".join(protocol["cohort_policy"]["inclusion"] + protocol["non_claims"]).lower())
 
     def test_published_intent_schema_gap_is_explicit(self):
         protocol = _load_protocol(DEFAULT_PROTOCOL)
