@@ -250,8 +250,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--protocol", type=Path, required=True)
     parser.add_argument("--source-root", type=Path, required=True)
-    parser.add_argument("--report-dir", type=Path, required=True)
-    parser.add_argument("--exit-codes", type=Path, required=True)
+    parser.add_argument("--report-dir", type=Path)
+    parser.add_argument("--exit-codes", type=Path)
     parser.add_argument("--output", type=Path, required=False)
     parser.add_argument("--verify-only", action="store_true", help="Verify the pinned ResQ source roster before scanning")
     args = parser.parse_args(argv)
@@ -269,8 +269,8 @@ def main(argv: list[str] | None = None) -> int:
                 ).hexdigest(),
             }) + "\\n")
             return 0
-        if args.output is None:
-            raise ValueError("--output is required unless --verify-only is used")
+        if args.report_dir is None or args.exit_codes is None or args.output is None:
+            raise ValueError("--report-dir, --exit-codes and --output are required for aggregation")
         aggregate = build_aggregate(
             protocol=protocol,
             source_root=args.source_root,
