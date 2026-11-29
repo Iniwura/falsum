@@ -1,0 +1,42 @@
+{
+  "protocol": "FALSUM Phase5DK ResQ Anchor build compatibility",
+  "amendment_version": 1,
+  "frozen_at_utc": "2026-11-29T12:42:06Z",
+  "scope": "Aggregate-report semantics only, frozen before the corrected replay. The application source, source roster, patch, toolchain, runner, and anchor build command remain unchanged.",
+  "triggering_result": {
+    "workflow_run": "https://github.com/Iniwura/falsum/actions/runs/46260616503",
+    "observed_classification": "INCONCLUSIVE",
+    "finding": "Code inspection after the first execution showed that _observe_build overwrote a real subprocess exit code of zero with synthetic exit code 1 whenever no target/deploy .so was found. The artifact therefore conflated command status with output validation.",
+    "before": {
+      "reported_exit_code": 1,
+      "reported_category": "OTHER",
+      "program_binary_count": 0
+    },
+    "after": {
+      "reported_exit_code": 1,
+      "reported_category": "BUILD_OUTPUT_MISSING",
+      "program_binary_count": 0
+    }
+  },
+  "corrected_reporting": {
+    "exit_code": "The actual subprocess return code, never a synthetic value.",
+    "build_succeeded": "True only when the subprocess returns zero, the command does not time out, and at least one .so exists in target/deploy.",
+    "first_error_excerpt": "At most 240 characters from the first matched error line after path, URL, credential-like value, hexadecimal address and whitespace normalization.",
+    "target_deploy_directory_exists": "Boolean indicating whether the expected Anchor output directory exists.",
+    "classification": "Must use build_succeeded rather than exit_code alone. A zero exit with no expected binary remains INCONCLUSIVE, not success or a resolved program-ID blocker."
+  },
+  "unchanged_experiment": [
+    "ResQ repository commit 76ac2d3765b7d5defa403c1b141e898782b4c923 and all nine pinned source blobs.",
+    "Frozen two-line Anchor.toml patch SHA-256 4b1f254cc33d7168dc4dfb21ab604e3585d4b9fd3c617b498fdde2fc3f31a2b8.",
+    "Host Rust 1.79.0, Anchor CLI 0.30.1, Solana CLI 2.1.0, Ubuntu 24.04, and anchor build command.",
+    "Two fresh source clones and the original before/after order.",
+    "No tests, deployment, RPC, wallet, signature, transaction, paid service or external repository write."
+  ],
+  "acceptance": [
+    "Preserve actual process exit status separately from artifact acceptance.",
+    "Never count a zero exit without a .so as a successful build.",
+    "Never call a parse-stage correction a successful build unless the patched build has the expected output.",
+    "Do not alter the original first-run result; publish it as the initial harness observation and report the corrected replay separately.",
+    "No automatic score increase."
+  ]
+}

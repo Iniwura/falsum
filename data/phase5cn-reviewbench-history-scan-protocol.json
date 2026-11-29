@@ -1,0 +1,38 @@
+{
+  "status": "PHASE5CN_PRE_FREEZE_HISTORY_SCAN_FROZEN",
+  "frozen_at_utc": "2026-11-28",
+  "source_roster_protocol_blob": "178499dbe6955a575ae771ba1ac5298ede4ec945",
+  "source_roster_pr": 151,
+  "history_cutoff_commit": "469482da855783aa3a79c40288f55aec4677cdfa",
+  "history_cutoff_rationale": "Exact base commit of PR #151, before the frozen ReviewBench source roster and its ingestion artifacts were introduced. This prevents the roster itself and later audit reports from self-matching.",
+  "history_scope": "All unique Git objects reachable from the exact cutoff commit, including historical text blobs and commit messages.",
+  "match_terms": [
+    "source repository path",
+    "source repository path plus PR number",
+    "source base commit SHA",
+    "source head commit SHA"
+  ],
+  "max_blob_bytes": 5000000,
+  "text_policy": {
+    "encoding": "UTF-8 strict",
+    "skip_binary_with_nul": true,
+    "larger_blobs": "Count and skip; never claim complete proof."
+  },
+  "searchable_issue_queries": 8,
+  "issue_search_policy": {
+    "scope": "FALSUM issue and pull-request titles/bodies",
+    "page_size": 100,
+    "incomplete_or_truncated": "Mark audit incomplete",
+    "positive_hit": "Require manual classification"
+  },
+  "explicit_exclusions": [
+    "Non-ancestor historical branches and unmerged PR refs",
+    "PR review comments, issue comments and review diffs",
+    "Archived workflow artifacts and attachments",
+    "Private Anjoman material",
+    "External repository aliases, forks and semantic similarity"
+  ],
+  "candidate_inference_performed": false,
+  "paid_calls_permitted": false,
+  "complete_source_identity_proof_claimed": false
+}

@@ -1,0 +1,239 @@
+{
+  "status": "PHASE5CM_REVIEWBENCH_SECURITY_SOURCE_ROSTER_FROZEN",
+  "frozen_at_utc": "2026-11-28",
+  "frozen_before_candidate_or_ingestion_implementation": true,
+  "dataset": {
+    "repository": "review-bench/ReviewBench",
+    "commit": "86b8fd643e7bbcf41d1cdddd54cc450a420075d1",
+    "repository_license": "MIT",
+    "selection_manifest": {
+      "path": "corpus/test/test.json",
+      "git_blob": "c2db3dcc84ff29ed0be540fea87fcad791b2c58f"
+    },
+    "selection_notes": {
+      "path": "corpus/test/picks.md",
+      "git_blob": "ea313893664db3ecc10742aeb100b08f5a91277c"
+    },
+    "methodology_path": "docs/METHODOLOGY.md",
+    "judging_contract_path": "docs/JUDGING.md",
+    "test_set_export": {
+      "path": "corpus/test/findings.json",
+      "git_blob": "a533d5e6988058e9edbf26bdfab109e57d86a564",
+      "generator_path": "scripts/sync-test-set.ts",
+      "generator_git_blob": "d3c790fcd20994a404d22662c3ecae311d7f33f1",
+      "behavior": "The pinned script reads each golden record, filters tp_fp == 'tp', then exports finding fields without tp_fp or producer metadata.",
+      "interpretation": "This is a canonical TP-only gold export, not a raw candidate response trace."
+    },
+    "judging_contract_git_blob": "678b30700bba2f25a4387bcfbb55cb6f8e5fd6ac"
+  },
+  "selection": {
+    "universe": "The 25-task published ReviewBench test subset at the pinned commit.",
+    "inclusion": "All PRs identified in the pinned picks.md as having at least one security-category TP finding.",
+    "excluded": "All test PRs without a security TP; no PR is added after inspecting FALSUM outputs.",
+    "selected_pr_count": 8,
+    "selected_repository_count": 8,
+    "source_identities": [
+      {
+        "key": "PierreJanineh_TechDebtMCP_135-16a54f0f",
+        "path": "golden/PierreJanineh_TechDebtMCP_135-16a54f0f.json",
+        "git_blob": "a6f6cb6f96d7cefa641e1fc64233e02854b89e49",
+        "repo": "https://github.com/PierreJanineh/TechDebtMCP",
+        "pr_number": 135,
+        "base": "ea0385c7349bbaee04456c57bf0ec3f217d63532",
+        "head": "16a54f0f85a9091f220418850eac6b4122782be5"
+      },
+      {
+        "key": "simnaut_emdash_2-41d75006",
+        "path": "golden/simnaut_emdash_2-41d75006.json",
+        "git_blob": "729ea2ff9d830a453479e4bf3ae59bed05feb12b",
+        "repo": "https://github.com/simnaut/emdash",
+        "pr_number": 2,
+        "base": "5beb0ddc334deb862ba90cedbf03f052b58e4974",
+        "head": "41d750067fc7a39eb29f6a530cf0d4ae0f8bdb41"
+      },
+      {
+        "key": "cmik_apilix_12-0c34439a",
+        "path": "golden/cmik_apilix_12-0c34439a.json",
+        "git_blob": "571759e4d369916df60453bbe574ab0297e10e98",
+        "repo": "https://github.com/cmik/apilix",
+        "pr_number": 12,
+        "base": "4fe23e22e3937c38cb859a3b9c00b193bb309aa1",
+        "head": "0c34439aeebedc646d76d90db6b79a5c54b4cb8f"
+      },
+      {
+        "key": "DisciplinedSoftware_Codebase-Conversion_1-4b46d68c",
+        "path": "golden/DisciplinedSoftware_Codebase-Conversion_1-4b46d68c.json",
+        "git_blob": "255d3191f2f9c62029f154955946e0ae3308b570",
+        "repo": "https://github.com/DisciplinedSoftware/Codebase-Conversion",
+        "pr_number": 1,
+        "base": "ed10728c91f7858a0bd95a97c754f4bd6c0487ec",
+        "head": "4b46d68c215dd2448a62f751e81218a0da789165"
+      },
+      {
+        "key": "vanyastaff_nebula_224-d5ba86dd",
+        "path": "golden/vanyastaff_nebula_224-d5ba86dd.json",
+        "git_blob": "efae1cc1372d7fb22eecf1b1a95d2cb1ba2c4f82",
+        "repo": "https://github.com/vanyastaff/nebula",
+        "pr_number": 224,
+        "base": "c4879eb1c460e45c11ce28e3e8a305194023b64e",
+        "head": "d5ba86dd1014b79e263d93a1e324eeec0d0b306c"
+      },
+      {
+        "key": "mheuss_chronicle_14-04ac4c02",
+        "path": "golden/mheuss_chronicle_14-04ac4c02.json",
+        "git_blob": "2c565fd620ef9f0a093f05e5cb9566234f57ab4e",
+        "repo": "https://github.com/mheuss/chronicle",
+        "pr_number": 14,
+        "base": "17e33ca1ebf643d47201a8f94b8ab3e88848cf23",
+        "head": "04ac4c02d48083676c14dd3fa70d26ca102bd50e"
+      },
+      {
+        "key": "scottlz0310_Mcp-Docker_29-e7705d26",
+        "path": "golden/scottlz0310_Mcp-Docker_29-e7705d26.json",
+        "git_blob": "32c89f620437df7384845942d627fef3c467144c",
+        "repo": "https://github.com/scottlz0310/Mcp-Docker",
+        "pr_number": 29,
+        "base": "63baf3dbbc10d271710706f56150dd8425dd4b4a",
+        "head": "e7705d269ea374d49e7999bdb8bc42e9480a6b37"
+      },
+      {
+        "key": "Marvell-Consulting_statswales-frontend_626-30ba27a5",
+        "path": "golden/Marvell-Consulting_statswales-frontend_626-30ba27a5.json",
+        "git_blob": "57af1377408cc99faedf19967691e958b002d4a0",
+        "repo": "https://github.com/Marvell-Consulting/statswales-frontend",
+        "pr_number": 626,
+        "base": "c1707c79a5a947cf7c6912af3ad00848c42a28e0",
+        "head": "30ba27a5f20318f12fe74f26059d8b62d62874e9"
+      }
+    ]
+  },
+  "expected_counts": {
+    "security_findings": 52,
+    "security_true_positives": 27,
+    "security_false_positives": 25,
+    "prs_with_security_tp": 8,
+    "repositories": 8
+  },
+  "observed_producer_counts_after_dataset_deduplication": [
+    {
+      "producer": "llm_review:claude-sonnet-4.6",
+      "findings": 14,
+      "tp": 13,
+      "fp": 1,
+      "prs": 5
+    },
+    {
+      "producer": "deterministic_tool:semgrep",
+      "findings": 10,
+      "tp": 1,
+      "fp": 9,
+      "prs": 4
+    },
+    {
+      "producer": "llm_review:gemini-2.5-pro",
+      "findings": 6,
+      "tp": 2,
+      "fp": 4,
+      "prs": 4
+    },
+    {
+      "producer": "llm_review:gpt-4o",
+      "findings": 10,
+      "tp": 0,
+      "fp": 10,
+      "prs": 4
+    },
+    {
+      "producer": "ccr:gpt-5.5[ReasoningEffort=medium]",
+      "findings": 8,
+      "tp": 7,
+      "fp": 1,
+      "prs": 4
+    },
+    {
+      "producer": "ccr:claude-opus-4.7[ReasoningEffort=medium]",
+      "findings": 4,
+      "tp": 4,
+      "fp": 0,
+      "prs": 1
+    }
+  ],
+  "label_provenance": {
+    "initial_labeler": "Claude Sonnet 5 classifier",
+    "review": "Labels are subsequently reviewed and corrected by humans according to ReviewBench methodology.",
+    "deduplication": "Findings from different producers are deduplicated; the surviving finding retains the label.",
+    "limitation": "Published per-producer counts after deduplication are not standalone producer accuracy measurements."
+  },
+  "scoring_gate": {
+    "official_semantic_matching": "ReviewBench judging pipeline requires model calls for semantic matching and unmatched-finding classification.",
+    "paid_calls_permitted": false,
+    "candidate_traces": "NOT_PUBLISHED_AS_COMPLETE_PRODUCER_SPECIFIC_TRACES",
+    "evidence": "corpus/test/findings.json is generated from golden TP findings by scripts/sync-test-set.ts; it is not candidate output. Golden records are deduplicated across producers and cannot reconstruct complete raw per-producer traces.",
+    "agents_directory": "The pinned agents/ directory contains reviewer configurations, not raw output traces for these eight tasks.",
+    "candidate_accuracy_claims_permitted": false,
+    "current_status": "INGESTION_ONLY"
+  },
+  "source_disjointness": {
+    "status": "PARTIAL_HISTORICAL_REPOSITORY_NAME_AUDIT_NO_MATCHES",
+    "checked_at_utc": "2026-11-28",
+    "falsum_main_commit_checked": "2f942e3e0202c77ca5d500edeaf383bf700f79a8",
+    "repository_names_checked": [
+      "PierreJanineh/TechDebtMCP",
+      "simnaut/emdash",
+      "cmik/apilix",
+      "DisciplinedSoftware/Codebase-Conversion",
+      "vanyastaff/nebula",
+      "mheuss/chronicle",
+      "scottlz0310/Mcp-Docker",
+      "Marvell-Consulting/statswales-frontend"
+    ],
+    "checked_files": [
+      "data/phase5ag-multiecosystem-reviewed-source-preregistration.json",
+      "data/phase5az-realvuln-protocol.json",
+      "data/phase5ca-vader-corpus-protocol.json",
+      "data/phase5cd-adversarialeval-source-bound-replay-protocol.json",
+      "data/phase5bm-independent-balanced-holdout-protocol.json",
+      "data/phase5bn-corrected-independent-holdout-protocol.json",
+      "data/phase5bo-ecosystem-semantics-protocol.json",
+      "data/phase5bp-public-answer-quality-protocol.json",
+      "data/phase5bq-anjoman-pair-candidate-packet-v2.json",
+      "data/phase5bw-adversarialeval-ingestion-protocol.json",
+      "data/phase5cc-adversarialeval-source-scope-protocol.json",
+      "data/phase5ck-resq-full-lockfile-matrix-protocol.json",
+      "data/phase5by-resq-rustsec-advisory-expansion-protocol.json",
+      "data/phase5bu-resq-solana-lockfile-protocol.json",
+      "data/phase5cl-jito-solana-audit-policy-protocol.json",
+      "data/phase5aj-cross-app-evidence-protocol.json",
+      "data/phase5ak-external-label-baseline-protocol.json",
+      "data/phase4h-frozen-four-new-source-projects.json",
+      "data/phase4p-three-project-open-review-lock.json",
+      "data/phase4z-flask-new-source-lock.json",
+      "data/phase5ab-original-receipt-comparability-lock.json",
+      "data/phase5bj-fresh-provider-holdout-protocol.json",
+      "data/phase2u-fresh-transfer-cases.json",
+      "data/phase3a-external-source-cases.json",
+      "data/phase5bj-fresh-provider-holdout-result.json",
+      "data/phase5bm-independent-balanced-holdout-result.json",
+      "data/phase5bn-corrected-independent-holdout-result.json",
+      "data/phase5bo-ecosystem-semantics-result.json",
+      "data/phase5bp-public-answer-quality-result-v2.json",
+      "data/phase5bp-public-answer-quality-result.json",
+      "data/phase5bq-anjoman-pair-candidate-packet.json",
+      "data/phase5bq-anjoman-upload-preview-v2.jsonl",
+      "data/phase5cb-vader-xlsx-protocol.json",
+      "data/phase5y-original-reviewed-lodash-six-advisory-protocol.json"
+    ],
+    "checked_file_count": 34,
+    "exact_name_matches_found": 0,
+    "method": "GitHub repository code search for each selected repository name, plus exact substring scans of the 34 listed historical FALSUM data protocol/result files at the pinned main commit.",
+    "limitation": "This is not a complete source-identity proof. It does not exhaust every historical file, PR body, issue body, archived artifact, alternate repository alias, or compare source commit/patch hashes. Keep the status partial and do not call the cohort fully source-disjoint."
+  },
+  "restrictions": [
+    "Do not copy original PR source code into FALSUM; source repositories have their own licenses.",
+    "Only pinned ReviewBench manifest and golden records are ingested; do not redistribute raw PR diffs or source code.",
+    "Do not treat classifier-assisted, human-reviewed labels as wholly independent AppSec gold.",
+    "Do not compute standalone producer accuracy from deduplicated producer counts.",
+    "Do not call the ReviewBench LLM judge or any paid provider.",
+    "Do not claim a FALSUM benchmark result, adoption, Telegraph pool acceptance or network improvement from ingestion alone."
+  ]
+}

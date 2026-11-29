@@ -1,0 +1,71 @@
+{
+  "protocol": "FALSUM Phase5DK ResQ Anchor build compatibility",
+  "amendment_version": 4,
+  "frozen_at_utc": "2026-11-29T11:55:21Z",
+  "scope": "A separate secondary compatibility profile after the original moving-stable Anchor CLI provisioning failed. It does not replace or rewrite the original frozen experiment or its run result.",
+  "triggering_result": {
+    "workflow_run": "https://github.com/Iniwura/falsum/actions/runs/46255356845",
+    "host_rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "failure": "Anchor CLI v0.30.1 compilation failed in solana-client 1.18.17 with E0277: never type ! could not be built from iterator elements of type (). The compiler diagnostic points to Rust issue #148922.",
+    "resq_source_fetched": false,
+    "before_or_after_anchor_build_executed": false
+  },
+  "secondary_profile": {
+    "host_rust_channel": "stable release",
+    "host_rust_version": "1.79.0",
+    "anchor_cli": "0.30.1",
+    "anchor_source_commit": "e6d7dafe12da661a36ad1b4f3b5970e8986e5321",
+    "anchor_installer_time_dependency": "0.3.36",
+    "solana_cli": "2.1.0",
+    "runner": "ubuntu-24.04",
+    "command": "anchor build",
+    "record": "cargo build-sbf --version, including platform-tools and its embedded rustc version"
+  },
+  "rationale": [
+    "The exact Anchor v0.30.1 source tag and Solana CLI 2.1.0 remain the application-documented versions.",
+    "The original moving-stable host compiler was rustc 1.100.1 and failed in the Anchor CLI's Solana 1.18.17 client dependency after the never-type fallback change.",
+    "Stable Rust 1.79.0 predates that compiler behavior and is a separate legacy compatibility diagnostic, not a claim that it is the latest stable toolchain.",
+    "Anchor's official v0.30.1 release notes recommend Solana 1.18.17: https://v2.anchor-lang.com/docs/updates/release-notes/0-30-1/ .",
+    "The Rust compiler's never-type fallback change is tracked at https://github.com/rust-lang/rust/issues/148922 ."
+  ],
+  "unchanged_inputs": [
+    "ResQ source repository and commit 76ac2d3765b7d5defa403c1b141e898782b4c923.",
+    "All nine frozen ResQ Git blob identities.",
+    "The exact two-line Anchor.toml patch and SHA-256 4b1f254cc33d7168dc4dfb21ab604e3585d4b9fd3c617b498fdde2fc3f31a2b8.",
+    "Anchor CLI source tag v0.30.1 and commit e6d7dafe12da661a36ad1b4f3b5970e8986e5321.",
+    "Solana CLI 2.1.0.",
+    "Ubuntu 24.04 runner and the anchor build command.",
+    "No changes to the ResQ Cargo.lock, Anchor.toml outside the frozen patch, Rust channel family, Solana CLI or application source."
+  ],
+  "required_checks": [
+    "rustc --version reports exactly 1.79.0.",
+    "rustup show active-toolchain identifies exactly 1.79.0.",
+    "anchor --version reports exactly anchor-cli 0.30.1.",
+    "solana --version reports exactly solana-cli 2.1.0.",
+    "cargo build-sbf --version succeeds and its complete output is recorded.",
+    "The disposable Anchor source checkout is the exact frozen commit; only its Cargo.lock changes, and time is exactly 0.3.36.",
+    "The resulting Anchor CLI still reports exactly 0.30.1.",
+    "Both fresh ResQ clones authenticate the same nine frozen blobs before either build.",
+    "Both builds use the same anchor build command and the same toolchain profile.",
+    "Only the frozen two-line Anchor.toml patch is applied to the second clone.",
+    "Only aggregate exit codes, sanitized error categories/signatures, version strings, source hashes and binary counts are uploaded."
+  ],
+  "interpretation": [
+    "This is a second, explicitly separate compatibility profile. The original moving-stable 1.100.1 provisioning failure remains part of the evidence.",
+    "A successful Anchor CLI install does not imply either ResQ build succeeded.",
+    "If the pre-patch build reports the malformed program ID and the post-patch build reaches a later dependency/toolchain error, report ID_PARSE_CORRECTED_BUT_BUILD_BLOCKED.",
+    "If both builds fail for the same dependency/toolchain issue, report that exact blocker; do not attribute it to the ID patch.",
+    "No result establishes program correctness, runtime safety, deployment readiness, exploitability, independent reproduction, maintainer adoption, or Telegraph ranking impact.",
+    "No score increase is automatic."
+  ],
+  "safety": {
+    "external_writes": false,
+    "deployment": false,
+    "wallet_or_signature": false,
+    "rpc_or_network_transactions": false,
+    "paid_services": false,
+    "secrets_or_generated_keypairs_in_artifacts": false,
+    "official_submission": false,
+    "demo_publication": false
+  }
+}

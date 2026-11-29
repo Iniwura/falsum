@@ -1,0 +1,908 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5CL_JITO_SOLANA_AUDIT_POLICY_FROZEN",
+  "frozen_before_candidate_implementation": true,
+  "freeze_base_commit": "469482da855783aa3a79c40288f55aec4677cdfa",
+  "frozen_date": "2026-11-28",
+  "application": {
+    "repository": "jito-foundation/jito-solana",
+    "commit": "7a60412bdd4175b7d2782d3314c95ccd30190566",
+    "lockfiles": [
+      {
+        "path": "Cargo.lock",
+        "blob": "06c8ae25f5acdff9d88fc662e17752012c8497aa",
+        "registry_package_records": 947,
+        "unique_registry_package_names": 812,
+        "packages": [
+          {
+            "name": "crypto-bigint",
+            "version": "0.7.10",
+            "checksum": "9c035cb64cba03dad2fb921f3e218785e8cf9a41790da5eb3a1400f62fa2be11",
+            "dependencies": [
+              "cpubits",
+              "ctutils",
+              "getrandom 0.4.3",
+              "hybrid-array",
+              "num-traits",
+              "rand_core 0.10.1",
+              "subtle",
+              "zeroize"
+            ]
+          },
+          {
+            "name": "curve25519-dalek",
+            "version": "3.2.0",
+            "checksum": "0b9fdf9972b2bd6af2d913799d9ebc165ea4d2e65878e329d9c6b372c4491b61",
+            "dependencies": [
+              "byteorder",
+              "digest 0.9.0",
+              "rand_core 0.5.1",
+              "subtle",
+              "zeroize"
+            ]
+          },
+          {
+            "name": "curve25519-dalek",
+            "version": "4.1.3",
+            "checksum": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be",
+            "dependencies": [
+              "cfg-if 1.0.5",
+              "cpufeatures 0.2.17",
+              "curve25519-dalek-derive",
+              "digest 0.10.7",
+              "fiat-crypto",
+              "rand_core 0.6.4",
+              "rustc_version 0.4.1",
+              "serde",
+              "subtle",
+              "zeroize"
+            ]
+          },
+          {
+            "name": "ed25519-dalek",
+            "version": "1.0.1",
+            "checksum": "c762bae6dcaf24c4c84667b8579785430908723d5c889f469d76a41d59cc7a9d",
+            "dependencies": [
+              "curve25519-dalek 3.2.0",
+              "ed25519 1.2.0",
+              "rand 0.7.3",
+              "serde",
+              "sha2 0.9.9",
+              "zeroize"
+            ]
+          },
+          {
+            "name": "idna",
+            "version": "0.1.5",
+            "checksum": "38f09e0f0b1fb55fdee1f17470ad800da77af5186a1a76c026b679358b7e844e",
+            "dependencies": [
+              "matches",
+              "unicode-bidi",
+              "unicode-normalization"
+            ]
+          },
+          {
+            "name": "idna",
+            "version": "1.1.0",
+            "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de",
+            "dependencies": [
+              "idna_adapter",
+              "smallvec",
+              "utf8_iter"
+            ]
+          },
+          {
+            "name": "url",
+            "version": "1.7.2",
+            "checksum": "dd4e7c0d531266369519a4aa4f399d748bd37043b00bde1e4ff1f60a120b355a",
+            "dependencies": [
+              "idna 0.1.5",
+              "matches",
+              "percent-encoding 1.0.1"
+            ]
+          },
+          {
+            "name": "url",
+            "version": "2.5.9",
+            "checksum": "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a",
+            "dependencies": [
+              "form_urlencoded",
+              "idna 1.1.0",
+              "percent-encoding 2.3.2",
+              "serde"
+            ]
+          },
+          {
+            "name": "webpki-roots",
+            "version": "0.26.11",
+            "checksum": "521bc38abb08001b01866da9f51eb7c5d647a19260e00054a8c7fd5f9e57f7a9",
+            "dependencies": [
+              "webpki-roots 1.0.10"
+            ]
+          },
+          {
+            "name": "webpki-roots",
+            "version": "1.0.10",
+            "checksum": "1c1c8e20c8a38fc7d65abfe74eb7280e4aa667e8eec8bc84996d2874810748d9",
+            "dependencies": [
+              "rustls-pki-types"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "programs/sbf/Cargo.lock",
+        "blob": "cf3fa0d92dddff1ebf27973b45d285cab6b9e1ef",
+        "registry_package_records": 820,
+        "unique_registry_package_names": 711,
+        "packages": [
+          {
+            "name": "crypto-bigint",
+            "version": "0.7.10",
+            "checksum": "9c035cb64cba03dad2fb921f3e218785e8cf9a41790da5eb3a1400f62fa2be11",
+            "dependencies": [
+              "cpubits",
+              "ctutils",
+              "getrandom 0.4.3",
+              "hybrid-array",
+              "num-traits",
+              "rand_core 0.10.1",
+              "subtle",
+              "zeroize"
+            ]
+          },
+          {
+            "name": "curve25519-dalek",
+            "version": "4.1.3",
+            "checksum": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be",
+            "dependencies": [
+              "cfg-if 1.0.5",
+              "cpufeatures 0.2.17",
+              "curve25519-dalek-derive",
+              "digest 0.10.7",
+              "fiat-crypto",
+              "rand_core 0.6.4",
+              "rustc_version",
+              "serde",
+              "subtle",
+              "zeroize"
+            ]
+          },
+          {
+            "name": "idna",
+            "version": "0.1.5",
+            "checksum": "38f09e0f0b1fb55fdee1f17470ad800da77af5186a1a76c026b679358b7e844e",
+            "dependencies": [
+              "matches",
+              "unicode-bidi",
+              "unicode-normalization"
+            ]
+          },
+          {
+            "name": "idna",
+            "version": "1.1.0",
+            "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de",
+            "dependencies": [
+              "idna_adapter",
+              "smallvec",
+              "utf8_iter"
+            ]
+          },
+          {
+            "name": "url",
+            "version": "1.7.2",
+            "checksum": "dd4e7c0d531266369519a4aa4f399d748bd37043b00bde1e4ff1f60a120b355a",
+            "dependencies": [
+              "idna 0.1.5",
+              "matches",
+              "percent-encoding 1.0.1"
+            ]
+          },
+          {
+            "name": "url",
+            "version": "2.5.9",
+            "checksum": "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a",
+            "dependencies": [
+              "form_urlencoded",
+              "idna 1.1.0",
+              "percent-encoding 2.3.2",
+              "serde"
+            ]
+          },
+          {
+            "name": "webpki-roots",
+            "version": "1.0.10",
+            "checksum": "1c1c8e20c8a38fc7d65abfe74eb7280e4aa667e8eec8bc84996d2874810748d9",
+            "dependencies": [
+              "rustls-pki-types"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "dev-bins/Cargo.lock",
+        "blob": "fc28c31d679a7a5a182645cc8dd13c92c7105b99",
+        "registry_package_records": 820,
+        "unique_registry_package_names": 723,
+        "packages": [
+          {
+            "name": "crypto-bigint",
+            "version": "0.7.10",
+            "checksum": "9c035cb64cba03dad2fb921f3e218785e8cf9a41790da5eb3a1400f62fa2be11",
+            "dependencies": [
+              "cpubits",
+              "ctutils",
+              "getrandom 0.4.3",
+              "hybrid-array",
+              "num-traits",
+              "rand_core 0.10.1",
+              "subtle",
+              "zeroize"
+            ]
+          },
+          {
+            "name": "curve25519-dalek",
+            "version": "4.1.3",
+            "checksum": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be",
+            "dependencies": [
+              "cfg-if 1.0.5",
+              "cpufeatures 0.2.17",
+              "curve25519-dalek-derive",
+              "digest 0.10.7",
+              "fiat-crypto",
+              "rand_core 0.6.4",
+              "rustc_version",
+              "serde",
+              "subtle",
+              "zeroize"
+            ]
+          },
+          {
+            "name": "idna",
+            "version": "0.1.5",
+            "checksum": "38f09e0f0b1fb55fdee1f17470ad800da77af5186a1a76c026b679358b7e844e",
+            "dependencies": [
+              "matches",
+              "unicode-bidi",
+              "unicode-normalization"
+            ]
+          },
+          {
+            "name": "idna",
+            "version": "1.1.0",
+            "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de",
+            "dependencies": [
+              "idna_adapter",
+              "smallvec",
+              "utf8_iter"
+            ]
+          },
+          {
+            "name": "url",
+            "version": "1.7.2",
+            "checksum": "dd4e7c0d531266369519a4aa4f399d748bd37043b00bde1e4ff1f60a120b355a",
+            "dependencies": [
+              "idna 0.1.5",
+              "matches",
+              "percent-encoding 1.0.1"
+            ]
+          },
+          {
+            "name": "url",
+            "version": "2.5.9",
+            "checksum": "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a",
+            "dependencies": [
+              "form_urlencoded",
+              "idna 1.1.0",
+              "percent-encoding 2.3.2",
+              "serde"
+            ]
+          },
+          {
+            "name": "webpki-roots",
+            "version": "0.26.11",
+            "checksum": "521bc38abb08001b01866da9f51eb7c5d647a19260e00054a8c7fd5f9e57f7a9",
+            "dependencies": [
+              "webpki-roots 1.0.10"
+            ]
+          },
+          {
+            "name": "webpki-roots",
+            "version": "1.0.10",
+            "checksum": "1c1c8e20c8a38fc7d65abfe74eb7280e4aa667e8eec8bc84996d2874810748d9",
+            "dependencies": [
+              "rustls-pki-types"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "ci/xtask/Cargo.lock",
+        "blob": "bae414fae0926a6bea045345764ef13eca60f3dc",
+        "registry_package_records": 290,
+        "unique_registry_package_names": 273,
+        "packages": [
+          {
+            "name": "idna",
+            "version": "1.1.0",
+            "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de",
+            "dependencies": [
+              "idna_adapter",
+              "smallvec",
+              "utf8_iter"
+            ]
+          },
+          {
+            "name": "url",
+            "version": "2.5.9",
+            "checksum": "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a",
+            "dependencies": [
+              "form_urlencoded",
+              "idna",
+              "percent-encoding",
+              "serde",
+              "serde_derive"
+            ]
+          }
+        ]
+      }
+    ],
+    "policy_source": {
+      "path": "ci/do-audit.sh",
+      "blob": "cf78b201c8c947ebeca659d530aa212ca6324f6a"
+    },
+    "manifest_sources": [
+      {
+        "path": "precompiles/Cargo.toml",
+        "blob": "f58814083379ab6b585e93ba4cfc318cc5d0d046",
+        "role": "Pinned ed25519-dalek dev-dependency declaration"
+      }
+    ],
+    "policy_context_sources": [
+      {
+        "path": "clippy.toml",
+        "blob": "bbb96e97d0e5702e6c8edf898e5c74c5a07e42dc",
+        "role": "Pinned Clippy disallowed-method rules for url::Url::origin and url::quirks::origin under RUSTSEC-2026-0592"
+      }
+    ]
+  },
+  "advisory_database": {
+    "repository": "rustsec/advisory-db",
+    "commit": "c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd",
+    "advisories": [
+      {
+        "id": "RUSTSEC-2022-0093",
+        "package": "ed25519-dalek",
+        "patched": [
+          ">= 2"
+        ],
+        "unaffected": [],
+        "affected_functions": {},
+        "path": "crates/ed25519-dalek/RUSTSEC-2022-0093.md",
+        "blob": "36d43cfac0c23c39dee3802e113834b6cdf8b631"
+      },
+      {
+        "id": "RUSTSEC-2024-0421",
+        "package": "idna",
+        "patched": [
+          ">= 1.0.0"
+        ],
+        "unaffected": [],
+        "affected_functions": {},
+        "path": "crates/idna/RUSTSEC-2024-0421.md",
+        "blob": "2eeb07ee8fa4633ffed401749a680bc238ffc575"
+      },
+      {
+        "id": "RUSTSEC-2024-0344",
+        "package": "curve25519-dalek",
+        "patched": [
+          ">= 4.1.3"
+        ],
+        "unaffected": [],
+        "affected_functions": {},
+        "path": "crates/curve25519-dalek/RUSTSEC-2024-0344.md",
+        "blob": "67b854219fc9063d1c24c80ab5586b139754af9c"
+      },
+      {
+        "id": "RUSTSEC-2026-0387",
+        "package": "crypto-bigint",
+        "patched": [
+          ">= 0.7.6"
+        ],
+        "unaffected": [],
+        "affected_functions": {},
+        "path": "crates/crypto-bigint/RUSTSEC-2026-0387.md",
+        "blob": "a642322bd704a5acfd221e1a61203512b33402cc"
+      },
+      {
+        "id": "RUSTSEC-2026-0592",
+        "package": "url",
+        "patched": [
+          ">= 2.5.9"
+        ],
+        "unaffected": [],
+        "affected_functions": {
+          "url::Url::origin": [
+            "<= 2.5.8"
+          ]
+        },
+        "path": "crates/url/RUSTSEC-2026-0592.md",
+        "blob": "1e509a7c084d13aabbdc5e60349f9bf4e70d0a3d"
+      },
+      {
+        "id": "RUSTSEC-2026-0381",
+        "package": "webpki-roots",
+        "patched": [
+          ">= 1.0.10"
+        ],
+        "unaffected": [
+          "= 0.26.11"
+        ],
+        "affected_functions": {},
+        "path": "crates/webpki-roots/RUSTSEC-2026-0381.md",
+        "blob": "8aa7dfd0db5194f543c755e6ce815e0a82d04e04"
+      },
+      {
+        "id": "RUSTSEC-2023-0071",
+        "package": "rsa",
+        "patched": [
+          ">= 0.10.0"
+        ],
+        "unaffected": [],
+        "affected_functions": {},
+        "path": "crates/rsa/RUSTSEC-2023-0071.md",
+        "blob": "067ef6c266823a3e2bc5401bef7ae436b86eae77"
+      }
+    ]
+  },
+  "selection": {
+    "rule": "Freeze exactly the seven RUSTSEC IDs explicitly ignored by the pinned Jito CI audit script. For each of the four pinned Cargo.lock files, include every crates.io registry package/version whose exact package name matches one of those advisories. Keep lockfile occurrences and unique package/version/advisory identities separate. Do not add or remove records after candidate execution.",
+    "policy_ignore_ids": [
+      {
+        "scope": "default",
+        "advisory_id": "RUSTSEC-2022-0093"
+      },
+      {
+        "scope": "default",
+        "advisory_id": "RUSTSEC-2024-0421"
+      },
+      {
+        "scope": "default",
+        "advisory_id": "RUSTSEC-2024-0344"
+      },
+      {
+        "scope": "default",
+        "advisory_id": "RUSTSEC-2026-0387"
+      },
+      {
+        "scope": "default",
+        "advisory_id": "RUSTSEC-2026-0592"
+      },
+      {
+        "scope": "default",
+        "advisory_id": "RUSTSEC-2026-0381"
+      },
+      {
+        "scope": "ci/xtask",
+        "advisory_id": "RUSTSEC-2023-0071"
+      }
+    ],
+    "policy_ignore_count": 7,
+    "matched_lockfile_occurrences": 27,
+    "unique_package_advisory_pairs": 10,
+    "previously_used_unique_pairs": 2,
+    "previously_unused_unique_pairs": 8,
+    "advisory_ids_without_matching_packages": [
+      "RUSTSEC-2023-0071"
+    ]
+  },
+  "policy_ignores": [
+    {
+      "scope": "default",
+      "advisory_id": "RUSTSEC-2022-0093",
+      "comment_block": "# Crate:     ed25519-dalek\n  # Version:   1.0.1\n  # Title:     Double Public Key Signing Function Oracle Attack on `ed25519-dalek`\n  # Date:      2022-06-11\n  # ID:        RUSTSEC-2022-0093\n  # URL:       https://rustsec.org/advisories/RUSTSEC-2022-0093\n  # Solution:  Upgrade to >=2\n  # Note:      dev-dependency of agave-precompiles only; the ed25519 precompile\n  #            test compares against the exact dalek version it used to call."
+    },
+    {
+      "scope": "default",
+      "advisory_id": "RUSTSEC-2024-0421",
+      "comment_block": "# Crate:     idna\n  # Version:   0.1.5\n  # Title:     `idna` accepts Punycode labels that do not produce any non-ASCII when decoded\n  # Date:      2024-12-09\n  # ID:        RUSTSEC-2024-0421\n  # URL:       https://rustsec.org/advisories/RUSTSEC-2024-0421\n  # Solution:  Upgrade to >=1.0.0\n  # need to solve this dependant tree:\n  # jsonrpc-core-client v18.0.0 -> jsonrpc-client-transports v18.0.0 -> url v1.7.2 -> idna v0.1.5"
+    },
+    {
+      "scope": "default",
+      "advisory_id": "RUSTSEC-2024-0344",
+      "comment_block": "# Crate:     curve25519-dalek\n  # Version:   3.2.1\n  # Title:     Timing variability in `curve25519-dalek`'s `Scalar29::sub`/`Scalar52::sub`\n  # Date:      2024-06-18\n  # ID:        RUSTSEC-2024-0344\n  # URL:       https://rustsec.org/advisories/RUSTSEC-2024-0344\n  # Solution:  Upgrade to >=4.1.3\n  # Note:      pulled in by the ed25519-dalek 1.0.1 dev-dependency above."
+    },
+    {
+      "scope": "default",
+      "advisory_id": "RUSTSEC-2026-0387",
+      "comment_block": "# Crate:     crypto-bigint\n  # Version:   0.5.5\n  # Title:     Multiple timing variability issues in operations intended to be constant-time\n  # Date:      2026-10-23\n  # ID:        RUSTSEC-2026-0387\n  # URL:       https://rustsec.org/advisories/RUSTSEC-2026-0387\n  # Solution:  Upgrade to >=0.7.6\n  # Agave Ok:  only reached through k256 in solana-secp256k1-program and\n  # solana-secp256k1-recover, which verify and recover over public data.\n  # The fix needs those SDK crates to move to elliptic-curve 0.14."
+    },
+    {
+      "scope": "default",
+      "advisory_id": "RUSTSEC-2026-0592",
+      "comment_block": "# Crate:     url\n  # Version:   1.7.2\n  # Title:     Stack overflow in `Url::origin()` on nested `blob:` URLs\n  # Date:      2026-11-22\n  # ID:        RUSTSEC-2026-0592\n  # URL:       https://rustsec.org/advisories/RUSTSEC-2026-0592\n  # Solution:  Upgrade to >=2.5.9\n  # Agave Ok:  2.5.x is bumped. 1.7.2 only comes in via jsonrpc-client-transports and has no\n  # fixed release. Agave never calls `Url::origin` or `url::quirks::origin` (clippy disallows them)."
+    },
+    {
+      "scope": "default",
+      "advisory_id": "RUSTSEC-2026-0381",
+      "comment_block": "# Crate:     webpki-roots\n  # Version:   0.26.11\n  # Title:     Bundled root certificates allow trust in distrusted emSign intermediates\n  # Date:      2026-10-19\n  # ID:        RUSTSEC-2026-0381\n  # URL:       https://rustsec.org/advisories/RUSTSEC-2026-0381\n  # Solution:  Upgrade to >=1.0.10\n  # 0.26.11 is a shim that re-exports the 1.x roots, which resolve to\n  # patched 1.0.10; no fixed 0.26 exists."
+    },
+    {
+      "scope": "ci/xtask",
+      "advisory_id": "RUSTSEC-2023-0071",
+      "comment_block": "# Crate:     rsa\n  # Version:   0.9.10\n  # Title:     Marvin Attack: potential key recovery through timing sidechannels\n  # Date:      2023-11-22\n  # ID:        RUSTSEC-2023-0071\n  # URL:       https://rustsec.org/advisories/RUSTSEC-2023-0071\n  # Severity:  5.9 (medium)\n  # Solution:  No fixed upgrade is available!"
+    }
+  ],
+  "prior_use_calibration": [
+    {
+      "phase": "5BY",
+      "package": "crypto-bigint",
+      "version": "0.5.5",
+      "advisory": "RUSTSEC-2026-0387",
+      "prior_status": "APPLICABLE"
+    },
+    {
+      "phase": "5BY",
+      "package": "curve25519-dalek",
+      "version": "3.2.0",
+      "advisory": "RUSTSEC-2024-0344",
+      "prior_status": "APPLICABLE"
+    },
+    {
+      "phase": "5BY",
+      "package": "ed25519-dalek",
+      "version": "1.0.1",
+      "advisory": "RUSTSEC-2022-0093",
+      "prior_status": "APPLICABLE"
+    },
+    {
+      "phase": "5BY",
+      "package": "url",
+      "version": "2.5.8",
+      "advisory": "RUSTSEC-2026-0592",
+      "prior_status": "APPLICABLE"
+    }
+  ],
+  "scope_limits": [
+    "One Jito-Solana/Agave repository with four pinned lockfiles; this is application-source-disjoint from ResQ but uses the same RustSec advisory-database source family.",
+    "Only seven advisories explicitly ignored by the pinned project audit script are in the frozen scope; this is not a full RustSec audit of every dependency.",
+    "Cargo package-version applicability is not source reachability or exploitability.",
+    "Project audit ignore comments are maintainer policy evidence, not independent human AppSec gold.",
+    "No Jito maintainer adoption or independent reproduction is claimed."
+  ],
+  "counts": {
+    "lockfiles": 4,
+    "registry_package_records": 2877,
+    "relevant_package_records": 27,
+    "advisory_files": 7,
+    "lockfile_pair_occurrences": 27,
+    "unique_package_advisory_pairs": 10
+  },
+  "pair_occurrences": [
+    {
+      "lockfile": "Cargo.lock",
+      "package": "crypto-bigint",
+      "version": "0.7.10",
+      "checksum": "9c035cb64cba03dad2fb921f3e218785e8cf9a41790da5eb3a1400f62fa2be11",
+      "advisory": "RUSTSEC-2026-0387",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "Cargo.lock",
+      "package": "curve25519-dalek",
+      "version": "3.2.0",
+      "checksum": "0b9fdf9972b2bd6af2d913799d9ebc165ea4d2e65878e329d9c6b372c4491b61",
+      "advisory": "RUSTSEC-2024-0344",
+      "prior_use_calibration_only": true
+    },
+    {
+      "lockfile": "Cargo.lock",
+      "package": "curve25519-dalek",
+      "version": "4.1.3",
+      "checksum": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be",
+      "advisory": "RUSTSEC-2024-0344",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "Cargo.lock",
+      "package": "ed25519-dalek",
+      "version": "1.0.1",
+      "checksum": "c762bae6dcaf24c4c84667b8579785430908723d5c889f469d76a41d59cc7a9d",
+      "advisory": "RUSTSEC-2022-0093",
+      "prior_use_calibration_only": true
+    },
+    {
+      "lockfile": "Cargo.lock",
+      "package": "idna",
+      "version": "0.1.5",
+      "checksum": "38f09e0f0b1fb55fdee1f17470ad800da77af5186a1a76c026b679358b7e844e",
+      "advisory": "RUSTSEC-2024-0421",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "Cargo.lock",
+      "package": "idna",
+      "version": "1.1.0",
+      "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de",
+      "advisory": "RUSTSEC-2024-0421",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "Cargo.lock",
+      "package": "url",
+      "version": "1.7.2",
+      "checksum": "dd4e7c0d531266369519a4aa4f399d748bd37043b00bde1e4ff1f60a120b355a",
+      "advisory": "RUSTSEC-2026-0592",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "Cargo.lock",
+      "package": "url",
+      "version": "2.5.9",
+      "checksum": "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a",
+      "advisory": "RUSTSEC-2026-0592",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "Cargo.lock",
+      "package": "webpki-roots",
+      "version": "0.26.11",
+      "checksum": "521bc38abb08001b01866da9f51eb7c5d647a19260e00054a8c7fd5f9e57f7a9",
+      "advisory": "RUSTSEC-2026-0381",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "Cargo.lock",
+      "package": "webpki-roots",
+      "version": "1.0.10",
+      "checksum": "1c1c8e20c8a38fc7d65abfe74eb7280e4aa667e8eec8bc84996d2874810748d9",
+      "advisory": "RUSTSEC-2026-0381",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "programs/sbf/Cargo.lock",
+      "package": "crypto-bigint",
+      "version": "0.7.10",
+      "checksum": "9c035cb64cba03dad2fb921f3e218785e8cf9a41790da5eb3a1400f62fa2be11",
+      "advisory": "RUSTSEC-2026-0387",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "programs/sbf/Cargo.lock",
+      "package": "curve25519-dalek",
+      "version": "4.1.3",
+      "checksum": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be",
+      "advisory": "RUSTSEC-2024-0344",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "programs/sbf/Cargo.lock",
+      "package": "idna",
+      "version": "0.1.5",
+      "checksum": "38f09e0f0b1fb55fdee1f17470ad800da77af5186a1a76c026b679358b7e844e",
+      "advisory": "RUSTSEC-2024-0421",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "programs/sbf/Cargo.lock",
+      "package": "idna",
+      "version": "1.1.0",
+      "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de",
+      "advisory": "RUSTSEC-2024-0421",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "programs/sbf/Cargo.lock",
+      "package": "url",
+      "version": "1.7.2",
+      "checksum": "dd4e7c0d531266369519a4aa4f399d748bd37043b00bde1e4ff1f60a120b355a",
+      "advisory": "RUSTSEC-2026-0592",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "programs/sbf/Cargo.lock",
+      "package": "url",
+      "version": "2.5.9",
+      "checksum": "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a",
+      "advisory": "RUSTSEC-2026-0592",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "programs/sbf/Cargo.lock",
+      "package": "webpki-roots",
+      "version": "1.0.10",
+      "checksum": "1c1c8e20c8a38fc7d65abfe74eb7280e4aa667e8eec8bc84996d2874810748d9",
+      "advisory": "RUSTSEC-2026-0381",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "dev-bins/Cargo.lock",
+      "package": "crypto-bigint",
+      "version": "0.7.10",
+      "checksum": "9c035cb64cba03dad2fb921f3e218785e8cf9a41790da5eb3a1400f62fa2be11",
+      "advisory": "RUSTSEC-2026-0387",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "dev-bins/Cargo.lock",
+      "package": "curve25519-dalek",
+      "version": "4.1.3",
+      "checksum": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be",
+      "advisory": "RUSTSEC-2024-0344",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "dev-bins/Cargo.lock",
+      "package": "idna",
+      "version": "0.1.5",
+      "checksum": "38f09e0f0b1fb55fdee1f17470ad800da77af5186a1a76c026b679358b7e844e",
+      "advisory": "RUSTSEC-2024-0421",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "dev-bins/Cargo.lock",
+      "package": "idna",
+      "version": "1.1.0",
+      "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de",
+      "advisory": "RUSTSEC-2024-0421",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "dev-bins/Cargo.lock",
+      "package": "url",
+      "version": "1.7.2",
+      "checksum": "dd4e7c0d531266369519a4aa4f399d748bd37043b00bde1e4ff1f60a120b355a",
+      "advisory": "RUSTSEC-2026-0592",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "dev-bins/Cargo.lock",
+      "package": "url",
+      "version": "2.5.9",
+      "checksum": "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a",
+      "advisory": "RUSTSEC-2026-0592",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "dev-bins/Cargo.lock",
+      "package": "webpki-roots",
+      "version": "0.26.11",
+      "checksum": "521bc38abb08001b01866da9f51eb7c5d647a19260e00054a8c7fd5f9e57f7a9",
+      "advisory": "RUSTSEC-2026-0381",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "dev-bins/Cargo.lock",
+      "package": "webpki-roots",
+      "version": "1.0.10",
+      "checksum": "1c1c8e20c8a38fc7d65abfe74eb7280e4aa667e8eec8bc84996d2874810748d9",
+      "advisory": "RUSTSEC-2026-0381",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "ci/xtask/Cargo.lock",
+      "package": "idna",
+      "version": "1.1.0",
+      "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de",
+      "advisory": "RUSTSEC-2024-0421",
+      "prior_use_calibration_only": false
+    },
+    {
+      "lockfile": "ci/xtask/Cargo.lock",
+      "package": "url",
+      "version": "2.5.9",
+      "checksum": "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a",
+      "advisory": "RUSTSEC-2026-0592",
+      "prior_use_calibration_only": false
+    }
+  ],
+  "unique_pairs": [
+    {
+      "package": "crypto-bigint",
+      "version": "0.7.10",
+      "advisory": "RUSTSEC-2026-0387",
+      "prior_use_calibration_only": false,
+      "lockfiles": [
+        "Cargo.lock",
+        "programs/sbf/Cargo.lock",
+        "dev-bins/Cargo.lock"
+      ]
+    },
+    {
+      "package": "curve25519-dalek",
+      "version": "3.2.0",
+      "advisory": "RUSTSEC-2024-0344",
+      "prior_use_calibration_only": true,
+      "lockfiles": [
+        "Cargo.lock"
+      ]
+    },
+    {
+      "package": "curve25519-dalek",
+      "version": "4.1.3",
+      "advisory": "RUSTSEC-2024-0344",
+      "prior_use_calibration_only": false,
+      "lockfiles": [
+        "Cargo.lock",
+        "programs/sbf/Cargo.lock",
+        "dev-bins/Cargo.lock"
+      ]
+    },
+    {
+      "package": "ed25519-dalek",
+      "version": "1.0.1",
+      "advisory": "RUSTSEC-2022-0093",
+      "prior_use_calibration_only": true,
+      "lockfiles": [
+        "Cargo.lock"
+      ]
+    },
+    {
+      "package": "idna",
+      "version": "0.1.5",
+      "advisory": "RUSTSEC-2024-0421",
+      "prior_use_calibration_only": false,
+      "lockfiles": [
+        "Cargo.lock",
+        "programs/sbf/Cargo.lock",
+        "dev-bins/Cargo.lock"
+      ]
+    },
+    {
+      "package": "idna",
+      "version": "1.1.0",
+      "advisory": "RUSTSEC-2024-0421",
+      "prior_use_calibration_only": false,
+      "lockfiles": [
+        "Cargo.lock",
+        "programs/sbf/Cargo.lock",
+        "dev-bins/Cargo.lock",
+        "ci/xtask/Cargo.lock"
+      ]
+    },
+    {
+      "package": "url",
+      "version": "1.7.2",
+      "advisory": "RUSTSEC-2026-0592",
+      "prior_use_calibration_only": false,
+      "lockfiles": [
+        "Cargo.lock",
+        "programs/sbf/Cargo.lock",
+        "dev-bins/Cargo.lock"
+      ]
+    },
+    {
+      "package": "url",
+      "version": "2.5.9",
+      "advisory": "RUSTSEC-2026-0592",
+      "prior_use_calibration_only": false,
+      "lockfiles": [
+        "Cargo.lock",
+        "programs/sbf/Cargo.lock",
+        "dev-bins/Cargo.lock",
+        "ci/xtask/Cargo.lock"
+      ]
+    },
+    {
+      "package": "webpki-roots",
+      "version": "0.26.11",
+      "advisory": "RUSTSEC-2026-0381",
+      "prior_use_calibration_only": false,
+      "lockfiles": [
+        "Cargo.lock",
+        "dev-bins/Cargo.lock"
+      ]
+    },
+    {
+      "package": "webpki-roots",
+      "version": "1.0.10",
+      "advisory": "RUSTSEC-2026-0381",
+      "prior_use_calibration_only": false,
+      "lockfiles": [
+        "Cargo.lock",
+        "programs/sbf/Cargo.lock",
+        "dev-bins/Cargo.lock"
+      ]
+    }
+  ]
+}

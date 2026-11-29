@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5DB_AIOILSHIELD_SOURCE_DISJOINT_SOLSEC_REGRESSION_FROZEN",
+  "freeze_date_utc": "2026-11-29",
+  "frozen_before_any_scan_or_candidate_comparison": true,
+  "purpose": "Run the pinned SolSec scanner before and after the Phase5DA guard-release patch on an independent, MIT-licensed Solana source corpus. This is a source-disjoint regression/compatibility check, not a gold-scored accuracy benchmark.",
+  "corpus": {
+    "repository": "AIOilShield/solana-scanner-benchmark",
+    "commit": "ae49bbfaca14367d6eb654f7d055bb651532a073",
+    "license": "MIT",
+    "license_blob_sha": "96eeb5e6489e646153034ff1986e72ffb11d7fa5",
+    "readme_blob_sha": "8da34b6dc46787a52ddf55dcc429bec5a1fe7fcf",
+    "manifest_blob_sha": "4ed0f0a0813780c6c327f5fad0224ee86c294d9c",
+    "vulnerable_count": 19,
+    "clean_count": 7,
+    "sample_count": 26,
+    "vulnerable": [
+      {
+        "path": "samples/vulnerable/account-reinit.rs",
+        "blob_sha": "dd05327088628f473c93197d8e1ba256325526ab"
+      },
+      {
+        "path": "samples/vulnerable/amm-price-manipulation.rs",
+        "blob_sha": "f116f3398996ffd66b017dbdb0bf283f50fa33c4"
+      },
+      {
+        "path": "samples/vulnerable/arbitrary-cpi.rs",
+        "blob_sha": "cd1cac046b5a3b3b1b4ebcb064dc28aecea2bb18"
+      },
+      {
+        "path": "samples/vulnerable/chain-exploit-oracle-same-tx.rs",
+        "blob_sha": "0f71ed5cad15d2e425930e5f48cef3fc77615f6b"
+      },
+      {
+        "path": "samples/vulnerable/chain-exploit-stale-tier-snapshot.rs",
+        "blob_sha": "f3313c94f175b36a69469f6305b510cfa7e965f8"
+      },
+      {
+        "path": "samples/vulnerable/dao-governance-no-quorum.rs",
+        "blob_sha": "2af2382b270a280d6fcc9a359f73e865111e947a"
+      },
+      {
+        "path": "samples/vulnerable/duplicate-accounts.rs",
+        "blob_sha": "81a4779dbe1094d15e22da5274e906e621f944a5"
+      },
+      {
+        "path": "samples/vulnerable/fee-bypass.rs",
+        "blob_sha": "631c4040d9fc95599931f089b92abb7581a59bfc"
+      },
+      {
+        "path": "samples/vulnerable/integer-overflow.rs",
+        "blob_sha": "eb30677bffd8ecc11c4373f757a9f741ad2097ee"
+      },
+      {
+        "path": "samples/vulnerable/introspection-caller-chosen-index.rs",
+        "blob_sha": "0a6194373870d4f478ae0ca8d4db526fc0030ad5"
+      },
+      {
+        "path": "samples/vulnerable/introspection-only-before.rs",
+        "blob_sha": "29fe0411570c71478c50078248e19d012508817c"
+      },
+      {
+        "path": "samples/vulnerable/lending-no-liquidation-check.rs",
+        "blob_sha": "af26917c92789cd3d5a52ffde42b4ec154439f3d"
+      },
+      {
+        "path": "samples/vulnerable/missing-ownership.rs",
+        "blob_sha": "46d980d7607cc48bd6701dd66e21556a54310edb"
+      },
+      {
+        "path": "samples/vulnerable/nft-escrow-missing-mint-check.rs",
+        "blob_sha": "252beab49e589769b382a6b875408363b1129889"
+      },
+      {
+        "path": "samples/vulnerable/pda-unvalidated.rs",
+        "blob_sha": "e64b593f72869f39b57cfa5b91108975b32ffd32"
+      },
+      {
+        "path": "samples/vulnerable/rounding-unfair.rs",
+        "blob_sha": "e7d3501140c0ff0a95ed88a8bd90cc9e76ec55c7"
+      },
+      {
+        "path": "samples/vulnerable/token2022-blind-mint-acceptance.rs",
+        "blob_sha": "76b3a6fa3a1ef00b49f96a323e4806cde9821015"
+      },
+      {
+        "path": "samples/vulnerable/unbounded-admin.rs",
+        "blob_sha": "45ad52dc666e00eb18e4db6e42da1b060cf22b56"
+      },
+      {
+        "path": "samples/vulnerable/vault-missing-signer.rs",
+        "blob_sha": "b3bcc5cd2099d010bde430101bcbf56b76183791"
+      }
+    ],
+    "clean": [
+      {
+        "path": "samples/clean/bounded-counter.rs",
+        "blob_sha": "5dce06549b3ae1df7e8efa8bc2f67ea6df2e1331"
+      },
+      {
+        "path": "samples/clean/guarded-vault.rs",
+        "blob_sha": "4e0a2e3a4cc684e277c1aebdff7586ffe0557c26"
+      },
+      {
+        "path": "samples/clean/introspection-guarded.rs",
+        "blob_sha": "194946165f1f84490b73ffabc9f6e0f6a7fab39b"
+      },
+      {
+        "path": "samples/clean/simple-amm.rs",
+        "blob_sha": "363f593ba2daa1ed87640fd10fb376ec69588444"
+      },
+      {
+        "path": "samples/clean/simple-lending.rs",
+        "blob_sha": "44339e9738ec0ac7f995d0359b0b2c7e46f6e65c"
+      },
+      {
+        "path": "samples/clean/token2022-extension-allowlist.rs",
+        "blob_sha": "a90c66bb55bf424c2e4ca1b4facebca40c06ee88"
+      },
+      {
+        "path": "samples/clean/whitelist-claim.rs",
+        "blob_sha": "67605941ea9c0319b85ab87837ba28da28b190eb"
+      }
+    ]
+  },
+  "scanner": {
+    "repository": "hasip-timurtas/solsec",
+    "commit": "98df9dda6f5c1572c0cb785b3e2048b6a1be52da",
+    "version": "0.2.1",
+    "patch": "FALSUM Phase5DA v2 same-function 20-line guard-release patch",
+    "patch_script": "scripts/phase5da_apply_solsec_guard_release_patch.py"
+  },
+  "source_disjointness": {
+    "solsec_published_fixture_repo": "hasip-timurtas/solsec",
+    "solsec_fixture_paths": [
+      "examples/reentrancy/vulnerable.rs",
+      "examples/reentrancy/secure.rs"
+    ],
+    "solsec_fixture_sha256": {
+      "vulnerable": "590c08e1e711917a251a6bf021869e33c22fbbfec7e63e264981f71a3a883ae9",
+      "secure": "7377de5906d6ad2f695cb827c2d731e415a90ffcc1c8647b10e859d334dc7e3d"
+    },
+    "rule": "All 26 target files come from the distinct AIOilShield repository at the exact commit above. Verify every Git blob SHA against this frozen roster before running the scanner."
+  },
+  "frozen_method": {
+    "baseline": "Build and run unmodified SolSec at the exact pinned commit against the full samples directory.",
+    "candidate": "Apply the exact Phase5DA v2 patch to a separate checkout of the same pinned SolSec commit, then run the same binary command against the same full samples directory.",
+    "adapter": "Convert both reports through the merged FALSUM SolSec-to-Telegraph adapter using the corpus samples directory as source_root. Validate source paths, line numbers and exact snippets.",
+    "comparison": "Normalize findings by relative sample path, rule, severity, line, message and code snippet. Report added/removed signatures and per-file/per-rule counts. No manifest category is used as a true/false label.",
+    "contamination_audit": "Verify all 26 paths and blob SHAs, the pinned MIT license and manifest SHA, and the repository's published no-comment/no-verdict-hint claims with deterministic scans. Record the audit outcome; do not infer perfect ground truth.",
+    "upload_policy": "Upload aggregate counts, path/hash roster, tool and corpus revisions, adapter results and finding-signature hashes only. Do not upload raw source files, raw scanner reports or snippets."
+  },
+  "acceptance": {
+    "all_26_files_present_and_blob_sha_matches": true,
+    "manifest_has_19_vulnerable_and_7_clean_entries": true,
+    "no_comments_or_explicit_legacy_verdict_markers_in_sample_source": true,
+    "baseline_and_candidate_scan_identical_26_inputs": true,
+    "baseline_and_candidate_source_commit_identical": true,
+    "adapter_accepts_both_reports": true,
+    "any_finding_changes_must_be_confined_to_reentrancy_rule": true
+  },
+  "limitations": [
+    "The benchmark README explicitly says its previous results were withdrawn after contamination and that remeasurement has not yet been published.",
+    "The 19 vulnerable and 7 clean labels and written bug descriptions are maintainer-authored; the README warns that the ground truth can still be wrong.",
+    "The benchmark owner sells a competing commercial scanner. The corpus is MIT licensed, but this conflict is disclosed.",
+    "No TP/FP/FN, precision, recall, accuracy, independent adjudication, FALSUM adoption or Telegraph ranking impact will be computed or claimed.",
+    "This is a source-disjoint regression test for the narrow SolSec patch and a real application-interface compatibility check only."
+  ],
+  "score_impact": "None unless later independent review, adoption or valid same-intent evaluator evidence justifies a change."
+}

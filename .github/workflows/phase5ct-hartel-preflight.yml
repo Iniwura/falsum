@@ -1,0 +1,99 @@
+name: Phase 5CT Härtel labeled security-review ingestion
+
+on:
+  pull_request:
+    paths:
+      - "data/phase5ct-hartel-security-review-protocol.json"
+      - "src/falsum/phase5ct_hartel_preflight.py"
+      - "src/falsum/phase5ct_hartel_audit.py"
+      - "tests/test_phase5ct_hartel_preflight.py"
+      - "tests/test_phase5ct_hartel_audit.py"
+      - "docs/PHASE5CT_HARTEL_SECURITY_REVIEW_PREFLIGHT.md"
+      - ".github/workflows/phase5ct-hartel-preflight.yml"
+      - "docs/FALSUM_PREDEMO_SCORECARD_2026-11-28.md"
+
+permissions:
+  contents: read
+
+jobs:
+  freeze-source-roster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Test source identity and split logic
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_phase5ct_hartel_preflight.py" -v
+
+      - name: Fetch pinned MIT dataset repository
+        run: |
+          git clone --filter=blob:none --no-checkout \
+            https://github.com/johanneshaertel/EASE_2025_active_learning_LLM.git \
+            /tmp/hartel-dataset
+          git -C /tmp/hartel-dataset fetch --depth=1 origin \
+            ccba5c6b67df1f51f4d7e7acbd0f43ed137526d4
+          git -C /tmp/hartel-dataset checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/hartel-dataset rev-parse HEAD)" = \
+            "ccba5c6b67df1f51f4d7e7acbd0f43ed137526d4"
+
+      - name: Verify data files and freeze repository-disjoint source roster
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m falsum.phase5ct_hartel_preflight \
+            --source-root /tmp/hartel-dataset \
+            --manifest-out /tmp/phase5ct-manifest.json \
+            --roster-out /tmp/phase5ct-source-roster.json
+
+      - name: Audit CSV export and pre-roster source overlap
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m unittest discover -s tests -p "test_phase5ct_hartel_audit.py" -v
+          python -m falsum.phase5ct_hartel_audit --source-root /tmp/hartel-dataset --roster /tmp/phase5ct-source-roster.json --repo-root "$GITHUB_WORKSPACE" --cutoff-sha 428b297f156268ca6247d154618873ca1e730449 --out /tmp/phase5ct-audit.json
+
+      - name: Publish metadata-only summary
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          p=json.load(open("/tmp/phase5ct-manifest.json", encoding="utf-8"))
+          a=json.load(open("/tmp/phase5ct-audit.json", encoding="utf-8"))
+          d=p["final_dataset"]
+          c=a["csv_diagnostics"]
+          o=a["source_overlap"]
+          print("# Phase 5CT source roster")
+          print()
+          print("| Measure | Result |")
+          print("|---|---:|")
+          print(f"| Status | {p['status']} |")
+          print(f"| Labeled rows | {d['rows']} |")
+          print(f"| Repositories | {d['unique_repositories']} |")
+          print(f"| Unique review URLs | {d['unique_review_urls']} |")
+          print(f"| Source identity gaps | {d['missing_source_identity_rows']} |")
+          print(f"| Repository mismatches | {d['repository_mismatch_rows']} |")
+          print("| CSV/JSON exact full match | " + str(p["csv_reconciled"]) + " |")
+          print("| CSV label counts | " + str(c["csv_label_counts"]) + " |")
+          print("| JSON-only label counts | " + str(c["json_only_label_counts"]) + " |")
+          print("| Prior-history repo matches | " + str(o["matched_repository_count"]) + " / " + str(o["source_repository_count"]) + " |")
+          print("| Task alignment | " + str(a["task_alignment"]["decision"]) + " |")
+          print(f"| Source roster SHA-256 | {p['source_roster_sha256']} |")
+          print()
+          print("No model inference or raw review text upload was performed.")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5ct-hartel-source-roster
+          path: |
+            /tmp/phase5ct-manifest.json
+            /tmp/phase5ct-source-roster.json
+            /tmp/phase5ct-audit.json
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,62 @@
+name: Phase 5CM ReviewBench security ingestion
+
+on:
+  push:
+    branches:
+      - build/phase5cm-reviewbench-security-ingestion-20261128
+    paths:
+      - "data/phase5cm-reviewbench-security-ingestion-protocol.json"
+      - "src/falsum/phase5cm_reviewbench_security_ingestion.py"
+      - "tests/test_phase5cm_reviewbench_security_ingestion.py"
+      - "docs/PHASE5CM_REVIEWBENCH_SECURITY_INGESTION.md"
+      - ".github/workflows/phase5cm-reviewbench-security-ingestion.yml"
+  pull_request:
+    paths:
+      - "data/phase5cm-reviewbench-security-ingestion-protocol.json"
+      - "src/falsum/phase5cm_reviewbench_security_ingestion.py"
+      - "tests/test_phase5cm_reviewbench_security_ingestion.py"
+      - "docs/PHASE5CM_REVIEWBENCH_SECURITY_INGESTION.md"
+      - ".github/workflows/phase5cm-reviewbench-security-ingestion.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test bounded source fetch and frozen protocol
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_phase5cm_reviewbench_security_ingestion.py" -v
+      - name: Ingest exact ReviewBench security records
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m falsum.phase5cm_reviewbench_security_ingestion \
+            --out /tmp/PHASE5CM-REVIEWBENCH-INGESTION.json
+      - name: Publish bounded ingestion summary
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          p=json.load(open("/tmp/PHASE5CM-REVIEWBENCH-INGESTION.json", encoding="utf-8"))
+          print("# Phase 5CM ReviewBench security ingestion")
+          print()
+          print("| Measure | Result |")
+          print("|---|---:|")
+          for k,v in p["counts"].items():
+              print(f"| {k} | {v} |")
+          print()
+          print("Ingestion only. No candidate scoring, model calls, paid calls or accuracy claim.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5cm-reviewbench-security-ingestion
+          path: /tmp/PHASE5CM-REVIEWBENCH-INGESTION.json
+          if-no-files-found: error
+          retention-days: 90

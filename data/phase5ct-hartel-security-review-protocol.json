@@ -1,0 +1,255 @@
+{
+  "schema_version": 3,
+  "phase": "5CT",
+  "status": "PINNED_CORPUS__FINAL_LABEL_RECONCILIATION_AND_SOURCE_OVERLAP_PENDING",
+  "frozen_date": "2026-11-29",
+  "dataset": {
+    "title": "Improved Labeling of Security Defects in Code Review by Active Learning with LLMs",
+    "author": "Johannes Härtel",
+    "publication": "EASE 2025",
+    "paper_doi": "10.1145/3756681.3756986",
+    "figshare_article_doi": "10.6084/m9.figshare.28303904",
+    "source_repository": "johanneshaertel/EASE_2025_active_learning_LLM",
+    "source_commit": "ccba5c6b67df1f51f4d7e7acbd0f43ed137526d4",
+    "license": "MIT",
+    "license_blob_sha1": "7ad0eefb1850f54099a66ca7c24b5ce09d0099ea",
+    "files": {
+      "data/final.json": {
+        "format": "JSONL",
+        "bytes": 1720376,
+        "git_blob_sha1": "6ee7a33d343491475b5d01be9f8c779d56474457"
+      },
+      "data/final.csv": {
+        "format": "CSV",
+        "bytes": 1443127,
+        "git_blob_sha1": "3087bef17584c8da88ce7f9052268d5258dd42de"
+      },
+      "data/preqa.json": {
+        "format": "JSONL",
+        "bytes": 671984,
+        "git_blob_sha1": "bde1118d023a9cbbfbde7cfffd70340c7879a712"
+      }
+    },
+    "figshare_full_archive_preflight": {
+      "file_id": 54246065,
+      "bytes": 1087114415,
+      "sha256": "605a44f00c9b6976ce2db1b07771b9f8d4d6b3a1f8fbfa420aaf4b185a3880d3",
+      "zip_entry_count": 1838,
+      "declared_uncompressed_bytes": 1331460890,
+      "data_candidate_count": 1804,
+      "readme_entry": "readme.md",
+      "readme_sha256": "fae9c0ecf369a008b7dcf2b8c408a1a8cfed2b99d2af97c99533a765da75d13c",
+      "raw_reviews_zip_bytes": 644301773,
+      "raw_review_count": 6922420,
+      "workflow_run": "https://github.com/Iniwura/falsum/actions/runs/46202051353",
+      "artifact_id": 15285788225,
+      "extracted_or_uploaded_raw_reviews": false,
+      "purpose": "Archive identity and layout only. The small pinned GitHub mirror is used for the labeled subset; the 1.01 GB archive is not downloaded again."
+    }
+  },
+  "paper_reported_counts": {
+    "labeled_reviews": 1298,
+    "security_related_yes": 246,
+    "not_identified_as_security": 1052,
+    "note": "The 1,052 complement is not assumed to be all negative; unclear, language, bot and other post-QA labels remain distinct."
+  },
+  "observed_preqa_counts_from_pinned_repo": {
+    "rows": 1420,
+    "unique_repositories": 517,
+    "unique_review_urls": 1420,
+    "duplicate_review_urls": 0,
+    "tag_counts": {
+      "no": 747,
+      "yes": 281,
+      "unclear": 189,
+      "broken": 122,
+      "bot": 10,
+      "language": 71
+    }
+  },
+  "labels": {
+    "final_field": "tag_post_qa",
+    "pre_qa_field": "tag_pre_qa",
+    "positive": "yes",
+    "negative": "no",
+    "reference_unclear": "unclear",
+    "excluded_non_english": "language",
+    "excluded_bot": "bot",
+    "excluded_broken": "broken",
+    "binary_metrics_include_only": [
+      "yes",
+      "no"
+    ]
+  },
+  "source_identity": {
+    "fields": [
+      "repo",
+      "url"
+    ],
+    "url_pattern": "https://github.com/{owner}/{repo}/pull/{number}#discussion_r{comment_id}",
+    "required_parsed_fields": [
+      "repository_full_name",
+      "pull_request_number",
+      "review_comment_id"
+    ],
+    "deduplicate_by": [
+      "repository_full_name",
+      "review_comment_id"
+    ]
+  },
+  "repository_split": {
+    "algorithm": "SHA256",
+    "salt": "FALSUM_PHASE5CT_REPO_SPLIT_V1",
+    "key": "lowercase repository full name",
+    "bucket": "integer(first 8 hex digits) modulo 100",
+    "train": "bucket 0..59",
+    "validation": "bucket 60..79",
+    "holdout": "bucket 80..99",
+    "purpose": "Repository-disjoint split. Labels are not used to assign splits."
+  },
+  "inclusion_criteria": {
+    "source_of_truth": "data/final.json",
+    "use_preqa_for": "QA transition and provenance audit only; not final labels",
+    "use_final_csv_for": "Independent file-format reconciliation only",
+    "include_only_explicitly_labeled_final_records": true,
+    "require_original_review_body": true,
+    "require_repo_and_comment_url": true,
+    "include_unclear_in_roster_but_not_binary_metrics": true,
+    "exclude_raw_unlabeled_reviews": true,
+    "exclude_known_source_overlaps_before_candidate_inference": true
+  },
+  "published_model_policy": {
+    "used_as_baseline": false,
+    "reason": "The published training.py sets split=1.0 and trains on the full final.json dataset; evaluating that checkpoint on these same records would be in-sample leakage."
+  },
+  "candidate_inference_allowed": false,
+  "candidate_inference_blockers": [
+    "This dataset contains comment-topic labels, not provider-answer pairs, better/worse answers, or per-answer correctness references; it is not a primary same-intent response-quality benchmark.",
+    "The bounded Git-history scan excludes 19 Keycloak records due to repository-level overlap with Phase5CO PR #37429; other issue/PR, branch, archive, alias, semantic, and private Anjoman overlap remains unverified.",
+    "The public Härtel model was trained on the full labeled dataset (split=1.0) and cannot serve as a held-out baseline.",
+    "No independent human AppSec adjudication of the post-QA labels is available."
+  ],
+  "planned_comparison": {
+    "status": "NOT_AUTHORIZED_BY_TASK_ALIGNMENT_GATE",
+    "reason": "The source labels code-review-comment topic, not provider-answer correctness or preference. The existing FALSUM response scorer has no verified mapping to this target.",
+    "future_requirement": "A separate task contract, source-disjoint reference set and predeclared context-aware baseline would be required before any auxiliary classifier inference."
+  },
+  "required_metrics": [
+    "false_acceptance",
+    "false_rejection",
+    "precision",
+    "recall",
+    "coverage",
+    "abstention",
+    "exact_sample_sizes",
+    "per_repository_results"
+  ],
+  "limitations": [
+    "The paper describes one human annotator (the author) and Claude-assisted quality assurance; these labels are not independent multi-expert AppSec gold.",
+    "The dataset is public and may be present in foundation-model pretraining; no blind or contamination-free holdout claim.",
+    "The repository-disjoint split is not a substitute for a sealed external holdout.",
+    "Source overlap against prior FALSUM corpora is pending; private Anjoman overlap remains UNKNOWN.",
+    "The published Härtel model is excluded because its training script uses split=1.0 over the complete labeled dataset.",
+    "No Telegraph ranking, material-use, or external adoption claim follows from this corpus.",
+    "The source is a comment-classification corpus, not a paired provider-response evaluation corpus; do not use it as direct SECURITY_REVIEW_GENERAL answer-quality evidence.",
+    "The source is a comment-classification corpus, not a paired provider-response evaluation corpus; do not use it as direct SECURITY_REVIEW_GENERAL answer-quality evidence."
+  ],
+  "safety": {
+    "no_paid_calls": true,
+    "no_model_inference": true,
+    "no_raw_dataset_committed": true,
+    "no_raw_review_text_in_artifact": true,
+    "no_raw_diff_hunk_in_artifact": true,
+    "no_external_submission_or_account_changes": true
+  },
+  "source_overlap_audit": {
+    "status": "ONE_CONFIRMED_REPOSITORY_OVERLAP_EXCLUDED",
+    "cutoff_commit": "428b297f156268ca6247d154618873ca1e730449",
+    "source_repository_count": 488,
+    "git_object_count": 4021,
+    "commit_count": 540,
+    "eligible_utf8_text_blobs_scanned": 1499,
+    "skipped_large_blobs": 1,
+    "exact_repository_matches": [
+      "keycloak/keycloak"
+    ],
+    "confirmed_overlap_exclusions": [
+      {
+        "repository": "keycloak/keycloak",
+        "prior_phase": "5CO",
+        "prior_pull_request": 37429,
+        "current_rows": 19,
+        "current_split_counts": {
+          "validation": 19
+        },
+        "current_post_qa_label_counts": {
+          "no": 11,
+          "unclear": 5,
+          "yes": 3
+        },
+        "excluded_from_candidate_evaluation": true
+      }
+    ],
+    "rows_after_confirmed_overlap_exclusions": 1279,
+    "split_counts_after_confirmed_overlap_exclusions": {
+      "train": 711,
+      "validation": 261,
+      "holdout": 307
+    },
+    "issue_pr_search": false,
+    "review_comment_diff_search": false,
+    "complete_source_identity_proof": false,
+    "private_anjoman_overlap": "UNKNOWN",
+    "manual_classification_required_for_future_matches": true
+  },
+  "csv_reconciliation_policy": {
+    "status": "PRE_QA_SUBSET_CONFIRMED",
+    "csv_label_field": "tag",
+    "json_pre_qa_label_field": "tag_pre_qa",
+    "json_post_qa_label_field": "tag_post_qa",
+    "row_filter": "The pinned QA preprocessing code excludes rows whose original tag is broken, bot, or language before QA processing.",
+    "verified_result": {
+      "csv_rows": 1217,
+      "json_rows": 1298,
+      "matched_identity_keys": 1217,
+      "json_only_rows": 81,
+      "json_only_pre_qa_label_counts": {
+        "bot": 10,
+        "language": 71
+      },
+      "csv_only_rows": 0,
+      "duplicate_identity_rows": 0,
+      "body_hash_mismatch_rows": 0,
+      "pre_qa_label_mismatch_rows": 0,
+      "post_qa_label_changed_rows": 344,
+      "pre_to_post_qa_transition_counts": {
+        "no->unclear": 133,
+        "unclear->no": 62,
+        "yes->unclear": 46,
+        "yes->no": 46,
+        "unclear->yes": 30,
+        "no->yes": 27
+      }
+    },
+    "raw_review_text_in_artifact": false
+  },
+  "task_alignment": {
+    "decision": "NOT_SAME_INTENT_PRIMARY_RESPONSE_EVALUATION",
+    "source_task": "Classify natural-language code-review comments by whether they discuss a potential security defect, do not discuss one, or are unclear.",
+    "provider_answer_pairs": false,
+    "better_worse_answer_pairs": false,
+    "per_answer_correctness_references": false,
+    "raw_candidate_provider_traces": false,
+    "primary_security_review_general_response_benchmark": false,
+    "permitted_future_use": "Auxiliary comment-triage coverage only, after a separate output contract and valid baseline are preregistered.",
+    "reason": "Comment-topic labels do not establish whether a provider security-review answer is correct, complete, or preferable."
+  },
+  "provenance": {
+    "task_semantics_sources": {
+      "quality_assurance_claude_py_blob_sha1": "209d3568c0c4a9404ac985fc11582af762012675",
+      "quality_assurance_filter_lines": "32-33: excludes broken, bot and language tags before QA",
+      "training_py_git_blob_sha1": "6f7dee02be5920537ddb7cafb54c29e0f52f2f29",
+      "training_script_note": "The published training script replaces tag with tag_post_qa and sets split=1.0; its checkpoint is in-sample."
+    }
+  }
+}

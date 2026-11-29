@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5CZ_SOLSEC_SOURCE_ANCHOR_POLICY_FROZEN",
+  "freeze_date_utc": "2026-11-29",
+  "frozen_before_implementation": true,
+  "purpose": "Strengthen provenance at the real SolSec-to-Telegraph boundary. This is an engineering compatibility amendment, not a detection benchmark.",
+  "source": {
+    "repository": "hasip-timurtas/solsec",
+    "commit": "98df9dda6f5c1572c0cb785b3e2048b6a1be52da",
+    "version": "0.2.1",
+    "observed_upstream_behavior": "Every code_snippet assignment in the pinned analyzer uses line.trim() and the corresponding RuleResult line_number is the same 1-based source line."
+  },
+  "frozen_rules": {
+    "snippet_anchor": "When code_snippet is non-null, require a non-empty string, a non-null valid line_number, and exact equality after trimming to the pinned source line at that 1-based line_number.",
+    "column_anchor": "When column is non-null, require a non-null line_number and require 1 <= column <= source_line_length + 1.",
+    "expected_target": "An optional expected_file must resolve to an existing .rs file inside source_root. Every finding in that report must resolve to that exact file.",
+    "empty_report": "An empty report remains Needs changes and cannot be treated as Secure. An expected_file may still be supplied, but no scan-coverage claim is inferred from an empty result.",
+    "path_policy": "Resolve symlinks and reject missing files, path escapes, non-Rust files and findings outside an explicitly bound expected_file."
+  },
+  "verification_plan": [
+    "Run the pinned SolSec CLI against both published reentrancy fixtures.",
+    "Verify every real finding's snippet matches its exact pinned source line.",
+    "Bind each report to the exact fixture file passed to the CLI.",
+    "Reject mismatched snippets, snippets without line numbers, out-of-range columns, cross-fixture findings and expected targets outside source_root.",
+    "Retain fail-closed Needs changes policy for both findings and empty reports.",
+    "Validate the generated off-chain and bounded on-chain Telegraph response contracts."
+  ],
+  "limitations": [
+    "The two SolSec fixtures and README expectations are maintainer-authored, not independent AppSec gold.",
+    "This amendment provides source-anchor integrity, not scanner accuracy or vulnerability adjudication.",
+    "No precision, recall, false-acceptance, false-rejection, adoption, independent reproduction or Telegraph ranking claim is made."
+  ],
+  "score_impact": "None unless later independent evidence or verified external adoption justifies a change."
+}

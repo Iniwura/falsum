@@ -1,0 +1,280 @@
+# FALSUM pre-demo scorecard — 29 November 2026
+
+**Status: 78/100 internal; not demo-ready.** The user's strict pre-demo gate remains **at least 90/100**. No demo, official submission or external publication is authorized below that gate.
+
+## Fixed internal rubric
+
+| Criterion | Score | Maximum |
+|---|---:|---:|
+| Technical quality | 19 | 20 |
+| Evaluation coverage / originality | 17 | 20 |
+| Measured improvement | 13 | 20 |
+| Evidence / reproducibility | 18 | 20 |
+| Ecosystem impact / adoption | 11 | 20 |
+| **Total** | **78** | **100** |
+
+This sprint follows the exact user-provided 78-point reference split above. A prior 28 November working note temporarily reallocated one point between measured improvement and evidence/reproducibility (12/19); this 29 November scorecard preserves the user's explicit 13/18 reference split. Category maxima and weights remain 20 each. Phase 5CY earns no score increase. The total remains 78.
+
+## Official Evaluators scoring — separate
+
+The official rules page confirms a 70/100 overall competition floor and a 20-point organic growth / developer activation category. The Evaluators-specific criteria were extracted from the official client bundle on 27 November; provenance and bundle SHA-256 are recorded in [H2_EVALUATORS_RUBRIC_2026-11-27.md](H2_EVALUATORS_RUBRIC_2026-11-27.md).
+
+| Official Evaluators criterion | Maximum |
+|---|---:|
+| Measurement validity, quality discrimination and baseline evidence | 40 |
+| Integrity and robustness | 15 |
+| Reproducibility and protocol compatibility | 10 |
+| Useful evaluation coverage and demonstrated improvement | 10 |
+| Documentation and integration clarity | 5 |
+| Organic growth, education and developer activation | 20 |
+| **Total** | **100** |
+
+Official technical minimum: **28/40** on measurement validity. Official organizer score: **not assigned / unknown**. The user's internal 90/100 gate is independent and stricter than the official 70/100 floor.
+
+Official sources: [Season II rules](https://hackathon.telegraphprotocol.com/rules), [official Intent catalogue](https://github.com/telegraphprotocol/bounties/blob/main/docs/INTENTS.md), [evaluation-material contribution requirements](https://anjoman.ai/docs/scoring/contribute-evaluation-data).
+
+**Live rules-page recheck — 29 November 2026.** The [official rules page](https://hackathon.telegraphprotocol.com/rules) confirms the 1 December 2026, 23:59 UTC deadline, the Evaluators contribution definition (adapter, evaluation material, or both), and the common Section 5 requirements: a working contribution, real Telegraph integration, repeatable results, safe handling, accurate claims, and the bounties-repository star. The fresh public text also exposes the 20-point growth split (5 each for content/education, ease of adoption, organic distribution, and community growth/activation), prohibits spam/fake accounts/false adoption/manufactured requests, and says Evaluator delivery ties favor proven measurement improvement or valuable new coverage before validity. The rendered view still defaults to Apps & Agents and does not independently expose the Evaluators-specific category weights. The 40/15/10/10/5/20 table above therefore remains grounded in the 27 November official client-bundle extraction and its pinned provenance note; that bundle was not independently re-fetched on 29 November. No organizer score is available.
+
+## Evidence since the previous handoff
+
+### ResQ full lockfile replay — negative benchmark result
+
+- [Phase 5CX report](PHASE5CX_RESQ_FULL_LOCKFILE_SCAN.md)
+- [Exact source replay](https://github.com/Iniwura/falsum/actions/runs/46218012979)
+- Pinned ResQ lockfile / RustSec roster: 168 pairs, including 160 pairs outside the six Phase5BY calibration advisory IDs.
+- FALSUM decided 152/160; semver 7.8.6 decided 155/160. Eight versus five abstentions. The eight positive cargo-audit references were all calibration cases; the 160 novel pairs contained no positive cargo-audit reference.
+- This does not establish new-positive sensitivity or a false-rejection rate. SemVer had better coverage. No measured-improvement point is awarded.
+
+### Phase 5CY SolSec integration — real Solana tool, negative fixture separation
+
+- [PR #170](https://github.com/Iniwura/falsum/pull/170)
+- [Pinned integration report](PHASE5CY_SOLSEC_TELEGRAPH_ADAPTER.md)
+- [Exact successful v2 workflow](https://github.com/Iniwura/falsum/actions/runs/46224064347)
+- [Aggregate-only artifact](https://github.com/Iniwura/falsum/actions/runs/46224064347/artifacts/15295191933)
+- External MIT-licensed SolSec source pinned at commit 98df9dda6f5c1572c0cb785b3e2048b6a1be52da, version 0.2.1.
+- Both actual published reentrancy fixtures emitted 9 findings: 4 high reentrancy and 5 medium unchecked_account. The README-labeled secure fixture expected zero and did not match. Both fixtures had the same rule-count and severity-count profiles.
+- Protocol v1 mapped unadjudicated high findings to Insecure, which emitted Insecure for both fixtures. Protocol v2 now maps all unadjudicated scanner output, including empty output, to Needs changes. It never emits Secure or Insecure without independent adjudication.
+- Both off-chain and bounded on-chain Telegraph response validations completed. This is owner-run interface compatibility, not independent AppSec gold, detection accuracy, external adoption or ranking impact.
+- The SolSec collaborator-permission lookup returned HTTP 403. No upstream write or issue was attempted.
+
+### Real external developer evidence already recorded
+
+- [Truvian discussion #97](https://github.com/Iniwura/falsum/issues/97): Truvian maintainer checked two stored memo fixtures field-for-field; Swiftbot Labs also reconciled original ledger counts. These are qualified confirmations of specific records, not general adoption.
+- [RealVuln issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues/68) and [upstream PR #70](https://github.com/kolega-ai/Real-Vuln-Benchmark/pull/70): maintainer merged and deployed the deterministic maximum-matching correction in v4.0.0 after the FALSUM reproduction. This is genuine external benchmark impact, not a Telegraph ranking improvement.
+- [FALSUM Solana reproduction request #113](https://github.com/Iniwura/falsum/issues/113): still awaiting an independent Solana developer replay. The owner-run SolSec workflow is not independent evidence.
+
+### Telegraph material status
+
+[Phase 5CF readback](PHASE5CF_ANJOMAN_CURRENT_READBACK_2026-11-28.md) records 20/20 currently eligible rows for the operator-reported address and an active aggregate pool of 1,379 rows / 11 submitters at epoch 72. The public endpoints do not expose per-row active-snapshot membership or ranking use. No maintainer acceptance or canonical live SECURITY_REVIEW adapter registration is verified. Eligibility is not network impact.
+
+
+
+### Phase 5CZ — SolSec source-anchor integrity (29 November 2026)
+
+[Phase 5CZ protocol](../data/phase5cz-solsec-source-anchor-protocol.json) was frozen before implementation. [PR #170](https://github.com/Iniwura/falsum/pull/170) now binds each non-null SolSec snippet to the exact pinned source line, rejects unanchored snippets and invalid columns, and binds each hosted report to the exact fixture passed to the CLI.
+
+- Exact head: `48f97648efe226908c5545043c048efc84c6a7da`.
+- [Exact integration run 46224874351](https://github.com/Iniwura/falsum/actions/runs/46224874351): 13 adapter tests passed; pinned SolSec 0.2.1 rebuilt; both published fixtures scanned; all 18 findings passed exact source-line and expected-file binding; off-chain and bounded on-chain Telegraph contracts passed.
+- All eight PR-triggered workflows on the exact head passed. The separate Vercel status remains rate-limited by its free-tier build cap.
+- Aggregate-only artifact [15295451632](https://github.com/Iniwura/falsum/actions/runs/46224874351/artifacts/15295451632), SHA-256 `99fbe05cd299689dbc768df2d23e30107e06f5250ffa4bc4cd260f8f9e13e7a3`.
+- The two fixtures still produce 9 findings each, with identical 4 high reentrancy / 5 medium unchecked-account profiles. This is a negative fixture-separation result; the README labels are maintainer-authored, not independent gold.
+
+**Score impact: none.** The exact user-provided internal score remains 78/100 (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Owner-run compatibility and CI do not establish independent adoption, measurement improvement, accepted material, or ranking use.
+
+
+
+### Phase 5DA — SolSec guard-release regression proposal (29 November 2026)
+
+[PR #171](https://github.com/Iniwura/falsum/pull/171) contains a pinned, fail-closed patch proposal and matched-input replay against SolSec 0.2.1. [Protocol v2](../data/phase5da-solsec-guard-release-patch-protocol-v2.json) was frozen after the v1 ten-line attempt failed on the fourth secure fixture (guard set at line 126, `invoke_signed` at line 140). The failed [v1 run](https://github.com/Iniwura/falsum/actions/runs/46225449157) remains recorded.
+
+- [Exact v2 replay](https://github.com/Iniwura/falsum/actions/runs/46225690367), head `a6bdb5ae686f6bf8e634a0df08bbf0771f85b8bc`.
+- Upstream ReentrancyRule tests: 2 passed, 0 failed, using the actual published fixtures.
+- Matched inputs: vulnerable reentrancy 4 → 4; secure reentrancy 4 → 0; unchecked_account 5 → 5 on each fixture.
+- Aggregate-only artifact [15295512718](https://github.com/Iniwura/falsum/actions/runs/46225690367/artifacts/15295512718), SHA-256 `66c81720952cd2c5a9242ea10af545b8f41368d5c0322165015e5838ee01d1d5`.
+
+The patch remains a narrow owner-run proposal on maintainer-authored fixtures. It is not independent AppSec gold, general scanner accuracy, or upstream adoption. SolSec write permission is blocked (HTTP 403). **Score impact: none.**
+
+The fixed internal score remains **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. No official organizer score is assigned.
+
+### Phase 5DB — source-disjoint SolSec regression replay (29 November 2026)
+
+- [Detailed result and limitations](PHASE5DB_AIOILSHIELD_SOLSEC_HELDOUT_RESULTS_2026-11-29.md).
+- [Merged PR #172](https://github.com/Iniwura/falsum/pull/172), squash commit [e50159f](https://github.com/Iniwura/falsum/commit/e50159fb5bc409c06c58717189187f8608730efd).
+- Final head before merge: `1a0af25bd06792cfc7072c1ae46eb159e3a21ce3`.
+- [Exact-head replay 46227035373](https://github.com/Iniwura/falsum/actions/runs/46227035373) passed; [aggregate-only artifact 15296670271](https://github.com/Iniwura/falsum/actions/runs/46227035373/artifacts/15296670271), SHA-256 `f30f4fb809894c7fff7b86f71c6709b2cc614ac064e5145b8e784e789ed6fe85`.
+- All eight PR workflows passed on the exact head: replay, foundation, Windows LF, Phase5AG source contract, independent-reviewer workflow, Playwright/accessibility, Telegraph data gate, and counterfactual diagnostics.
+- Authenticated 26 MIT-licensed source-disjoint Solana samples from AIOilShield/solana-scanner-benchmark at `ae49bbfaca14367d6eb654f7d055bb651532a073` (19 maintainer-labelled vulnerable, 7 maintainer-labelled clean). The labels were **not** used as gold because the README discloses withdrawn contaminated results and unverified ground truth.
+- Original SolSec and Phase5DA v2 produced identical results on all 26 files: 12 `integer_overflow` + 8 `unchecked_account` findings; zero added or removed signatures; 20 Telegraph adapter issues and `Needs changes` in both runs.
+- The corpus contains no reentrancy finding, so it does not exercise the patched guard-release branch. It only shows zero unrelated finding changes on this source-disjoint corpus. No precision, recall, accuracy, false-acceptance, false-rejection, or improvement claim is made.
+- Two harness-only failures were preserved and fixed: manifest paths omitted the `samples/` prefix, then report paths were normalized without the same prefix as the frozen roster. Neither failure changed the corpus, scanner, patch or acceptance criteria: [first failure](https://github.com/Iniwura/falsum/actions/runs/46226280870), [second failure](https://github.com/Iniwura/falsum/actions/runs/46226946459).
+
+**Score impact: none.** This is owner-run regression/compatibility evidence, not independent reproduction, AppSec adjudication, SolSec upstream adoption, or Telegraph ranking use.
+
+### Phase 5DC — real ResQ Solana source replay (29 November 2026)
+
+- [Detailed result and limitations](PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md).
+- [Merged PR #174](https://github.com/Iniwura/falsum/pull/174), squash commit [0e6fcb5](https://github.com/Iniwura/falsum/commit/0e6fcb53b96b5af8b48ddaf9c01613b20489b885).
+- [Exact-head workflow 46227669774](https://github.com/Iniwura/falsum/actions/runs/46227669774) passed; aggregate-only artifact [15296715693](https://github.com/Iniwura/falsum/actions/runs/46227669774/artifacts/15296715693), SHA-256 `1f7f42ed164804ce9672128a6109a0c2886471e8e01786d0af746043a7c3dc50`.
+- Authenticated 20 Apache-2.0 Rust source files from the three real ResQ program crates at pinned commit `76ac2d3765b7d5defa403c1b141e898782b4c923`.
+- Original and Phase5DA-patched SolSec emitted identical 39 findings: 30 `integer_overflow`, 8 `missing_signer_check`, 1 `unchecked_account`; zero added or removed. Both adapter responses were complete `Needs changes`.
+- No reentrancy findings occurred, so the guard-release patch branch was not exercised. SolSec output remains unadjudicated; no accuracy or exploitability claim is made.
+- The preflight found `resq_airspace`'s Anchor.toml localnet/devnet value is 45 Base58 characters / 33 decoded bytes, while `resq-airspace/src/lib.rs:35` declares a 44-character / 32-byte ID. ResQ's own AGENTS.md says these IDs must match. This is a likely configuration blocker, not a confirmed production outage: no Anchor deployment or maintainer confirmation exists, and no external file was changed.
+- All seven PR workflows passed. The Vercel preview remains blocked by the free-tier daily deployment cap.
+
+**Score impact: none.** This is owner-run compatibility evidence and a static configuration discrepancy, not independent reproduction, AppSec adjudication, ResQ adoption, upstream SolSec adoption, or Telegraph ranking use.
+
+### Phase 5DC — local ResQ Anchor ID patch proposal (29 November 2026)
+
+- [Proposal and reproduction instructions](PHASE5DC_RESQ_ANCHOR_ID_PATCH_PROPOSAL.md).
+- [Merged PR #176](https://github.com/Iniwura/falsum/pull/176), squash commit [b71dc04](https://github.com/Iniwura/falsum/commit/b71dc04512bb90dc31c21a239a14a64e12f14851).
+- [Exact patch-verification run 46228385962](https://github.com/Iniwura/falsum/actions/runs/46228385962) passed; aggregate artifact [15296596919](https://github.com/Iniwura/falsum/actions/runs/46228385962/artifacts/15296596919), ZIP SHA-256 `9be5c1840299d545922b7c983274c89d55b546cdccaa3a13bb57e2ee7ebef661`.
+- The proposed patch changes only two `resq_airspace` values in a disposable clone of ResQ commit `76ac2d3765b7d5defa403c1b141e898782b4c923`. It verifies all three localnet/devnet program IDs match their source declarations and decode to 32 bytes.
+- The first zero-context patch attempt failed at [run 46228328924](https://github.com/Iniwura/falsum/actions/runs/46228328924); context was added and the exact two-line proposal then passed. The source, correction and acceptance criteria did not change.
+- No Anchor CLI build/deployment or runtime test was run. No external ResQ issue, PR or file write was attempted; maintainer confirmation and adoption remain absent.
+
+**Score impact: none.** This is a local proposed configuration correction, not verified ResQ adoption, security-vulnerability evidence, independent reproduction, or Telegraph ranking use.
+
+### Phase 5DD — source-bound Anchor program-ID consistency audit
+
+- [Frozen protocol](../data/phase5dd-anchor-program-id-audit-protocol.json) and [implementation report](PHASE5DD_ANCHOR_PROGRAM_ID_AUDIT.md).
+- [PR #178](https://github.com/Iniwura/falsum/pull/178); final PR head `9efe7d54a01d0bb8e7eb848e60cd4fd3b2f89bf8`.
+- [Exact-head Phase5DD run 46231199019](https://github.com/Iniwura/falsum/actions/runs/46231199019) passed on that head. It ran 13 focused parser/Telegraph-contract tests, fetched the exact public commits, verified all pinned Git blobs, reproduced the real-source audit, and asserted the frozen aggregate. All 18 PR workflows on this head passed.
+- Aggregate-only artifact [15298066761](https://github.com/Iniwura/falsum/actions/runs/46231199019/artifacts/15298066761), ZIP SHA-256 `70ab7313f30b7987379b592eeec51f7e3cb97f24663b267348a773f84f6a920d`.
+- Parser hardening: the declaration scanner now ignores line comments, nested block comments, ordinary/raw strings and byte/C string literals; it requires exactly one unescaped plain-string `declare_id!` invocation. Three regression tests cover comment/string lookalikes, comment-only false declarations, and non-literal/escaped arguments. This is a small lexical scanner, not a full Rust parser or macro expander.
+- Two Apache-2.0 workspaces, seven programs, 14 localnet/devnet entries: 12 match and two mismatch. Both mismatches are the same `resq_airspace` program ID in ResQ's localnet/devnet tables (33 decoded bytes) versus its pinned Rust `declare_id!` (32 bytes). Delivery and gating match. All eight RoundFinancial entries match.
+- The live `SECURITY_REVIEW_GENERAL` projection returns one program-level `Needs changes` configuration finding with both cluster lines. It does not emit Secure or Insecure.
+
+This is a deterministic static configuration audit, not AppSec gold, a vulnerability adjudication, a production-outage confirmation, or a security-accuracy benchmark. RoundFinancial is a source-disjoint real-app control, not an independent developer reproduction. No Anchor build/deployment, external repository write, maintainer confirmation, adoption or Telegraph ranking use occurred.
+
+**Score impact: none.** Preserve the fixed internal score at **78/100**: 19 technical, 17 evaluation coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. Official Evaluators scoring remains separate and no organizer score is assigned.
+
+## Phase 5DE — official Solana triage path and evaluation-material boundary (29 November 2026)
+
+The live [Web3 Native & DeFi mission #202](https://github.com/telegraphprotocol/bounties/issues/202) explicitly describes a responsible-vulnerability-triage workflow on a deliberately vulnerable test contract or authorized target, using `SMART_CONTRACT_AUDIT`, `VULNERABILITY_TRIAGE`, `SECURITY_REVIEW`, and `CODE_PATCH_VERIFY`. It requires the actual node class/family/scoring path, not a guessed Intent name, and asks contributors to confirm material state separately from adapter status.
+
+The pinned official catalogue snapshot [d0789fe](https://github.com/telegraphprotocol/bounties/tree/d0789fe004372341bf53121e9468ee66bd8bd0b2) distinguishes two different judgment Intents:
+
+- `SECURITY_REVIEW_GENERAL`: asks for findings from supplied code/dependencies/configuration; catalogue fields are `target` → `verdict`, `vulnerability_count`, `issues`, `summary`. FALSUM's existing 20 eligible rows belong here.
+- `VULNERABILITY_TRIAGE_GENERAL`: asks to prioritize already-detected vulnerabilities/CVEs by CVSS, active exploitation, and asset criticality; the catalogue snapshot exposes `cve_id` → `cvss_base_score`. The mission description is broader than those listed fields. This catalogue-level schema/mission alignment must be checked against the live node before authoring or relabelling material.
+
+Do not reuse FALSUM's `SECURITY_REVIEW_GENERAL` rows as `VULNERABILITY_TRIAGE_GENERAL` material. Do not claim Phase5DD's static Anchor configuration consistency check completes the mission's vulnerability-triage workflow or performs a paid Telegraph purchase.
+
+The former [SECURITY_REVIEW bounty #96](https://github.com/telegraphprotocol/bounties/issues/96) is now closed as `not_planned` because Season II work moved to mission-specific issues. Its history remains available. The issue text says an individual material contribution counts once its rows are eligible, while maintainer approval, active-pool use, and adapter registration are separate. FALSUM's 20/20 eligible readback remains valid, but row-level active-snapshot membership and actual ranking use are still unverified.
+
+A real Solana application, [Steady](https://github.com/jenzylove/steady), publicly documents 21 accepted evaluation rows across `LIQUIDITY_DEPTH_VERIFY_GENERAL`, `TVL_LOOKUP_GENERAL`, and `WALLET_BALANCE_CHECK_GENERAL` in its [evaluation-material note](https://github.com/jenzylove/steady/blob/main/docs/evaluator.md). Its repository is MIT-licensed; the question/answer rows are intentionally not committed, and its public node endpoint returns state rather than row content. This is a useful external Solana integration reference, not FALSUM adoption, not a paired gold set, and not evidence that FALSUM's rows were used.
+
+**Score impact: none.** Keep the fixed internal score at **78/100**. No new FALSUM evaluation material was uploaded, no mission claim/comment was posted, no provider purchase was made, and no independent Solana replay or FALSUM adoption is claimed.
+
+## Current blockers
+
+1. No licensed, authentic, same-intent paired security-response corpus with independently authored, source-disjoint held-out references has passed the frozen inclusion gate.
+2. No independent SolSec or ResQ developer replay has been received through [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113).
+3. FALSUM's 20 `SECURITY_REVIEW_GENERAL` rows are eligible, but per-row active-snapshot membership and actual ranking use remain unknown.
+4. The connected GitHub integration cannot write to the Telegraph Mission #202 repository (HTTP 403); no public progress comment was posted there.
+5. The SolSec repository permission lookup also returned HTTP 403; no upstream issue or patch submission was attempted.
+6. **Resolved for schema discovery, not mission completion:** the live node now confirms `VULNERABILITY_TRIAGE_GENERAL` accepts one `cve_id` and returns only `cvss_base_score`; `SMART_CONTRACT_AUDIT_GENERAL` still has no published request/response schema. A licensed source-disjoint CVE reference cohort and actual provider-response records remain unavailable.
+7. No recording capability has been established. No walkthrough was recorded.
+
+## Next actionable handoff
+
+1. Freeze a small source-disjoint CVE cohort only where the public CVE identity and NVD CVSS v3.1 base score are independently checkable. Record CISA KEV membership separately; it is exploitation evidence, not CVSS or asset criticality.
+2. Keep the primary comparison blocked until authentic same-input provider responses exist. Build only the reproducible NVD/CISA ingestion and source-identity harness; do not manufacture responses or claim accuracy from a deterministic NVD lookup.
+3. Continue the existing [Truvian/Gig Guard source-maintainer discussion](https://github.com/Iniwura/falsum/issues/97) only if an external maintainer adds a substantive response. Do not repeat outreach. Keep the 9-versus-9 SolSec result visible in [issue #113](https://github.com/Iniwura/falsum/issues/113).
+4. Seek authorized maintainer confirmation of FALSUM row inclusion or actual evaluation use. Do not infer it from the aggregate pool being active or from another contributor's eligible rows.
+5. Keep the fixed 78-point baseline until independent evidence justifies a score change. Do not award points for owner-run CI, packaging, or compatibility alone.
+6. Do not record or publish a demo below 90. If 90 is reached, record a truthful 2–5 minute walkthrough only if recording is actually available; otherwise provide a runnable demo plan.
+
+**Deadline:** 1 December 2026, 23:59 UTC. If the score remains below 90 at that time, stop hackathon-specific work and report the shortfall. No official submission, external demo publication, paid calls, wallet actions, signatures, secrets or account-setting changes have been made.
+
+
+## Phase 5DF — live Mission 14 Intent readback (29 November 2026)
+
+[Initial implementation and live schema result](PHASE5DF_LIVE_INTENT_READBACK.md) was produced by [read-only workflow run 46233242971](https://github.com/Iniwura/falsum/actions/runs/46233242971) on branch head `a56d1730d1c3dff35f681dcca73e0fd1376150cc`. Its first artifact was [15298742181](https://github.com/Iniwura/falsum/actions/runs/46233242971/artifacts/15298742181).
+
+The node returned four exact canonical mission-family Intents:
+
+- `VULNERABILITY_TRIAGE_GENERAL`: 41 listed Providers; required `cve_id: string`; scored `cvss_base_score: number` (CVSS v3.1, 0–10). The schema is complete and the miners endpoint returned 41 entries.
+- `SECURITY_REVIEW_GENERAL`: 37 listed Providers; `target` input; `verdict`, `vulnerability_count`, off-chain `issues` and `summary` outputs.
+- `CODE_PATCH_VERIFY_GENERAL`: 26 listed Providers; `patch` input; `conclusion`, `passed`, off-chain `commit` and `pipeline` outputs.
+- `SMART_CONTRACT_AUDIT_GENERAL`: 20 listed Providers, but no request params or response fields; live detail says `onchain.ready=false` because the Intent has no response format.
+
+The exact readback status is `SCHEMA_READBACK_INCOMPLETE` due to the Smart Contract Audit child. Crucially, the live triage Intent is usable as a CVE-to-CVSS component, but it accepts only one CVE ID and returns only CVSS base score. It does not expose active-exploitation or asset-criticality fields or a ranking response, so it cannot alone meet the full Mission #202 triage outcome. Provider roster counts do not prove uptime or quality.
+
+The workflow made no paid `/ask` request, used no API key, and performed no wallet, signature, transaction or purchase. A green readback job confirms probe completion, not mission readiness.
+
+Latest exact-head validation: PR head `b822f543f775b21ae0e8be843348223ec839e55d` passed all eight PR workflows. [Phase 5DF run 46236376524](https://github.com/Iniwura/falsum/actions/runs/46236376524) passed all 12 offline contract tests and the live GET readback; [artifact 15299597843](https://github.com/Iniwura/falsum/actions/runs/46236376524/artifacts/15299597843) has ZIP SHA-256 `53b86d8b8c49e88c268faebcac327a6e532235fc9022d65ae36d66d3a0f1b26d`. These are owner-run checks, not independent reproduction.
+
+**Score impact: none.** No matched-input accuracy comparison, independent reproduction, accepted evaluation material, ranking use or adoption was established. Preserve the exact fixed internal score at **78/100** (19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate and no organizer score is assigned.
+
+### Next actionable handoff
+
+1. Freeze a new source-disjoint CVE cohort only if each row has a public, license-compatible CVE identity and an independently checkable NVD CVSS v3.1 base score. Record CISA KEV membership separately; do not relabel KEV as a CVSS score or asset criticality.
+2. Compare a verdict-only baseline, a context-aware NVD/CVSS lookup baseline, and FALSUM on identical `cve_id → cvss_base_score` inputs. Report exact sample sizes, missing scores, false accepts/rejects only where a defensible reference exists, and abstentions. Do not claim general triage quality from a CVSS-only contract.
+3. Inspect other already-published live Intents only if they can provide active-exploitation evidence or asset context without paid calls. Keep the Smart Contract Audit schema blocker visible.
+4. Do not submit or upload evaluation material, purchase provider requests, or claim Mission #202 completion without authorization and a valid end-to-end workflow.
+5. Keep 78/100 until genuinely new measurement, accepted Telegraph material, or independent developer evidence changes a fixed category. No demo below 90.
+
+## Latest exact-head update — 29 November 2026, 11:11 UTC
+
+### Fixed internal score remains 78/100
+
+| Criterion | Score |
+| --- | ---: |
+| Technical quality | 19/20 |
+| Evaluation coverage / originality | 17/20 |
+| Measured improvement | 13/20 |
+| Evidence / reproducibility | 18/20 |
+| Ecosystem impact / adoption | 11/20 |
+| **Total** | **78/100** |
+
+No point is awarded for the work below. The official Evaluators rubric remains separate (40/15/10/10/5/20 in the 27 November client-bundle extraction, 28/40 measurement-validity minimum, 70/100 common overall floor); no organizer score is assigned. The user's stricter 90/100 internal pre-demo gate is not met.
+
+### Phase5DG — live contributor provenance readback
+
+- [Exact readback run 46241365420](https://github.com/Iniwura/falsum/actions/runs/46241365420); [aggregate-only artifact 15302425647](https://github.com/Iniwura/falsum/actions/runs/46241365420/artifacts/15302425647).
+- The public per-contributor endpoint returned 20 total rows and 20 eligible rows for the already operator-reported SECURITY_REVIEW_GENERAL contributor address.
+- **All 20/20 eligible rows have provenance class unverified; 0/20 are attested.** The endpoint did not return row content, and the workflow persisted only aggregate counts.
+- Eligible means a row is in a frozen snapshot. The public endpoint does not map a row to the current active snapshot, and no per-row ranking-use endpoint is published. Therefore active-snapshot membership and ranking use remain unverified.
+- No upload, POST, wallet action, signature, payment or external write occurred.
+
+This is a material provenance limitation, not a reason to relabel rows or infer rejection. It does not establish independent semantic validation or Telegraph network impact.
+
+### Phase5DH — public VulnRank code-path compatibility reproducer merged
+
+- [PR #183](https://github.com/Iniwura/falsum/pull/183) merged as [commit d44506815037cd09765c18ae5b00f1cc7af17e30](https://github.com/Iniwura/falsum/commit/d44506815037cd09765c18ae5b00f1cc7af17e30).
+- [Exact-head workflow 46249186379](https://github.com/Iniwura/falsum/actions/runs/46249186379) passed; aggregate-only [artifact 15305019143](https://github.com/Iniwura/falsum/actions/runs/46249186379/artifacts/15305019143).
+- The source-pinned VulnRank implementation at eca43a1e4e260cd4a4bbb985b7606caaf97f6848 selects a secondary/CNA CVSS v3.1 score (8.1, cve@mitre.org) for CVE-2026-123158, marks it non-authoritative, then projects 8.1 into cvss_base_score. Its manifest describes that scored field as NVD-primary and maps only cvss_base_score; the additive cvss_is_nvd_primary=false flag is outside that mapping.
+- The NVD fixture is explicitly reconstructed from the Phase5DG aggregate because raw response bodies were not retained. This is one source-bound code-path reproduction, not an actual provider HTTP response, provider registration/routing check, independent reproduction, or accuracy benchmark. The CNA score is not asserted to be wrong; the issue is the declared-field provenance ambiguity.
+- All eight PR-triggered GitHub Actions workflows passed. The separate Vercel check failed because the free-tier daily deployment cap was reached; no upgrade or payment was attempted.
+
+### Phase5DI — exact 15-response replay blocked by NVD raw-body drift
+
+- Draft [PR #184](https://github.com/Iniwura/falsum/pull/184) remains unmerged and blocked.
+- [Exact-head run 46250796401](https://github.com/Iniwura/falsum/actions/runs/46250796401) passed its four protocol tests, then failed closed on the first NVD record before any provider comparison.
+- For CVE-2026-136716, frozen SHA-256 was ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3; the re-fetched response SHA-256 was 3e2a6729af62e992bd1e40c76a57f11bc1b2eba5860f2e7e4c94d70e6a5cddf3.
+- The previous audit retained response digests and extracted metrics, not raw NVD bodies. This failure cannot distinguish a material metric change from a byte-level response-envelope/serialization change. Do not replace the frozen digest, relax the gate, or report the planned 15-case replay as completed. A fresh source snapshot would be a new observation, not an exact replay of the earlier bodies.
+
+### Current external blockers and next action
+
+1. No licensed, source-disjoint same-intent provider-response corpus with independently adjudicated references has passed the frozen gate. The Härtel dataset is comment-topic classification, not provider-answer correctness; the VADER source remains inconsistent; the eight-pair AdversarialEval preference result remains exploratory.
+2. No independent Solana developer replay has arrived through [issue #113](https://github.com/Iniwura/falsum/issues/113). Do not repeat the same request without a substantive external response.
+3. The connected GitHub integration has read-only access to VulnRank, ResQ and SolSec repositories; prior issue/permission attempts returned HTTP 403. No alternate identity or external write is authorized.
+4. The Telegraph Mission #202 repository remains non-writable to the connected integration (HTTP 403). No progress comment or /submit was posted. The public node does not expose per-row active-snapshot membership or ranking-use records.
+5. Keep the Phase5DI raw-body drift as a failed replay, not a benchmark result. The next useful work is a separately frozen source-disjoint same-intent provider-response corpus or a genuinely independent Solana application reproduction, if a licensed source and permitted channel become available. Do not keep expanding the same CVE cohort or claim CVSS-only schema coverage satisfies Mission #202's broader active-exploitation and asset-criticality workflow.
+
+**Score impact: none.** Preserve 78/100 exactly. No demo, official submission, external publication, paid request, wallet/signature action, or account-setting change occurred. No recording capability has been established. The Season II deadline remains **1 December 2026, 23:59 UTC**; if the score is still below 90 at that time, stop hackathon-specific work unless new permission is given.
+
+
+### Phase5DK — exact-source ResQ Anchor build result (29 November 2026)
+
+- [PR #188](https://github.com/Iniwura/falsum/pull/188) implements the frozen two-arm build harness.
+- Exact PR head at execution: `8bc6c6784705904aaaee5b168fc949115ad212bf`.
+- [Exact Phase5DK run 46265135554](https://github.com/Iniwura/falsum/actions/runs/46265135554); aggregate artifact [15311742579](https://github.com/Iniwura/falsum/actions/runs/46265135554/artifacts/15311742579), ZIP SHA-256 `ac2698ca5f43f9948d0b3ffa87f164ccf5c7a5fb29e4dc4b198d58e0df102012`.
+- All nine PR-triggered workflows passed. These are owner-run checks, not independent reproduction.
+- The original build exited 1 with sanitized excerpt `Error: String is the wrong size`, no `.so`. The patched build exited 0 but created no `target/deploy` directory and no `.so`. The frozen classifier therefore reports **INCONCLUSIVE**; it does not claim a successful build or confirmed ID-error clearance.
+- The exact source confirms the configured airspace ID is 45 base58 characters / 33 bytes, while the declared ID is 44 characters / 32 bytes. The first error is consistent with a Pubkey length failure, but the frozen classifier did not match its exact wording.
+- A second source-backed possibility is that `Anchor.toml` omits `[workspace].members` while the three program crates live at root-level paths. Anchor's [configuration reference](https://www.anchor-lang.com/docs/references/anchor-toml#members) documents explicit program manifest paths. This explanation is **not yet verified**.
+- Next: precommit a separate three-arm experiment (original, ID-only, ID plus explicit root-level Anchor workspace members) with a new patch hash. Require actual `.so` output and preserve the current inconclusive result.
+- No ResQ upstream write, independent reproduction, maintainer adoption, runtime/deployment test, Telegraph material acceptance, or ranking impact is claimed.
+
+**Score impact: none.** Keep the user's fixed internal score at **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. The score already records the distinct RealVuln v4.0.0 upstream matcher adoption; this ResQ build result adds no points. Official Evaluators scoring remains separate; no organizer score is assigned.

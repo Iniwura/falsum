@@ -7,12 +7,42 @@ then the [correct Evaluators rubric and strict assessment](docs/H2_FINAL_STRICT_
 and [submission package](docs/H2_FINAL_SUBMISSION_PACKAGE_2026-11-27.md).
 The fresh public-provider holdout is reproducible with no wallet, token or
 payment: it authenticates a frozen Django 3.2.0 capture and a zero-reference
-lodash 4.18.1 capture selected before response inspection. The current strict
-assessment is **not yet recertified**: an independent judge-style audit assessed
-the entry at **84/100**, while the earlier **96/100** was an internal readiness
-assessment and remains historical evidence only. Independent adoption,
-expert AppSec gold, current paid execution and final owner-controlled form
-actions remain unverified.
+lodash 4.18.1 capture selected before response inspection. The active pre-demo
+gate remains the fixed five-category internal rubric at **78/100**: technical
+19/20, evaluation coverage/originality 17/20, measured improvement 13/20,
+evidence/reproducibility 18/20, and ecosystem impact/adoption 11/20. The
+separate **84/100** judge-style audit uses the Evaluators-specific weighting;
+the earlier **96/100** is a historical readiness assessment. Neither replaces
+the fixed 78/100 sprint score or represents an organizer score. No official
+organizer score is available. See the [current pre-demo scorecard](docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md).
+Independent adoption, expert AppSec gold, current paid execution and final
+owner-controlled form actions remain unverified.
+
+The latest [Phase5DC ResQ Solana source replay](docs/PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md)
+scanned 20 Apache-2.0 Rust source files across three real ResQ program crates.
+Original and Phase5DA-patched SolSec emitted the same 39 unadjudicated findings
+(30 integer_overflow, 8 missing_signer_check, 1 unchecked_account), with zero
+added or removed. The run also found a static Anchor.toml / declare_id! mismatch
+for resq_airspace (45-character config ID / 33 decoded bytes vs 44-character
+source ID / 32 bytes); this is a likely configuration blocker, not a confirmed
+production outage or security vulnerability. No external files were changed.
+See [PR #174](https://github.com/Iniwura/falsum/pull/174) and
+[exact-head CI](https://github.com/Iniwura/falsum/actions/runs/46227669774).
+A two-line local [Anchor program-ID patch proposal](docs/PHASE5DC_RESQ_ANCHOR_ID_PATCH_PROPOSAL.md)
+was separately verified on a disposable clone: the proposed config matches all
+three source IDs and decodes to 32 bytes. It has not been submitted to ResQ;
+no Anchor build/deployment or maintainer confirmation exists. See
+[patch verification](https://github.com/Iniwura/falsum/actions/runs/46228385962).
+
+The new [Phase5DD source-bound Anchor program-ID audit](docs/PHASE5DD_ANCHOR_PROGRAM_ID_AUDIT.md) checks seven programs across 14 localnet/devnet entries in two pinned Apache-2.0 Solana workspaces. It reproduced 12 matching entries and two mismatches for the same ResQ airspace ID; all eight RoundFinancial entries matched. Its Rust declaration lexer now ignores comment/string lookalikes and requires one plain unescaped `declare_id!` literal; 13 focused tests and all 18 PR workflows passed on the final head. The live SECURITY_REVIEW_GENERAL projection is one program-level `Needs changes` configuration finding, not a vulnerability claim. [PR #178](https://github.com/Iniwura/falsum/pull/178) · [final exact-head run 46231199019](https://github.com/Iniwura/falsum/actions/runs/46231199019) · [aggregate artifact 15298066761](https://github.com/Iniwura/falsum/actions/runs/46231199019/artifacts/15298066761). This is owner-run static configuration evidence, not independent adoption or ranking use; no score increase is claimed.
+
+The latest [Phase5DB SolSec regression report](docs/PHASE5DB_AIOILSHIELD_SOLSEC_HELDOUT_RESULTS_2026-11-29.md)
+replayed original and patched SolSec 0.2.1 on 26 source-disjoint MIT-licensed
+Solana files: 20 findings were identical (12 integer_overflow, 8
+unchecked_account), with zero added or removed. The corpus labels are not gold,
+there are no reentrancy findings in this slice, and no accuracy or adoption
+claim is made. See [PR #172](https://github.com/Iniwura/falsum/pull/172) and
+[exact-head CI](https://github.com/Iniwura/falsum/actions/runs/46227035373).
 Official [bounty #96](https://github.com/telegraphprotocol/bounties/issues/96)
 and [INTENTS.md](https://github.com/telegraphprotocol/bounties/blob/main/docs/INTENTS.md)
 map `SECURITY_REVIEW_GENERAL` to the `SECURITY_REVIEW` family. The new

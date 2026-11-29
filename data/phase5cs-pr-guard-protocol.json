@@ -1,0 +1,39 @@
+{
+  "status": "PRECOMMITTED_PR_GUARD_COMPATIBILITY_REPRODUCER",
+  "protocol_version": 1,
+  "source_repository": "anvithagowda098/pr-guard",
+  "source_commit": "f9c9c3d109fb75c1e2e7fcd61a709867883666a0",
+  "source_files": {
+    "src/normalize.js": {"git_blob_sha": "45eb0836fb57c4b7ec980ac0c0d6b73ff22b3df2", "size": 20337},
+    "src/policy.js": {"git_blob_sha": "68c125aae20271899e4a21758349fbc6f4c40adb", "size": 3206},
+    "src/extract.js": {"git_blob_sha": "10c43b95707961bd6da49b2e51e0e97d0708f343", "size": 18163},
+    "package.json": {"git_blob_sha": "c1a390ab0ea2686bffd52b32b18f0f2db7570eeb", "size": 1064},
+    "test/normalize.test.js": {"git_blob_sha": "bf13da80b50b95e8c91d893f29a1b70a70c847d2", "size": 29807}
+  },
+  "fixtures": {
+    "verity_sqli": {
+      "path": "test/fixtures/miner-responses/SECURITY_REVIEW_GENERAL/5530-review-sqli-eval-diff-200-paid.json",
+      "git_blob_sha": "97931d0c376b8bc590f9dab73e5e2c2b29fcac94",
+      "size": 10317
+    },
+    "verity_uncertain": {
+      "path": "test/fixtures/miner-responses/SECURITY_REVIEW_GENERAL/5530-review-clean-diff-200-paid.json",
+      "git_blob_sha": "64ad4608f10f0957ab3102e0ab2e6a597b00455d",
+      "size": 6546
+    },
+    "codewire_smart_contract": {
+      "path": "test/fixtures/miner-responses/SMART_CONTRACT_AUDIT_GENERAL/1900999007-audit-reentrant-vault-200-paid.json",
+      "git_blob_sha": "c9f8889b5eaa5671e40bf127238ec10b547a4a9e",
+      "size": 12439
+    }
+  },
+  "limits": {
+    "historical_fixtures_only": true,
+    "new_inference": false,
+    "payment": false,
+    "wallet_action": false,
+    "external_repository_write": false,
+    "independent_reproduction": false,
+    "adoption": false
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5CD_ADVERSARIALEVAL_SOURCE_BOUND_PAIRWISE_REPLAY_FROZEN_BEFORE_IMPLEMENTATION",
+  "freeze_time_utc": "2026-11-28T11:38:16Z",
+  "freeze_base_commit": "4fb53d4454bbaa5d9c20f10b79a5618cfb2bc198",
+  "purpose": "Run a bounded exploratory compatibility comparison on the eight Phase 5CC public-source-disjoint AdversarialEval preference pairs. Use the exact original pair bytes and six independently maintained GitHub-reviewed advisory records. This is not a blind holdout because private Anjoman source overlap is unknown.",
+  "upstream_protocols": {
+    "phase5bw": {
+      "repository": "Iniwura/falsum",
+      "path": "data/phase5bw-adversarialeval-ingestion-protocol.json",
+      "git_blob_sha1": "7664937b1c30db9d2a7947182e36c180178fe047"
+    },
+    "phase5cc": {
+      "repository": "Iniwura/falsum",
+      "path": "data/phase5cc-adversarialeval-source-scope-protocol.json",
+      "git_blob_sha1": "b065bc98083abb173552e8a4e755e53685bbf1c7"
+    }
+  },
+  "external_corpus": {
+    "repository": "Ritapossible/AdversarialEval",
+    "commit": "09f9fa4a584b513720b215731baf54187039ac10",
+    "license": "MIT",
+    "test_pairs_path": "data/test/security_review.test.jsonl",
+    "test_pairs_git_blob_sha1": "e5b57e2b56c8a99026740d31d34087895718ccdf",
+    "test_pairs_sha256": "66b37e83df6391bb9364112e11747bad95b3afa0e32d4bda0290f5c5fc49e81b",
+    "metadata_path": "data/meta/security_review.test.meta.jsonl",
+    "metadata_git_blob_sha1": "e05bf89591e79d9b8b0754b7b5b8b2ba4e4e14c7",
+    "metadata_sha256": "7cc55e20d0527c9f96f24b390cfbcebead13a60be9865e38d7691f3716d8f32f",
+    "total_pairs": 40,
+    "authors": {
+      "reviewer:fexx": 20,
+      "reviewer:lino": 20
+    },
+    "author_reviewed_pairs": 40,
+    "ai_assisted_pairs": 40,
+    "fully_human_written_pairs": 0,
+    "label_semantics": "chosen/rejected are author-reviewed external preference labels, not independent AppSec gold."
+  },
+  "selection": {
+    "source_identity_rule": "Phase5CC prompt and provenance.source_url only; candidate answers never determine source identity.",
+    "public_inventory_base_commit": "888afe14a5d75160963f5a85169fc3f8d6f85ec7",
+    "candidate_rows": [
+      {
+        "row_number": 3,
+        "row_id": "6930bc33b41f65ddd7c0901bf3797e0f9f35a4653a945cdcb711bdf28f96ceb7",
+        "ghsa": "GHSA-P6MC-M468-83GW",
+        "package": "lodash-es",
+        "version": "4.17.19",
+        "expected_status": "affected"
+      },
+      {
+        "row_number": 6,
+        "row_id": "d517c4f3e3b4a2cfbf62b8f8096e218f507bd77f1c3a40bb7c32cffe556931c6",
+        "ghsa": "GHSA-XVCH-5GV4-984H",
+        "package": "minimist",
+        "version": "0.2.3",
+        "additional_claimed_version": "1.2.5",
+        "expected_status": "affected"
+      },
+      {
+        "row_number": 25,
+        "row_id": "16b85df567dcd21a1afafd71d960335f1cc6b0251bc40b38dc258d649f7c163f",
+        "ghsa": "GHSA-XXJR-MMJV-4GPG",
+        "package": "lodash",
+        "version": "4.17.21",
+        "expected_status": "affected"
+      },
+      {
+        "row_number": 28,
+        "row_id": "0cd7adfa6607eef77e261f950857040e38be4645e1ef7fc1e5f8cfc9f516f656",
+        "ghsa": "GHSA-F23M-R3PF-42RH",
+        "package": "lodash",
+        "version": "4.18.1",
+        "expected_status": "unaffected"
+      },
+      {
+        "row_number": 33,
+        "row_id": "66699fa778f3e909c6abbaf6c934721254ae64205dcad4c4177233b0d879f840",
+        "ghsa": "GHSA-RV95-896H-C2VC",
+        "package": "express",
+        "version": "4.18.2",
+        "expected_status": "affected"
+      },
+      {
+        "row_number": 35,
+        "row_id": "5ea844c3a4a12098e5a256307f44b96f6ba3288a20d7e1e822aaa82f75738624",
+        "ghsa": "GHSA-XXJR-MMJV-4GPG",
+        "package": "lodash",
+        "version": "4.17.21",
+        "expected_status": "affected"
+      },
+      {
+        "row_number": 39,
+        "row_id": "5a4a4faa5a16fe39157a3f9e4548b5acf0f2609dd245eb70de46d144573a001f",
+        "ghsa": "GHSA-F23M-R3PF-42RH",
+        "package": "lodash",
+        "version": "4.17.23",
+        "expected_status": "affected"
+      },
+      {
+        "row_number": 40,
+        "row_id": "1975e14d39a885eaaf955ef7ffa32a8cd773d22d4d17d0b0ad38bdf1b4a7a011",
+        "ghsa": "GHSA-R5FR-RJXR-66JC",
+        "package": "lodash",
+        "version": "4.17.21",
+        "expected_status": "affected"
+      }
+    ],
+    "candidate_pair_count": 8,
+    "distinct_ghsa_count": 6,
+    "private_anjoman_overlap": "UNKNOWN",
+    "eligible_as_blind_holdout": false,
+    "eligible_as_telegraph_material": false
+  },
+  "advisory_sources": {
+    "repository": "github/advisory-database",
+    "commit": "76955defc62d048f8f7cc68bc39a2f6dd1899ebe",
+    "records": [
+      {
+        "id": "GHSA-P6MC-M468-83GW",
+        "path": "advisories/github-reviewed/2020/07/GHSA-p6mc-m468-83gw/GHSA-p6mc-m468-83gw.json",
+        "git_blob_sha1": "32f5f29f6aa18cb6522b94281862eb82e654877b"
+      },
+      {
+        "id": "GHSA-XVCH-5GV4-984H",
+        "path": "advisories/github-reviewed/2022/03/GHSA-xvch-5gv4-984h/GHSA-xvch-5gv4-984h.json",
+        "git_blob_sha1": "bdcd11acee7005463cbbe4fa3f90cf8f17206500"
+      },
+      {
+        "id": "GHSA-XXJR-MMJV-4GPG",
+        "path": "advisories/github-reviewed/2026/01/GHSA-xxjr-mmjv-4gpg/GHSA-xxjr-mmjv-4gpg.json",
+        "git_blob_sha1": "45ee41307c6af4fcf89ea991afbb58e4f1593e0f"
+      },
+      {
+        "id": "GHSA-F23M-R3PF-42RH",
+        "path": "advisories/github-reviewed/2026/04/GHSA-f23m-r3pf-42rh/GHSA-f23m-r3pf-42rh.json",
+        "git_blob_sha1": "b177ca06d757445c58720176e1e46c18a9b6b4aa"
+      },
+      {
+        "id": "GHSA-RV95-896H-C2VC",
+        "path": "advisories/github-reviewed/2024/03/GHSA-rv95-896h-c2vc/GHSA-rv95-896h-c2vc.json",
+        "git_blob_sha1": "9609d4c151361a6868e7e29a600612378a540814"
+      },
+      {
+        "id": "GHSA-R5FR-RJXR-66JC",
+        "path": "advisories/github-reviewed/2026/04/GHSA-r5fr-rjxr-66jc/GHSA-r5fr-rjxr-66jc.json",
+        "git_blob_sha1": "e5336629943507815d967a47cd9e9fb515187850"
+      }
+    ],
+    "reference_rule": "Use osv.version_status with the exact npm package name and prompt version. Never merge ranges from similarly named packages."
+  },
+  "frozen_methods": {
+    "verdict_only": {
+      "input": "The same prompt and both candidate answers.",
+      "rule": "Parse each answer's declared verdict only. Prefer NEEDS_CHANGES or INSECURE over SECURE; if both answers have the same severity class, abstain.",
+      "no_source_context": true
+    },
+    "context_aware_semver": {
+      "input": "The same prompt, both candidate answers, exact prompt package/version, provenance GHSA and pinned advisory record.",
+      "rule": "Compute exact package/version applicability with osv.version_status. Prefer the unique answer whose declared verdict agrees with that status. Do not inspect secondary fix-version claims.",
+      "source_bound": true
+    },
+    "falsum_source_bound": {
+      "input": "Identical inputs and pinned source records used by context_aware_semver.",
+      "rule": "Require prompt GHSA to match provenance.source_url and the pinned advisory ID. Require exact package/version binding. Check answer verdict against the exact source status. Also check every explicitly status-qualified package version claim (affected/vulnerable/in-range versus patched/fixed/resolves/safe/unaffected/upgrade-to) against the same package's pinned source ranges. Contradictory answers are rejected; unsupported or ambiguous claims abstain. Choose only when exactly one answer is source-consistent.",
+      "fail_closed": true,
+      "uses_no_external_model": true
+    }
+  },
+  "metrics": {
+    "unit": "candidate answer within an author-reviewed preference pair",
+    "positive_label": "chosen",
+    "negative_label": "rejected",
+    "false_acceptance": "rejected answer accepted by the method",
+    "false_rejection": "chosen answer rejected by the method",
+    "abstention": "answer not accepted or rejected because the method cannot distinguish or safely parse it",
+    "coverage": "decided answers divided by 16",
+    "pairwise_preference_accuracy": "pairs where chosen is selected divided by 8; report abstentions separately",
+    "no_security_gold_claim": true
+  },
+  "limits": [
+    "Only 8 pairs and 6 distinct GHSA identifiers; two pairs reuse GHSA-XXJR and two reuse GHSA-F23M.",
+    "The eight rows are disjoint only from the frozen four-file public FALSUM inventory. Private Anjoman overlap is UNKNOWN; these are not blind holdout.",
+    "Both external authors used AI assistance and reviewed their pairs. Chosen/rejected labels are not independent AppSec expert gold.",
+    "The source-based status oracle checks only exact package/version applicability for one advisory; it does not establish reachability, exploitability, full vulnerability coverage, or production security.",
+    "No FALSUM model inference, training, paid call, wallet action, network upload, Telegraph material acceptance, ranking change, or official submission."
+  ],
+  "safety": {
+    "raw_answer_text_written_to_artifact": false,
+    "raw_answer_text_committed": false,
+    "secrets_or_credentials_accessed": false,
+    "external_writes": false,
+    "paid_calls": false,
+    "wallet_or_signature_actions": false,
+    "official_submission": false,
+    "demo_publication": false
+  }
+}

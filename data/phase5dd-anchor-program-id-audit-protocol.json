@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "phase": "5DD",
+  "intent": "SECURITY_REVIEW_GENERAL",
+  "status": "PHASE5DD_ANCHOR_PROGRAM_ID_AUDIT_FROZEN_BEFORE_IMPLEMENTATION",
+  "freeze_base_commit": "9c3fa93212ea4eb2ac94e342d292365bd0cd5577",
+  "rule": "For every configured Anchor program in every selected cluster table, the Anchor.toml address must exactly match the corresponding pinned Rust declare_id! value, and both must decode to 32 bytes.",
+  "official_reference": "https://solana.com/docs/tools/deployment-assets",
+  "scope": {
+    "purpose": "Read-only static configuration consistency audit for real Solana Anchor workspaces.",
+    "not_a_detection_benchmark": true,
+    "no_gold_labels": true,
+    "no_accuracy_precision_recall_or_adoption_claim": true,
+    "no_third_party_code_execution": true,
+    "no_anchor_build_or_deployment": true,
+    "no_wallet_rpc_signature_or_payment": true,
+    "private_anjoman_overlap": "NOT_APPLICABLE_TO_STATIC_CONFIGURATION_AUDIT",
+    "source_independence": "Two distinct public repositories with separately pinned commits and file blobs; not an AppSec held-out benchmark."
+  },
+  "expected": {
+    "workspace_count": 2,
+    "program_count": 7,
+    "cluster_count_per_workspace": 2,
+    "program_cluster_entries": 14,
+    "expected_resq_mismatched_programs": 1,
+    "expected_resq_mismatched_entries": 2,
+    "expected_roundfinancial_mismatched_programs": 0,
+    "expected_roundfinancial_mismatched_entries": 0
+  },
+  "workspaces": [
+    {
+      "name": "resq",
+      "repository": "resq-software/programs",
+      "commit": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+      "license": "Apache-2.0",
+      "license_path": "LICENSE",
+      "license_blob_sha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "anchor_path": "Anchor.toml",
+      "anchor_blob_sha1": "cb1fabc6461f2d2e440569cfeb16f92a657a9bb8",
+      "clusters": ["localnet", "devnet"],
+      "programs": [
+        {
+          "anchor_name": "resq_airspace",
+          "source_path": "resq-airspace/src/lib.rs",
+          "source_blob_sha1": "c12f50a6e601adee057383a9a7f4d4852ddbf9a5"
+        },
+        {
+          "anchor_name": "resq_delivery",
+          "source_path": "resq-delivery/src/lib.rs",
+          "source_blob_sha1": "317aef920f0a53f307c8407273cf5ff580c6e0b9"
+        },
+        {
+          "anchor_name": "resq_gating",
+          "source_path": "resq-gating/src/lib.rs",
+          "source_blob_sha1": "6e8e763840803aa73e8da0e3927e41cebf7b73d3"
+        }
+      ]
+    },
+    {
+      "name": "roundfinancial",
+      "repository": "alrimarleskovar/RoundFinancial",
+      "commit": "bdb6c08a80ec545e9a9947fbe16ac844dce61f9c",
+      "license": "Apache-2.0",
+      "license_path": "LICENSE",
+      "license_blob_sha1": "a7bbeec2100e667e5b1cd952b4d97eafdd94d336",
+      "anchor_path": "Anchor.toml",
+      "anchor_blob_sha1": "f4ecfb9a0b05aedc17ab86404eb5d3424a5a8ac5",
+      "clusters": ["localnet", "devnet"],
+      "programs": [
+        {
+          "anchor_name": "roundfi_core",
+          "source_path": "programs/roundfi-core/src/lib.rs",
+          "source_blob_sha1": "8b9308bc84ddbe24536d015d9c889ad0d863d1f1"
+        },
+        {
+          "anchor_name": "roundfi_reputation",
+          "source_path": "programs/roundfi-reputation/src/lib.rs",
+          "source_blob_sha1": "ae446808d6e94e80a2c49d25ef60674ee25e60db"
+        },
+        {
+          "anchor_name": "roundfi_yield_mock",
+          "source_path": "programs/roundfi-yield-mock/src/lib.rs",
+          "source_blob_sha1": "660416a669bd4959c384aad9ebb274c2d4e4dbc4"
+        },
+        {
+          "anchor_name": "roundfi_yield_kamino",
+          "source_path": "programs/roundfi-yield-kamino/src/lib.rs",
+          "source_blob_sha1": "1c3e8fa95e4e6c47372c1f3204cd20cb0451878f"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+name: Phase 5DD - source-bound Anchor program ID audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase5dd-anchor-program-id-audit.yml"
+      - "data/phase5dd-anchor-program-id-audit-protocol.json"
+      - "src/falsum/phase5dd_anchor_program_id_audit.py"
+      - "tests/test_phase5dd_anchor_program_id_audit.py"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase5dd-anchor-program-id-audit.yml"
+      - "data/phase5dd-anchor-program-id-audit-protocol.json"
+      - "src/falsum/phase5dd_anchor_program_id_audit.py"
+      - "tests/test_phase5dd_anchor_program_id_audit.py"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run parser and Telegraph contract tests
+        run: |
+          PYTHONPATH=src python -m unittest discover \
+            -s tests -p 'test_phase5dd_anchor_program_id_audit.py' -v
+
+      - name: Fetch exact public source snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$RUNNER_TEMP/phase5dd/resq" "$RUNNER_TEMP/phase5dd/roundfinancial"
+
+          git -C "$RUNNER_TEMP/phase5dd/resq" init
+          git -C "$RUNNER_TEMP/phase5dd/resq" remote add origin https://github.com/resq-software/programs.git
+          git -C "$RUNNER_TEMP/phase5dd/resq" fetch --depth 1 origin 76ac2d3765b7d5defa403c1b141e898782b4c923
+          git -C "$RUNNER_TEMP/phase5dd/resq" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/phase5dd/resq" rev-parse HEAD)" = "76ac2d3765b7d5defa403c1b141e898782b4c923"
+
+          git -C "$RUNNER_TEMP/phase5dd/roundfinancial" init
+          git -C "$RUNNER_TEMP/phase5dd/roundfinancial" remote add origin https://github.com/alrimarleskovar/RoundFinancial.git
+          git -C "$RUNNER_TEMP/phase5dd/roundfinancial" fetch --depth 1 origin bdb6c08a80ec545e9a9947fbe16ac844dce61f9c
+          git -C "$RUNNER_TEMP/phase5dd/roundfinancial" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/phase5dd/roundfinancial" rev-parse HEAD)" = "bdb6c08a80ec545e9a9947fbe16ac844dce61f9c"
+
+      - name: Run source-bound audit
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m falsum.phase5dd_anchor_program_id_audit \
+            --manifest data/phase5dd-anchor-program-id-audit-protocol.json \
+            --root "resq=$RUNNER_TEMP/phase5dd/resq" \
+            --root "roundfinancial=$RUNNER_TEMP/phase5dd/roundfinancial" \
+            --output "$RUNNER_TEMP/phase5dd/aggregate-report.json"
+
+      - name: Assert the frozen real-source result
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(
+              Path(os.environ["RUNNER_TEMP"], "phase5dd", "aggregate-report.json").read_text()
+          )
+          aggregate = report["aggregate"]
+          assert aggregate == {
+              "workspace_count": 2,
+              "program_count": 7,
+              "program_cluster_entries": 14,
+              "matching_entries": 12,
+              "mismatched_entries": 2,
+              "mismatched_programs": 1,
+          }, aggregate
+
+          by_name = {item["workspace"]: item for item in report["workspaces"]}
+          resq = by_name["resq"]
+          roundfinancial = by_name["roundfinancial"]
+          assert resq["status"] == "MISMATCHES_FOUND"
+          assert resq["mismatched_programs"] == 1
+          assert resq["mismatched_entries"] == 2
+          assert resq["mismatches"][0]["program"] == "resq_airspace"
+          assert resq["mismatches"][0]["mismatched_clusters"] == ["localnet", "devnet"]
+          assert resq["mismatches"][0]["declared_decoded_bytes"] == 32
+          assert all(
+              entry["configured_decoded_bytes"] == 33
+              for entry in resq["mismatches"][0]["entries"]
+          )
+          assert resq["telegraph_response"]["verdict"] == "Needs changes"
+          assert resq["telegraph_response"]["vulnerability_count"] == 1
+
+          assert roundfinancial["status"] == "CONSISTENT"
+          assert roundfinancial["program_count"] == 4
+          assert roundfinancial["program_cluster_entries"] == 8
+          assert roundfinancial["matching_entries"] == 8
+          assert roundfinancial["mismatched_entries"] == 0
+          assert roundfinancial["telegraph_response"] is None
+          print("Phase 5DD frozen result reproduced: 14 entries, 12 matches, one program-level mismatch across two clusters.")
+          PY
+
+      - name: Upload aggregate-only audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5dd-anchor-program-id-audit
+          path: ${{ runner.temp }}/phase5dd/aggregate-report.json
+          if-no-files-found: error
+          retention-days: 14

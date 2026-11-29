@@ -1,0 +1,63 @@
+name: Phase 5DF - live Telegraph mission Intent readback
+
+on:
+  push:
+    branches:
+      - main
+      - phase5df-live-intent-readback
+    paths:
+      - ".github/workflows/phase5df-live-intent-readback.yml"
+      - "src/falsum/phase5df_live_intent_probe.py"
+      - "tests/test_phase5df_live_intent_probe.py"
+      - "data/phase5bq-anjoman-pair-candidate-packet-v2.json"
+      - "data/phase5bq-anjoman-upload-preview-v2.jsonl"
+      - "docs/PHASE5DF_LIVE_INTENT_READBACK.md"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase5df-live-intent-readback.yml"
+      - "src/falsum/phase5df_live_intent_probe.py"
+      - "tests/test_phase5df_live_intent_probe.py"
+      - "data/phase5bq-anjoman-pair-candidate-packet-v2.json"
+      - "data/phase5bq-anjoman-upload-preview-v2.jsonl"
+      - "docs/PHASE5DF_LIVE_INTENT_READBACK.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run offline contract tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_phase5df_live_intent_probe.py' -v
+
+      - name: Read live public Intent catalogue and schemas
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m falsum.phase5df_live_intent_probe \
+            --timeout 20 \
+            --max-intents 24 \
+            --packet data/phase5bq-anjoman-pair-candidate-packet-v2.json \
+            --jsonl data/phase5bq-anjoman-upload-preview-v2.jsonl \
+            --output "$RUNNER_TEMP/phase5df-live-intent-readback.json"
+
+      - name: Upload read-only node snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5df-live-intent-readback
+          path: ${{ runner.temp }}/phase5df-live-intent-readback.json
+          if-no-files-found: warn
+          retention-days: 14

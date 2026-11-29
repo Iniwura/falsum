@@ -1,0 +1,141 @@
+name: Phase 5CX - full ResQ lockfile RustSec scan
+
+on:
+  pull_request:
+    paths:
+      - "data/phase5cx-resq-full-lockfile-scan-protocol.json"
+      - "src/falsum/phase5cx_resq_full_lockfile_scan.py"
+      - "src/falsum/phase5by_resq_rustsec_advisory_expansion.py"
+      - "src/falsum/phase5bx_cargo_audit_resq_baseline.py"
+      - "src/falsum/phase5bu_resq_solana_lockfile.py"
+      - "src/falsum/phase5bo_ecosystem_semantics.py"
+      - "src/falsum/phase5aj_cross_app_evidence.py"
+      - "src/falsum/phase5m_real_source_sensitive_model.py"
+      - "tests/test_phase5cx_resq_full_lockfile_scan.py"
+      - ".github/workflows/phase5cx-resq-full-lockfile-scan.yml"
+  push:
+    branches: [main, feat/phase5cx-resq-full-lockfile-scan-20261129]
+    paths:
+      - "data/phase5cx-resq-full-lockfile-scan-protocol.json"
+      - "src/falsum/phase5cx_resq_full_lockfile_scan.py"
+      - "src/falsum/phase5by_resq_rustsec_advisory_expansion.py"
+      - "src/falsum/phase5bx_cargo_audit_resq_baseline.py"
+      - "src/falsum/phase5bu_resq_solana_lockfile.py"
+      - "src/falsum/phase5bo_ecosystem_semantics.py"
+      - "src/falsum/phase5aj_cross_app_evidence.py"
+      - "src/falsum/phase5m_real_source_sensitive_model.py"
+      - "tests/test_phase5cx_resq_full_lockfile_scan.py"
+      - ".github/workflows/phase5cx-resq-full-lockfile-scan.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  full-lockfile-source-replay:
+    name: Full ResQ Cargo.lock × pinned RustSec database
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install exact Python and SemVer dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --no-deps packaging==26.4
+          npm install --prefix .phase5cx-node --ignore-scripts --no-audit --no-fund semver@7.8.6
+          test "$(NODE_PATH="$GITHUB_WORKSPACE/.phase5cx-node/node_modules" node -p "require('semver/package.json').version")" = "7.8.6"
+
+      - name: Download and authenticate the exact prior full-lockfile cargo-audit baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p phase5cx-evidence/baseline
+          curl -fL -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/Iniwura/falsum/actions/artifacts/15256809981/zip \
+            -o phase5cx-evidence/phase5by-baseline.zip
+          printf '%s  %s\n' '42b2b8e6b51787afdba97b50c1cd34d7e6e2c5783e15989ffbe0a03ba383e593' phase5cx-evidence/phase5by-baseline.zip | sha256sum -c -
+          unzip -q phase5cx-evidence/phase5by-baseline.zip -d phase5cx-evidence/baseline
+          test -s phase5cx-evidence/baseline/RESQ-CARGO-AUDIT-BASELINE.json
+
+      - name: Checkout exact RustSec advisory database
+        shell: bash
+        env:
+          RUSTSEC_COMMIT: c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/phase5cx-rustsec-db"
+          git -C "$RUNNER_TEMP/phase5cx-rustsec-db" remote add origin https://github.com/rustsec/advisory-db.git
+          git -C "$RUNNER_TEMP/phase5cx-rustsec-db" fetch --depth 1 origin "$RUSTSEC_COMMIT"
+          git -C "$RUNNER_TEMP/phase5cx-rustsec-db" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/phase5cx-rustsec-db" rev-parse HEAD)" = "$RUSTSEC_COMMIT"
+
+      - name: Freeze full source roster before candidate replay
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p phase5cx-evidence
+          python -m falsum.phase5cx_resq_full_lockfile_scan \
+            --db-dir "$RUNNER_TEMP/phase5cx-rustsec-db" \
+            --roster-out phase5cx-evidence/RESQ-RUSTSEC-ROSTER.json
+
+      - name: Validate the roster against real pinned source records
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+          FALSUM_PHASE5CX_DB_DIR: ${{ runner.temp }}/phase5cx-rustsec-db
+          FALSUM_PHASE5CX_BASELINE_REPORT: ${{ github.workspace }}/phase5cx-evidence/baseline/RESQ-CARGO-AUDIT-BASELINE.json
+        run: |
+          python -m unittest discover -s tests -p 'test_phase5cx_resq_full_lockfile_scan.py' -v
+
+      - name: Replay FALSUM and semver on every frozen pair; compare exact prior cargo-audit baseline
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+          FALSUM_PHASE5BO_NODE_PATH: ${{ github.workspace }}/.phase5cx-node/node_modules
+        run: |
+          set -euo pipefail
+          python -m falsum.phase5cx_resq_full_lockfile_scan \
+            --db-dir "$RUNNER_TEMP/phase5cx-rustsec-db" \
+            --roster phase5cx-evidence/RESQ-RUSTSEC-ROSTER.json \
+            --baseline-report phase5cx-evidence/baseline/RESQ-CARGO-AUDIT-BASELINE.json \
+            --out phase5cx-evidence/RESQ-FULL-LOCKFILE-REPORT.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('phase5cx-evidence/RESQ-FULL-LOCKFILE-REPORT.json').read_text())
+          assert report['status'] == 'PHASE5CX_RESQ_FULL_LOCKFILE_SCAN_COMPLETED'
+          assert report['sample_sizes']['cargo_audit_full_lockfile_dependencies'] == 805
+          assert report['sample_sizes']['cargo_audit_full_lockfile_findings'] == 4
+          assert report['unmatched_baseline_findings'] == []
+          assert report['sample_sizes']['package_advisory_pairs'] > 0
+          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('## Phase 5CX full ResQ lockfile replay\n\n')
+              summary.write(f"Pairs: {report['sample_sizes']['package_advisory_pairs']}; unique package versions: {report['sample_sizes']['unique_registry_package_versions']}; matched advisories: {report['sample_sizes']['matched_active_advisories']}.\n\n")
+              summary.write(f"Prior cargo-audit 0.22.2 baseline: {report['baseline']['dependency_count']} dependencies, {report['baseline']['finding_count']} findings.\n\n")
+              summary.write(f"FALSUM: {report['methods']['falsum_source_bound']['all_pairs']}\n\n")
+              summary.write(f"semver@7.8.6: {report['methods']['semver_7_8_6']['all_pairs']}\n\n")
+              summary.write('One pinned ResQ application and one RustSec database source family. Package-version compatibility only; not exploitability, source reachability, human AppSec gold, independent reproduction, maintainer adoption, or Telegraph network improvement.\n')
+          PY
+
+      - name: Upload source roster and aggregate full-lockfile report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5cx-resq-full-lockfile
+          path: phase5cx-evidence/
+          if-no-files-found: warn
+          retention-days: 90

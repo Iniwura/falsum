@@ -1,0 +1,66 @@
+{
+  "schema_version": 2,
+  "status": "PHASE5DA_SOLSEC_GUARD_RELEASE_PATCH_PROTOCOL_V2_FROZEN",
+  "freeze_date_utc": "2026-11-29",
+  "supersedes": "data/phase5da-solsec-guard-release-patch-protocol.json",
+  "reason_for_revision": "The first frozen ten-line lookback was insufficient for the fourth secure fixture function: its matching config.is_locked=true occurs 14 source lines before invoke_signed. The first implementation attempt therefore cannot satisfy the frozen 0-secure-reentrancy target. This is recorded as a negative implementation finding; no result or score credit is claimed.",
+  "frozen_before_revised_implementation": true,
+  "external_repository": "hasip-timurtas/solsec",
+  "source_commit": "98df9dda6f5c1572c0cb785b3e2048b6a1be52da",
+  "source_version": "0.2.1",
+  "target": {
+    "file": "src/analyzer.rs",
+    "rule": "ReentrancyRule"
+  },
+  "frozen_patch_policy": {
+    "suppression": "Skip a post-call assignment only when its right-hand side is exactly false, its left-hand side ends in .is_locked or .is_processing, and that exact same left-hand side was assigned true within the preceding 20 source lines in the same function.",
+    "function_boundary": "Stop the backward search at the nearest preceding function declaration (pub fn, fn, pub async fn, or async fn). Never match a guard assignment from a prior function.",
+    "non_suppression": "Do not suppress balance, counter, timestamp, ownership or other state mutations. Do not suppress a guard release unless the same lvalue was set true before the external call in the same function.",
+    "scope": "A narrow textual heuristic for the pinned published fixture pattern, not control-flow analysis or a general exploitability proof."
+  },
+  "frozen_replay": {
+    "fixtures": [
+      "examples/reentrancy/vulnerable.rs",
+      "examples/reentrancy/secure.rs"
+    ],
+    "baseline_observed": {
+      "vulnerable": {
+        "reentrancy": 4,
+        "unchecked_account": 5,
+        "total": 9
+      },
+      "secure": {
+        "reentrancy": 4,
+        "unchecked_account": 5,
+        "total": 9
+      }
+    },
+    "candidate_acceptance": {
+      "vulnerable": {
+        "reentrancy": 4,
+        "unchecked_account": 5,
+        "total": 9
+      },
+      "secure": {
+        "reentrancy": 0,
+        "unchecked_account": 5,
+        "total": 5
+      }
+    }
+  },
+  "verification": [
+    "Run the unpatched CLI on both fixtures before applying the revised patch and assert the frozen baseline counts.",
+    "Apply only to the exact pinned upstream commit; fail closed if any source anchor is missing or ambiguous.",
+    "Run upstream ReentrancyRule tests including the two actual published fixtures.",
+    "Run the patched CLI on the identical fixture inputs and assert exact per-rule counts.",
+    "Verify the same-lvalue guard search cannot cross a function declaration.",
+    "Upload aggregate counts and hashes only; no raw reports or snippets."
+  ],
+  "limitations": [
+    "The secure/vulnerable fixtures and README expectations are maintainer-authored, not independent AppSec gold.",
+    "This is a regression proposal for one published pattern, not a precision/recall or general scanner accuracy result.",
+    "No upstream adoption or maintainer approval is implied; the connected account is read-only on the upstream repository.",
+    "No score increase is awarded for owner-run patch replay."
+  ],
+  "score_impact": "None unless independent external review/adoption and broader valid evidence later justify a change."
+}
