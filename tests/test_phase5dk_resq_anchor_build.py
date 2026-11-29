@@ -76,8 +76,9 @@ class Phase5DKClassificationTests(unittest.TestCase):
         self.assertFalse(m.ID_ERROR_RE.search("error[E0308]: mismatched types"))
 
     def test_toolchain_patterns_do_not_absorb_generic_compiler_errors(self):
-        self.assertTrue(m.TOOLCHAIN_RE.search("package anchor-lang depends on incompatible solana versions"))
+        self.assertTrue(m.TOOLCHAIN_RE.search("requires rustc 1.80 or newer"))
         self.assertTrue(m.TOOLCHAIN_RE.search("error: no such command: build-sbf"))
+        self.assertFalse(m.TOOLCHAIN_RE.search("package anchor-lang depends on incompatible solana versions"))
         self.assertFalse(m.TOOLCHAIN_RE.search("error[E0308]: mismatched types"))
         self.assertTrue(m.DEPENDENCY_RE.search("error[E0308]: mismatched types"))
 
