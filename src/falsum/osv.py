@@ -15,7 +15,7 @@ except ImportError:  # pragma: no cover - packaging is a declared runtime depend
     InvalidVersion = None
     Version = None
 
-ADVISORY = re.compile(r"^(?:CVE-\d{4}-\d{4,}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})$", re.I)
+ADVISORY = re.compile(r"^(?:CVE-\d{4}-\d{4,}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|PYSEC-\d{4}-\d+|GO-\d{4}-\d{4,}|RUSTSEC-\d{4}-\d{4}|RUBYSEC-\d{4}-\d{4})$", re.I)
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$")
 STABLE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 GHSA_SOURCE = re.compile(r"^https://raw\.githubusercontent\.com/github/advisory-database/([a-f0-9]{40})/advisories/github-reviewed/(\d{4})/(\d{2})/(GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})/\4\.json$", re.I)
@@ -82,6 +82,47 @@ def _pypi_cmp(a: str, b: str) -> int:
     left, right = _pypi(a), _pypi(b)
     return (left > right) - (left < right)
 
+
+
+def _numeric_dotted_parts(value: str) -> tuple[int, ...]:
+    """Parse stable numeric dotted versions; qualifiers intentionally fail closed."""
+    if not isinstance(value, str) or not re.fullmatch(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*))*", value):
+        raise SourceError("version is not a stable numeric dotted version")
+    parts = [int(part) for part in value.split(".")]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+def _numeric_dotted_cmp(a: str, b: str) -> int:
+    left, right = _numeric_dotted_parts(a), _numeric_dotted_parts(b)
+    width = max(len(left), len(right))
+    left += (0,) * (width - len(left))
+    right += (0,) * (width - len(right))
+    return (left > right) - (left < right)
+
+
+def _go_cmp(a: str, b: str) -> int:
+    """Go module versions use SemVer with a leading v in canonical versions."""
+    left = a[1:] if isinstance(a, str) and a.startswith("v") else a
+    right = b[1:] if isinstance(b, str) and b.startswith("v") else b
+    return _cmp(left, right)
+
+
+def _ecosystem_comparator(ecosystem: str, range_type: str):
+    eco = ecosystem.casefold()
+    if range_type == "SEMVER":
+        return _go_cmp if eco == "go" else _cmp
+    if range_type != "ECOSYSTEM":
+        return None
+    return {
+        "npm": _cmp,
+        "pypi": _pypi_cmp,
+        "crates.io": _cmp,
+        "go": _go_cmp,
+        "maven": _numeric_dotted_cmp,
+        "rubygems": _numeric_dotted_cmp,
+    }.get(eco)
 
 def _event_intervals(item: dict, comparator):
     """Parse one OSV event stream into a validated union of intervals.
@@ -177,73 +218,61 @@ def parse_osv(raw: bytes, advisory_id: str) -> dict:
 
 
 def version_status(record: dict, ecosystem: str, package: str, version: str) -> str:
-    """Return affected/unaffected/unknown for one advisory, never for the deployment.
+    """Return affected, unaffected, or unknown using conservative ecosystem ranges.
 
-    ECOSYSTEM ranges use strict SemVer for npm and PEP 440 for PyPI.  Exact
-    enumerated versions may establish ``affected`` for other formats, but a
-    missing version never establishes ``unaffected`` without complete range
-    support.
+    Supported ECOSYSTEM comparators:
+    - npm and crates.io: strict SemVer
+    - Go: SemVer with an optional leading v
+    - PyPI: PEP 440
+    - Maven and RubyGems: stable numeric dotted versions only
+
+    Maven/RubyGems qualifiers and unsupported range types deliberately return
+    unknown. A clean result requires complete, supported range evidence.
     """
-    if not all(isinstance(x, str) and x for x in (ecosystem, package, version)):
-        raise SourceError('ecosystem/package/version required')
-    if not isinstance(record, dict) or not isinstance(record.get('affected'), list):
-        return 'unknown'
-    found, undecidable, complete, affected_positive = False, False, False, False
-    for affected in record.get('affected', []):
-        if not isinstance(affected, dict):
-            return 'unknown'
-        pkg = affected.get('package') or {}
-        if not isinstance(pkg, dict):
-            return 'unknown'
-        if pkg.get('ecosystem', '').casefold() != ecosystem.casefold() or pkg.get('name', '').casefold() != package.casefold():
+    found = False
+    affected_positive = False
+    complete = False
+    undecidable = False
+    eco = ecosystem.casefold()
+    normalized_version = version[1:] if eco == "go" and version.startswith("v") else version
+    for affected in record.get("affected", []):
+        pkg = affected.get("package", {})
+        if pkg.get("ecosystem", "").casefold() != eco:
+            continue
+        if pkg.get("name", "").casefold() != package.casefold():
             continue
         found = True
-        versions = affected.get('versions', [])
-        if not isinstance(versions, list):
-            undecidable = True
-        elif version in versions:
+        versions = affected.get("versions", [])
+        if isinstance(versions, list) and (
+            version in versions or normalized_version in versions
+        ):
             affected_positive = True
-        ranges = affected.get('ranges') or []
+        ranges = affected.get("ranges", [])
         if not ranges:
             undecidable = True
+            continue
         for item in ranges:
-            if not isinstance(item, dict):
+            kind = item.get("type")
+            comparator = _ecosystem_comparator(ecosystem, kind)
+            if comparator is None:
                 undecidable = True
                 continue
-            kind = item.get('type')
-            if kind == 'SEMVER':
-                try:
-                    _semver(version)
-                    matched = _in_events(version, item, _cmp)
-                except SourceError:
-                    undecidable = True
-                    continue
-            elif kind == 'ECOSYSTEM' and ecosystem.casefold() == 'npm':
-                try:
-                    _semver(version)
-                    matched = _in_events(version, item, _cmp)
-                except SourceError:
-                    undecidable = True
-                    continue
-            elif kind == 'ECOSYSTEM' and ecosystem.casefold() == 'pypi':
-                try:
-                    _pypi(version)
-                    matched = _in_events(version, item, _pypi_cmp)
-                except SourceError:
-                    undecidable = True
-                    continue
-            else:
+            try:
+                comparator(version, version)
+                matched = _in_events(version, item, comparator)
+            except SourceError:
                 undecidable = True
                 continue
             complete = True
             if matched:
                 affected_positive = True
+    if not found:
+        return "unknown"
     if affected_positive:
-        return 'affected'
-    if not found or undecidable or not complete:
-        return 'unknown'
-    return 'unaffected'
-
+        return "affected"
+    if complete and not undecidable:
+        return "unaffected"
+    return "unknown"
 
 def verify_snapshot(path: Path, advisory_id: str) -> tuple[dict, dict]:
     path = Path(path)
