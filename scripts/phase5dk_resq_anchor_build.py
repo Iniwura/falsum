@@ -175,8 +175,10 @@ def _normalise_error_line(line: str, work_root: Path) -> str:
     value = value.replace(str(work_root), "<WORK_ROOT>")
     value = re.sub(r"/(?:home|tmp|root|runner)/[^ :]+", "<PATH>", value)
     value = re.sub(r"\b0x[0-9a-f]+\b", "<HEX>", value, flags=re.IGNORECASE)
+    value = re.sub(r"(?i)\b(?:authorization|token|password|secret|api[_ -]?key)\b\s*[:=]\s*\S+", "<REDACTED>", value)
+    value = re.sub(r"https?://\S+", "<URL>", value)
     value = re.sub(r"\s+", " ", value)
-    return value[:500]
+    return value[:240]
 
 
 def _first_error_line(log: str, work_root: Path) -> str | None:
@@ -228,18 +230,23 @@ def _observe_build(repo: Path, work_root: Path, env: dict[str, str]) -> dict[str
         exit_code = 127
         timed_out = False
 
-    binaries = sorted((repo / "target" / "deploy").glob("*.so"))
+    target_deploy = repo / "target" / "deploy"
+    binaries = sorted(target_deploy.glob("*.so"))
     category, malformed_id = _error_category(log, exit_code, timed_out)
     if exit_code == 0 and not binaries:
-        exit_code = 1
         category = "BUILD_OUTPUT_MISSING"
     first_line = _first_error_line(log, work_root)
     signature = hashlib.sha256(first_line.encode("utf-8")).hexdigest() if first_line else None
     return {
+        # Preserve the actual subprocess exit code. Artifact validation is a
+        # separate condition and must never be encoded as a synthetic exit 1.
         "exit_code": exit_code,
+        "build_succeeded": exit_code == 0 and bool(binaries) and not timed_out,
         "first_error_category": category,
         "first_error_signature_sha256": signature,
+        "first_error_excerpt": first_line[:240] if first_line else None,
         "malformed_program_id_error": malformed_id,
+        "target_deploy_directory_exists": target_deploy.is_dir(),
         "program_binary_count": len(binaries),
         "timed_out": timed_out,
     }
@@ -248,6 +255,8 @@ def _observe_build(repo: Path, work_root: Path, env: dict[str, str]) -> dict[str
 def classify(before: dict[str, Any], after: dict[str, Any]) -> str:
     before_code = before["exit_code"]
     after_code = after["exit_code"]
+    before_success = before["build_succeeded"]
+    after_success = after["build_succeeded"]
     before_id = before["malformed_program_id_error"]
     after_id = after["malformed_program_id_error"]
     before_category = before["first_error_category"]
@@ -258,19 +267,20 @@ def classify(before: dict[str, Any], after: dict[str, Any]) -> str:
         and before["first_error_signature_sha256"] == after["first_error_signature_sha256"]
     )
 
-    if before_code == 0 and after_code != 0:
+    if before_success and not after_success:
         return "PATCH_REGRESSION"
-    if before_id and before_code not in (None, 0) and after_code == 0:
+    if before_id and before_code not in (None, 0) and after_success:
         return "ID_BLOCKER_RESOLVED"
     if (
         before_id
         and before_code not in (None, 0)
         and not after_id
+        and not after_success
         and after_code not in (None, 0)
         and after_category in {"TOOLCHAIN_MISMATCH", "DEPENDENCY_OR_COMPILER"}
     ):
         return "ID_PARSE_CORRECTED_BUT_BUILD_BLOCKED"
-    if before_code == 0 and after_code == 0:
+    if before_success and after_success:
         return "STATIC_ONLY_NO_BUILD_EFFECT"
     if (
         before_code not in (None, 0)
@@ -356,8 +366,11 @@ def run_experiment(patch: Path, output: Path) -> dict[str, Any]:
             "after": after,
             "before_exit_code": before["exit_code"],
             "after_exit_code": after["exit_code"],
+            "before_build_succeeded": before["build_succeeded"],
+            "after_build_succeeded": after["build_succeeded"],
             "before_first_error_category": before["first_error_category"],
             "after_first_error_category": after["first_error_category"],
+            "reporting_amendment": "data/phase5dk-resq-anchor-build-reporting-amendment.json",
             "before_malformed_program_id_error": before["malformed_program_id_error"],
             "after_malformed_program_id_error": after["malformed_program_id_error"],
             "malformed_id_error_cleared": (
@@ -423,6 +436,8 @@ def main(argv: list[str] | None = None) -> int:
         "classification": report["classification"],
         "before_exit_code": report["before_exit_code"],
         "after_exit_code": report["after_exit_code"],
+        "before_build_succeeded": report["before_build_succeeded"],
+        "after_build_succeeded": report["after_build_succeeded"],
         "before_first_error_category": report["before_first_error_category"],
         "after_first_error_category": report["after_first_error_category"],
         "malformed_id_error_cleared": report["malformed_id_error_cleared"],
