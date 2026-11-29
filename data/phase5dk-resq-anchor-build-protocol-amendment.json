@@ -1,0 +1,36 @@
+{
+  "protocol": "FALSUM Phase5DK ResQ Anchor build compatibility",
+  "amendment_version": 1,
+  "supersedes_classification_only": "data/phase5dk-resq-anchor-build-protocol.json",
+  "timing": "Committed before any Phase5DK build implementation or candidate execution. The source commit, file blobs, patch hash, toolchain, runner, and command remain unchanged.",
+  "additional_classifications": {
+    "ID_PARSE_CORRECTED_BUT_BUILD_BLOCKED": "The pre-patch build fails explicitly while parsing/decoding the malformed resq_airspace Anchor.toml ID; after the frozen patch that ID error disappears, but the build then fails for a separate toolchain or dependency blocker. This proves only that the patch clears the parse-stage error, not that the application builds.",
+    "INCONCLUSIVE": "The two outputs do not permit a defensible mapping to the existing protocol classifications, including timeout, infrastructure failure, or an error that cannot be localized."
+  },
+  "required_output_fields": [
+    "before_exit_code",
+    "after_exit_code",
+    "before_first_error_category",
+    "after_first_error_category",
+    "before_malformed_program_id_error",
+    "after_malformed_program_id_error",
+    "malformed_id_error_cleared",
+    "classification",
+    "limitations"
+  ],
+  "classification_precedence": [
+    "PATCH_REGRESSION when before succeeds and after fails.",
+    "ID_BLOCKER_RESOLVED only when before fails specifically on the malformed program ID and after succeeds.",
+    "ID_PARSE_CORRECTED_BUT_BUILD_BLOCKED when before fails specifically on the malformed program ID, after no longer reports that error, and after still fails later.",
+    "STATIC_ONLY_NO_BUILD_EFFECT when both builds succeed.",
+    "TOOLCHAIN_MISMATCH when both fail for the same Anchor/Cargo/Solana version incompatibility before the program-ID difference can be isolated.",
+    "UNRELATED_BUILD_BLOCKER when both fail for the same unrelated dependency/compiler error.",
+    "INCONCLUSIVE for all other combinations."
+  ],
+  "invariants": [
+    "No source, patch, toolchain, runner, or command changes.",
+    "No post-result changes to the classifications.",
+    "A cleared parse error is not described as a successful build or deployment.",
+    "No score increase without independent maintainer reproduction or adoption."
+  ]
+}
