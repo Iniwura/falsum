@@ -282,7 +282,7 @@ This is a material provenance limitation, not a reason to relabel rows or infer 
 
 ### Phase5DL — three-arm ResQ Anchor workspace experiment completed (29 November 2026)
 
-- [Frozen protocol](../data/phase5dl-resq-anchor-workspace-protocol.json) and [combined patch](../patches/phase5dl-resq-anchor-workspace-members.patch), SHA-256 `d5c8c1689c4219a4984cea0c212538a2fd4afaf6d7b87b2b755c8e086bfc7132`.
+- [Frozen protocol](../data/phase5dl-resq-anchor-workspace-protocol.json) and [combined patch](../patches/phase5dl-resq-anchor-workspace-members.patch), SHA-256 `d3e099315e447612370f1333a91aa5a093aaee9cc66e2d58a69632d65892ee82`.
 - [PR #189](https://github.com/Iniwura/falsum/pull/189), corrected exact head `cc364bede2b0525638abf0a9930fa829ccfaf3b2).
 - [Exact Phase5DL run 46275650742](https://github.com/Iniwura/falsum/actions/runs/46275650742) completed; aggregate artifact [15316650582](https://github.com/Iniwura/falsum/actions/runs/46275650742/artifacts/15316650582), ZIP SHA-256 `68d525cb3c98c0eeec73e88d89c94d0a774fccd876314c018a0ead38aa9efb82`.
 - All nine PR-triggered workflows passed on the corrected head. The initial script-path import failure at [run 46270633235](https://github.com/Iniwura/falsum/actions/runs/46270633235) was fixed by adding the repository root to `sys.path` and adding a direct-execution regression test.
