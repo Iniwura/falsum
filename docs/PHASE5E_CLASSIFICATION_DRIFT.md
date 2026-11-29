@@ -1,0 +1,78 @@
+# Phase5E: node-derived catalogue / offline adapter-kit class drift
+
+**Status: BLOCKED — do not build or register the SECURITY_REVIEW adapter from the current offline kit class map.**
+
+This is a source-version compatibility finding, not a model-quality result or an assertion that a maintainer has confirmed a bug.
+
+## What was compared
+
+The audit pins two public repositories before reading any classification:
+
+- [Telegraph bounties commit `d0789fe`](https://github.com/telegraphprotocol/bounties/commit/d0789fe004372341bf53121e9468ee66bd8bd0b2), whose commit message says the catalogue was resynced from the node. Its `catalog/intents.json` blob is `e1b2e6e46494d1911f4d607c9fa9d7770d715a27`.
+- [Telegraph adapter kit commit `a2f02cd`](https://github.com/telegraphprotocol/telegraph-wasm-baseline/commit/a2f02cd52bff4e2969d5db01658806a2daa22cf5), the latest commit on the kit's `main` branch at the time of this audit.
+
+The source identities are frozen in [the protocol](../data/phase5e-classification-drift-protocol.json). The workflow verifies both commit IDs and every listed Git blob before parsing.
+
+The bounties repository's [CONTRIBUTING.md](https://github.com/telegraphprotocol/bounties/blob/d0789fe004372341bf53121e9468ee66bd8bd0b2/CONTRIBUTING.md) says the catalogue and `tb intent` output are generated from the node and show the kind the network actually scores. It also says an adapter is registered on the parent family and that every Intent has the same kind as its family.
+
+The kit's [`ResolveClass`](https://github.com/telegraphprotocol/telegraph-wasm-baseline/blob/a2f02cd52bff4e2969d5db01658806a2daa22cf5/pkg/adapterbuild/class.go) uses a DB-loaded class only when one has been loaded in-process; otherwise it falls back to its compiled offline classification. The builder normally runs offline. The compiled maps are in [`catalog.go`](https://github.com/telegraphprotocol/telegraph-wasm-baseline/blob/a2f02cd52bff4e2969d5db01658806a2daa22cf5/pkg/scoring/catalog/catalog.go) and [`compiled_class.go`](https://github.com/telegraphprotocol/telegraph-wasm-baseline/blob/a2f02cd52bff4e2969d5db01658806a2daa22cf5/pkg/scoring/catalog/compiled_class.go).
+
+## Exact result
+
+The source-pinned comparison covers every on-network family in the catalogue:
+
+| Measure | Result |
+|---|---:|
+| On-network families | 134 |
+| Node-derived catalogue classes | 124 judgment, 4 hybrid, 6 deterministic |
+| Families in the kit's adapter map | 31 |
+| Families in the kit's compiled-hybrid map | 20 |
+| Adapter families whose class agrees | 13 of 128 |
+| Explicit class mismatches | 18 |
+| Judgment/hybrid families missing from the kit map | 97 |
+| Deterministic families correctly absent from the kit map | 6 |\n| All on-network families with no finding (13 adapter matches + 6 deterministic) | 19 of 134 |\n| Child/family class mismatches inside the catalogue | 0 |
+| Kit-only adapter families absent from the node-derived catalogue | 0 |
+
+All 18 explicit class mismatches are catalogue **judgment** versus kit **hybrid**. The 97 missing families are node-catalogue judgment/hybrid families that the offline kit does not list at all. Only 13 of the 128 current judgment/hybrid families agree with the offline kit map. Six deterministic families are also correctly absent from the adapter map, so the report counts 19 of all 134 on-network families with no finding.
+
+Two directly relevant cases:
+
+| Family | Node-derived catalogue | Offline kit |
+|---|---|---|
+| `SECURITY_REVIEW` | judgment | hybrid |
+| `VULNERABILITY_TRIAGE` | judgment | hybrid |
+
+The child `SECURITY_REVIEW_GENERAL` is also marked judgment in the node-derived catalogue. The kit's `compiledHybrid` contains `SECURITY_REVIEW`; `ResolveClass` strips the `_GENERAL` suffix and resolves the child through that family entry, yielding hybrid in offline mode.
+
+This corrects the earlier Phase5E conclusion that the class issue was only a local export misconfiguration and that no node/kit drift had been established. The old pinned-kit test did prove what that kit commit does; it did not prove that the kit's compiled class was current for the node-derived catalogue.
+
+## Consequence for Phase5E
+
+Do not export the SECURITY_REVIEW package as `hybrid`, and do not treat a successful local `adapterbuild` as evidence that the node will accept it. The source contract currently disagrees. Keep [PR #192](https://github.com/Iniwura/falsum/pull/192) and stacked [PR #193](https://github.com/Iniwura/falsum/pull/193) draft until Telegraph maintainers reconcile the catalog/kit versions and a fresh exact-source check agrees.
+
+This does not rescue the model work:
+
+- PR #192's earlier adapter quality gate remains failed at 1/8.
+- PR #193's frozen multi-repository dataset gate remains failed: answer-only surface probe 66.7% against the pinned 65% maximum, with duplicate prompts. Training and holdout scoring were skipped.
+- Those candidate answers are FALSUM-derived, not human-authored provider responses. They are not Anjoman-eligible evaluation material.
+
+No adapter package was built or uploaded by this audit. No registration, ranking, material admission, provider accuracy, or independent adoption is claimed.
+
+## Reproduction
+
+The workflow checks out the exact source commits, verifies Git object IDs, runs the parser tests, and produces an aggregate JSON artifact:
+
+- Workflow: [Phase5E node-catalog / offline-kit class audit](../.github/workflows/phase5e-catalog-kit-class-drift.yml)
+- Script: [`scripts/phase5e_audit_classification_drift.py`](../scripts/phase5e_audit_classification_drift.py)
+- Protocol: [`data/phase5e-classification-drift-protocol.json`](../data/phase5e-classification-drift-protocol.json)
+- Tests: [`tests/test_phase5e_classification_drift.py`](../tests/test_phase5e_classification_drift.py)
+
+A successful workflow means the audit reproduced the pinned result. Its report can intentionally say `BLOCKED_CLASSIFICATION_DRIFT`; green CI is not a class-match or package-acceptance claim.
+
+## External handoff and limits
+
+The connected GitHub integration has read-only permission on both Telegraph repositories. No upstream issue or PR was posted, and no maintainer confirmation was received. The FALSUM report is the reproducible compatibility result available within current access.
+
+Next external dependency: a Telegraph maintainer must confirm the authoritative class/version and update either the node-derived catalogue or the offline kit's compiled classification. Then rerun this exact audit against the newly pinned sources before any package build.
+
+**Score impact: none.** Preserve the fixed internal score at 78/100 (19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). This audit prevents a potentially invalid package path; it does not demonstrate improved measurement or external adoption.

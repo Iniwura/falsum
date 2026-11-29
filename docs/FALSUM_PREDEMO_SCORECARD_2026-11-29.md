@@ -368,3 +368,17 @@ No threshold was lowered, no holdout was tuned, and no accuracy or network impro
 - Next: complete the exact-head Phase5E evidence artifact, then prioritize a source-authenticated Solana application regression with an independent published advisory or a genuinely licensed same-intent response corpus. Do not expand the unrelated RealVuln scanner-ranking corpus for points.
 
 **Internal score remains 78/100** under the fixed 19/20, 17/20, 13/20, 18/20, 11/20 rubric. Phase5E earns no points. Official Evaluators scoring remains separate; no organizer score has been assigned.
+
+## Phase5E official catalogue / offline kit class drift audit — 29 November 2026
+
+A source-pinned audit now compares the node-derived [bounties catalogue at `d0789fe`](https://github.com/telegraphprotocol/bounties/commit/d0789fe004372341bf53121e9468ee66bd8bd0b2) with the [latest adapter-kit commit `a2f02cd`](https://github.com/telegraphprotocol/telegraph-wasm-baseline/commit/a2f02cd52bff4e2969d5db01658806a2daa22cf5).
+
+- 134 on-network families: catalogue classes 124 judgment, 4 hybrid, 6 deterministic.
+- The kit lists 31 adapter families, including 20 hybrid.
+- Only 13 of the 128 current judgment/hybrid families agree; 18 are explicit judgment/hybrid conflicts and 97 are absent from the offline kit map. Six deterministic families are correctly absent, so 19 of all 134 on-network families have no finding.
+- Both `SECURITY_REVIEW` and `VULNERABILITY_TRIAGE` are judgment in the node-derived catalogue but hybrid in the kit's offline compiled map. The child `SECURITY_REVIEW_GENERAL` is also judgment in the catalogue.
+- The official bounties CONTRIBUTING guide says the catalogue is generated from the node and that its kind is the kind the network scores. The pinned kit's `ResolveClass` falls back to compiled maps when no DB class is loaded; the builder normally runs offline.
+
+This is a versioned compatibility conflict, not a maintainer-confirmed bug. It supersedes the earlier Phase5E note that diagnosed only a local export-class misconfiguration. Keep [PR #192](https://github.com/Iniwura/falsum/pull/192) and [PR #193](https://github.com/Iniwura/falsum/pull/193) draft; do not build or register a Phase5E package until the class source is reconciled. The new [reproduction report](PHASE5E_CLASSIFICATION_DRIFT.md), [protocol](../data/phase5e-classification-drift-protocol.json), [audit script](../scripts/phase5e_audit_classification_drift.py), and [workflow](../.github/workflows/phase5e-catalog-kit-class-drift.yml) preserve the result.
+
+**Score impact: none.** The adapter dataset gate and model-quality gate remain failed. No upstream write was possible because the connected Telegraph repositories are read-only. No package, registration, ranking, adoption or independent reproduction is claimed.
