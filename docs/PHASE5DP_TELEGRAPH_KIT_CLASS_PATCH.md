@@ -55,11 +55,14 @@ families are correct.
 
 ## Reproduction and validation
 
-The workflow checks out both official repositories at their exact pinned
-commits, verifies the source Git blob IDs, parses the node catalogue's family
-and child classes, applies the frozen patch, and executes the actual official
-Go resolver tests with FALSUM's additional regression cases injected into the
-temporary kit checkout.
+The `phase5dp-telegraph-kit-class-patch` job in the existing
+[Foundation workflow](../.github/workflows/ci.yml) runs the reusable
+[validation script](../scripts/phase5dp_validate_telegraph_kit_patch.sh). It
+checks out both official repositories at their exact pinned commits, verifies
+the source Git blob IDs, parses the node catalogue's family and child classes,
+applies the frozen patch, and executes the actual official Go resolver tests
+with FALSUM's additional regression cases injected into the temporary kit
+checkout.
 
 It then runs:
 
@@ -76,10 +79,12 @@ Local protocol check:
 
 ```sh
 python -m unittest discover -s tests -p 'test_phase5dp_telegraph_kit_class_patch.py' -v
+bash scripts/phase5dp_validate_telegraph_kit_patch.sh
 ```
 
-The GitHub Actions run is the reproducible official-kit validation; its result
-will be linked here after completion.
+The second command requires network access, Python, Go 1.25.7 and Git. The
+Foundation workflow job runs it on the PR head and uploads only the aggregate
+summary, frozen protocol and patch.
 
 ## Limits and next action
 
