@@ -62,12 +62,21 @@ The hosted workflow installs the exact tools and uploads only the aggregate JSON
 - [Runner](../scripts/phase5dm_resq_anchor_rust100_build.py)
 - [Classification and diagnostic privacy tests](../tests/test_phase5dm_resq_anchor_rust100_build.py)
 
-## Observed result
+## Observed result — 29 November 2026
 
-Pending exact-head hosted execution. Do not infer success from protocol tests or a green harness job. The Phase5DL result remains **INCONCLUSIVE** and unchanged.
+- Exact PR head: `4b791f606ec667d564d9ca0718e58e77339a3ea7`.
+- [Exact Phase5DM workflow 46278648259](https://github.com/Iniwura/falsum/actions/runs/46278648259).
+- Aggregate-only artifact [15317795479](https://github.com/Iniwura/falsum/actions/runs/46278648259/artifacts/15317795479), ZIP SHA-256 `71080764779bbf017d6977fed9f4baaae525b805698725829dd7b8646a25a5ea`.
+- All 11 PR-triggered workflows passed on this head. These are owner-run checks, not independent reproduction.
+- Verified toolchain: host Rust/Cargo 1.100.1, Anchor CLI 0.30.1, Solana CLI 2.1.0, SBF platform-tools 1.43.
+- The original arm again fails on the malformed Airspace program ID (exit 1, zero binaries). The ID-only arm exits 0 but emits no program binary.
+- The ID + workspace arm passes `cargo metadata --no-deps --format-version 1 --locked` with three packages and three workspace members, but `anchor build` exits 1 before program compilation. The bounded diagnostic contains only `Updating crates.io index`, `error: failed to parse manifest at <PATH>`, and `Caused by:`; the underlying cause was not retained. No `.so` was produced.
+- Classification: **INCONCLUSIVE**. Moving host Rust/Cargo from 1.79.0 to 1.100.1 did not establish a successful build or explain the blocker.
+
+The Phase5DL workspace-member correction remains a verified configuration correction, not a build fix. No root cause is assigned to the manifest failure.
 
 ## Claim limits
 
 This is an owner-run build compatibility experiment on one pinned ResQ revision. It is not an independent reproduction, source-code security audit, runtime test, deployment, maintainer adoption, or Telegraph evaluation-material/ranking result. No ResQ upstream files are modified. No RPC, wallet, signature, transaction, paid service, official submission, or demo publication is used.
 
-**Score impact: none pending evidence.** Preserve the fixed internal score at 78/100. Official Evaluators scoring remains separate.
+**Score impact: none.** Preserve the fixed internal score at 78/100. Official Evaluators scoring remains separate.
