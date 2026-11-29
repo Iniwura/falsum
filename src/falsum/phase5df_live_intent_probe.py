@@ -419,13 +419,16 @@ def audit_evalpool_material(packet: Any, jsonl_text: str) -> dict[str, Any]:
         "unique_normalized_prompts": len(seen_prompts),
         "rule_failures_by_line": counts,
         "third_party_validator_compatible": all_external_checks_clear,
-        "official_provenance_class_counts": {
-            (
-                "attested"
-                if source_kind not in REJECTED_SOURCE_KINDS and source_kind != "<missing>"
-                else "unverified"
-            ): count
-            for source_kind, count in source_kinds.items()
+        "third_party_source_kind_filter_counts": {
+            "rejected_by_published_filter": sum(
+                count for source_kind, count in source_kinds.items()
+                if source_kind in REJECTED_SOURCE_KINDS
+            ),
+            "not_rejected_by_filter_not_attested": sum(
+                count for source_kind, count in source_kinds.items()
+                if source_kind != "<missing>" and source_kind not in REJECTED_SOURCE_KINDS
+            ),
+            "missing": source_kinds.get("<missing>", 0),
         },
         "packet_flags_ready": packet_flags_ready,
         "submission_ready": all_external_checks_clear and packet_flags_ready,
