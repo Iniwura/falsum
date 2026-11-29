@@ -70,15 +70,22 @@ class SolSecTelegraphAdapterTests(unittest.TestCase):
             "recommendations": [],
         }
 
-    def test_high_finding_maps_to_insecure_and_valid_contract(self) -> None:
-        response = convert_report(self.report([self.finding()]), self.root, SOURCE_COMMIT)
-        self.assertEqual(response["verdict"], "Insecure")
-        self.assertEqual(response["vulnerability_count"], 1)
-        self.assertEqual(response["issues"][0]["file"], "vulnerable.rs")
-        self.assertEqual(response["issues"][0]["verification"], "unverified_tool_finding")
-        self.assertEqual(response["issues"][0]["source"]["commit"], SOURCE_COMMIT)
-        self.assertTrue(validate_response(response)["complete"])
-        self.assertTrue(validate_onchain_response(project_onchain_response(response))["complete"])
+    def test_unadjudicated_high_and_critical_findings_never_emit_insecure(self) -> None:
+        for severity in ("high", "critical"):
+            with self.subTest(severity=severity):
+                response = convert_report(
+                    self.report([self.finding(severity=severity)]), self.root, SOURCE_COMMIT
+                )
+                self.assertEqual(response["verdict"], "Needs changes")
+                self.assertNotEqual(response["verdict"], "Insecure")
+                self.assertEqual(response["vulnerability_count"], 1)
+                self.assertEqual(response["issues"][0]["file"], "vulnerable.rs")
+                self.assertEqual(response["issues"][0]["verification"], "unverified_tool_finding")
+                self.assertEqual(response["issues"][0]["source"]["commit"], SOURCE_COMMIT)
+                self.assertTrue(validate_response(response)["complete"])
+                self.assertTrue(
+                    validate_onchain_response(project_onchain_response(response))["complete"]
+                )
 
     def test_medium_finding_maps_to_needs_changes(self) -> None:
         response = convert_report(self.report([self.finding(severity="medium")]), self.root, SOURCE_COMMIT)
