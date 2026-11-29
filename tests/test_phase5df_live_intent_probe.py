@@ -39,7 +39,7 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
 
     def test_does_not_invent_general_suffix_when_node_lists_only_family(self) -> None:
         selected = select_mission_intents(
-            {"intents": [{"intent_name": "VULNERABILITY_TRIAGE"}]}
+            {"intents": [{"intent_name": "VULNERABILITY_TRIAGE", "canonical": True}]}
         )
         self.assertEqual([item["intent_name"] for item in selected], ["VULNERABILITY_TRIAGE"])
         self.assertNotIn(
