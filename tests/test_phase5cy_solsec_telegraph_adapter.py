@@ -111,6 +111,7 @@ class SolSecTelegraphAdapterTests(unittest.TestCase):
 
     def test_rejects_code_snippet_without_line_number(self) -> None:
         finding = self.finding(line=None)
+        finding["column"] = None
         with self.assertRaisesRegex(ValueError, "requires a line_number"):
             convert_report(self.report([finding]), self.root, SOURCE_COMMIT)
 
