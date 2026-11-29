@@ -237,7 +237,7 @@ jobs:
               for item in report["analysis_results"]:
                   raw = Path(item["file_path"])
                   resolved = raw.resolve() if raw.is_absolute() else (corpus_root / raw).resolve()
-                  rel = resolved.relative_to(corpus_root / "samples").as_posix()
+                  rel = "samples/" + resolved.relative_to(corpus_root / "samples").as_posix()
                   key = (
                       rel,
                       item["rule_name"],
