@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5DS_REVIEWBENCH_SECURITY_TRANSFER_FROZEN_BEFORE_ROSTER_OR_CANDIDATE_IMPLEMENTATION",
+  "frozen_at_utc": "2026-11-29T23:20:56Z",
+  "freeze_base_commit": "acec64a7832c6c19711a5367e1dbd5843de3019c",
+  "purpose": "Pre-register a source-repository-disjoint security-finding evaluation using the pinned ReviewBench full corpus. This first stage freezes the dataset, inclusion/exclusion rules, source-level split, candidate model and baselines. No candidate inference or training has been performed.",
+  "dataset": {
+    "repository": "review-bench/ReviewBench",
+    "commit": "86b8fd643e7bbcf41d1cdddd54cc450a420075d1",
+    "license": "MIT",
+    "license_git_blob_sha1": "53be16002bd0976419b159a7b34bde80d9eaf6ec",
+    "full_manifest_path": "corpus/manifest.json",
+    "full_manifest_git_blob_sha1": "c12d9f760bd4d79965e5870eb860cbcf78c07c9a",
+    "manifest_tasks": 219,
+    "distinct_source_repositories": 187,
+    "golden_file_rule": "golden/{owner}_{repo}_{pr_number}-{head_sha_first_8}.json",
+    "labels": {
+      "field": "findings[].tp_fp",
+      "positive": "tp",
+      "negative": "fp",
+      "category_field": "findings[].category",
+      "category_value": "security",
+      "provenance": "ReviewBench documents Claude Sonnet 5 classifier-generated labels subsequently reviewed and corrected by humans. The labels are human-audited classifier references, not independent human AppSec gold.",
+      "deduplication": "Golden findings are deduplicated across producers. Surviving producer metadata is provenance only; deduplicated producer counts are not producer accuracy.",
+      "raw_traces": "The corpus does not provide complete producer-specific raw response traces. This benchmark evaluates retained authentic findings, not full model response accuracy."
+    }
+  },
+  "selection": {
+    "universe": "Every task in the pinned 219-task full manifest, with its golden file at the pinned dataset commit.",
+    "inclusion": "Every finding whose category is exactly security and whose tp_fp is exactly tp or fp, from a task whose source repository passes the pre-frozen repository-disjointness and source-license gates.",
+    "no_candidate_outcome_filtering": true,
+    "no_producer_filtering": true,
+    "no_posthoc_case_selection": true,
+    "prior_source_exclusion": "At freeze_base_commit, parse every JSON file under data/ and collect canonical GitHub owner/repository identities from source locks, protocols and results. Exclude any matching source repository, except review-bench/ReviewBench itself (the dataset, not a reviewed source application). Also explicitly exclude the previously frozen Phase5CM eight-repository ReviewBench roster, Phase5CO five-repository IronBee roster, Phase4H four raw-code projects, and AfterQuery/vader.",
+    "license_allowlist": [
+      "MIT",
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "ISC"
+    ],
+    "license_gate": "The source mirror for each task must expose an SPDX license in the allowlist at the exact head commit. Missing, unknown, unsupported or unverifiable license means exclude the entire source repository before split assignment.",
+    "source_mirror": "review-bench/{owner}_{repo}",
+    "source_identity_fields": [
+      "canonical_repository",
+      "pr_number",
+      "base_commit",
+      "head_commit",
+      "golden_path",
+      "golden_git_blob_sha1"
+    ],
+    "source_roster_path": "data/phase5ds-reviewbench-security-source-roster.json",
+    "source_roster_required_before_candidate_work": true,
+    "minimums": {
+      "eligible_source_repositories": 20,
+      "test_source_repositories": 10,
+      "test_findings": 30,
+      "test_positive_findings": 5,
+      "test_negative_findings": 5
+    }
+  },
+  "source_disjointness": {
+    "method": "Compare canonical repository identity against all prior FALSUM data protocol/result JSON files at freeze_base_commit. Run a bounded exact identity scan over Git objects and searchable FALSUM issue/PR titles and bodies for each remaining selected repository and its PR/base/head identity.",
+    "history_cutoff_commit": "acec64a7832c6c19711a5367e1dbd5843de3019c",
+    "complete_source_independence_proof": false,
+    "private_anjoman_overlap": "UNKNOWN",
+    "semantic_alias_or_fork_overlap": "NOT_PROVEN",
+    "public_repository_identity_disjointness_required": true,
+    "source_commit_and_patch_identity_pinned": true
+  },
+  "split": {
+    "grouping": "Repository identity. Every PR from the same source repository remains in one partition.",
+    "algorithm": "bucket = int(SHA256(split_salt + '|' + lower(canonical_repository))[0:8], 16) mod 100",
+    "split_salt": "FALSUM-PHASE5DS-REVIEWBENCH-2026-11-30-v1",
+    "train_buckets": "00-59",
+    "development_buckets": "60-79",
+    "test_buckets": "80-99",
+    "labels_not_used_for_assignment": true,
+    "split_frozen_before_training": true,
+    "test_is_public_not_secret": true,
+    "test_description": "Precommitted public source-repository-disjoint holdout. Do not call it blind, private or hidden."
+  },
+  "source_context": {
+    "revision": "Exact ReviewBench mirror head commit from the frozen manifest; if the referenced file is absent at head, try the exact base commit and record that fallback. Never use later commits.",
+    "line_window_before": 10,
+    "line_window_after": 10,
+    "max_context_characters": 12000,
+    "missing_or_invalid_line": "ABSTAIN",
+    "oversized_or_binary_file": "ABSTAIN",
+    "same_context_for_all_methods": true,
+    "model_fields": [
+      "finding title",
+      "finding message",
+      "exact source excerpt"
+    ],
+    "forbidden_model_fields": [
+      "tp_fp",
+      "producer",
+      "category",
+      "severity",
+      "tp_fp_justification",
+      "severity_justification",
+      "category_justification",
+      "repository identity",
+      "PR number",
+      "file path"
+    ],
+    "raw_source_and_finding_text_persisted": false
+  },
+  "methods": {
+    "verdict_only": {
+      "name": "security-category verdict-only",
+      "decision": "Accept every included security-category finding.",
+      "threshold": "Fixed; no calibration."
+    },
+    "context_aware": {
+      "name": "BM25 source-evidence baseline",
+      "query": "Finding title and message.",
+      "document": "Exact source excerpt supplied to FALSUM.",
+      "parameters": {
+        "k1": 1.2,
+        "b": 0.75,
+        "tokenizer": "lowercase code-aware identifiers and words; split underscores and camelCase; fixed English stopword list"
+      },
+      "idf_fit": "Training partition only.",
+      "threshold": "Select on development partition only by maximum F1; ties choose the higher threshold."
+    },
+    "falsum": {
+      "name": "FALSUM source-evidence classifier v1",
+      "features": "Word and character TF-IDF over finding title, finding message and the exact same source excerpt supplied to BM25.",
+      "word_vectorizer": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_features": 50000,
+        "sublinear_tf": true
+      },
+      "character_vectorizer": {
+        "analyzer": "char_wb",
+        "ngram_range": [
+          3,
+          5
+        ],
+        "min_df": 2,
+        "max_features": 50000,
+        "sublinear_tf": true
+      },
+      "classifier": {
+        "name": "LogisticRegression",
+        "class_weight": "balanced",
+        "C": 1,
+        "solver": "liblinear",
+        "max_iter": 2000,
+        "random_state": 0
+      },
+      "fit": "Training partition only.",
+      "threshold": "Select on development partition only by maximum F1; ties choose the higher threshold.",
+      "forbidden_features": [
+        "tp_fp",
+        "producer",
+        "category",
+        "severity",
+        "all justification fields",
+        "repository identity",
+        "PR number",
+        "file path"
+      ]
+    }
+  },
+  "metrics": {
+    "primary": "Held-out false acceptance, false rejection, precision, recall and F1 at thresholds selected only on the development partition.",
+    "required": [
+      "exact TP",
+      "exact FP",
+      "exact FN",
+      "exact TN",
+      "false acceptances",
+      "false rejections",
+      "coverage",
+      "abstentions",
+      "selective accuracy",
+      "precision",
+      "recall",
+      "F1",
+      "per-PR metrics",
+      "macro-PR metrics",
+      "per-repository metrics"
+    ],
+    "secondary": "Within-PR positive-versus-negative pairwise concordance; ties count as 0.5.",
+    "abstention": "Missing source, unsupported source license, invalid line anchors, binary/oversized source or failed source verification are explicit abstentions/exclusions, never silently dropped from denominators.",
+    "cluster_unit": "Source repository for splitting; PR for clustered reporting.",
+    "threshold_tuning_on_test": false,
+    "sample_size_reporting": "Always report exact findings, PRs and repositories in train, development and test."
+  },
+  "safety": {
+    "paid_calls": false,
+    "external_writes": false,
+    "upstream_contact": false,
+    "official_submission": false,
+    "wallet_or_signature_actions": false,
+    "deployment_or_purchase": false,
+    "raw_source_or_finding_text_in_git_or_artifacts": false,
+    "candidate_training_or_inference_performed": false
+  },
+  "limitations": [
+    "ReviewBench labels are classifier-generated and human-reviewed/corrected, not independent human AppSec gold.",
+    "Golden findings are deduplicated; complete raw producer response traces are unavailable.",
+    "The dataset is public and the heldout partition is not secret or blind.",
+    "The source-repository exclusion audit is bounded; private Anjoman overlap and semantic alias/fork overlap remain unknown.",
+    "This offline benchmark does not establish Anjoman eligibility, active-snapshot membership, Telegraph ranking use or network improvement.",
+    "No model training, candidate inference, threshold calibration or score increase is authorized until the exact source roster and split are committed and verified."
+  ],
+  "internal_score_policy": "Keep the fixed 78/100 rubric unchanged until a genuine held-out measured gain and independent validation justify a conservative change. No credit for ingestion, passing CI or owner-run tests alone.",
+  "roster_status": "PENDING",
+  "candidate_training_performed": false,
+  "candidate_inference_performed": false,
+  "official_submission_performed": false
+}
