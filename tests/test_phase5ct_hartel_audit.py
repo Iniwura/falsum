@@ -16,7 +16,7 @@ class Phase5CTCsvAuditTests(unittest.TestCase):
                 writer=csv.DictWriter(handle,fieldnames=["repo","url","body","tag"]); writer.writeheader()
                 for row in rows[:2]: writer.writerow({"repo":row["repo"],"url":row["url"],"body":row["body"],"tag":row["tag_post_qa"]})
             result=audit_csv_export(root)
-            self.assertEqual(result["status"],"EXACT_CSV_SUBSET_OF_JSON")
+            self.assertEqual(result["status"],"EXACT_PRE_QA_SUBSET_OF_JSON")
             self.assertTrue(result["csv_is_exact_subset_of_json"])
             self.assertFalse(result["full_file_reconciliation"])
             self.assertEqual(result["json_only_rows"],1)
