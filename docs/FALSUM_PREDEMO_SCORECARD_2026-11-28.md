@@ -1,4 +1,4 @@
-# FALSUM pre-demo scorecard — 28 November 2026
+# FALSUM pre-demo scorecard — 29 November 2026
 
 **Status: below the required pre-demo threshold. No demo or official submission is authorized.**
 
@@ -10,16 +10,16 @@ The five-category internal rubric remains unchanged. This is a project-readiness
 | --- | ---: |
 | Technical quality | 19/20 |
 | Evaluation coverage and originality | 17/20 |
-| Measured improvement | 13/20 |
+| Measured improvement | 12/20 |
 | Evidence and reproducibility | 19/20 |
 | Ecosystem impact and adoption | 11/20 |
-| **Total** | **79/100** |
+| **Total** | **78/100** |
 
-**Required pre-demo threshold: 90/100. Gap: 11 points.**
+**Required pre-demo threshold: 90/100. Gap: 12 points.**
 
 One evidence/reproducibility point is added for Phase5CP's exact reconstruction of all seven published prompts across 144 changed source files, with every prompt hash and input-shape field matching. This does not measure FALSUM accuracy or security correctness. The RealVuln maintainer's adoption of the order-invariance correction remains genuine external benchmark impact, but it does not establish Telegraph evaluator-material acceptance, Solana application adoption, or Telegraph network usage. The ResQ integration adds real Solana application compatibility, but its four measured cases are all positive, its negative controls are previously used calibration cases, and no ResQ maintainer adoption or independent reproduction is verified. The Phase 5CA corpus remains failed at its frozen data-integrity gate and produced no candidate comparison.
 
-The separate 84/100 judge-style audit used the Evaluators-specific weighting, but it is not an organizer score and is not the active five-category sprint gate. The 96/100 readiness estimate is a historical internal assessment. Neither replaces this current fixed 79/100 sprint score.
+The separate 84/100 judge-style audit used the Evaluators-specific weighting, but it is not an organizer score and is not the active five-category sprint gate. The 96/100 readiness estimate is a historical internal assessment. Neither replaces this current fixed 78/100 sprint score.
 
 ## Official Season II Evaluators criteria — separate from the internal score
 
@@ -520,7 +520,7 @@ The adapter is pinned to training run 41124535661 / artifact 15283594558, but it
 
 All eight GitHub Actions check runs on exact head `dd353a6c48ba65ddbb49fbaf0317ef463bf16ee9` passed, including the dedicated Phase5CQ inference workflow. The separate Vercel status failed because the free-tier deployment limit had been reached; it is not a test failure. No independent review or external reproduction is recorded. PR #160 remains draft pending independent technical review.
 
-**Score impact: none.** The fixed internal score remains **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). The Phase5CQ result is a negative measurement and does not justify an increase or a decrease to the established evidence/reproducibility point already awarded for Phase5CP's exact prompt reconstruction. Official Evaluators scoring remains separate; no organizer score is assigned.
+**Score impact: none.** The fixed internal score remains **78/100** (19 technical, 17 coverage/originality, 12 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). The Phase5CQ result is a negative measurement and does not justify an increase or a decrease to the established evidence/reproducibility point already awarded for Phase5CP's exact prompt reconstruction. Official Evaluators scoring remains separate; no organizer score is assigned.
 
 **Next handoff:** do not tune the adapter, threshold or baseline on these seven PRs, and do not promote the adapter. Obtain genuinely human-reviewed finding-level labels or a separately frozen, appropriately licensed source-disjoint corpus with authentic candidate traces. Any future model comparison must retain the verdict-only baseline, include a stronger context-aware evidence checker, and report all failures and abstentions. Seek independent ResQ/Jito reproduction only through an existing genuine developer channel; external repositories remain read-only to the connected account. Telegraph active-snapshot membership and ranking use remain UNKNOWN.
 
@@ -564,7 +564,25 @@ A separate metadata discrepancy is recorded without overclaiming: the two Verity
 
 **Task-fit gate: no primary-benchmark inference.** The corpus labels whether a code-review comment discusses a potential security defect. It has no provider-answer pairs, better/worse answer pairs, per-answer correctness references or raw candidate provider traces. That is not the same target as whether a `SECURITY_REVIEW_GENERAL` provider answer is correct and complete. The published Härtel model is also excluded because its training script uses the full labeled set (`split=1.0`). The paper describes one human annotator with Claude-assisted QA, not independent multi-expert AppSec gold. This is a useful auxiliary comment-triage source only, not a primary same-intent Evaluators benchmark. No candidate inference was run.
 
-**Score impact: none.** The fixed internal score remains **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate and unassigned.
+**Score impact: none.** At the Phase5CT handoff, the fixed internal score remained **79/100** (19 technical, 17 coverage/originality, 13 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate and unassigned.
+
+### Phase 5CV — frozen external paid-response replay (29 November 2026)
+
+[Draft PR #167](https://github.com/Iniwura/falsum/pull/167) completed the pre-registered replay against 18 package/version cases across nine families and six ecosystems. The exact-head [Phase5CV run 46212866638](https://github.com/Iniwura/falsum/actions/runs/46212866638) passed; the aggregate-only [artifact 15290945829](https://github.com/Iniwura/falsum/actions/runs/46212866638/artifacts/15290945829) has ZIP SHA-256 `7346fb38f40fa9c144a9d7df070520ef265d5d47fd92dc5f6487e4daa7cc5c19` and report JSON SHA-256 `f3e2b9788ad953d81129a19d1888c3b89ce66e361fe65e4202ee68cc4bef5a96`.
+
+- 98 OSV advisory IDs; 1,440 selected response rows; 476 HTTP-200 deliveries; 177 valid graded answers (95 correct, 82 wrong); 27 package-family × round clusters.
+- Verdict-only: 30 false accepts, 0 false rejects, 100% graded-answer coverage, 0 abstentions, 83.05% selective accuracy.
+- Pinned context-aware Verified Ask: 0 false accepts, 2 false rejects, 84.18% coverage, 28 abstentions, 98.66% selective accuracy.
+- FALSUM source-bound: 0 false accepts, 22 false rejects, 63.84% coverage, 64 abstentions, 80.53% selective accuracy.
+- All-call coverage across 1,440 rows: verdict-only 12.29%, Verified Ask 10.35%, FALSUM 7.85%.
+
+FALSUM removes the verdict-only baseline's 30 false accepts, but Verified Ask also has zero false accepts and only two false rejects. It dominates FALSUM on selective accuracy and coverage. This is a negative matched-input result, not an improvement. The 177 answers are repeated responses over 18 package/version cases, not 177 independent cases. OSV package/version status is not exploitability or reachability. The baseline is external code and labels, not independent expert gold; both methods use the same pinned OSV cache. Exact-ID overlap with the bounded public inventory and Phase5CD is zero, but private Anjoman and model-pretraining overlap remain UNKNOWN. This is not a blind holdout.
+
+The repository is MIT-licensed, but raw third-party miner responses are not separately licensed in the source notice. They were processed transiently; no raw answers, identities, receipts or payment data were committed, logged or uploaded. The raw-data use boundary remains unresolved, so PR #167 stays draft pending review. No Telegraph material acceptance, ranking change, external adoption or official submission is inferred.
+
+**Score impact:** Phase5CP's exact seven-prompt reconstruction supports evidence/reproducibility 18 → 19. This negative Phase5CV result reduces measured improvement 13 → 12. Other categories are unchanged. The conservative total remains **78/100** (19 technical, 17 coverage/originality, 12 measured improvement, 19 evidence/reproducibility, 11 ecosystem impact/adoption). The 90/100 pre-demo threshold is not met.
+
+Full method, source pins, artifact hashes, exact results and limitations: [Phase 5CV report](PHASE5CV_EXTERNAL_PAID_RESPONSE_REPLAY.md).
 
 ### Next actionable handoff — 29 November 2026
 
@@ -573,4 +591,4 @@ A separate metadata discrepancy is recorded without overclaiming: the two Verity
 3. Seek one independent reproduction of the existing ResQ or PR Guard compatibility result through the already-open [ResQ issue #102](https://github.com/resq-software/programs/issues/102), [FALSUM reproduction issue #113](https://github.com/Iniwura/falsum/issues/113), or an existing maintainer-owned channel. Both ResQ #102 and FALSUM #113 currently have no replies. The PR Guard patch is in [FALSUM PR #163](https://github.com/Iniwura/falsum/pull/163); upstream access is read-only, so no upstream submission or adoption is claimed.
 4. A first technical progress comment to Telegraph Mission #202 was attempted but the connected GitHub integration returned HTTP 403 `Resource not accessible by integration`. No comment was posted. Do not retry through another identity; the write-permission gate requires an authorized channel.
 5. Current Anjoman readback remains 20/20 eligible contributor rows and an active aggregate snapshot, but the public docs expose no per-row ranking-use endpoint. FALSUM row membership in the active snapshot and actual ranking use remain UNKNOWN. Do not claim network impact.
-6. Keep the score at 79/100 until independent evidence or verified ecosystem impact justifies a category change. No demo below 90. Season II deadline: 1 December 2026, 23:59 UTC; if still below 90 then, stop hackathon-specific work unless new permission is given.
+6. Keep the score at 78/100 until independent evidence or verified ecosystem impact justifies a category change. No demo below 90. Season II deadline: 1 December 2026, 23:59 UTC; if still below 90 then, stop hackathon-specific work unless new permission is given.
