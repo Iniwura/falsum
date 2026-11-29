@@ -18,6 +18,8 @@ on:
       - ".github/workflows/phase5df-live-intent-readback.yml"
       - "src/falsum/phase5df_live_intent_probe.py"
       - "tests/test_phase5df_live_intent_probe.py"
+      - "data/phase5bq-anjoman-pair-candidate-packet-v2.json"
+      - "data/phase5bq-anjoman-upload-preview-v2.jsonl"
       - "docs/PHASE5DF_LIVE_INTENT_READBACK.md"
   workflow_dispatch:
 
@@ -47,6 +49,8 @@ jobs:
           python -m falsum.phase5df_live_intent_probe \
             --timeout 20 \
             --max-intents 24 \
+            --packet data/phase5bq-anjoman-pair-candidate-packet-v2.json \
+            --jsonl data/phase5bq-anjoman-upload-preview-v2.jsonl \
             --output "$RUNNER_TEMP/phase5df-live-intent-readback.json"
 
       - name: Upload read-only node snapshot
