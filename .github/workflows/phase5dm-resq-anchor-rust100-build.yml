@@ -53,15 +53,15 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y \\
-            build-essential \\
-            pkg-config \\
-            libudev-dev \\
-            libssl-dev \\
-            llvm \\
-            clang \\
-            libclang-dev \\
-            protobuf-compiler \\
+          sudo apt-get install -y \
+            build-essential \
+            pkg-config \
+            libudev-dev \
+            libssl-dev \
+            llvm \
+            clang \
+            libclang-dev \
+            protobuf-compiler \
             cmake
 
       - name: Install Solana CLI and build the pinned Anchor CLI under Rust 1.79.0
@@ -117,10 +117,10 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$HOME/.local/share/solana/install/active_release/bin:$RUNNER_TEMP/anchor-cli/bin:$PATH"
-          python3 scripts/phase5dm_resq_anchor_rust100_build.py \\
-            --id-only-patch patches/phase5dc-resq-airspace-program-id.patch \\
-            --workspace-patch patches/phase5dl-resq-anchor-workspace-members.patch \\
-            --output "$RUNNER_TEMP/phase5dm-resq-anchor-rust100.json" \\
+          python3 scripts/phase5dm_resq_anchor_rust100_build.py \
+            --id-only-patch patches/phase5dc-resq-airspace-program-id.patch \
+            --workspace-patch patches/phase5dl-resq-anchor-workspace-members.patch \
+            --output "$RUNNER_TEMP/phase5dm-resq-anchor-rust100.json" \
             | tee "$GITHUB_STEP_SUMMARY"
 
       - name: Upload aggregate-only experiment result
