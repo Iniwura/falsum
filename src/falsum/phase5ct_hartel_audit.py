@@ -25,55 +25,105 @@ def _body_hash(row: dict[str, Any]) -> str:
     return sha256_bytes((body if isinstance(body, str) else "").encode("utf-8"))
 
 def audit_csv_export(source_root: str | Path) -> dict[str, Any]:
+    """Reconcile the published CSV pre-QA export against final JSON metadata."""
     root = Path(source_root)
     final_path, csv_path = root / "data/final.json", root / "data/final.csv"
     need(final_path.is_file() and csv_path.is_file(), "pinned final JSONL and CSV are required")
     json_rows = load_jsonl(final_path)
     csv_rows, csv_columns = load_csv(csv_path)
-    label_field = next((name for name in ("tag_post_qa", "tag", "label") if name in csv_columns), None)
-    need(label_field is not None, "final.csv has no recognized label field")
+    label_field = next((name for name in ("tag", "tag_pre_qa", "label") if name in csv_columns), None)
+    need(label_field is not None, "final.csv has no recognized pre-QA label field")
     need({"repo", "url", "body"}.issubset(set(csv_columns)), "final.csv is missing identity/body columns")
+
     json_by_key: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     csv_by_key: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in json_rows:
         json_by_key[_key(row)].append(row)
     for row in csv_rows:
         csv_by_key[_key(row)].append(row)
-    json_labels = Counter(get_final_label(row) or "missing" for row in json_rows)
+
     csv_labels = Counter(str(row.get(label_field) or "").strip().lower() or "missing" for row in csv_rows)
+    pre_labels = Counter(str(row.get("tag_pre_qa") or "").strip().lower() or "missing" for row in json_rows)
+    post_labels = Counter(get_final_label(row) or "missing" for row in json_rows)
     json_only = sorted(set(json_by_key) - set(csv_by_key))
     csv_only = sorted(set(csv_by_key) - set(json_by_key))
     common = sorted(set(json_by_key) & set(csv_by_key))
     dup_json = sum(max(0, len(rows) - 1) for rows in json_by_key.values())
     dup_csv = sum(max(0, len(rows) - 1) for rows in csv_by_key.values())
-    label_mismatch = body_mismatch = 0
+    pre_mismatch = post_mismatch = body_mismatch = 0
     for key in common:
         for jrow, crow in zip(json_by_key[key], csv_by_key[key]):
-            if get_final_label(jrow) != str(crow.get(label_field) or "").strip().lower():
-                label_mismatch += 1
+            csv_label = str(crow.get(label_field) or "").strip().lower()
+            if str(jrow.get("tag_pre_qa") or "").strip().lower() != csv_label:
+                pre_mismatch += 1
+            if (get_final_label(jrow) or "missing") != (csv_label or "missing"):
+                post_mismatch += 1
             if _body_hash(jrow) != _body_hash(crow):
                 body_mismatch += 1
-    json_only_labels = Counter(get_final_label(row) or "missing" for key in json_only for row in json_by_key[key])
+
+    json_only_pre = Counter(str(row.get("tag_pre_qa") or "missing").strip().lower()
+                            for key in json_only for row in json_by_key[key])
+    json_only_post = Counter(get_final_label(row) or "missing"
+                             for key in json_only for row in json_by_key[key])
     csv_only_labels = Counter(str(row.get(label_field) or "").strip().lower() or "missing"
                               for key in csv_only for row in csv_by_key[key])
-    exact_subset = not csv_only and not dup_json and not dup_csv and not label_mismatch and not body_mismatch
-    full_match = exact_subset and not json_only
+    pre_to_post = Counter(
+        str(row.get("tag_pre_qa") or "missing").strip().lower() + "->" +
+        str(row.get("tag_post_qa") or "missing").strip().lower()
+        for row in json_rows
+        if str(row.get("tag_pre_qa") or "").strip().lower() !=
+           str(row.get("tag_post_qa") or "").strip().lower()
+    )
+    excluded_preqa = Counter(
+        str(row.get("tag_pre_qa") or "missing").strip().lower()
+        for row in json_rows
+        if str(row.get("tag_pre_qa") or "").strip().lower() in {"bot", "language", "broken"}
+    )
+    exact_preqa_subset = (
+        not csv_only and dup_json == 0 and dup_csv == 0
+        and pre_mismatch == 0 and body_mismatch == 0
+    )
+    exact_postqa_subset = (
+        not csv_only and dup_json == 0 and dup_csv == 0
+        and post_mismatch == 0 and body_mismatch == 0
+    )
     return {
-        "status": "EXACT_FULL_MATCH" if full_match else "EXACT_CSV_SUBSET_OF_JSON" if exact_subset else "RECONCILIATION_MISMATCH",
+        "status": "EXACT_PRE_QA_SUBSET_OF_JSON" if exact_preqa_subset else "RECONCILIATION_MISMATCH",
         "csv_rows": len(csv_rows), "json_rows": len(json_rows), "csv_label_field": label_field,
-        "csv_label_counts": dict(sorted(csv_labels.items())), "json_label_counts": dict(sorted(json_labels.items())),
+        "csv_label_counts": dict(sorted(csv_labels.items())),
+        "pre_qa_label_counts": dict(sorted(pre_labels.items())),
+        "post_qa_label_counts": dict(sorted(post_labels.items())),
         "matched_identity_keys": len(common),
         "json_only_rows": sum(len(json_by_key[k]) for k in json_only),
         "csv_only_rows": sum(len(csv_by_key[k]) for k in csv_only),
-        "json_only_label_counts": dict(sorted(json_only_labels.items())),
+        "json_only_label_counts": dict(sorted(json_only_pre.items())),
+        "json_only_post_qa_label_counts": dict(sorted(json_only_post.items())),
         "csv_only_label_counts": dict(sorted(csv_only_labels.items())),
         "duplicate_json_identity_rows": dup_json, "duplicate_csv_identity_rows": dup_csv,
-        "label_mismatch_rows": label_mismatch, "body_hash_mismatch_rows": body_mismatch,
-        "csv_is_exact_subset_of_json": exact_subset, "full_file_reconciliation": full_match,
+        "pre_qa_label_mismatch_rows": pre_mismatch,
+        "post_qa_label_mismatch_rows": post_mismatch,
+        "label_mismatch_rows": pre_mismatch,
+        "body_hash_mismatch_rows": body_mismatch,
+        "pre_to_post_qa_changed_rows": sum(pre_to_post.values()),
+        "pre_to_post_qa_transition_counts": dict(sorted(pre_to_post.items())),
+        "pre_qa_excluded_label_counts": dict(sorted(excluded_preqa.items())),
+        "csv_is_exact_pre_qa_subset_of_json": exact_preqa_subset,
+        "csv_is_exact_post_qa_subset_of_json": exact_postqa_subset,
+        "csv_is_exact_subset_of_json": exact_preqa_subset,
+        "full_file_reconciliation": exact_preqa_subset and not json_only,
         "identity_key": ["casefold(repo)", "exact url"],
         "body_comparison": "SHA-256 only; raw review text is never emitted",
-        "interpretation": "A subset is reported as a subset only. No omitted label class is assumed intentional until source export semantics are verified."
+        "source_semantics": (
+            "final.csv tag is the pre-QA label and matches final.json tag_pre_qa; "
+            "final.json tag_post_qa records the later QA label."
+        ),
+        "interpretation": (
+            "The CSV is an exact pre-QA subset. Rows labelled bot/language/broken are omitted by the "
+            "pinned QA preprocessing script. Pre-QA to post-QA label changes are reported separately, "
+            "not treated as CSV corruption."
+        )
     }
+
 
 def _git_bytes(repo_dir: Path, *args: str) -> bytes:
     try:
@@ -233,9 +283,40 @@ def build_audit(source_root: str | Path, roster_path: str | Path, *,
         match["roster_rows"] = sum(counts_by_repo[key].values())
         match["roster_label_counts"] = dict(sorted(counts_by_repo[key].items()))
         match["roster_split_counts"] = dict(sorted(splits_by_repo[key].items()))
+
+    confirmed_prior_overlaps = {
+        "keycloak/keycloak": {
+            "prior_phase": "5CO",
+            "prior_pull_request": 37429,
+            "reason": "Exact repository identity appears in the frozen Phase 5CO IronBee source roster."
+        }
+    }
+    confirmed_exclusions = []
+    for repository, provenance in confirmed_prior_overlaps.items():
+        rows = [row for row in records
+                if str(row.get("repository_full_name") or "").casefold() == repository]
+        if rows:
+            confirmed_exclusions.append({
+                "repository": repository,
+                **provenance,
+                "rows": len(rows),
+                "label_counts": dict(sorted(Counter(str(row.get("tag_post_qa") or "missing") for row in rows).items())),
+                "split_counts": dict(sorted(Counter(str(row.get("repository_split") or "unassigned") for row in rows).items())),
+                "excluded_from_candidate_evaluation": True
+            })
+    excluded_names = {item["repository"] for item in confirmed_exclusions}
+    eligible_rows = [row for row in records
+                     if str(row.get("repository_full_name") or "").casefold() not in excluded_names]
+    eligible_split_counts = Counter(str(row.get("repository_split") or "unassigned") for row in eligible_rows)
+    eligible_label_counts = Counter(str(row.get("tag_post_qa") or "missing") for row in eligible_rows)
+    overlap["manual_classification"] = "KEYCLOAK_REPOSITORY_OVERLAP_CONFIRMED_AND_EXCLUDED"
+    overlap["confirmed_overlap_exclusions"] = confirmed_exclusions
+    overlap["rows_after_confirmed_overlap_exclusions"] = len(eligible_rows)
+    overlap["split_counts_after_confirmed_overlap_exclusions"] = dict(sorted(eligible_split_counts.items()))
+    overlap["label_counts_after_confirmed_overlap_exclusions"] = dict(sorted(eligible_label_counts.items()))
     return {
         "schema_version": 1, "phase": "5CT",
-        "status": "INGESTION_ONLY__CSV_AND_SOURCE_OVERLAP_DIAGNOSTICS",
+        "status": "INGESTION_ONLY__CSV_PRE_QA_RECONCILED__TASK_MISMATCH",
         "csv_diagnostics": audit_csv_export(source_root), "source_overlap": overlap,
         "task_alignment": {
             "decision": "NOT_SAME_INTENT_PRIMARY_RESPONSE_EVALUATION",
@@ -250,8 +331,9 @@ def build_audit(source_root: str | Path, roster_path: str | Path, *,
         "candidate_inference_performed": False, "accuracy_claim": None,
         "private_anjoman_overlap": "UNKNOWN", "complete_source_identity_proof": False,
         "raw_review_text_uploaded": False, "raw_diff_hunk_uploaded": False,
-        "decision": "Do not use this dataset as a primary matched-input SECURITY_REVIEW_GENERAL answer-quality benchmark. Preserve it as auxiliary source-pinned material only."
+        "decision": "The CSV is a reconciled pre-QA subset and the confirmed Keycloak overlap is excluded, but this comment-classification dataset is not a primary matched-input SECURITY_REVIEW_GENERAL answer-quality benchmark."
     }
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)

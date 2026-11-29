@@ -124,10 +124,10 @@
   },
   "candidate_inference_allowed": false,
   "candidate_inference_blockers": [
-    "The final CSV/JSON relationship must be explained by exact row identity, labels and body hashes; no subset is assumed intentional.",
-    "The exact pre-roster Git-history overlap audit must be manually classified and confirmed overlapping repositories excluded.",
-    "This dataset has no provider-answer pairs, better/worse answers, or per-answer correctness references; it is not a primary same-intent response-quality benchmark.",
-    "Private Anjoman overlap remains UNKNOWN."
+    "This dataset contains comment-topic labels, not provider-answer pairs, better/worse answers, or per-answer correctness references; it is not a primary same-intent response-quality benchmark.",
+    "The bounded Git-history scan excludes 19 Keycloak records due to repository-level overlap with Phase5CO PR #37429; other issue/PR, branch, archive, alias, semantic, and private Anjoman overlap remains unverified.",
+    "The public Härtel model was trained on the full labeled dataset (split=1.0) and cannot serve as a held-out baseline.",
+    "No independent human AppSec adjudication of the post-QA labels is available."
   ],
   "planned_comparison": {
     "status": "NOT_AUTHORIZED_BY_TASK_ALIGNMENT_GATE",
@@ -151,6 +151,7 @@
     "Source overlap against prior FALSUM corpora is pending; private Anjoman overlap remains UNKNOWN.",
     "The published Härtel model is excluded because its training script uses split=1.0 over the complete labeled dataset.",
     "No Telegraph ranking, material-use, or external adoption claim follows from this corpus.",
+    "The source is a comment-classification corpus, not a paired provider-response evaluation corpus; do not use it as direct SECURITY_REVIEW_GENERAL answer-quality evidence.",
     "The source is a comment-classification corpus, not a paired provider-response evaluation corpus; do not use it as direct SECURITY_REVIEW_GENERAL answer-quality evidence."
   ],
   "safety": {
@@ -162,25 +163,74 @@
     "no_external_submission_or_account_changes": true
   },
   "source_overlap_audit": {
-    "status": "PENDING_EXACT_PRE_ROSTER_HISTORY_SCAN",
+    "status": "ONE_CONFIRMED_REPOSITORY_OVERLAP_EXCLUDED",
     "cutoff_commit": "428b297f156268ca6247d154618873ca1e730449",
-    "cutoff_description": "Exact main commit used as the base of the Phase 5CT PR, before the Härtel source roster was introduced.",
-    "source_unit": "lowercase GitHub owner/repository identity",
-    "surfaces": [
-      "unique Git objects reachable from cutoff commit",
-      "UTF-8 text blobs up to 5000000 bytes",
-      "commit messages"
+    "source_repository_count": 488,
+    "git_object_count": 4021,
+    "commit_count": 540,
+    "eligible_utf8_text_blobs_scanned": 1499,
+    "skipped_large_blobs": 1,
+    "exact_repository_matches": [
+      "keycloak/keycloak"
     ],
+    "confirmed_overlap_exclusions": [
+      {
+        "repository": "keycloak/keycloak",
+        "prior_phase": "5CO",
+        "prior_pull_request": 37429,
+        "current_rows": 19,
+        "current_split_counts": {
+          "validation": 19
+        },
+        "current_post_qa_label_counts": {
+          "no": 11,
+          "unclear": 5,
+          "yes": 3
+        },
+        "excluded_from_candidate_evaluation": true
+      }
+    ],
+    "rows_after_confirmed_overlap_exclusions": 1279,
+    "split_counts_after_confirmed_overlap_exclusions": {
+      "train": 711,
+      "validation": 261,
+      "holdout": 307
+    },
     "issue_pr_search": false,
     "review_comment_diff_search": false,
     "complete_source_identity_proof": false,
     "private_anjoman_overlap": "UNKNOWN",
-    "manual_classification_required_for_matches": true
+    "manual_classification_required_for_future_matches": true
   },
   "csv_reconciliation_policy": {
-    "status": "UNRESOLVED",
-    "method": "Compare exact (casefold(repo), exact URL) keys, post-QA label values, and SHA-256 of review bodies; emit only counts and hashes.",
-    "no_assumption": "Do not infer an intentional subset from row counts or label distribution alone. A subset remains unreconciled until source semantics are independently established.",
+    "status": "PRE_QA_SUBSET_CONFIRMED",
+    "csv_label_field": "tag",
+    "json_pre_qa_label_field": "tag_pre_qa",
+    "json_post_qa_label_field": "tag_post_qa",
+    "row_filter": "The pinned QA preprocessing code excludes rows whose original tag is broken, bot, or language before QA processing.",
+    "verified_result": {
+      "csv_rows": 1217,
+      "json_rows": 1298,
+      "matched_identity_keys": 1217,
+      "json_only_rows": 81,
+      "json_only_pre_qa_label_counts": {
+        "bot": 10,
+        "language": 71
+      },
+      "csv_only_rows": 0,
+      "duplicate_identity_rows": 0,
+      "body_hash_mismatch_rows": 0,
+      "pre_qa_label_mismatch_rows": 0,
+      "post_qa_label_changed_rows": 344,
+      "pre_to_post_qa_transition_counts": {
+        "no->unclear": 133,
+        "unclear->no": 62,
+        "yes->unclear": 46,
+        "yes->no": 46,
+        "unclear->yes": 30,
+        "no->yes": 27
+      }
+    },
     "raw_review_text_in_artifact": false
   },
   "task_alignment": {
@@ -196,9 +246,10 @@
   },
   "provenance": {
     "task_semantics_sources": {
+      "quality_assurance_claude_py_blob_sha1": "209d3568c0c4a9404ac985fc11582af762012675",
+      "quality_assurance_filter_lines": "32-33: excludes broken, bot and language tags before QA",
       "training_py_git_blob_sha1": "6f7dee02be5920537ddb7cafb54c29e0f52f2f29",
-      "quality_assurance_claude_py_git_blob_sha1": "209d3568c0c4a9404ac985fc11582af762012675",
-      "training_script_note": "The published training script reads final.json, maps four comment-topic classes, and sets split=1.0; the published checkpoint is in-sample and is not a valid held-out baseline."
+      "training_script_note": "The published training script replaces tag with tag_post_qa and sets split=1.0; its checkpoint is in-sample."
     }
   }
 }

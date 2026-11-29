@@ -287,8 +287,8 @@ def inspect_source(
         "final_urls_subset_of_preqa": final_urls_subset_of_preqa,
     }
 
-    csv_label_field = next((field for field in ("tag_post_qa", "tag", "label") if field in csv_columns), None)
-    csv_comparison = {"available": False, "matches_final_json": None, "reason": "required columns absent"}
+    csv_label_field = next((field for field in ("tag", "tag_pre_qa", "label") if field in csv_columns), None)
+    csv_comparison = {"available": False, "matches_final_json": None, "matches_pre_qa_subset": None, "reason": "required columns absent"}
     if csv_label_field and {"repo", "url", "body"}.issubset(set(csv_columns)):
         csv_counter = Counter(_comparison_key({
             "repo": row.get("repo"),
@@ -296,13 +296,41 @@ def inspect_source(
             "tag_post_qa": row.get(csv_label_field),
             "body": row.get("body"),
         }) for row in csv_rows)
-        json_counter = Counter(_comparison_key(row) for row in final_rows)
+        postqa_counter = Counter(_comparison_key(row) for row in final_rows)
+        preqa_subset_rows = [
+            row for row in final_rows
+            if str(row.get("tag_pre_qa") or "").strip().lower() not in {"bot", "language", "broken"}
+        ]
+        preqa_subset_counter = Counter(_comparison_key({
+            "repo": row.get("repo"),
+            "url": row.get("url"),
+            "tag_post_qa": row.get("tag_pre_qa"),
+            "body": row.get("body"),
+        }) for row in preqa_subset_rows)
+        excluded_preqa_labels = _count_by(
+            [row for row in final_rows
+             if str(row.get("tag_pre_qa") or "").strip().lower() in {"bot", "language", "broken"}],
+            "tag_pre_qa",
+        )
+        transitions = Counter(
+            str(row.get("tag_pre_qa") or "missing").strip().lower() + "->" +
+            str(row.get("tag_post_qa") or "missing").strip().lower()
+            for row in final_rows
+            if str(row.get("tag_pre_qa") or "").strip().lower() !=
+               str(row.get("tag_post_qa") or "").strip().lower()
+        )
         csv_comparison = {
             "available": True,
-            "matches_final_json": csv_counter == json_counter,
+            "matches_final_json": csv_counter == postqa_counter,
+            "matches_pre_qa_subset": csv_counter == preqa_subset_counter,
             "csv_rows": len(csv_rows),
             "json_rows": len(final_rows),
+            "pre_qa_subset_rows": len(preqa_subset_rows),
+            "excluded_pre_qa_label_counts": excluded_preqa_labels,
+            "pre_to_post_qa_changed_rows": sum(transitions.values()),
+            "pre_to_post_qa_transition_counts": dict(sorted(transitions.items())),
             "label_field": csv_label_field,
+            "reference_label_field": "tag_pre_qa",
         }
 
     canonical_roster = json.dumps(roster, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
@@ -321,7 +349,7 @@ def inspect_source(
         and roster_summary["duplicate_review_urls"] == 0
         and roster_summary["cross_split_repositories"] == []
     )
-    csv_reconciled = csv_comparison["available"] and csv_comparison["matches_final_json"]
+    csv_reconciled = csv_comparison["available"] and csv_comparison["matches_pre_qa_subset"]
     status = "SOURCE_ROSTER_READY_FOR_OVERLAP_AUDIT"
     if not count_reconciled or not identity_complete or not csv_reconciled or not final_urls_subset_of_preqa:
         status = "RECONCILIATION_REQUIRED"

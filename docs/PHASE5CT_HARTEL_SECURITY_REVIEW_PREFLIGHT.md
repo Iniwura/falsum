@@ -68,9 +68,9 @@ Run the pinned-source ingestion, inspect the final label distribution and CSV/JS
 
 ## 29 November audit gate — CSV semantics, source overlap and task alignment
 
-The first exact-source preflight verified the pinned commit and blob identities, 1,298 final JSONL rows, 246 positive labels, 488 repositories and 1,298 unique review URLs. It also found that data/final.csv has 1,217 parsed rows rather than 1,298. The original full-file equality check therefore remains false. The follow-up audit compares exact repository/URL identities, post-QA labels and review-body SHA-256 values. It reports missing/extra identities and label counts without emitting review text. It does not infer that the CSV is an intentional subset merely from matching counts.
+The exact preflight found 1,298 final JSONL rows and 1,217 CSV rows. The follow-up audit resolves the format difference: all 1,217 CSV identities and body hashes match final.json, and the CSV tag matches tag_pre_qa exactly. The 81 JSON-only rows are 71 language and 10 bot records, which the pinned QA preprocessing script excludes. The CSV is therefore an exact pre-QA subset, not a post-QA label export. The CSV's pre-QA labels differ from final.json tag_post_qa on 344 rows; these are QA label changes, not source/body corruption.
 
-A bounded source-overlap scan searches the 488 frozen repository identities against all unique Git objects reachable from pre-roster main commit 428b297f156268ca6247d154618873ca1e730449 (the exact base of this PR), including UTF-8 text blobs up to 5 MB and commit messages. It is deliberately not described as complete source-independence proof: issue/PR bodies, review comments, non-ancestor branches, archived artifacts, aliases, semantic overlap and private Anjoman material are outside scope. Any positive hit requires manual classification before candidate inference.
+The bounded source-overlap scan examined 4,021 Git objects, 1,499 UTF-8 text blobs and 540 commit messages reachable from pre-roster main commit 428b297f156268ca6247d154618873ca1e730449. It found one exact repository match: keycloak/keycloak, appearing in the frozen Phase5CO IronBee source roster for PR #37429. All 19 Härtel records from that repository are in validation and are excluded from any future candidate evaluation. The remaining roster has 1,279 rows: train 711, validation 261, holdout 307. This remains a bounded audit, not complete source-independence proof: issue/PR bodies, review comments, non-ancestor branches, archived artifacts, aliases, semantic overlap and private Anjoman material are outside scope.
 
 ### Task-alignment decision
 
@@ -97,3 +97,5 @@ PYTHONPATH=src python -m falsum.phase5ct_hartel_audit \
 The hosted workflow publishes the metadata-only CSV diagnostic, matched repository identities and bounded Git-history scan. It does not upload raw review text, source code or diff hunks.
 
 **Score impact: none.** Keep the fixed internal score at 79/100 pending a valid same-intent comparison or independently verified ecosystem impact. Official Evaluators scoring remains separate and unassigned.
+
+The post-audit artifact records the exact label-transition matrix and the 19-row Keycloak exclusion. No candidate inference was performed. The dataset remains auxiliary because its labels classify review-comment topics rather than provider-answer correctness.

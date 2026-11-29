@@ -7,9 +7,9 @@ class Phase5CTCsvAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); (root / "data").mkdir()
             rows = [
-                {"repo":"owner/one","url":"https://github.com/owner/one/pull/1#discussion_r11","body":"security comment","tag_post_qa":"yes"},
-                {"repo":"owner/two","url":"https://github.com/owner/two/pull/2#discussion_r22","body":"ordinary comment","tag_post_qa":"no"},
-                {"repo":"owner/three","url":"https://github.com/owner/three/pull/3#discussion_r33","body":"unclear comment","tag_post_qa":"unclear"},
+                {"repo":"owner/one","url":"https://github.com/owner/one/pull/1#discussion_r11","body":"security comment","tag_pre_qa":"yes","tag_post_qa":"yes"},
+                {"repo":"owner/two","url":"https://github.com/owner/two/pull/2#discussion_r22","body":"ordinary comment","tag_pre_qa":"no","tag_post_qa":"unclear"},
+                {"repo":"owner/three","url":"https://github.com/owner/three/pull/3#discussion_r33","body":"unclear comment","tag_pre_qa":"unclear","tag_post_qa":"unclear"},
             ]
             (root/"data/final.json").write_text("".join(json.dumps(row)+"\n" for row in rows),encoding="utf-8")
             with (root/"data/final.csv").open("w",encoding="utf-8",newline="") as handle:
@@ -21,19 +21,23 @@ class Phase5CTCsvAuditTests(unittest.TestCase):
             self.assertFalse(result["full_file_reconciliation"])
             self.assertEqual(result["json_only_rows"],1)
             self.assertEqual(result["json_only_label_counts"],{"unclear":1})
+            self.assertEqual(result["pre_qa_label_mismatch_rows"],0)
+            self.assertEqual(result["post_qa_label_mismatch_rows"],1)
+            self.assertEqual(result["pre_to_post_qa_transition_counts"],{"no->unclear":1})
             self.assertEqual(result["csv_only_rows"],0)
 
     def test_rejects_label_and_body_mismatches(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory); (root/"data").mkdir()
-            row={"repo":"owner/one","url":"https://github.com/owner/one/pull/1#discussion_r11","body":"source body","tag_post_qa":"yes"}
+            row={"repo":"owner/one","url":"https://github.com/owner/one/pull/1#discussion_r11","body":"source body","tag_pre_qa":"yes","tag_post_qa":"yes"}
             (root/"data/final.json").write_text(json.dumps(row)+"\n",encoding="utf-8")
             with (root/"data/final.csv").open("w",encoding="utf-8",newline="") as handle:
                 writer=csv.DictWriter(handle,fieldnames=["repo","url","body","tag"]); writer.writeheader()
                 writer.writerow({"repo":row["repo"],"url":row["url"],"body":"different body","tag":"no"})
             result=audit_csv_export(root)
             self.assertEqual(result["status"],"RECONCILIATION_MISMATCH")
-            self.assertEqual(result["label_mismatch_rows"],1)
+            self.assertEqual(result["pre_qa_label_mismatch_rows"],1)
+            self.assertEqual(result["post_qa_label_mismatch_rows"],1)
             self.assertEqual(result["body_hash_mismatch_rows"],1)
 
 class Phase5CTHistoryOverlapTests(unittest.TestCase):
