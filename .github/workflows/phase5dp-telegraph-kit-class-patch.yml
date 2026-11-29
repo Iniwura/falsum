@@ -115,16 +115,16 @@ jobs:
 
       - name: Run official catalog and adapterbuild tests
         shell: bash
-        working-directory: ${{ env.KIT }}
         run: |
           set -euo pipefail
+          cd "$KIT"
           GOWORK=off go test ./pkg/scoring/catalog ./pkg/adapterbuild -count=1
 
       - name: Build the official adapterbuild binary
         shell: bash
-        working-directory: ${{ env.KIT }}
         run: |
           set -euo pipefail
+          cd "$KIT"
           GOWORK=off go build -o "$RUNNER_TEMP/adapterbuild" ./cmd/adapterbuild
           test -s "$RUNNER_TEMP/adapterbuild"
 
