@@ -26,10 +26,14 @@ def git_head(root: Path) -> str:
     return result.stdout.strip()
 
 
-def git_blob_sha1(path: Path) -> str:
-    raw = path.read_bytes()
-    header = f"blob {len(raw)}\0".encode("ascii")
-    return hashlib.sha1(header + raw).hexdigest()
+def git_blob_sha1(root: Path, relative: str) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", f"HEAD:{relative}"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return result.stdout.strip()
 
 
 def verify_checkout(root: Path, spec: dict[str, Any], label: str) -> dict[str, str]:
