@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     export.add_argument("--split", choices=("train", "validation", "holdout"), required=True)
     export.add_argument("--out", type=Path, required=True)
     acquire = commands.add_parser("fetch-osv", help="pin a public OSV advisory to an immutable local snapshot")
-    acquire.add_argument("advisory_id", help="CVE-YYYY-NNNN or GHSA-xxxx-xxxx-xxxx")
+    acquire.add_argument("advisory_id", help="CVE, GHSA, PYSEC, GO, RUSTSEC, or RUBYSEC OSV identifier")
     acquire.add_argument("--directory", type=Path, required=True)
     check = commands.add_parser("check-osv", help="verify a pinned snapshot and report a conservative version status")
     check.add_argument("snapshot", type=Path)
@@ -110,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
                           help="local Git-blob-verified offline advisory source bundle")
     bounded_review = commands.add_parser(
         "review-verified-references",
-        help="individually evaluate npm/RubyGems advisory IDs against independently pinned GHSA source bytes; no security clearance",
+        help="individually evaluate supported npm, PyPI, Go, Cargo, Maven, and RubyGems advisory IDs against pinned OSV source bytes; no security clearance",
     )
     bounded_review.add_argument("--ecosystem", required=True)
     bounded_review.add_argument("--package", required=True)
