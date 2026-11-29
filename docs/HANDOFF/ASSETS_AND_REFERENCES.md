@@ -4,6 +4,10 @@ This is an index of the assets already in the repository. Do not duplicate the e
 
 ## Repository assets
 
+## Exhaustive Git inventory
+
+The [repository manifest](REPOSITORY_MANIFEST.json) records all **1,002 Git tree entries** present at source commit `8284214f45ade43743fc55d5ae342ab2885b2093`, including every path, mode, object type, Git SHA and available file size. It is a complete inventory of the repository tree at that commit, not a copy of file contents. The manifest excludes itself because it was generated from the preceding tree snapshot. The actual source assets remain in their original repository paths.
+
 | Location | Contents | How to use |
 |---|---|---|
 | `src/falsum/` | Python package, CLI, evidence checks, source readers, evaluators and phase runners | Primary implementation. Inspect before creating another implementation. |
