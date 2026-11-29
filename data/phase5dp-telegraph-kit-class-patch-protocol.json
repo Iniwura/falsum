@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "phase": "Phase5DP",
+  "status": "FROZEN_TARGET_FAMILY_PATCH_PROPOSAL",
+  "frozen_at_utc": "2026-11-29T20:54:29Z",
+  "authority": {
+    "repository": "telegraphprotocol/bounties",
+    "commit": "d0789fe004372341bf53121e9468ee66bd8bd0b2",
+    "path": "catalog/intents.json",
+    "git_blob_sha1": "e1b2e6e46494d1911f4d607c9fa9d7770d715a27",
+    "rule": "The node-derived catalogue is the source of the live Intent family and child class."
+  },
+  "kit": {
+    "repository": "telegraphprotocol/telegraph-wasm-baseline",
+    "commit": "a2f02cd52bff4e2969d5db01658806a2daa22cf5",
+    "files": {
+      "pkg/scoring/catalog/compiled_class.go": "a720c805a9c5752d955841071ed3b9ae2e446d6f",
+      "pkg/scoring/catalog/catalog.go": "36b403031d6ee904c01bd82e6df89847c9785aed",
+      "pkg/adapterbuild/class.go": "583e3fe4c9f3806cc07e19cda493453b1e185998"
+    },
+    "rule": "Offline ResolveClass uses the compiled family map and strips the _GENERAL suffix; explicit class mismatch is rejected."
+  },
+  "targets": [
+    {
+      "family": "SECURITY_REVIEW",
+      "intent": "SECURITY_REVIEW_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "target"
+      ],
+      "answer_fields": [
+        "verdict",
+        "vulnerability_count",
+        "issues",
+        "summary"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    },
+    {
+      "family": "VULNERABILITY_TRIAGE",
+      "intent": "VULNERABILITY_TRIAGE_GENERAL",
+      "node_family_class": "judgment",
+      "node_intent_class": "judgment",
+      "request_params": [
+        "cve_id"
+      ],
+      "answer_fields": [
+        "cvss_base_score"
+      ],
+      "kit_before": "hybrid",
+      "proposed": "judgment"
+    }
+  ],
+  "patch": {
+    "path": "patches/phase5dp-telegraph-kit-judgment-class.patch",
+    "sha256": "c28b9cceac41de7f481ab48c4ad646573158c7d99dffdb358260a9cb901239f6",
+    "modified_files": [
+      "pkg/scoring/catalog/compiled_class.go",
+      "pkg/scoring/catalog/catalog.go"
+    ],
+    "whitelist_count_before": 31,
+    "whitelist_count_after": 31,
+    "judgment_count_before": 11,
+    "judgment_count_after": 13,
+    "hybrid_count_before": 20,
+    "hybrid_count_after": 18,
+    "families_changed": [
+      "SECURITY_REVIEW",
+      "VULNERABILITY_TRIAGE"
+    ]
+  },
+  "residual_scope": {
+    "audited_class_mismatches_before": 18,
+    "target_mismatches_addressed": 2,
+    "remaining_mismatches": 16,
+    "statement": "This is a target-family patch proposal only. It does not claim global alignment of the 31-family kit whitelist with the node catalogue."
+  },
+  "validation": [
+    "Verify the exact node-catalogue commit and catalog/intents.json blob.",
+    "Verify the exact official-kit commit and all three source blobs.",
+    "Apply the frozen patch without changing the source pins.",
+    "Run package-level Go tests for catalog and adapterbuild, including base and _GENERAL target names.",
+    "Build the official adapterbuild binary."
+  ],
+  "safety": {
+    "provider_calls": false,
+    "paid_calls": false,
+    "wallet_or_signature": false,
+    "external_repository_write": false,
+    "package_export": false,
+    "registration_or_upload": false,
+    "model_training": false,
+    "official_submission": false
+  },
+  "claim_boundary": "A locally tested patch proposal is not an upstream merge, maintainer acceptance, valid FALSUM model, adapter package, Anjoman acceptance, ranking improvement, or external adoption."
+}
