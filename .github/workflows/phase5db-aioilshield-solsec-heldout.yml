@@ -89,9 +89,21 @@ jobs:
               for group in ("vulnerable", "clean")
               for item in corpus[group]
           }
+          def manifest_sample_path(value):
+              if not isinstance(value, str) or not value or value.startswith("/"):
+                  raise AssertionError({"invalid_manifest_path": value})
+              parts = Path(value).parts
+              if ".." in parts:
+                  raise AssertionError({"path_traversal": value})
+              if parts and parts[0] == "samples":
+                  return Path(*parts).as_posix()
+              return Path("samples", *parts).as_posix()
+
           manifest_paths = {
-              item["file"] for item in manifest["vulnerable"]
-          } | set(manifest["clean"])
+              manifest_sample_path(item["file"]) for item in manifest["vulnerable"]
+          } | {
+              manifest_sample_path(item) for item in manifest["clean"]
+          }
           assert manifest_paths == set(frozen), {
               "manifest_paths": sorted(manifest_paths),
               "frozen_paths": sorted(frozen),
