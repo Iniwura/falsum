@@ -244,9 +244,9 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         }
         rows = [
             {**base, "prompt": "same  prompt"},
-            {**base, "prompt": "same\\tprompt"},
+            {**base, "prompt": "same\tprompt"},
         ]
-        report = audit_evalpool_material(packet, "\\n".join(__import__("json").dumps(row) for row in rows))
+        report = audit_evalpool_material(packet, "\n".join(__import__("json").dumps(row) for row in rows))
         self.assertEqual(report["rule_failures_by_line"]["duplicate_normalized_prompt"], [2])
         self.assertFalse(report["external_validator_compatible"])
 
