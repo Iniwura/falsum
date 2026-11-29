@@ -81,18 +81,30 @@ def main() -> int:
             return false;
         }
 
-        let start = call_line.saturating_sub(10);
-        lines[start..call_line].iter().rev().any(|prior| {
-            let prior = prior
+        let start = call_line.saturating_sub(20);
+        for prior_line in lines[start..call_line].iter().rev() {
+            let prior_trimmed = prior_line.trim();
+            if prior_trimmed.starts_with("pub fn ")
+                || prior_trimmed.starts_with("fn ")
+                || prior_trimmed.starts_with("pub async fn ")
+                || prior_trimmed.starts_with("async fn ")
+            {
+                break;
+            }
+
+            let prior = prior_trimmed
                 .split("//")
                 .next()
                 .unwrap_or("")
                 .trim()
                 .trim_end_matches(';');
-            prior.split_once('=').is_some_and(|(prior_lhs, prior_rhs)| {
+            if prior.split_once('=').is_some_and(|(prior_lhs, prior_rhs)| {
                 prior_lhs.trim() == lhs && prior_rhs.trim() == "true"
-            })
-        })
+            }) {
+                return true;
+            }
+        }
+        false
     }
 }
 """
