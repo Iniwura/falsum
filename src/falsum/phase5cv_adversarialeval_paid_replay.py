@@ -326,6 +326,12 @@ def _load_protocol(root: Path = ROOT) -> dict:
     need(protocol["implementation_gates"]["protocol_committed_before_candidate_inference"] is True
          and protocol["implementation_gates"]["candidate_inference_before_freeze"] is False,
          "candidate evaluation was not frozen before implementation")
+    need(protocol["implementation_gates"]["inference_allowed_after_source_audit"] is True,
+         "frozen protocol does not permit this post-freeze evaluation")
+    need(protocol["implementation_gates"]["raw_answer_text_written_to_artifact"] is False
+         and protocol["implementation_gates"]["raw_answer_text_committed"] is False
+         and protocol["implementation_gates"]["receipts_addresses_transactions_written_to_artifact"] is False,
+         "frozen protocol permits raw response or payment data disclosure")
     need(protocol["implementation_gates"]["paid_calls"] is False
          and protocol["implementation_gates"]["wallet_or_signature_actions"] is False
          and protocol["implementation_gates"]["external_writes"] is False,
@@ -341,14 +347,14 @@ def _source_manifest(source_root: Path, protocol: dict) -> dict:
         capture_output=True, text=True,
     ).stdout.strip()
     need(head == ext["commit"], "external source checkout is not the frozen commit")
-    specs = [ext["rule"], ext["cases"], ext["verified_ask"]["labels"],
-             ext["verified_ask"]["sources_cache"]]
+    specs = [ext["rule"], ext["cases"], ext["verified"]["labels"],
+             ext["verified"]["sources_cache"]]
     for round_spec in ext["rounds"]:
         specs.extend([round_spec["calls"], round_spec["osv_baseline"]])
     for spec in specs:
         _read_pinned(source_root / spec["path"], spec)
     code_hashes = {}
-    for path in ext["verified_ask"]["implementation_paths"] + ["bench/benchlib.py"]:
+    for path in ext["verified"]["implementation_paths"] + ["bench/benchlib.py"]:
         code_hashes[path] = git_blob((source_root / path).read_bytes())
     return {
         "repository": ext["repository"],
@@ -416,7 +422,7 @@ def _load_cases(source_root: Path, protocol: dict) -> tuple[dict, dict, dict]:
     need(set(protocol["source_identity"]["selected_packages"]) ==
          {x["family"] for x in selected.values()},
          "selected package-family roster changed")
-    need(len(unique_ids) == protocol["expected_ingestion"]["selected_unique_advisory_ids"] == 98,
+    need(len(unique_ids) == protocol["expected"]["selected_unique_advisory_ids"] == 98,
          "selected advisory identity count changed")
     need(unique_ids == {x.upper() for x in protocol["source_identity"]["selected_unique_advisory_ids"]},
          "selected advisory ID roster changed")
@@ -470,7 +476,7 @@ def _load_external_calls(
                 "_call": call,
             })
 
-    expected = protocol["expected_ingestion"]
+    expected = protocol["expected"]
     need(len(rows) == expected["selected_label_rows"] == 1440,
          "selected paid-call row count changed")
     need(dict(round_counts) == expected["selected_round_counts"],
@@ -517,7 +523,7 @@ def _replay_verified_ask(
     source_root: Path, protocol: dict, temp_root: Path
 ) -> tuple[dict[tuple[str, str, str], str], dict]:
     ext = protocol["external_source"]
-    baseline = ext["verified_ask"]
+    baseline = ext["verified"]
     replay_dir = temp_root / "verified-ask-offline"
     replay_dir.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(source_root / baseline["sources_cache"]["path"],
@@ -565,7 +571,7 @@ def _load_osv_queries(
     from verify.sources import LiveSources  # pinned external baseline's cache reader
 
     sources = LiveSources(
-        source_root / ext["verified_ask"]["sources_cache"]["path"],
+        source_root / ext["verified"]["sources_cache"]["path"],
         offline=True,
     )
     query_by_case = {}
@@ -689,7 +695,7 @@ def _score(
             "_reason": reason,
         })
 
-    expected = protocol["expected_ingestion"]
+    expected = protocol["expected"]
     need(dict(grade_counts) == expected["selected_grades"],
          "published benchmark grades differ from frozen protocol")
     need(dict(label_counts) == expected["selected_labels"],
@@ -722,7 +728,7 @@ def audit(root: Path = ROOT, *, source_root: Path) -> dict:
         )
 
     primary = [row for row in scored if row["grade"] in {"correct", "wrong"}]
-    need(len(primary) == protocol["expected_ingestion"]["selected_graded"] == 177,
+    need(len(primary) == protocol["expected"]["selected_graded"] == 177,
          "primary graded answer sample size changed")
     methods = {}
     for method in ("verdict_only", "verified_ask", "falsum_source_bound"):
