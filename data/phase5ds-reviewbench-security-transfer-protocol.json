@@ -39,7 +39,7 @@
       "BSD-3-Clause",
       "ISC"
     ],
-    "license_gate": "The source mirror for each task must expose an SPDX license in the allowlist at the exact head commit. Missing, unknown, unsupported or unverifiable license means exclude the entire source repository before split assignment.",
+    "license_gate": "The source mirror for each task must expose a root LICENSE, LICENSE.md, LICENSE.txt or COPYING file at the exact head commit. Accept only a unique SPDX-License-Identifier header exactly matching the allowlist, or an unambiguous match to the complete standard text of one allowlisted license. Record the path and Git blob SHA. Missing, unknown, ambiguous, unsupported or unverifiable license means exclude the entire source repository before split assignment.",
     "source_mirror": "review-bench/{owner}_{repo}",
     "source_identity_fields": [
       "canonical_repository",
@@ -57,6 +57,26 @@
       "test_findings": 30,
       "test_positive_findings": 5,
       "test_negative_findings": 5
+    },
+    "license_detection": {
+      "source": "Exact pinned ReviewBench mirror head commit, not the mirror default branch.",
+      "root_files": [
+        "LICENSE",
+        "LICENSE.md",
+        "LICENSE.txt",
+        "COPYING"
+      ],
+      "accepted_forms": [
+        "single SPDX-License-Identifier value exactly in the allowlist",
+        "unambiguous standard full-text match for MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause or ISC"
+      ],
+      "ambiguous_or_dual_license": "EXCLUDE",
+      "nested_license_files": "NOT_SCANNED; exclude if no accepted root license file",
+      "record": [
+        "spdx_id",
+        "license_path",
+        "license_git_blob_sha1"
+      ]
     }
   },
   "source_disjointness": {
