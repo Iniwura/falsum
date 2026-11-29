@@ -24,9 +24,9 @@
     ],
     "inclusion_rule": "Every tracked *.rs file recursively beneath the three exact program src roots at the pinned commit. Exclude tests, examples, vendor, generated target output, and all non-source files. Enumerate and hash the full roster before either scanner run; scan a staged copy preserving repository-relative paths.",
     "program_entrypoints": {
-      "resq-airspace": "resq-airspace/src/lib.rs",
-      "resq-delivery": "resq-delivery/src/lib.rs",
-      "resq-gating": "resq-gating/src/lib.rs"
+      "resq_airspace": "resq-airspace/src/lib.rs",
+      "resq_delivery": "resq-delivery/src/lib.rs",
+      "resq_gating": "resq-gating/src/lib.rs"
     },
     "program_id_preflight": "Parse Anchor.toml localnet/devnet IDs and each source lib.rs declare_id! string; compare exact strings and decode each base58 value to a 32-byte Solana public key. Record mismatches as a finding in the aggregate; do not modify the external application."
   },
