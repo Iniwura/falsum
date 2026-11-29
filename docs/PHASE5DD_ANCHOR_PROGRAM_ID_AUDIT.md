@@ -57,7 +57,7 @@ Hosted replay: [Phase 5DD workflow](../.github/workflows/phase5dd-anchor-program
 
 ## Exact-head result
 
-[Phase 5DD exact-head workflow 46230073645](https://github.com/Iniwura/falsum/actions/runs/46230073645) passed on PR head `389799bb6cbda13f97e46a7927e2c48ba7f9c668`. The aggregate-only artifact is [15297108367](https://github.com/Iniwura/falsum/actions/runs/46230073645/artifacts/15297108367), ZIP SHA-256 `e7c12e0683c86e9f717b35dfc665093aa6a0986e3f6c1df7914d1271fd13480c`; the report JSON SHA-256 is `1ef52dd3f99653adcfebfd6cf6aba85d138b29ae572cb06d9c4fee34705aa7ec`.
+[Final Phase 5DD exact-head workflow 46230292699](https://github.com/Iniwura/falsum/actions/runs/46230292699) passed on PR head `51d6adb86cf2dd6ca57639c8fb51b06e987b57fa`. The aggregate-only artifact is [15297945608](https://github.com/Iniwura/falsum/actions/runs/46230292699/artifacts/15297945608), ZIP SHA-256 `cebe990d1e2be35d5181a88aaa3c5be33ec9d31622ece4ed1a0382297923ba82`; the report JSON SHA-256 is `1ef52dd3f99653adcfebfd6cf6aba85d138b29ae572cb06d9c4fee34705aa7ec`. The earlier initial exact-code run [46230073645](https://github.com/Iniwura/falsum/actions/runs/46230073645) also passed; the final run includes the README and scorecard handoff.
 
 | Workspace | Programs | Cluster entries | Matches | Mismatches |
 |---|---:|---:|---:|---:|
