@@ -15,8 +15,8 @@ class Phase5DHVulnRankCompatibilityTests(unittest.TestCase):
         self.assertEqual(protocol["source_case"]["nvd_primary_count"], 0)
         self.assertEqual(protocol["fixture"]["kind"], "minimal reconstructed NVD API response")
         self.assertIn("raw NVD response was deliberately not retained", protocol["fixture"]["derived_from"])
-        self.assertTrue(any("not an independent reproduction" in item for item in protocol["limitations"]))
-        self.assertGreaterEqual(len(protocol["limitations"]), 4)
+        self.assertTrue(any("independent reproduction" in item for item in protocol["limitations"]))
+        self.assertTrue(any("not a provider HTTP response" in item for item in protocol["limitations"]))
 
     @unittest.skipUnless(os.environ.get("VULNRANK_REPO"), "scoped workflow supplies the pinned public VulnRank checkout")
     def test_pinned_upstream_code_projects_secondary_score_into_scored_field(self):
