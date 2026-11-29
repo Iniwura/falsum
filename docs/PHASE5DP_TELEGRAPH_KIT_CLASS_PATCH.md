@@ -1,79 +1,78 @@
-# Phase5DP — target-family class correction proposal for the official Telegraph adapter kit
+# Phase5DP — full adapter-whitelist class alignment proposal
 
-**Status: locally reproducible proposal; not upstream adopted.**  
+**Status: locally reproducible patch proposal; not upstream adopted.**  
 **Internal score impact: none. Keep 78/100.**
 
-## Why this patch exists
+## Finding
 
-The source-pinned node-derived catalogue at
+The pinned node-derived catalogue at
 [telegraphprotocol/bounties@d0789fe](https://github.com/telegraphprotocol/bounties/commit/d0789fe004372341bf53121e9468ee66bd8bd0b2)
-marks both target families and their current `_GENERAL` Intents as `judgment`:
+contains 134 on-network families: 124 Judgment, 4 Hybrid and 6 deterministic.
 
-| Family / Intent | Node family class | Node Intent class | Request params | Answer fields |
-|---|---|---|---|---|
-| `SECURITY_REVIEW` / `SECURITY_REVIEW_GENERAL` | judgment | judgment | `target` | `verdict, vulnerability_count, issues, summary` |
-| `VULNERABILITY_TRIAGE` / `VULNERABILITY_TRIAGE_GENERAL` | judgment | judgment | `cve_id` | `cvss_base_score` |
-
-The pinned offline kit at
+The pinned offline adapter kit at
 [telegraph-wasm-baseline@a2f02cd](https://github.com/telegraphprotocol/telegraph-wasm-baseline/commit/a2f02cd52bff4e2969d5db01658806a2daa22cf5)
-places both families in `compiledHybrid`. Its `ResolveClass` trims the `_GENERAL`
-suffix and uses the compiled family class when no DB class is loaded. An explicit
-`--class judgment` is therefore rejected for these two target families by the
-pinned offline resolver.
+has a bounded 31-family adapter whitelist. Before this proposal, its compiled
+map contained 11 Judgment and 20 Hybrid families. A complete source-pinned
+comparison found 18 class mismatches, all node-Judgment families classified as
+Hybrid by the offline kit. The other 13 whitelist families matched.
 
-The kit's existing `pkg/adapterbuild/class_test.go` also hard-codes
-`VULNERABILITY_TRIAGE` as hybrid. The patch updates that regression test and adds
-explicit resolver cases for both families and both `_GENERAL` children. This is
-important: the patch must pass the real upstream tests, not only a FALSUM-added
-test that asserts the proposed behavior.
+The exact 18-family mismatch roster was frozen at 2026-11-29 21:12:15 UTC,
+before constructing the full patch. It supersedes the earlier two-family draft
+in this PR, which was not merged.
 
-The node catalogue is generated from the node and is the stated source of the
-kind the network scores. The adapter kit's own resolver says a package built for
-the wrong class is refused by nodes at install time. A locally successful
-`adapterbuild` using the stale class would not establish network compatibility.
+## Proposed correction
 
-## Frozen patch
+[Patch](../patches/phase5dp-telegraph-kit-judgment-class.patch)  
+[Protocol and frozen roster](../data/phase5dp-telegraph-kit-class-patch-protocol.json)
 
-[Patch file](../patches/phase5dp-telegraph-kit-judgment-class.patch)  
-[Protocol](../data/phase5dp-telegraph-kit-class-patch-protocol.json)
+The patch moves all 18 mismatched families from compiled Hybrid to Judgment,
+preserves the two correctly classified Hybrid families, and keeps the
+31-family whitelist unchanged.
 
-The proposal moves only `SECURITY_REVIEW` and `VULNERABILITY_TRIAGE` from
-`compiledHybrid` to the Judgment section of `judgmentOrHybrid`. It preserves
-the adapter whitelist membership and updates the official resolver regression
-test. It does not change any other family.
+| Map | Before | Proposed |
+|---|---:|---:|
+| Adapter whitelist | 31 | 31 |
+| Judgment | 11 | 29 |
+| Hybrid | 20 | 2 |
+| Class mismatches within whitelist | 18 | 0 |
 
-- Whitelist size remains 31.
-- Compiled Judgment count changes 11 → 13.
-- Compiled Hybrid count changes 20 → 18.
-- Patch SHA-256:
-  `2ed8e30114502f382f4ae4d3e0a9953b60a8ffab3cf22145fb0982f74d364a97`.
+The two Hybrid controls are `MALWARE_DETECTION` and
+`THREAT_INTELLIGENCE`. The 18 corrected families each have one current
+`_GENERAL` child Intent; the protocol pins the exact node class, request
+parameters and answer fields for every one.
 
-**This is deliberately target-specific, not a global class-map reconciliation.**
-The preceding audit found 18 class mismatches among the 31 adapter-whitelist
-families. This proposal addresses two; 16 remain. It does not claim the other
-families are correct.
+The patch also corrects stale kit comments: the 31-family map is a bounded
+adapter whitelist, not a complete catalogue of every on-network Judgment or
+Hybrid family. The 97 other on-network Judgment/Hybrid families remain outside
+this kit whitelist. Their absence is not described as deterministic and this
+patch does not add them.
 
-## Reproduction and validation
+The official `pkg/adapterbuild/class_test.go` is updated to test all 18
+families and their `_GENERAL` children, plus the two Hybrid controls. FALSUM
+adds separate tests for the catalog map and resolver.
+
+Patch SHA-256:
+`d5c8c1689c4219a4984cea0c212538a2fd4afaf6d7b87b2b755c8e086bfc7132`
+
+Patch Git blob SHA-1:
+`0530a32020ee309bf5b6ccffa0f95f92f664a37e`
+
+## Reproduction
 
 The `phase5dp-telegraph-kit-class-patch` job in the existing
-[Foundation workflow](../.github/workflows/ci.yml) runs the reusable
-[validation script](../scripts/phase5dp_validate_telegraph_kit_patch.sh). It
-checks out both official repositories at their exact pinned commits, verifies
-the source Git blob IDs, parses the node catalogue's family and child classes,
-applies the frozen patch, and executes the actual official Go resolver tests
-with FALSUM's additional regression cases injected into the temporary kit
-checkout.
+[Foundation workflow](../.github/workflows/ci.yml) runs the
+[validation script](../scripts/phase5dp_validate_telegraph_kit_patch.sh).
 
-It then runs:
-
-- `go test ./pkg/scoring/catalog ./pkg/adapterbuild`
-- `go build ./cmd/adapterbuild`
-
-The workflow does not modify either upstream repository. The injected tests
-cover both family names and their `_GENERAL` children, explicit Judgment
-acceptance, explicit Hybrid rejection, and representative unchanged Judgment
-and Hybrid controls. The official `TestResolveClass` expectations are updated
-inside the patch itself.
+It:
+1. verifies the exact node-catalogue and adapter-kit commits and blob IDs;
+2. recomputes the full mismatch set and requires exact equality with the frozen
+   18-family roster;
+3. checks every node family/child class and request/answer schema;
+4. applies the patch to exactly three pinned kit files;
+5. verifies the resulting 31/29/2 map counts;
+6. runs `go test ./pkg/scoring/catalog ./pkg/adapterbuild` with FALSUM
+   regression tests injected into the temporary checkout; and
+7. builds `cmd/adapterbuild`.
 
 Local protocol check:
 
@@ -83,28 +82,26 @@ bash scripts/phase5dp_validate_telegraph_kit_patch.sh
 ```
 
 The second command requires network access, Python, Go 1.25.7 and Git. The
-Foundation workflow job runs it on the PR head and uploads only the aggregate
-summary, frozen protocol and patch.
+Foundation workflow uploads only the aggregate summary, frozen protocol and
+patch.
 
 ## Limits and next action
 
-- The connected GitHub integration has read-only permission on
-  `telegraphprotocol/telegraph-wasm-baseline`; no upstream PR or branch was
-  created.
-- The patch is not maintainer-confirmed or upstream merged.
-- Sixteen other audited class conflicts remain outside this target patch.
-- This does not repair the failed Phase5E dataset/model gates, create provider
-  responses, validate an adapter package, establish Anjoman material acceptance,
-  or prove ranking improvement.
+- The connected GitHub integration is read-only on the Telegraph repository;
+  no upstream branch or PR was created.
+- This proposal is not maintainer-confirmed or upstream merged.
+- The patch does not create provider responses, repair the failed Phase5E
+  dataset/model gates, export a FALSUM adapter package, establish Anjoman
+  material acceptance, or prove ranking improvement.
 - PRs [#192](https://github.com/Iniwura/falsum/pull/192) and
-  [#193](https://github.com/Iniwura/falsum/pull/193) remain draft; their failed
-  data/model gates are not overridden by this resolver patch.
+  [#193](https://github.com/Iniwura/falsum/pull/193) remain draft; their
+  dataset/model gates are not overridden by this class-map patch.
 
 No provider or paid calls, model training, package export, upload, registration,
-wallet/signature action, official submission, or external publication occurred.
+wallet/signature action, official submission or external publication occurred.
 
-**Next:** obtain a maintainer-confirmed class reconciliation or updated official
-kit source. Then re-pin both sources and rerun the complete class audit before
-any adapter package build. Continue seeking a licensed, source-disjoint,
-same-intent provider-response corpus; do not claim this patch as measured
+**Next:** seek a maintainer-confirmed update to the official kit, then re-pin
+both repositories and rerun the complete source audit before attempting any
+adapter package build. Continue seeking licensed, source-disjoint,
+same-intent provider-response evidence. Do not claim this patch as measured
 improvement or external adoption.
