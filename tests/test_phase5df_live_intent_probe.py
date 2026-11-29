@@ -134,6 +134,18 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
                 }
             if url.endswith("/engine/v1/intents/VULNERABILITY_TRIAGE_GENERAL"):
                 return {"http_status": 200, "body_sha256": "c" * 64, "json": detail}
+            if url.endswith("/api/evalpool/status?intent_id=VULNERABILITY_TRIAGE_GENERAL"):
+                return {
+                    "http_status": 200,
+                    "body_sha256": "e" * 64,
+                    "json": {
+                        "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+                        "by_state": {"eligible": 12, "admitted": 3, "quarantine": 1},
+                        "submitters": 4,
+                        "eligible_submitters": 3,
+                        "epoch": 72,
+                    },
+                }
             raise AssertionError(f"unexpected URL: {url}")
 
         report = probe_node(fetcher=fake_fetch)
@@ -143,6 +155,10 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         self.assertEqual(candidate["schema"]["request_params"][0]["name"], "cve_id")
         self.assertEqual(candidate["miners"]["listed_count"], 1)
         self.assertNotIn("endpoint", candidate["miners"]["entries"][0])
+        self.assertEqual(candidate["pool_status"]["state"], "READABLE")
+        self.assertEqual(candidate["pool_status"]["by_state"]["eligible"], 12)
+        self.assertEqual(candidate["pool_status"]["total_rows_by_state_sum"], 16)
+        self.assertEqual(candidate["pool_status"]["eligible_submitters"], 3)
         self.assertFalse(report["safety"]["payment_headers_sent"])
         self.assertFalse(report["safety"]["ask_endpoint_called"])
 
