@@ -7,7 +7,6 @@ means the audit ran and its source pins were valid; it does not mean the kit is 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import subprocess
@@ -43,7 +42,7 @@ def verify_checkout(root: Path, spec: dict[str, Any], label: str) -> dict[str, s
 
     verified: dict[str, str] = {}
     for relative, expected_blob in spec["files"].items():
-        actual_blob = git_blob_sha1(root / relative)
+        actual_blob = git_blob_sha1(root, relative)
         if actual_blob != expected_blob:
             raise ValueError(
                 f"{label} blob mismatch for {relative}: "
@@ -98,6 +97,7 @@ def audit_catalog(
     for row in sorted(network_rows, key=lambda item: item["name"]):
         family = row["name"]
         catalog_class = row.get("class")
+        family_has_finding = False
         if catalog_class not in {"deterministic", "judgment", "hybrid"}:
             raise ValueError(
                 f"Unsupported/missing class for on-network family {family}: "
@@ -119,6 +119,7 @@ def audit_catalog(
                         "catalog_child_class": child_class,
                     }
                 )
+                family_has_finding = True
 
         in_adapter_map = family in kit_adapter_families
         in_hybrid_map = family in kit_hybrid_families
@@ -154,10 +155,11 @@ def audit_catalog(
                 "kit_class": kit_class,
             }
 
-        if finding is None:
-            matched += 1
-        else:
+        if finding is not None:
             findings.append(finding)
+            family_has_finding = True
+        if not family_has_finding:
+            matched += 1
 
     network_names = set(names)
     for family in sorted(kit_adapter_families - network_names):
@@ -223,8 +225,9 @@ def render_summary(report: dict[str, Any], protocol: dict[str, Any]) -> str:
     if selected:
         for item in selected:
             lines.append(
-                f"- `{item['family']}`: catalogue `{item.get('catalog_class')}`, "
-                f"offline kit `{item.get('kit_class')}` "
+                f"- `{item['family']}`: catalogue "
+                f"`{item.get('catalog_class', item.get('catalog_family_class'))}`, "
+                f"offline kit `{item.get('kit_class', item.get('catalog_child_class'))}` "
                 f"(`{item['kind']}`)."
             )
     else:
