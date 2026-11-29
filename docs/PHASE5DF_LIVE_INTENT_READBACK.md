@@ -107,10 +107,10 @@ The live `SMART_CONTRACT_AUDIT_GENERAL` catalogue entry lists 20 Providers but i
 
 After the first live readback, the exact-head review found incomplete fake pool-status fixtures and an output label that incorrectly implied that a source kind not rejected by the third-party filter was attested. The fixtures were completed, and the report now separates “not rejected by filter” from any provenance attestation.
 
-- Final PR head: `227296689439b4b645168eddd7a3127666e7de04`.
-- [Exact-head readback run 46235908119](https://github.com/Iniwura/falsum/actions/runs/46235908119).
-- [Artifact 15299528879](https://github.com/Iniwura/falsum/actions/runs/46235908119/artifacts/15299528879); ZIP SHA-256: `01ca6f8523df358d354c3b85327539bf840ffcba7e5281ca0269602249a712b1`.
-- All 11 offline contract tests passed; live GET readback and artifact upload passed.
+- Final PR head: `b822f543f775b21ae0e8be843348223ec839e55d`.
+- [Exact-head readback run 46236376524](https://github.com/Iniwura/falsum/actions/runs/46236376524).
+- [Artifact 15299597843](https://github.com/Iniwura/falsum/actions/runs/46236376524/artifacts/15299597843); ZIP SHA-256: `53b86d8b8c49e88c268faebcac327a6e532235fc9022d65ae36d66d3a0f1b26d`.
+- All 12 offline contract tests passed, including fail-closed handling for incomplete pool snapshots; live GET readback and artifact upload passed.
 - All eight PR workflows passed on the same head. These are owner-run checks, not independent reproduction.
 
 The live Intent result did not change: 41 listed triage Providers; `cve_id` input; `cvss_base_score` numeric output; Smart Contract Audit still lacks a typed response schema. The overall status remains `SCHEMA_READBACK_INCOMPLETE`.
