@@ -213,7 +213,7 @@ def detect_spdx(raw: bytes) -> str | None:
     """Recognize only a single allowlisted SPDX identifier or standard full license text."""
     text = raw.decode("utf-8", "replace")
     header = re.findall(
-        r"SPDX-License-Identifier:\s*([A-Za-z0-9.+-]+(?:\s+(?:AND|OR)\s+[A-Za-z0-9.+-]+)*)",
+        r"SPDX-License-Identifier:\s*([^\r\n]+)",
         text[:20_000],
         flags=re.IGNORECASE,
     )
