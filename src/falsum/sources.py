@@ -24,7 +24,7 @@ class NoRedirects(HTTPRedirectHandler):
 def fetch_osv(advisory_id: str, directory: Path, *, opener=None) -> Path:
     """Fetch, verify identity, and persist with immutable metadata; no overwrite."""
     if not isinstance(advisory_id, str) or not ADVISORY.fullmatch(advisory_id):
-        raise SourceError('unsupported CVE/GHSA advisory ID')
+        raise SourceError('unsupported OSV advisory ID')
     target_dir = Path(directory)
     url = f'https://api.osv.dev/v1/vulns/{advisory_id}'
     path = target_dir / f'{advisory_id}.json'
