@@ -1,0 +1,267 @@
+{
+  "protocol": "FALSUM Phase5DO source-authenticated VULNERABILITY_TRIAGE evidence ingestion",
+  "protocol_version": 1,
+  "frozen_at_utc": "2026-11-29T17:07:52Z",
+  "base_repository": "Iniwura/falsum",
+  "base_commit": "233cc9151a34e43d0f21318bf948df3465f216e7",
+  "purpose": "Build a reproducible source-ingestion harness for the real VULNERABILITY_TRIAGE_GENERAL task using previously unused CVE IDs. This is not a provider-response accuracy benchmark and does not manufacture reference answers.",
+  "cohort_policy": {
+    "inclusion": [
+      "CVE is present in the pinned CISA KEV catalog released 2026-11-27.",
+      "CVE ID is absent from the prior Phase5DG/Phase5DI 15-case cohort.",
+      "The pinned CVE Program record contains exactly one CVSS v3.1 metric in the specified container.",
+      "FIRST EPSS is queried for the pinned date 2026-11-29; missing scores remain null and are never converted to zero."
+    ],
+    "exclusions": [
+      "No provider answers or evaluation rows are copied from PR Guard or another contributor.",
+      "No CVE description, raw source body, payment record, private data or protected evaluation material is persisted.",
+      "No synthetic gold, model labels, false-acceptance/rejection rates, accuracy or ranking claims are produced."
+    ],
+    "disjointness": "The 15 CVE IDs are disjoint from the prior Phase5DG/Phase5DI cohort and were checked against FALSUM main code search. The source families (CISA KEV and CVE Program) are reused; this is case-disjoint, not publisher-family-disjoint or a blind model holdout."
+  },
+  "sources": {
+    "cisa_kev": {
+      "repository": "CISAGov/kev-data",
+      "commit": "2e72167134c741e68926dacbbb632ab543b28f13",
+      "path": "known_exploited_vulnerabilities.json",
+      "git_blob_sha1": "605bab62c4453834e61965b3695e774f1ad7a898",
+      "catalog_version": "2026.11.27",
+      "date_released": "2026-11-27T18:03:12.5733Z",
+      "declared_count": 1808,
+      "license": "CC0-1.0"
+    },
+    "cve_list": {
+      "repository": "CVEProject/cvelistV5",
+      "commit": "1ce249afb15c70b9c583c447e65a4d371b5fbdec",
+      "terms": "CVE Program terms of use; retain only CVE IDs, source hashes and CVSS metadata."
+    },
+    "first_epss": {
+      "api": "https://api.first.org/data/v1/epss",
+      "score_date": "2026-11-29",
+      "query": "cve=<15 pinned CVE IDs>&date=2026-11-29",
+      "api_key_used": false,
+      "attribution": "FIRST EPSS (daily score date 2026-11-29)",
+      "use_boundary": "Defensive vulnerability triage only; EPSS is a 30-day exploitation probability, not severity or proof of exploitation."
+    },
+    "official_intent_catalogue": {
+      "repository": "telegraphprotocol/bounties",
+      "commit": "d0789fe004372341bf53121e9468ee66bd8bd0b2",
+      "path": "docs/INTENTS.md",
+      "git_blob_sha1": "d3afba8ad9cc95695e59357d895e02e4cda5b5a6"
+    }
+  },
+  "prior_used_cve_ids": [
+    "CVE-2026-136716",
+    "CVE-2026-129448",
+    "CVE-2026-123890",
+    "CVE-2026-123158",
+    "CVE-2026-90436",
+    "CVE-2026-90817",
+    "CVE-2026-40217",
+    "CVE-2026-115731",
+    "CVE-2026-102895",
+    "CVE-2026-123218",
+    "CVE-2026-33825",
+    "CVE-2026-28389",
+    "CVE-2026-43964",
+    "CVE-2026-0964",
+    "CVE-2026-28388"
+  ],
+  "intent_contract": {
+    "intent": "VULNERABILITY_TRIAGE_GENERAL",
+    "kind": "judgment",
+    "family": "VULNERABILITY_TRIAGE",
+    "official_request_params": [
+      "cve_id"
+    ],
+    "official_response_fields": [
+      "cvss_base_score"
+    ],
+    "stated_task_dimensions": [
+      "cvss_severity",
+      "known_exploitation_in_the_wild",
+      "asset_criticality",
+      "multi_finding_prioritization"
+    ],
+    "contract_gap": "The published request/response projection does not expose a finding set, KEV membership, EPSS probability, asset criticality or an ordered triage result. This harness reports those source facts separately and does not pretend they are fields accepted by the live Intent."
+  },
+  "cohort": [
+    {
+      "cve_id": "CVE-2023-25914",
+      "cve_path": "cves/2023/25xxx/CVE-2023-25914.json",
+      "cve_blob_sha1": "f57013fd7b6c02f58278f4b9bf9294e0433cf399",
+      "cisa_date_added": "2026-11-25",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 8.8,
+      "cvss_v3_1_severity": "HIGH",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+    },
+    {
+      "cve_id": "CVE-2023-25915",
+      "cve_path": "cves/2023/25xxx/CVE-2023-25915.json",
+      "cve_blob_sha1": "12e34748af75270382b384ea58104e90f6a91a1f",
+      "cisa_date_added": "2026-11-25",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 9.9,
+      "cvss_v3_1_severity": "CRITICAL",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+    },
+    {
+      "cve_id": "CVE-2025-41450",
+      "cve_path": "cves/2025/41xxx/CVE-2025-41450.json",
+      "cve_blob_sha1": "49d9d14991dd6830f533f346a9db9cdffdff479d",
+      "cisa_date_added": "2026-11-25",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 8.2,
+      "cvss_v3_1_severity": "HIGH",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:L/A:H"
+    },
+    {
+      "cve_id": "CVE-2026-103406",
+      "cve_path": "cves/2026/103xxx/CVE-2026-103406.json",
+      "cve_blob_sha1": "1717067e3be35df1fee89ecb371e6e29390d9a0c",
+      "cisa_date_added": "2026-11-25",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 9.8,
+      "cvss_v3_1_severity": "CRITICAL",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    },
+    {
+      "cve_id": "CVE-2026-133275",
+      "cve_path": "cves/2026/133xxx/CVE-2026-133275.json",
+      "cve_blob_sha1": "b1ec7bbbde8f82627d351b56151f03b7dd603401",
+      "cisa_date_added": "2026-11-25",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 5.3,
+      "cvss_v3_1_severity": "MEDIUM",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+    },
+    {
+      "cve_id": "CVE-2026-133303",
+      "cve_path": "cves/2026/133xxx/CVE-2026-133303.json",
+      "cve_blob_sha1": "8f38cecc70955b5c3f451826a97aee9439024e3b",
+      "cisa_date_added": "2026-11-25",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 9,
+      "cvss_v3_1_severity": "CRITICAL",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H"
+    },
+    {
+      "cve_id": "CVE-2026-133311",
+      "cve_path": "cves/2026/133xxx/CVE-2026-133311.json",
+      "cve_blob_sha1": "073e61d00b41b064d89a35334cb44fc3ba7c7f70",
+      "cisa_date_added": "2026-11-25",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 5.9,
+      "cvss_v3_1_severity": "MEDIUM",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N"
+    },
+    {
+      "cve_id": "CVE-2026-133323",
+      "cve_path": "cves/2026/133xxx/CVE-2026-133323.json",
+      "cve_blob_sha1": "a8df00f4d48da9a4e349c6fd4e426e36c07dcc7f",
+      "cisa_date_added": "2026-11-25",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 10,
+      "cvss_v3_1_severity": "CRITICAL",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:H/A:H"
+    },
+    {
+      "cve_id": "CVE-2026-133324",
+      "cve_path": "cves/2026/133xxx/CVE-2026-133324.json",
+      "cve_blob_sha1": "819e9b6a4ebf1f4684f7ccde5021fca1ab98b30e",
+      "cisa_date_added": "2026-11-25",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 5.3,
+      "cvss_v3_1_severity": "MEDIUM",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+    },
+    {
+      "cve_id": "CVE-2026-133469",
+      "cve_path": "cves/2026/133xxx/CVE-2026-133469.json",
+      "cve_blob_sha1": "ac115e5b3348036208b6115933704e9dccfe1961",
+      "cisa_date_added": "2026-11-25",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 9.8,
+      "cvss_v3_1_severity": "CRITICAL",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    },
+    {
+      "cve_id": "CVE-2026-132165",
+      "cve_path": "cves/2026/132xxx/CVE-2026-132165.json",
+      "cve_blob_sha1": "daaf694b199210edc8e262cf15d820333c8da18b",
+      "cisa_date_added": "2026-11-24",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "adp:0",
+      "cvss_v3_1_base_score": 8.1,
+      "cvss_v3_1_severity": "HIGH",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    },
+    {
+      "cve_id": "CVE-2026-133968",
+      "cve_path": "cves/2026/133xxx/CVE-2026-133968.json",
+      "cve_blob_sha1": "0d8e256a9e7b95a9c373735c44bd0548ac191f76",
+      "cisa_date_added": "2026-11-23",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 9.8,
+      "cvss_v3_1_severity": "CRITICAL",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    },
+    {
+      "cve_id": "CVE-2025-42884",
+      "cve_path": "cves/2025/42xxx/CVE-2025-42884.json",
+      "cve_blob_sha1": "7a17c3dd13b5dba0381f6d744c175f0aaa24a887",
+      "cisa_date_added": "2026-11-20",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 6.5,
+      "cvss_v3_1_severity": "MEDIUM",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N"
+    },
+    {
+      "cve_id": "CVE-2026-76466",
+      "cve_path": "cves/2026/76xxx/CVE-2026-76466.json",
+      "cve_blob_sha1": "6d5cd2660cc2677409d88ea58874855dfc1d1498",
+      "cisa_date_added": "2026-11-20",
+      "known_ransomware_campaign_use": "Unknown",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 9.8,
+      "cvss_v3_1_severity": "CRITICAL",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    },
+    {
+      "cve_id": "CVE-2024-10441",
+      "cve_path": "cves/2024/10xxx/CVE-2024-10441.json",
+      "cve_blob_sha1": "b471e4af0a8b551a193220671c9a24b6edff293a",
+      "cisa_date_added": "2026-11-18",
+      "known_ransomware_campaign_use": "Known",
+      "metric_container": "cna",
+      "cvss_v3_1_base_score": 9.8,
+      "cvss_v3_1_severity": "CRITICAL",
+      "cvss_v3_1_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    }
+  ],
+  "non_claims": [
+    "Not a provider HTTP response or a Telegraph /ask response.",
+    "Not a paired answer/reference corpus and not a benchmark of model accuracy.",
+    "Not a blind holdout or publisher-family-disjoint cohort; only CVE IDs are disjoint from the prior Phase5DG/Phase5DI cohort.",
+    "CISA KEV membership proves catalog inclusion, not asset exposure or local exploitability.",
+    "FIRST EPSS is a 30-day exploitation probability, not a severity score or proof of exploitation.",
+    "CVE Program CNA/ADP CVSS metadata is not represented as NVD-primary CVSS.",
+    "No asset criticality is inferred; it remains unknown unless supplied by the consuming application.",
+    "No evaluation material is uploaded and no adapter is registered."
+  ],
+  "frozen_commit_sha": "a921a37cf17bf3131893550778cdb8722efe1239",
+  "frozen_protocol_blob_sha1": "660cdee431d8382bbba41c52d3c89a5bbbfb859d"
+}

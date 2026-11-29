@@ -303,3 +303,34 @@ All three ResQ build experiments (Phase5DL, DM and DN) remain **INCONCLUSIVE**. 
 **Stop the ResQ build matrix here.** Do not add more toolchain variants without new maintainer evidence or an independent reproduction. Return priority to a licensed, source-disjoint same-intent provider-response corpus and independent developer reproduction. The existing SolSec/ResQ owner-run integrations remain compatibility evidence only.
 
 **Score impact: none.** Preserve the user's fixed internal score at **78/100**: 19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. No independent reproduction, ResQ maintainer adoption, Telegraph material acceptance or ranking impact is established. Official Evaluators scoring remains separate; no organizer score is assigned.
+
+
+### Phase5DO — source-authenticated VULNERABILITY_TRIAGE ingestion (29 November 2026)
+
+- [PR #191](https://github.com/Iniwura/falsum/pull/191) adds a reusable read-only source-ingestion harness for the real VULNERABILITY_TRIAGE_GENERAL task.
+- Frozen cohort: 15 CVE IDs absent from the prior Phase5DG/Phase5DI 15-case cohort. This is case-disjoint, not publisher-family-disjoint or a blind model holdout.
+- [Exact source-ingestion workflow 46288268809](https://github.com/Iniwura/falsum/actions/runs/46288268809) passed on head `7a97465d83886b269be7982c8f7ac7f635259e1f`; [aggregate artifact 15321141217](https://github.com/Iniwura/falsum/actions/runs/46288268809/artifacts/15321141217), ZIP SHA-256 `1337362cbbacc60ce53eda1a1739c779084e10c2cf5bce5285cc07f6b711e770`.
+- Verified 15/15 CISA KEV memberships, 15/15 CVE Program Git blobs, 15/15 CVSS v3.1 projections and 15/15 dated FIRST EPSS scores. EPSS missing: 0. CISA ransomware-use field: 1 Known / 14 Unknown. CVSS v3.1 range: 5.3–10.0; EPSS range: 0.00903–0.62750.
+- One metric is sourced from the CVE record's ADP container; the other 14 are CNA. None are represented as NVD-primary. CISA KEV membership does not prove local asset exposure; EPSS is a 30-day probability, not severity or proof of exploitation.
+- Official [Intent catalogue](https://github.com/telegraphprotocol/bounties/blob/d0789fe004372341bf53121e9468ee66bd8bd0b2/docs/INTENTS.md) describes multi-finding triage by CVSS, exploitation and asset criticality, while its published request/response projection is only cve_id -> cvss_base_score. Phase5DO records this contract gap without inventing live fields.
+- Mission [Web3 Native & DeFi #202](https://github.com/telegraphprotocol/bounties/issues/202) contains a public PR Guard evaluation README describing 80 admitted VULNERABILITY_TRIAGE_GENERAL preference pairs based on CISA KEV, FIRST EPSS and CVE records. The inspected PR Guard repository has no root LICENSE; FALSUM copied none of its code, rows or snapshots. This is a use-case reference, not integration or adoption.
+- No provider response, paired answer/reference set, independent human labels, false-acceptance/rejection, coverage, abstention or accuracy metric was produced. No material was uploaded, no adapter registered, and no independent developer replay received.
+
+**Score impact: none.** Keep the fixed internal score at **78/100**: 19 technical, 17 evaluation coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption. The ingestion workflow improves reproducibility but does not establish provider improvement, active-snapshot membership, ranking use or external adoption.
+
+**Next actionable handoff:** (1) continue waiting for a substantive response to the existing independent reproduction request in [issue #113](https://github.com/Iniwura/falsum/issues/113), without repeating outreach; (2) obtain a licensed, source-disjoint same-intent provider-response/reference corpus before any accuracy comparison; (3) seek maintainer clarification of the VULNERABILITY_TRIAGE_GENERAL schema mismatch through an already permitted discussion; (4) verify actual SECURITY_REVIEW_GENERAL row membership and ranking use only if the public network exposes per-row evidence. Do not claim Phase5DO as a benchmark or a PR Guard integration.
+
+
+### Phase5DO exact-head verification and freeze audit — 29 November 2026
+
+The Phase5DO source harness was re-run on the then-current PR head `540b5368d14f73e51a6d30c60169902e254ee94e`:
+
+- [Exact-head source workflow 46288413448](https://github.com/Iniwura/falsum/actions/runs/46288413448).
+- [Aggregate-only artifact 15320931889](https://github.com/Iniwura/falsum/actions/runs/46288413448/artifacts/15320931889), ZIP SHA-256 `f7eaab951ecb2c18bafac67a68adc7cf4c5265175f70e026261246d74a35ba5f`.
+- 15/15 CISA KEV memberships, CVE Program records, CVSS v3.1 projections and dated FIRST EPSS records verified; 0 missing EPSS values. This remains a source-ingestion result, not a provider benchmark.
+- All nine PR-triggered GitHub Actions workflows passed on that exact head: Phase5DO, Foundation, Windows LF, Phase5AG, Phase5DG, independent reviewer replay, Playwright/accessibility, Telegraph diagnostic gate and counterfactual evaluation.
+- The separate Vercel preview status failed because the free-tier daily deployment cap was reached. No upgrade or payment was attempted.
+
+A chronology audit found a metadata typo in the protocol's original `frozen_at_utc`. Git history proves the cohort/protocol was first committed in `a921a37cf17bf3131893550778cdb8722efe1239` at 17:07:52 UTC, with original blob SHA-1 `660cdee431d8382bbba41c52d3c89a5bbbfb859d`; the implementation began in `6a440de94767dede4c567c1119ae8173de010a71` at 17:09:12 UTC. The protocol timestamp is corrected to the immutable freeze commit time and the original blob/commit identities are now recorded in the protocol. No cohort or source rule changed.
+
+**Score impact: none.** The fixed internal score remains **78/100** (19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). No provider responses, paired gold, independent developer reproduction, evaluation-material admission, ranking use or new adoption were produced.
