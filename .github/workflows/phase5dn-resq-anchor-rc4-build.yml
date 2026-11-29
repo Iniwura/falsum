@@ -1,0 +1,121 @@
+name: Phase5DN - ResQ Anchor RC4 and Solana 3.1.10 build
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/phase5dn-resq-anchor-rc4-toolchain-protocol.json"
+      - "patches/phase5dc-resq-airspace-program-id.patch"
+      - "patches/phase5dl-resq-anchor-workspace-members.patch"
+      - "scripts/phase5dk_resq_anchor_build.py"
+      - "scripts/phase5dl_resq_anchor_workspace_build.py"
+      - "scripts/phase5dm_resq_anchor_rust100_build.py"
+      - "scripts/phase5dn_resq_anchor_rc4_build.py"
+      - "tests/test_phase5dn_resq_anchor_rc4_build.py"
+      - ".github/workflows/phase5dn-resq-anchor-rc4-build.yml"
+      - "docs/PHASE5DN_RESQ_ANCHOR_RC4_BUILD.md"
+  push:
+    branches: [main]
+    paths:
+      - "data/phase5dn-resq-anchor-rc4-toolchain-protocol.json"
+      - "patches/phase5dc-resq-airspace-program-id.patch"
+      - "patches/phase5dl-resq-anchor-workspace-members.patch"
+      - "scripts/phase5dk_resq_anchor_build.py"
+      - "scripts/phase5dl_resq_anchor_workspace_build.py"
+      - "scripts/phase5dm_resq_anchor_rust100_build.py"
+      - "scripts/phase5dn_resq_anchor_rc4_build.py"
+      - "tests/test_phase5dn_resq_anchor_rc4_build.py"
+      - ".github/workflows/phase5dn-resq-anchor-rc4-build.yml"
+      - "docs/PHASE5DN_RESQ_ANCHOR_RC4_BUILD.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase5dn-resq-anchor-rc4-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  matched-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify runner syntax and toolchain/classification contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/phase5dn_resq_anchor_rc4_build.py
+          python3 -m unittest discover -s tests -p 'test_phase5dn_resq_anchor_rc4_build.py' -v
+
+      - name: Install documented native build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y \\
+            build-essential \\
+            pkg-config \\
+            libudev-dev \\
+            libssl-dev \\
+            llvm \\
+            clang \\
+            libclang-dev \\
+            protobuf-compiler \\
+            cmake
+
+      - name: Install Rust 1.100.1, Solana CLI 3.1.10, and pinned Anchor CLI RC4
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+
+          sh -c "$(curl -sSfL https://release.anza.xyz/v3.1.10/install)"
+
+          ANCHOR_SOURCE="$RUNNER_TEMP/anchor-rc4-source"
+          git clone --quiet --depth 1 --branch v1.0.0-rc.4 https://github.com/otter-sec/anchor.git "$ANCHOR_SOURCE"
+          test "$(git -C "$ANCHOR_SOURCE" rev-parse HEAD)" = "750b9338820ee5708e21034df3c2ff0864a4936c"
+
+          cargo install --path "$ANCHOR_SOURCE/cli" --locked --root "$RUNNER_TEMP/anchor-cli"
+
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/anchor-cli/bin" >> "$GITHUB_PATH"
+          echo "FALSUM_ANCHOR_CLI_SOURCE_COMMIT=750b9338820ee5708e21034df3c2ff0864a4936c" >> "$GITHUB_ENV"
+          echo "FALSUM_ANCHOR_CLI_TAG=v1.0.0-rc.4" >> "$GITHUB_ENV"
+
+          {
+            echo "Anchor CLI tag: v1.0.0-rc.4"
+            echo "Anchor CLI source commit: 750b9338820ee5708e21034df3c2ff0864a4936c"
+            echo "Host Rust/Cargo: $(rustc --version) / $(cargo --version)"
+            echo "Solana CLI: $(solana --version)"
+            echo "Anchor CLI: $("$RUNNER_TEMP/anchor-cli/bin/anchor" --version)"
+            echo "SBF toolchain: $(cargo build-sbf --version)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run the frozen three-arm exact-source experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/share/solana/install/active_release/bin:$RUNNER_TEMP/anchor-cli/bin:$PATH"
+          python3 scripts/phase5dn_resq_anchor_rc4_build.py \\
+            --id-only-patch patches/phase5dc-resq-airspace-program-id.patch \\
+            --workspace-patch patches/phase5dl-resq-anchor-workspace-members.patch \\
+            --output "$RUNNER_TEMP/phase5dn-resq-anchor-rc4.json" \\
+            | tee "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload aggregate-only experiment result
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5dn-resq-anchor-rc4-aggregate
+          path: ${{ runner.temp }}/phase5dn-resq-anchor-rc4.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary Anchor source and binary
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "$RUNNER_TEMP/anchor-rc4-source" "$RUNNER_TEMP/anchor-cli"
