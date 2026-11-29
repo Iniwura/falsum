@@ -6,6 +6,7 @@ on:
     paths:
       - "data/phase5dk-resq-anchor-build-protocol.json"
       - "data/phase5dk-resq-anchor-build-protocol-amendment.json"
+      - "data/phase5dk-resq-anchor-build-provisioning-amendment.json"
       - "patches/phase5dc-resq-airspace-program-id.patch"
       - "scripts/phase5dk_resq_anchor_build.py"
       - "tests/test_phase5dk_resq_anchor_build.py"
@@ -72,7 +73,6 @@ jobs:
           cargo install \
             --git https://github.com/coral-xyz/anchor \
             --tag v0.30.1 \
-            --locked \
             --root "$RUNNER_TEMP/anchor-cli" \
             anchor-cli
 
