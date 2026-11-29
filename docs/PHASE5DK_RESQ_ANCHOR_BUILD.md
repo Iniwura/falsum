@@ -85,6 +85,26 @@ Even a successful patched build would establish only that this exact source/tool
 
 A single owner-run GitHub Actions replay is not independent developer validation. No internal score increase is automatic. The fixed internal score remains 78/100 until materially stronger evidence is verified. Official Evaluators scoring remains separate.
 
-## Exact-head result
+## Exact-head result — 29 November 2026
 
-Pending the first exact-head workflow. Append the observed before/after exit codes, first-error categories, classification, workflow URL and aggregate artifact digest here only after the hosted run completes. Do not edit the frozen protocol or patch to fit the result.
+The frozen two-arm experiment completed on PR head `8bc6c6784705904aaaee5b168fc949115ad212bf`.
+
+- [Exact Phase5DK workflow run 46265135554](https://github.com/Iniwura/falsum/actions/runs/46265135554) completed successfully.
+- [Aggregate-only artifact 15311742579](https://github.com/Iniwura/falsum/actions/runs/46265135554/artifacts/15311742579), ZIP SHA-256 `ac2698ca5f43f9948d0b3ffa87f164ccf5c7a5fb29e4dc4b198d58e0df102012`.
+- All nine PR-triggered workflows on the PR head completed successfully. These are owner-run CI checks, not independent reproduction.
+- Toolchain: host Rust/Cargo 1.79.0, Anchor CLI 0.30.1 built from commit `e6d7dafe12da661a36ad1b4f3b5970e8986e5321`, Solana CLI 2.1.0, `cargo build-sbf` platform-tools v1.43.
+
+| Arm | Exit | First-error category | `.so` count | Build success |
+|---|---:|---|---:|---|
+| Original Anchor.toml | 1 | OTHER; excerpt `Error: String is the wrong size` | 0 | No |
+| Frozen two-line program-ID patch | 0 | BUILD_OUTPUT_MISSING | 0 | No |
+
+**Classification: INCONCLUSIVE.** The before error is consistent with a Pubkey length parse failure, and the pinned source independently confirms the configured `resq_airspace` ID is 45 base58 characters / 33 decoded bytes while `declare_id!` is 44 characters / 32 bytes. However, the harness's frozen error classifier did not match the exact `String is the wrong size` message, so the artifact does not claim that the malformed-ID error was cleared. The patched command returned zero but produced no `target/deploy` directory and no program binary; this is not a successful build.
+
+### Follow-up hypothesis, not yet verified
+
+The pinned root Cargo workspace lists `resq-delivery`, `resq-airspace`, and `resq-gating` as root-level members. The pinned `Anchor.toml` has no `[workspace].members` declaration. Anchor's [configuration reference](https://www.anchor-lang.com/docs/references/anchor-toml#members) defines this field as the paths to program manifests and shows the conventional `programs/*` layout. The zero-exit/no-binary result may therefore mean Anchor CLI 0.30.1 discovered no programs under its default layout. This is a hypothesis, not a confirmed root cause.
+
+Next: freeze a separate three-arm experiment (original, ID-only, and ID + explicit root-level Anchor workspace members) before running it. The third arm must use a new, separately hashed patch and must require actual `.so` output. Preserve the current INCONCLUSIVE result; do not retroactively relabel it as a successful fix. No ResQ upstream write, maintainer adoption, independent reproduction, deployment, runtime test, or Telegraph material/ranking impact is claimed.
+
+**Score impact: none.** Preserve the fixed internal score at 78/100 (19 technical, 17 evaluation coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate and no organizer score is assigned.
