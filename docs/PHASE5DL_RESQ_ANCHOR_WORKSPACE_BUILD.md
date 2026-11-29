@@ -1,6 +1,6 @@
 # Phase5DL — ResQ Anchor workspace-member discovery
 
-**Status:** protocol and combined patch frozen; exact three-arm hosted build pending.
+**Status:** completed; exact three-arm hosted build was INCONCLUSIVE. The harness import failure was fixed on the PR branch and the corrected-head run completed.
 
 This is a new experiment after Phase5DK's honest INCONCLUSIVE result. It does not overwrite or relabel [Phase5DK's original artifact](https://github.com/Iniwura/falsum/actions/runs/46265135554).
 
@@ -57,3 +57,27 @@ The workflow uploads only aggregate JSON. Raw logs, temporary clones, build outp
 No external ResQ write, deployment, validator, RPC request, wallet, signature, transaction, paid service or official submission occurs. This owner-run build is not an independent reproduction, runtime security assessment, maintainer adoption, production deployment, or Telegraph material/ranking result.
 
 **Score impact: none until evidence is reviewed.** Keep the fixed internal score at 78/100 (19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate.
+
+
+## Observed result — 29 November 2026
+
+- [Corrected-head Phase5DL run 46275650742](https://github.com/Iniwura/falsum/actions/runs/46275650742) completed on PR head `cc364bede2b0525638abf0a9930fa829ccfaf3b2`.
+- [Aggregate-only artifact 15316650582](https://github.com/Iniwura/falsum/actions/runs/46275650742/artifacts/15316650582), ZIP SHA-256 `68d525cb3c98c0eeec73e88d89c94d0a774fccd876314c018a0ead38aa9efb82`.
+- All nine PR-triggered workflows passed on that exact head.
+- The first attempt [run 46270633235](https://github.com/Iniwura/falsum/actions/runs/46270633235) failed before the experiment because direct script execution could not import the shared Phase5DK module. The runner now adds the repository root to `sys.path`; a subprocess regression test invokes the script by path with `--help`. The corrected-head run completed the experiment.
+
+| Arm | Config audit | Exit | Program binaries | Result |
+|---|---|---:|---:|---|
+| Original | malformed airspace ID; no Anchor members | 1 | 0 | `MALFORMED_PROGRAM_ID` |
+| ID-only | IDs match; no Anchor members | 0 | 0 | `BUILD_OUTPUT_MISSING` |
+| ID + workspace | IDs match; three members match Cargo | 1 | 0 | `OTHER`; program build not attempted |
+
+The combined patch did correct the Anchor workspace-member list. It did **not** produce a program binary. The captured first error says `cargo metadata` failed while `Updating crates.io index`; the underlying stderr was not retained, so this run does not establish whether the cause was host Cargo age, registry/network resolution, or a dependency/toolchain incompatibility.
+
+## Newly identified toolchain discrepancy
+
+The pinned ResQ source's root `Cargo.toml` declares `anchor-lang = 1.0.0-rc.4`, `anchor-client = 1.0.0-rc.2`, and Solana crates across 3.x/4.x. Yet the same commit's README, AGENTS.md and flake.nix still document Anchor CLI 0.30.1 and Solana CLI 2.1.0. Its upstream reusable CI uses Rust `stable` and runs host Cargo build/check/test; it does not run `anchor build`. Phase5DL used host Rust 1.79.0. Official Rust release notes show stable 1.100.1 was current on 29 November 2026.
+
+This mismatch is a plausible confounder, **not a proven root cause**. A separate Phase5DM experiment will use exact host Rust 1.100.1 while keeping the README-documented Anchor/Solana CLI pair and the same three frozen configuration arms. It will preserve this Phase5DL result and capture a bounded, sanitized Cargo metadata error tail if the build remains blocked.
+
+**Interpretation:** INCONCLUSIVE. Workspace discovery now matches Cargo, but no program build was attempted in the combined arm. No ResQ maintainer adoption, independent reproduction, runtime correctness, deployment readiness, Telegraph material acceptance or ranking impact is established. No score points are awarded.
