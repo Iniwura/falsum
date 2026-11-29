@@ -143,6 +143,46 @@ def _miner_summary(response: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _pool_status_summary(name: str, response: dict[str, Any]) -> dict[str, Any]:
+    payload = response.get("json")
+    if response.get("http_status") != 200:
+        state = "HTTP_UNAVAILABLE"
+        body = None
+    elif not isinstance(payload, dict):
+        state = "STATUS_NOT_OBJECT"
+        body = None
+    else:
+        body = payload
+        returned_name = body.get("intent_id")
+        state = "READABLE" if returned_name == name else "INTENT_IDENTITY_UNCONFIRMED"
+
+    counts_source = None
+    if isinstance(body, dict):
+        counts_source = body.get("by_state")
+        if not isinstance(counts_source, dict):
+            counts_source = body.get("state_counts")
+    counts = {}
+    if isinstance(counts_source, dict):
+        counts = {
+            str(key): value
+            for key, value in counts_source.items()
+            if isinstance(value, int) and not isinstance(value, bool) and value >= 0
+        }
+
+    return {
+        "state": state,
+        "http_status": response.get("http_status"),
+        "body_sha256": response.get("body_sha256"),
+        "intent_id": body.get("intent_id") if isinstance(body, dict) else None,
+        "by_state": counts,
+        "total_rows_by_state_sum": sum(counts.values()) if counts else None,
+        "submitters": body.get("submitters") if isinstance(body, dict) else None,
+        "eligible_submitters": body.get("eligible_submitters") if isinstance(body, dict) else None,
+        "epoch": body.get("epoch") if isinstance(body, dict) else None,
+        "error": response.get("error"),
+    }
+
+
 def _schema_summary(name: str, response: dict[str, Any]) -> dict[str, Any]:
     body = response.get("json")
     if response.get("http_status") != 200:
@@ -206,8 +246,10 @@ def probe_node(
         encoded_name = quote(name, safe="")
         detail_url = base + "/engine/v1/intents/" + encoded_name
         miners_url = detail_url + "/miners"
+        pool_url = base + "/api/evalpool/status?intent_id=" + encoded_name
         detail = fetcher(detail_url, timeout=timeout)
         miners = fetcher(miners_url, timeout=timeout)
+        pool = fetcher(pool_url, timeout=timeout)
         listed_count = entry.get("miner_count")
         if not isinstance(listed_count, int) or isinstance(listed_count, bool):
             listed_count = None
@@ -230,6 +272,7 @@ def probe_node(
                 },
                 "schema": schema,
                 "miners": miner_data,
+                "pool_status": _pool_status_summary(name, pool),
             }
         )
 
@@ -290,6 +333,18 @@ def probe_node(
             "schema_complete_count": len(complete),
             "schema_complete_intents": complete,
             "catalogue_or_miner_listed_provider_intents": available,
+            "pool_status_snapshots": [
+                {
+                    "intent_name": item["intent_name"],
+                    "state": item["pool_status"]["state"],
+                    "by_state": item["pool_status"]["by_state"],
+                    "total_rows_by_state_sum": item["pool_status"]["total_rows_by_state_sum"],
+                    "submitters": item["pool_status"]["submitters"],
+                    "eligible_submitters": item["pool_status"]["eligible_submitters"],
+                    "epoch": item["pool_status"]["epoch"],
+                }
+                for item in candidates
+            ],
             "triage_general_listed": triage is not None,
             "triage_general_schema_state": triage["schema"]["state"] if triage else None,
             "triage_general_catalogue_miner_count": (
