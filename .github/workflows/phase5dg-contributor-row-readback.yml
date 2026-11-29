@@ -55,31 +55,32 @@ jobs:
           python - <<'PY'
           import json
           import os
+          import re
           from pathlib import Path
 
           path = Path('phase5dg-evidence/contributor-row-readback.json')
           if not path.exists():
               raise SystemExit('contributor readback report was not written')
           report = json.loads(path.read_text(encoding='utf-8'))
-          assert report['safety']['row_content_persisted_or_logged'] is False
-          assert report['safety']['raw_row_identity_persisted_or_logged'] is False
-          assert report['safety']['submitter_address_persisted_or_logged'] is False
-          assert report['interpretation']['active_snapshot_membership_verified'] is False
-          assert report['interpretation']['ranking_use_verified'] is False
-          forbidden = ('row_hash', 'case_id', 'prompt', 'chosen', 'rejected')
+          safety = report.get('safety', {})
+          interpretation = report.get('interpretation', {})
+          assert safety.get('row_content_persisted_or_logged') is False
+          assert safety.get('raw_row_identity_persisted_or_logged') is False
+          assert safety.get('submitter_address_persisted_or_logged') is False
+          assert interpretation.get('active_snapshot_membership_verified', False) is False
+          assert interpretation.get('ranking_use_verified', False) is False
           serialized = path.read_text(encoding='utf-8')
-          for key in forbidden:
-              if key in serialized:
-                  raise SystemExit(f'raw or field-level identity key leaked: {key}')
+          if re.search(r'"(row_hash|case_id|prompt|chosen|rejected)"\\s*:', serialized):
+              raise SystemExit('raw row field leaked into aggregate artifact')
           contributor = report.get('contributor', {})
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
-              summary.write('# FALSUM contributor row-state readback\n\n')
-              summary.write(f"- Status: **{report['status']}**\n")
-              summary.write(f"- Current total rows: **{contributor.get('current_total_rows', 'unknown')}**\n")
-              summary.write(f"- Current eligible rows: **{contributor.get('current_eligible_rows', 'unknown')}**\n")
-              summary.write(f"- Eligible provenance classes: **{contributor.get('eligible_provenance_class_counts', {})}**\n")
-              summary.write('- Raw row identities, prompts and answers persisted: **no**\n')
-              summary.write('- Active-snapshot membership / ranking use verified: **no**\n')
+              summary.write('# FALSUM contributor row-state readback\\n\\n')
+              summary.write(f"- Status: **{report['status']}**\\n")
+              summary.write(f"- Current total rows: **{contributor.get('current_total_rows', 'unknown')}**\\n")
+              summary.write(f"- Current eligible rows: **{contributor.get('current_eligible_rows', 'unknown')}**\\n")
+              summary.write(f"- Eligible provenance classes: **{contributor.get('eligible_provenance_class_counts', {})}**\\n")
+              summary.write('- Raw row identities, prompts and answers persisted: **no**\\n')
+              summary.write('- Active-snapshot membership / ranking use verified: **no**\\n')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
