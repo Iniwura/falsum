@@ -185,3 +185,29 @@ A real Solana application, [Steady](https://github.com/jenzylove/steady), public
 6. Do not record or publish a demo below 90. If 90 is reached, record a truthful 2–5 minute walkthrough only if recording is actually available; otherwise provide a runnable demo plan.
 
 **Deadline:** 1 December 2026, 23:59 UTC. If the score remains below 90 at that time, stop hackathon-specific work and report the shortfall. No official submission, external demo publication, paid calls, wallet actions, signatures, secrets or account-setting changes have been made.
+
+
+## Phase 5DF — live Mission 14 Intent readback (29 November 2026)
+
+[Implementation and exact schema result](PHASE5DF_LIVE_INTENT_READBACK.md) was produced by the read-only [workflow run 46233242971](https://github.com/Iniwura/falsum/actions/runs/46233242971) on branch head `a56d1730d1c3dff35f681dcca73e0fd1376150cc`. The workflow ran six offline contract tests and fetched the live development-node Intent catalogue, detail schemas, and provider rosters using GET only. [Artifact 15298742181](https://github.com/Iniwura/falsum/actions/runs/46233242971/artifacts/15298742181), ZIP SHA-256 `b65d7ca2158d5bf61f7acd221c4cbd5b4305fda82944f0a23a850ea1dee5f762`.
+
+The node returned four exact canonical mission-family Intents:
+
+- `VULNERABILITY_TRIAGE_GENERAL`: 41 listed Providers; required `cve_id: string`; scored `cvss_base_score: number` (CVSS v3.1, 0–10). The schema is complete and the miners endpoint returned 41 entries.
+- `SECURITY_REVIEW_GENERAL`: 37 listed Providers; `target` input; `verdict`, `vulnerability_count`, off-chain `issues` and `summary` outputs.
+- `CODE_PATCH_VERIFY_GENERAL`: 26 listed Providers; `patch` input; `conclusion`, `passed`, off-chain `commit` and `pipeline` outputs.
+- `SMART_CONTRACT_AUDIT_GENERAL`: 20 listed Providers, but no request params or response fields; live detail says `onchain.ready=false` because the Intent has no response format.
+
+The exact readback status is `SCHEMA_READBACK_INCOMPLETE` due to the Smart Contract Audit child. Crucially, the live triage Intent is usable as a CVE-to-CVSS component, but it accepts only one CVE ID and returns only CVSS base score. It does not expose active-exploitation or asset-criticality fields or a ranking response, so it cannot alone meet the full Mission #202 triage outcome. Provider roster counts do not prove uptime or quality.
+
+The workflow made no paid `/ask` request, used no API key, and performed no wallet, signature, transaction or purchase. A green readback job confirms probe completion, not mission readiness.
+
+**Score impact: none.** No matched-input accuracy comparison, independent reproduction, accepted evaluation material, ranking use or adoption was established. Preserve the exact fixed internal score at **78/100** (19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). Official Evaluators scoring remains separate and no organizer score is assigned.
+
+### Next actionable handoff
+
+1. Freeze a new source-disjoint CVE cohort only if each row has a public, license-compatible CVE identity and an independently checkable NVD CVSS v3.1 base score. Record CISA KEV membership separately; do not relabel KEV as a CVSS score or asset criticality.
+2. Compare a verdict-only baseline, a context-aware NVD/CVSS lookup baseline, and FALSUM on identical `cve_id → cvss_base_score` inputs. Report exact sample sizes, missing scores, false accepts/rejects only where a defensible reference exists, and abstentions. Do not claim general triage quality from a CVSS-only contract.
+3. Inspect other already-published live Intents only if they can provide active-exploitation evidence or asset context without paid calls. Keep the Smart Contract Audit schema blocker visible.
+4. Do not submit or upload evaluation material, purchase provider requests, or claim Mission #202 completion without authorization and a valid end-to-end workflow.
+5. Keep 78/100 until genuinely new measurement, accepted Telegraph material, or independent developer evidence changes a fixed category. No demo below 90.
