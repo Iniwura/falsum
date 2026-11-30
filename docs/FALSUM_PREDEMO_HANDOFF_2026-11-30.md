@@ -72,3 +72,5 @@ Re-fetch open PRs and exact heads before acting. Do not merge unrelated drafts w
 No official submission, external demo publication, deployment, payment, paid call, wallet action, signature, transaction, secret exposure or external account-setting change is authorized. No demo below 90/100. At the 1 December 2026, 23:59 UTC deadline, if the score remains below 90, stop hackathon-specific work and report the shortfall. Do not continue beyond the deadline without new permission.
 
 Recording has not been attempted because the threshold is unmet. If the threshold is later met and recording is unavailable, disclose that and provide a runnable walkthrough plan rather than claiming a recording exists.
+
+- Phase5EG reporting correction: the first PR #240 aggregate used an over-strong `exact_policy_agreement` label for distinct raw-route decisions (PR Guard REJECT vs FALSUM REVIEW). Follow-up PR #243 changes the field to `both_withheld_clearance_on_raw_route` and bumps the report schema to v2. Both systems withhold raw-route clearance; this is not exact policy agreement. The direct fallback/BLOCK result remains PR Guard's own pipeline. No case result or score changed.
