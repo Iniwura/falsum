@@ -74,3 +74,15 @@ Re-fetch open PRs and exact heads before acting. Do not merge unrelated drafts w
 No official submission, external demo publication, deployment, payment, paid call, wallet action, signature, transaction, secret exposure or external account-setting change is authorized. No demo below 90/100. At the 1 December 2026, 23:59 UTC deadline, if the score remains below 90, stop hackathon-specific work and report the shortfall. Do not continue beyond the deadline without new permission.
 
 Recording has not been attempted because the threshold is unmet. If the threshold is later met and recording is unavailable, disclose that and provide a runnable walkthrough plan rather than claiming a recording exists.
+
+
+### Sireadell's same-Intent evaluation-material lead — permission blocked (30 November 2026)
+
+The Mission 14 thread records Sireadell's report of 498 `SECURITY_REVIEW_GENERAL` rows sourced from public records (GitHub Advisory Database via OSV), with no model-written answers and a source URL on every row. The contributor also published aggregate submission readbacks and adapter references. This is a promising same-Intent source lead, **not** a license grant, independent adjudication, or proof that the answer/reference text may be reused.
+
+- Existing discussion: [Mission 14 #202](https://github.com/telegraphprotocol/bounties/issues/202) (Sireadell's 18 November Evaluators progress and submission comments).
+- Public adapter repository inspected: [Sireadell/telegraph-adapters](https://github.com/Sireadell/telegraph-adapters). Its visible root contains a README and adapter files, not the underlying evaluation rows or a root LICENSE. The README describes the adapters, not a grant to reuse the EvalPool material.
+- On 30 November, one narrowly scoped request for explicit permission or an applicable license, a small sanitized source-disjoint subset, attribution terms, and confirmation of rights in the reference text was attempted in the existing Mission 14 discussion. GitHub returned **HTTP 403 — Resource not accessible by integration**. No comment was posted.
+- No EvalPool rows were fetched, copied, transformed, or used. No benchmark was run. Do not reuse this material unless the contributor provides clear permission/licensing and confirms they control the relevant rights, including any third-party response payloads.
+
+**Score impact: none.** If permission becomes available, freeze source identities, inclusion rules and splits before any candidate change; compare verdict-only, a credible context-aware checker and FALSUM on identical inputs. Otherwise continue with the validated public-source ingestion harness and preserve the missing-reference blocker.
