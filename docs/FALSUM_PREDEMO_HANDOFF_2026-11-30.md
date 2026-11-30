@@ -1,0 +1,71 @@
+# FALSUM — current pre-demo handoff
+
+**Updated:** 30 November 2026, 21:35 UTC  
+**Main:** [`7517cda4b3de62aca3baf55c476e530982d38274`](https://github.com/Iniwura/falsum/commit/7517cda4b3de62aca3baf55c476e530982d38274)  
+**Competition deadline:** 1 December 2026, 23:59 UTC
+
+## Decision
+
+**Internal score: 78/100. Demo gate: at least 90/100. No demo.**
+
+| Fixed internal criterion | Score |
+|---|---:|
+| Technical quality | 19/20 |
+| Evaluation coverage / originality | 17/20 |
+| Measured improvement | 13/20 |
+| Evidence / reproducibility | 18/20 |
+| Ecosystem impact / adoption | 11/20 |
+| **Total** | **78/100** |
+
+Official Evaluators scoring is separate. The published general competition floor is 70/100; the Evaluators-specific criteria and provenance are in the scorecard and [pinned rubric note](H2_EVALUATORS_RUBRIC_2026-11-27.md). No organizer score is assigned. The user's 90/100 gate remains unchanged.
+
+## Verified work on current main
+
+- [PR #236](https://github.com/Iniwura/falsum/pull/236) merged as [`de338d5`](https://github.com/Iniwura/falsum/commit/de338d5e92d8ff4ea06c8461d16d624252351ebf). Official docs, node-derived catalogue and fresh live node GET classify `SECURITY_REVIEW_GENERAL=judgment`; the pinned offline adapter kit resolves the same family as `hybrid`. [Dedicated audit run 46515083804](https://github.com/Iniwura/falsum/actions/runs/46515083804); 12/12 PR workflows passed on its exact head. **Do not build/register until Telegraph reconciles the mismatch.**
+- [PR #237](https://github.com/Iniwura/falsum/pull/237) merged as [`7517cda`](https://github.com/Iniwura/falsum/commit/7517cda4b3de62aca3baf55c476e530982d38274). It adds a pinned, read-only replay of one independently authored Truvian app run. [Exact-head run 46517348807](https://github.com/Iniwura/falsum/actions/runs/46517348807) passed 10/10; [aggregate artifact 15426067261](https://github.com/Iniwura/falsum/actions/runs/46517348807/artifacts/15426067261). FALSUM and Truvian both returned REVIEW on one negative no-examination case (1/1). The response contract was invalid/incomplete; target basis was null. The existing memo signature was verified. This is not human gold, general accuracy, adoption, independent reproduction or Ranking use.
+- [PR #234](https://github.com/Iniwura/falsum/pull/234) merged as [`60f243b`](https://github.com/Iniwura/falsum/commit/60f243b27fb693d35043ab84ccf1d5575ad24aaf). Pinned ResQ Solana source produced 3/3 SBF builds, 45 host tests and 42/42 original-ID SBF runtime tests. Three probes found one README/implementation geofencing mismatch and two contract/design questions. [ResQ issue #105](https://github.com/resq-software/programs/issues/105) has the evidence; no maintainer confirmation or independent replay.
+- [PR #219](https://github.com/Iniwura/falsum/pull/219) merged a source-bound Axios version-claim correction. Its 28/28 checks verify one genuine outside counterexample; they are not broad accuracy or adoption.
+- [PR #233](https://github.com/Iniwura/falsum/pull/233) merged a nine-record source-disjoint VulnSage availability audit. All nine records had zero model-output coverage and no human reference answers.
+- RealVuln's maintainer merged the deterministic maximum-matching correction after [issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues/68) and [upstream PR #70](https://github.com/kolega-ai/Real-Vuln-Benchmark/pull/70). This is genuine external benchmark impact, not Telegraph ranking improvement.
+
+## Negative results and limitations
+
+- RealVuln: 26 human-authored Python targets, 51 actual reports, 1,016 normalized findings, four original order-sensitive matrices, zero candidate improvement. The candidate ties original published F3 on all 51 and beats sorted greedy in exactly one case. One missing report was excluded. Do not expand this unrelated corpus solely for points.
+- Truvian: one external app negative case, exact REVIEW agreement 1/1, invalid/incomplete response schema, no target basis, no security clearance.
+- ResQ: owner-run compatibility only. No independent developer reproduction or maintainer acceptance.
+- Telegraph material: global pool counts and eligible rows do not prove FALSUM row-level Ranking use. Official docs describe Testing/Ranking separation and no public per-row use-record endpoint.
+- Internal data preflight: six candidate training pairs, one reused rejected answer (16.7%, above the local 2% cap), and a local minimum of 50 pairs. Official gate did not run; model training was not authorized.
+- NVD Phase5DI v1: exact raw-response replay failed all 15 digests; zero provider comparisons ran. v2 is separate and still needs an authorized manual Actions dispatch. Do not relax v1 hashes.
+
+## Critical external gates
+
+1. Qualified independent AppSec adjudication of the frozen 14-pair candidate packet and/or 39 ResQ source-pointer findings. Disclose prior exposure; preserve dissent and abstentions. No independent gold is established.
+2. Independent Solana developer reproduction of the pinned ResQ workflow. Owner-run CI is not independent.
+3. Licensed, independently authored, source-disjoint `SECURITY_REVIEW_GENERAL` responses with human reference answers. The current six-pair packet is insufficient.
+4. Authoritative Telegraph reconciliation of the Judgment/Hybrid class conflict. No package build or registration beforehand.
+5. Organizer/validator confirmation of actual Ranking-material use. Public aggregate endpoints do not expose row-level use.
+
+## Next execution order
+
+1. Work only on tasks that can materially change a fixed rubric category. Do not repeat status audits, add isolated tests for points, or expand unrelated scanner corpora.
+2. Secure and freeze the licensed paired same-Intent cohort before candidate changes. If unavailable, validate ingestion on authentic records and state the missing reference dependency.
+3. Pursue independent AppSec and Solana review only through genuine existing discussions. No spam, impersonation or permission bypass. Silence is not adoption.
+4. Keep the class conflict and Ranking-use limitation explicit. Off-network compatibility is not network scoring improvement.
+5. Update this handoff and scorecard after substantive results. Change the score only when evidence justifies it.
+
+## Open work to inspect
+
+- [PR #223](https://github.com/Iniwura/falsum/pull/223) and [PR #222](https://github.com/Iniwura/falsum/pull/222): separate Phase5DI v2 capture and v1 raw-response drift diagnosis.
+- [PR #217](https://github.com/Iniwura/falsum/pull/217), [PR #224](https://github.com/Iniwura/falsum/pull/224), [PR #228](https://github.com/Iniwura/falsum/pull/228): ResQ review queue and triage; findings remain unadjudicated.
+- [PR #207](https://github.com/Iniwura/falsum/pull/207) and [PR #204](https://github.com/Iniwura/falsum/pull/204): EvalPool snapshot probes; aggregate status is not row-level Ranking use.
+- [PR #184](https://github.com/Iniwura/falsum/pull/184): Phase5DI v1 exact NVD replay; 0/15 source digests matched.
+- [PR #167](https://github.com/Iniwura/falsum/pull/167) and [PR #160](https://github.com/Iniwura/falsum/pull/160): negative benchmarks; preserve results, do not tune on holdouts.
+- [PR #29](https://github.com/Iniwura/falsum/pull/29): historical demo-capture work, not a current demo.
+
+Re-fetch open PRs and exact heads before acting. Do not merge unrelated drafts without exact-diff review and checks.
+
+## Safety and deadline
+
+No official submission, external demo publication, deployment, payment, paid call, wallet action, signature, transaction, secret exposure or external account-setting change is authorized. No demo below 90/100. At the 1 December 2026, 23:59 UTC deadline, if the score remains below 90, stop hackathon-specific work and report the shortfall. Do not continue beyond the deadline without new permission.
+
+Recording has not been attempted because the threshold is unmet. If the threshold is later met and recording is unavailable, disclose that and provide a runnable walkthrough plan rather than claiming a recording exists.
