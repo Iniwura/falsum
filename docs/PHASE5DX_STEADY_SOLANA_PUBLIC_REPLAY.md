@@ -49,7 +49,18 @@ The designated PR also invokes the live replay once from the existing Python 3.1
 
 ## Results
 
-The first v1 live attempt failed closed: [workflow 46401287116](https://github.com/Iniwura/falsum/actions/runs/46401287116) returned `STEADY_LEDGER_HTTP_404` for the frontend host. The v2 endpoint-discovery implementation is being verified on a new exact PR head. Do not infer success from static tests or from the upstream app's own report. Add the observed v2 result and artifact link here only after that exact-head run completes.
+The v1 live attempt failed closed: [workflow 46401287116](https://github.com/Iniwura/falsum/actions/runs/46401287116) returned \`STEADY_LEDGER_HTTP_404\` for the frontend host. The v2 procedure was frozen before the endpoint-discovery implementation.
+
+The v2 replay passed on exact code head \`ae40fe4778e3c49bd3da7f7119a310767b2e6771\` in [workflow 46403353211](https://github.com/Iniwura/falsum/actions/runs/46403353211). Its sanitized [artifact](https://github.com/Iniwura/falsum/actions/runs/46403353211/artifacts/15371466648) records:
+
+- Discovered API host: \`steady-api-production-df2c081e.up.railway.app\`; 13 same-origin static bundles, 969,870 aggregate bytes, and a visible \`/ledger\` route.
+- 115 ledger entries: 115/115 current memo signatures and 115/115 first-version memo signatures verified.
+- 84/84 settlement memo signatures and 84/84 settlement links verified; zero signature or linkage failures.
+- One distinct self-reported signer. This is not an independently anchored signer identity.
+- The published Solana transaction was finalized at slot 475692597, with \`meta.err === null\` and the exact published signature present.
+- The ledger's app-authored scores were 75/84 Steady hits and 84/84 Frontier hits. They are not independent ground truth.
+
+The [exact-head Foundation push run](https://github.com/Iniwura/falsum/actions/runs/46403341900) also passed. The dedicated replay workflow ran its seven parser tests and the live external replay successfully. Other PR checks were still running at this documentation update.
 
 ## Limits
 

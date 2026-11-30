@@ -10,6 +10,7 @@ on:
       - "tests/phase5dx_steady_api_discovery.test.mjs"
       - "tests/phase5dx_steady_api_discovery.test.mjs"
       - "tests/test_phase5dx_steady_public_replay.py"
+      - "docs/PHASE5DX_STEADY_SOLANA_PUBLIC_REPLAY.md"
       - ".github/workflows/phase5dx-steady-public-replay.yml"
   push:
     branches: [main]
