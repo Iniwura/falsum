@@ -4,7 +4,7 @@
 
 ## Result
 
-Touchstone commit `94dbc979fdaedf7ad44d651fa52881832840166` is publicly readable and declares an MIT repository license. The audit authenticates the exact README, license, vulnerability labeler, aggregate report, raw-answer-log identity and eleven cached NVD records by Git blob SHA-1.
+Touchstone commit `94dbc979fdaedf7ad44d651fa52881832840166a` is publicly readable and declares an MIT repository license. The audit authenticates the exact README, license, vulnerability labeler, aggregate report, raw-answer-log identity and eleven cached NVD records by Git blob SHA-1.
 
 The published label file contains 238 records. The `VULNERABILITY_TRIAGE_GENERAL` slice contains 30 records over 11 CVE parameter groups: 16 labelled `correct` and 14 labelled `empty`. This is a bounded public observation, not a blind holdout or independent AppSec gold.
 
@@ -48,8 +48,9 @@ git clone https://github.com/Iniwura/falsum.git
 cd falsum
 git init /tmp/touchstone
 git -C /tmp/touchstone remote add origin https://github.com/miracle352/touchstone.git
-git -C /tmp/touchstone fetch --depth 1 origin 94dbc979fdaedf7ad44d651fa52881832840166
+git -C /tmp/touchstone fetch --depth 1 origin main
 git -C /tmp/touchstone checkout --detach FETCH_HEAD
+test "$(git -C /tmp/touchstone rev-parse HEAD)" = "94dbc979fdaedf7ad44d651fa52881832840166a"
 
 python scripts/phase5du_touchstone_provenance_audit.py \
   --repo /tmp/touchstone \

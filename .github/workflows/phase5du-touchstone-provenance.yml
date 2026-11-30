@@ -42,7 +42,7 @@ jobs:
           git -C "$source_dir" remote add origin https://github.com/miracle352/touchstone.git
           git -C "$source_dir" fetch --depth 1 origin main
           git -C "$source_dir" checkout --detach FETCH_HEAD
-          test "$(git -C "$source_dir" rev-parse HEAD)" = "94dbc979fdaedf7ad44d651fa52881832840166"
+          test "$(git -C "$source_dir" rev-parse HEAD)" = "94dbc979fdaedf7ad44d651fa52881832840166a"
       - name: Run source-pinned Touchstone audit
         run: |
           set -euo pipefail

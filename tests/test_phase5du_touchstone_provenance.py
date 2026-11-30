@@ -33,7 +33,7 @@ class TouchstoneProvenanceTests(unittest.TestCase):
     def test_protocol_freezes_touchstone_and_intent_boundary(self) -> None:
         protocol_path = Path(__file__).resolve().parents[1] / "data" / "phase5du-touchstone-provenance-protocol.json"
         protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
-        self.assertEqual(protocol["external_source"]["commit"], "94dbc979fdaedf7ad44d651fa52881832840166")
+        self.assertEqual(protocol["external_source"]["commit"], "94dbc979fdaedf7ad44d651fa52881832840166a")
         self.assertEqual(protocol["published_corpus"]["label_records"], 238)
         self.assertEqual(protocol["published_corpus"]["vulnerability_triage_records"], 30)
         self.assertEqual(protocol["published_corpus"]["vulnerability_triage_parameter_groups"], 11)

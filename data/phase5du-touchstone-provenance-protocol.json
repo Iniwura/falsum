@@ -9,7 +9,7 @@
   },
   "external_source": {
     "repository": "miracle352/touchstone",
-    "commit": "94dbc979fdaedf7ad44d651fa52881832840166",
+    "commit": "94dbc979fdaedf7ad44d651fa52881832840166a",
     "license_file": {
       "path": "LICENSE",
       "git_blob_sha1": "59e067169163da3d4ce6899ea53780176403dc07",
