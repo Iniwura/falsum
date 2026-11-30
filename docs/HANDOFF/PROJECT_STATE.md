@@ -1,5 +1,8 @@
 # FALSUM project state
 
+> **Current snapshot — 30 November 2026, 21:35 UTC:** main `7517cda4b3de62aca3baf55c476e530982d38274`. The internal pre-demo score remains 78/100 (19/20, 17/20, 13/20, 18/20, 11/20); no demo is authorized below 90. Read [the current pre-demo handoff](../FALSUM_PREDEMO_HANDOFF_2026-11-30.md) and [scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-29.md) before acting. The detailed sections below describe an earlier 29 November snapshot and are retained as history, not current branch/PR status.
+
+
 **Snapshot date:** 29 November 2026  
 **Project code/evidence snapshot:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
 **Handoff merge commit:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d` (docs-only merge; later commits only refresh handoff metadata). Always inspect live main before acting.  
