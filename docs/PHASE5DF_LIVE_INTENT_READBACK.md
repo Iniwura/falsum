@@ -137,3 +137,31 @@ This external uploader rejects `provenance.source_kind` values `llm`, `synthetic
 Therefore the current 14-row preview is **not compatible with that third-party uploader's explicit source-kind check and is not submission-ready**. A public source URL does not turn generated preference wording into human-authored evaluation material. Do not relabel the rows as human. This finding does not invalidate the separate historical 20-row contributor readback; that endpoint did not expose row IDs or row hashes, so those rows cannot be attributed to this candidate packet.
 
 The compatibility report contains only counts, row numbers and rule failures. It does not print prompts, answers, or source URLs. It is a local audit only; no wallet, signature, payment, POST, or upload occurs.
+
+
+## Phase5DW update — public evaluator route and lifecycle (30 November 2026)
+
+The Phase5DW extension captures the public Intent detail fields evaluation.kind, evaluation.via, evaluation.bootstrap_evaluator, and bounded lifecycle state. It removes the raw detail JSON and body excerpt from the artifact; only the response digest, status, and allow-listed summaries remain.
+
+- [FALSUM PR #208](https://github.com/Iniwura/falsum/pull/208), source head 1bf5f2b0667ec7bbffd230e670145279306c379b.
+- [Exact live read 46369887516](https://github.com/Iniwura/falsum/actions/runs/46369887516): 13 offline contract tests passed, followed by a fresh GET-only read of eight exact canonical mission Intents.
+- [Artifact 15353468943](https://github.com/Iniwura/falsum/actions/runs/46369887516/artifacts/15353468943), 13,327 bytes, ZIP SHA-256 afe1222d631a46e2d051475ab50a6bf2a212d86f28792fa1317e575c5c71fe4c.
+
+Observed evaluator routing at 2026-11-30 06:56 UTC:
+
+| Exact Intent | evaluation.via | lifecycle.state |
+|---|---|---|
+| CODE_PATCH_VERIFY_GENERAL | generic | active |
+| CRYPTO_TRANSFER_VERIFY_GENERAL | generic | registered |
+| EVENT_OUTCOME_RESOLUTION_GENERAL | generic | active |
+| ONCHAIN_METRIC_VERIFY_GENERAL | generic | active |
+| SECURITY_REVIEW_GENERAL | generic | active |
+| SMART_CONTRACT_AUDIT_GENERAL | adapter | registered |
+| VULNERABILITY_TRIAGE_GENERAL | generic | active |
+| WASH_TRADING_DETECTION_GENERAL | generic | active |
+
+All eight report kind=judgment and bootstrap_evaluator=false. SECURITY_REVIEW_GENERAL is active but the child Intent detail reports a generic evaluator route, not an adapter-backed route. SMART_CONTRACT_AUDIT_GENERAL reports an adapter route but remains uncallable: its lifecycle reasons say both input and output formats are absent. CRYPTO_TRANSFER_VERIFY_GENERAL is also registered for missing formats.
+
+This is a current public-node snapshot only. It does not identify the generic evaluator, prove whether a family-level FALSUM adapter is registered elsewhere, establish FALSUM row membership in the active Ranking half, or prove a miner score used FALSUM material. Per-row use remains unproven and requires an authorized private use record or maintainer/validator confirmation.
+
+The Phase5DW implementation and limitations are documented in [PHASE5DW_EVALUATOR_ROUTE_READBACK.md](PHASE5DW_EVALUATOR_ROUTE_READBACK.md). The fixed internal score remains 78/100; this readback earns no points.
