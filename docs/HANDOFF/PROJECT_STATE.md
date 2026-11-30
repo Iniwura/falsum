@@ -1,9 +1,9 @@
 # FALSUM project state
 
-**Snapshot date:** 29 November 2026  
-**Project code/evidence snapshot:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
+**Snapshot date:** 30 November 2026  
+**Main head inspected:** `e97b9bdd542ddeba2dda1452ab879299375ccc36`  
 **Handoff merge commit:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d` (docs-only merge; later commits only refresh handoff metadata). Always inspect live main before acting.  
-**Last main commit:** `Phase5DL-DN: preserve ResQ Anchor build compatibility findings`
+**Last main commit:** `e97b9bdd542ddeba2dda1452ab879299375ccc36` — merge of PR #203 / Phase5DT
 
 ## Product and architecture
 
@@ -28,7 +28,27 @@ The project includes several distinct strands:
 
 Do not collapse these into a claim that one model or one adapter has passed all of them.
 
-## Current verified status
+## 30 November current overlay and verified status
+
+This overlay supersedes the 29 November snapshot details below wherever they conflict. Re-fetch main, PR #204 and Actions before each new change.
+
+- Main at this checkpoint: `e97b9bdd542ddeba2dda1452ab879299375ccc36`.
+- Current implementation work: [PR #204, Phase5DU](https://github.com/Iniwura/falsum/pull/204). The latest inspected head at this checkpoint is `e6090551b254fee159465dea882b9c8b40b580b6`; its documentation refresh triggered a new set of 13 workflows that were queued/in progress at the last check. Do not claim those new runs passed until re-fetched.
+- The preceding code/test head `5fa1e2e6347ab37c70d5943d57d1afd81603758d` passed [Phase5DU run 46343807778](https://github.com/Iniwura/falsum/actions/runs/46343807778): live status read plus all 8 focused tests, including the real HTTPResponse truncated-body regression and exact-length/no-length controls. [Foundation run 46343807804](https://github.com/Iniwura/falsum/actions/runs/46343807804) passed Python 3.11, 3.12 and 3.13. A follow-up Codex review was requested after the fix; inspect its response before merge.
+- [Phase5DU original live snapshot run 46338250883](https://github.com/Iniwura/falsum/actions/runs/46338250883) observed HTTP 200 at epoch 83, 1,379 eligible rows, 44 rejected near-duplicates, and 11/11 eligible submitters against a minimum of 3. Latest and active snapshots matched. This is global pool state only. The public API does not expose FALSUM row membership or miner use.
+- Vercel preview hit the free-tier daily deployment quota. No upgrade/payment is authorized. Do not bypass a required status check.
+- Fixed internal score remains 78/100: 19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption. The official rubric is separately verified in `docs/H2_EVALUATORS_RUBRIC_2026-11-27.md`; organizer score remains unknown.
+
+### 30 November phase updates
+
+- **Phase5DT / PR #203:** MIT-licensed ReviewBench source ingestion: eight PRs from eight owners, 42 primary human-audited findings after excluding Semgrep-derived rows. These exact eight PR identities and 52 records were already ingested in Phase5CM. Zero new source identities; not a blind holdout, not same-intent provider responses, and no accuracy metrics were computed.
+- **Phase5DS / PR #202:** current official MiniCheck tokenizer path passed 3,040 checked-in and 3,040 generated vectors under Python 3.11, 3.12 and 3.13. Finite tokenizer compatibility only; no training or model-quality result.
+- **Phase5DR / PR #201:** eight preference pairs / six GHSA IDs: verdict-only 6/8, context-aware SemVer 7/8, FALSUM source-bound 8/8, published external adapter 6/8. Small, reused, author-reviewed preferences; no blind holdout, independent AppSec gold or statistically established improvement.
+- **Phase5DQ / PR #200:** 15 reused CVE projections; 5/5 NVD-primary cases conform, while 10/10 cases without NVD-primary metrics emit a secondary/CNA value in the declared field. Reused cohort, not a new holdout or accuracy result.
+- **Phase5DP / PR #197:** source-pinned Telegraph adapter-kit class patch proposal. 18 mismatches / 13 matches within a 31-family whitelist. Versioned source conflict, not maintainer-confirmed or upstream-adopted.
+- **Phase5DU / PR #204:** public active-snapshot probe plus fail-closed transport hardening. Global active snapshot is not proof of per-row inclusion or miner use.
+
+### Current verified status
 
 ### Internal score
 
@@ -36,7 +56,7 @@ The fixed internal score is **78/100**, not 90. Breakdown: technical 19/20, cove
 
 ### Main branch
 
-- Exact head: `336d36b7ed62186a088315347f1fa80a0176caf6`.
+- Historical 29 November head: `336d36b7ed62186a088315347f1fa80a0176caf6`; current main is listed in the overlay above.
 - Commit is a merge of the frozen Phase5DL workspace-member experiment and Phase5DM/5DN toolchain follow-ups.
 - Latest documented ResQ/Anchor RC4 + Solana 3.1.10 arm: **INCONCLUSIVE**. No `.so` program binary was produced.
 - Phase5DL and Phase5DN preserve their negative/inconclusive outcomes. They do not prove the ResQ project is unbuildable.
@@ -70,14 +90,17 @@ The fixed internal score is **78/100**, not 90. Breakdown: technical 19/20, cove
 - No live registered FALSUM scoring adapter, maintainer acceptance or ranking uplift is verified.
 - ACP is suspended and excluded from the current plan.
 
-## Open pull requests at handoff
+## Open pull requests at 30 November checkpoint
 
 | PR | Branch / topic | State and decision |
 |---|---|---|
-| [#184](https://github.com/Iniwura/falsum/pull/184) | Phase5DI exact NVD replay against VulnRank | Open. Exact-source gate failed closed because all 15 raw NVD response digests differed from Phase5DG's frozen hashes. Zero of 15 comparisons ran. This is the immediate investigation point. |
-| [#167](https://github.com/Iniwura/falsum/pull/167) | Phase5CV external paid response replay | Open. Completed negative benchmark; stronger baseline dominates. Preserve report and decide whether to merge as transparent negative evidence. |
-| [#160](https://github.com/Iniwura/falsum/pull/160) | Phase5CQ IronBee context transfer | Open. Completed negative result; verdict/category baseline outperforms FALSUM. Preserve report and decide whether to merge as transparent negative evidence. |
-| [#29](https://github.com/Iniwura/falsum/pull/29) | Phase4D real Chromium 1080p demo capture | Open/draft, stale. Actual capture workflow exists, but video review/subtitle/audio editing were not completed. Do not call it a final demo. |
+| [#204](https://github.com/Iniwura/falsum/pull/204) | Phase5DU live EvalPool status and transport integrity | Open. Previous code/test head passed the focused 8-test workflow and Python 3.11–3.13 foundation matrix. Latest docs-only head triggered a fresh workflow set; re-check exact head and review before merge. Vercel free-tier quota is a deployment limitation, not a code-test result. |
+| [#192](https://github.com/Iniwura/falsum/pull/192) | SECURITY_REVIEW adapter route | Draft. Keep blocked: official node catalogue says judgment while pinned kit says hybrid; model-quality gate failed. Do not export/register under disputed class. |
+| [#193](https://github.com/Iniwura/falsum/pull/193) | Multi-repo source-owner-disjoint holdout | Draft. Dataset gate failed at 66.7% surface leakage vs 65% maximum. No training or holdout score. Preserve failure. |
+| [#184](https://github.com/Iniwura/falsum/pull/184) | Exact NVD raw-response replay | Open/blocked. Zero of 15 original raw-body digests re-authenticated; zero comparisons ran. Do not weaken hashes or substitute current bytes. |
+| [#167](https://github.com/Iniwura/falsum/pull/167) | Phase5CV external paid-response replay | Open. Stronger context-aware baseline dominates FALSUM. Preserve as a negative result. |
+| [#160](https://github.com/Iniwura/falsum/pull/160) | Phase5CQ IronBee context transfer | Open. Category-only baseline outperforms FALSUM. Preserve as a negative result. |
+| [#29](https://github.com/Iniwura/falsum/pull/29) | Phase4D demo capture | Open/draft, stale. Not a final demo; no video work below 90. |
 
 The exact open-PR list can change. Re-fetch it before acting.
 
