@@ -30,7 +30,7 @@ Phase5DR reports 8/8 FALSUM source-bound pairwise matches versus 6/8 for the pub
 ## Remaining work, in order
 
 1. Phase5S is complete: both published Qwen2.5-0.5B and 1.5B models abstained on all 24 counterbalanced prompts. Preserve the negative result; do not tune against the public challenge or expand model sizes without a new source-grounded hypothesis and independent labels.
-2. Obtain owner approval before replying to Femtech-web in the existing [issue #113](https://github.com/Iniwura/falsum/issues/113) thread. They supplied one real Axios counterexample and offered to review the evidence contract; no follow-up message has been sent.
+2. The owner-approved follow-up to Femtech-web is already posted as [issue #113 comment #7282227530](https://github.com/Iniwura/falsum/issues/113#issuecomment-7282227530). Await a reply; do not send repeated nudges. If feedback arrives, freeze it as a regression before changing code.
 3. Obtain a genuine independent Solana developer replay and qualified human adjudication of the 39 Phase5EA source-pointer findings. All remain unreviewed; no security clearance.
 4. Secure licensed, source-disjoint same-intent provider-response/reference material and competent independent human labels. Keep the 1/8 adapter quality result, 66.7% dataset surface-probe failure, negative #167/#160 results and all holdout failures.
 5. Establish real Telegraph material acceptance and row-level active-snapshot/ranking evidence. The 20/20 eligible row count does not prove active membership or network use.
@@ -51,3 +51,14 @@ Phase5DR reports 8/8 FALSUM source-bound pairwise matches versus 6/8 for the pub
 ## External reviewer follow-up
 
 Owner-approved request sent to Femtech-web in [issue #113 comment #7282227530](https://github.com/Iniwura/falsum/issues/113#issuecomment-7282227530), linking the hardened parser/tests and 28/28 CI. Await a response; no repeated nudge or adoption claim. If feedback arrives, reproduce it as a frozen regression before changing code.
+
+
+## Latest exact-head audit — 30 November 2026
+
+- PR #211 7/7, #212 13/13, #217 9/9, #219 28/28, #220 7/7 and #221 9/9 PR-triggered workflows passed on their latest inspected heads.
+- PR #222's CVE-identity guard/test/docs update is at head `7483f5abf1b88eb6683218a4f16e7fe9c832c4a0`; 19 GitHub check runs were queued/in progress (17 queued, two in progress, zero failures) at latest inspection. Vercel separately rate-limited the preview; do not pay to bypass without approval.
+- Phase5EA's 39 ResQ findings remain unreviewed; no independent human adjudication.
+- Phase5DS tokenizer/release checks remain zero-mismatch across three Python versions; this is compatibility evidence, not model quality.
+- Phase5DI's original 15-case replay remains failed closed. The latest code correction ensures the returned NVD CVE ID must match the frozen query ID; wait for exact-head CI.
+- Femtech-web has not replied to the owner-approved issue #113 follow-up yet.
+- Score remains 78/100; official score unknown.
