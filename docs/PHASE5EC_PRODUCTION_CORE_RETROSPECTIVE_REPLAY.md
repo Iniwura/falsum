@@ -21,12 +21,12 @@ This is a retrospective cross-implementation check on the same 14 cases already 
 
 ## Metadata correction
 
-A source-level audit of Phase5BO's `prerelease_cases` coverage counter found it reported four even though five frozen targets are prereleases under the ecosystem-native parsers:
+A source-level audit of Phase5BO's `prerelease_cases` coverage counter found the original result blob reported four even though five frozen targets are prereleases under the ecosystem-native parsers. This PR corrects the Phase5BO counter and result metadata to five while preserving all 14 case decisions and the 14/14 score:
 
 - PyPI: `setuptools@0.6c11` (PEP 440 `c` alias), `pymongo@0.1pre`
 - npm: `shescape@2.0.0-rc1`, `axios@0.20.0-0`, `axios@1.7.0-beta.0`
 
-The old Phase5BO count predicate recognized hyphen prereleases, `pre` suffixes and `rc`, but missed the PEP 440 `c` alias. Phase5EC recomputes the count with `packaging.version.Version.is_prerelease` for PyPI and strict SemVer prerelease syntax for npm. This is a **coverage metadata correction only**; it does not change the 14 case labels, Phase5BO's 14/14 result, or the retrospective status of this replay.
+The old Phase5BO count predicate recognized hyphen prereleases, `pre` suffixes and `rc`, but missed the PEP 440 `c` alias. Phase5EC recomputes the count with `packaging.version.Version.is_prerelease` for PyPI and strict SemVer prerelease syntax for npm. This is a **coverage metadata correction only**; the original result blob is preserved in Git history, the corrected result records the prior count of four, and no case label or 14/14 policy score changes.
 
 
 ## Verified retrospective replay result
