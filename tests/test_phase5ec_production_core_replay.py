@@ -50,6 +50,8 @@ class Phase5ECProductionCoreReplayTests(unittest.TestCase):
         result = run_replay()
         by_case = {case["case_id"]: case for case in result["cases"]}
         self.assertEqual(by_case["52544753136f814c"]["production_core_decision"], "APPLICABLE")
+        self.assertEqual(by_case["dde13b57d6502181"]["production_core_decision"], "APPLICABLE")
+        self.assertEqual(by_case["b8cfbb8df540aa98"]["production_core_decision"], "INAPPLICABLE")
         self.assertEqual(by_case["ebad8e977101df8b"]["production_core_decision"], "APPLICABLE")
         self.assertEqual(by_case["1e139f78da63bac4"]["production_core_decision"], "APPLICABLE")
 
