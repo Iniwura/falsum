@@ -1,0 +1,32 @@
+name: Phase5E train-only shortcut diagnostic
+on:
+  push:
+    branches: [feat/phase5e-multicluster-holdout-20261129]
+    paths:
+      - 'data/phase5e-train-diagnostic-protocol.json'
+      - 'scripts/phase5e_train_diagnostic.py'
+      - '.github/workflows/phase5e-train-diagnostic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify constructed diagnostic controls
+        run: python scripts/phase5e_train_diagnostic.py --self-test
+      - name: Run source-pinned training-only diagnosis
+        run: python scripts/phase5e_train_diagnostic.py --output "$RUNNER_TEMP/phase5e-train-diagnostic.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5e-train-diagnostic-aggregate
+          path: ${{ runner.temp }}/phase5e-train-diagnostic.json
+          if-no-files-found: error
+          retention-days: 30
