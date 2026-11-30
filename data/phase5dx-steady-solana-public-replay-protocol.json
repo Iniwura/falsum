@@ -1,0 +1,94 @@
+{
+  "status": "PHASE5DX_STEADY_SOLANA_PUBLIC_REPLAY_FROZEN",
+  "frozen_before_candidate_implementation": true,
+  "created_at_utc": "2026-11-30T10:15:00Z",
+  "purpose": "Read-only compatibility replay against one real Solana application and its already-published mainnet rescue transaction. This is not a FALSUM accuracy benchmark, independent AppSec gold, or Telegraph ranking claim.",
+  "falsum_base": {
+    "repository": "Iniwura/falsum",
+    "commit": "37affe9362a5030a8a38c61d89d606ec6ffc0d5a"
+  },
+  "external_application": {
+    "repository": "jenzylove/steady",
+    "commit": "d79cab14eda6dbfa0f68313e837a228211f0b2d5",
+    "license": "MIT",
+    "license_blob": "3c3798977e2435b31d9d34f634f867fe26585fda",
+    "readme_blob": "c1af11e1c50bc9b1b35bdd35fa73ca681ebfbda6",
+    "evaluator_document_blob": "90dc3055f62028a7ab39e7673c63f41c2362cd52",
+    "api_server_blob": "43466607f8ac8129a9859e350202366c027b559d",
+    "memo_verifier_blob": "b7a4b05655b0a8b795c0359934ec77b8ef8b4c9b",
+    "ledger_store_blob": "5399f77d9411d66a212cc4171639f63f33b4dae5",
+    "public_read_endpoint": "https://steady.jdollar.site/ledger",
+    "memo_format": "Canonical JSON with recursively sorted object keys; SHA-256 digest; EIP-191 message 'Steady memo sha256:<digest>'."
+  },
+  "published_solana_fixture": {
+    "source": "https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-7273098533",
+    "author": "jenzylove",
+    "published_at_utc": "2026-11-30T08:35:51Z",
+    "transaction_signature": "2Nkmhw9Hsn3yvEtJnKC4uPKg9UGh42XhgVdmSA3UCZ6W9PpARTYHjFx1ZoXq2CQjvfMWiTJEUeZNHtWLqbg3yhH3",
+    "reported_slot": 475692597,
+    "reported_repaid_usdc": "2.9547",
+    "reported_health_before": "1.188",
+    "reported_health_after": "1.288",
+    "reported_debt_usd_before": "13.00",
+    "reported_debt_usd_after": "10.04",
+    "independent_telegraph_check_reported": {
+      "intent": "CRYPTO_TRANSFER_VERIFY_GENERAL",
+      "miner_node": 8453,
+      "cost_usd": "0.01",
+      "signal_hash": "0x5760893ffa6610142090a3ecd4ea79ca7472c6c8266c1c9ea19a4979c2d22b3d"
+    }
+  },
+  "inclusion": {
+    "ledger": "All entries in one successful GET response from the pinned public application endpoint; no candidate-dependent filtering.",
+    "memo_checks": [
+      "Recompute each current memo digest from the canonicalized body.",
+      "Recover the EIP-191 signer from the exact published message and signature.",
+      "Apply the same checks to firstMemo and every present settlement memo.",
+      "Check settlement predictionId and predictionDigest against its ledger entry."
+    ],
+    "solana_transaction": "The one transaction signature published in the Mission 14 progress comment; no transaction is selected after observing results."
+  },
+  "solana_rpc": {
+    "endpoint": "https://api.mainnet-beta.solana.com",
+    "method": "getTransaction",
+    "commitment": "finalized",
+    "encoding": "json",
+    "max_supported_transaction_version": 0,
+    "required_checks": [
+      "transaction is returned",
+      "returned slot equals 475692597",
+      "meta.err is null",
+      "returned transaction signatures include the published signature"
+    ]
+  },
+  "privacy": {
+    "raw_ledger_persisted": false,
+    "raw_memos_persisted": false,
+    "wallet_addresses_or_claim_text_logged": false,
+    "artifact_contains_only": [
+      "raw response SHA-256",
+      "aggregate entry and signature counts",
+      "aggregate prediction/settlement score counts",
+      "published transaction signature",
+      "slot and success state",
+      "source pins and observation timestamp"
+    ]
+  },
+  "safety": {
+    "http_methods": ["GET", "POST"],
+    "post_is_read_only_json_rpc_getTransaction": true,
+    "payments": false,
+    "wallet_interaction": false,
+    "signature_creation": false,
+    "external_repository_writes": false,
+    "evaluation_material_upload": false,
+    "official_submission": false
+  },
+  "interpretation_limits": [
+    "Self-consistent memo signature verification does not independently authenticate the application signer identity.",
+    "The ledger's prediction and settlement labels are application-authored; they are not independent security ground truth.",
+    "The published transaction check establishes finalized chain execution and slot only; it does not independently prove the reported debt/health deltas or repayment amount.",
+    "Owner-run FALSUM CI is not an independent developer reproduction.",
+    "No FALSUM provider accuracy, false-acceptance, false-rejection, ranking, or adoption improvement is measured."
+  ]
+}
