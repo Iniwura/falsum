@@ -67,6 +67,30 @@
 
 The companion JSON contains all 39 full finding IDs, source blob IDs, decisions, rationales and source links. It preserves the original queue digest. The original queue branch and its `UNREVIEWED` statuses are not modified.
 
+
+## Full source-scope cross-check
+
+The frozen Phase5DC scope contains 20 tracked Rust source files across the three program `src` roots. Fourteen contain the 39 scanner anchors; the other six were also inspected:
+
+- `resq-airspace/src/instructions/mod.rs`
+- `resq-airspace/src/lib.rs`
+- `resq-airspace/src/state/mod.rs`
+- `resq-delivery/src/instructions/mod.rs`
+- `resq-delivery/src/lib.rs`
+- `resq-delivery/src/state/mod.rs`
+
+No additional source-level security issue was identified in these six unflagged files. They are mostly module exports, state declarations and Anchor dispatch wrappers, so this is **not** a representative negative sample and cannot support a recall or false-negative estimate.
+
+### Existing Anchor program-ID mismatch — corroborated, not new
+
+The same review independently rechecked a configuration discrepancy already documented in Phase5DC:
+
+- [`Anchor.toml` localnet line 21 and devnet line 26](https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/Anchor.toml#L21) use `A1rSpAcE1111111111111111111111111111111111111` (45 Base58 characters; 33 decoded bytes).
+- [`resq-airspace/src/lib.rs` line 35](https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/lib.rs#L35) declares `A1rSpAcE111111111111111111111111111111111111` (44 characters; 32 decoded bytes).
+- Delivery and gating IDs match between configuration and their source declarations.
+
+This is a corroboration of the existing Phase5DC record, **not a new scanner finding** and not part of the 39 decisions. The owner-run two-line local patch verifier [workflow 46228385962](https://github.com/Iniwura/falsum/actions/runs/46228385962) already passed. No Anchor CLI build/deployment was run, no ResQ file was changed, and no maintainer confirmation is claimed. See [the existing Phase5DC patch proposal](PHASE5DC_RESQ_ANCHOR_ID_PATCH_PROPOSAL.md) and [source replay result](PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md).
+
 ## Limitations and non-claims
 
 - This is an owner-side, assistant-assisted source inspection, not an independent human review or a substitute for a qualified Solana security audit.
