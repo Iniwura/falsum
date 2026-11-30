@@ -25,11 +25,11 @@ PHASE5BO_PROTOCOL_PATH = "data/phase5bo-ecosystem-semantics-protocol.json"
 PHASE5BO_RESULT_PATH = "data/phase5bo-ecosystem-semantics-result.json"
 
 PINNED_BLOBS = {
-    PHASE5EC_PROTOCOL_PATH: "REPLACE_PROTOCOL_SHA",
+    PHASE5EC_PROTOCOL_PATH: "f4954fece8e00c16478764c6c489a68224745787",
     PHASE5BO_PROTOCOL_PATH: "f574aceaaad0fe3de14dae389ae89b74c021c675",
     PHASE5BO_RESULT_PATH: "40b97b2af6b7a5adcecd0c26965b9119e499e686",
     "src/falsum/osv.py": "b5bde26f2e38d97941d3f238e795dbfe4aec003b",
-    "src/falsum/phase5bo_ecosystem_semantics.py": "REPLACE_MODULE_SHA",
+    "src/falsum/phase5bo_ecosystem_semantics.py": "8f2676ef73042fc54ea1de0597daaf25c091f8ec",
 }
 
 STATUS_MAP = {
