@@ -2,7 +2,8 @@ import json
 from pathlib import Path
 import unittest
 
-from falsum.phase5ec_production_core_replay import run_replay
+from falsum.phase5ec_production_core_replay import _is_prerelease_target, run_replay
+from falsum.phase5bo_ecosystem_semantics import _is_prerelease_target as phase5bo_is_prerelease_target
 from falsum.osv import version_status
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +45,16 @@ class Phase5ECProductionCoreReplayTests(unittest.TestCase):
         self.assertEqual(protocol["status"], "PHASE5EC_PRODUCTION_CORE_RETROSPECTIVE_REPLAY_PROTOCOL_FROZEN")
         self.assertEqual(protocol["scope"]["cases"], 14)
         self.assertTrue(any("retrospective" in x for x in protocol["limits"]))
+
+    def test_prerelease_metadata_uses_the_same_strict_semver_parser(self):
+        for version in ("1.2.3-rc.1", "1.2.3-0"):
+            target = {"ecosystem": "npm", "version": version}
+            self.assertTrue(_is_prerelease_target(target))
+            self.assertEqual(_is_prerelease_target(target), phase5bo_is_prerelease_target(target))
+        for version in ("1.2.3+build.1", "1.2.3", "not-a-semver", "1.2.3-notvalid"):
+            target = {"ecosystem": "npm", "version": version}
+            self.assertFalse(_is_prerelease_target(target))
+            self.assertEqual(_is_prerelease_target(target), phase5bo_is_prerelease_target(target))
 
     def test_production_resolver_preserves_prerelease_semantics(self):
         # These are exact targets from the frozen Phase5BO cohort.
