@@ -1,0 +1,273 @@
+{
+  "status": "PHASE5EC_PRODUCTION_CORE_RETROSPECTIVE_REPLAY",
+  "protocol": "data/phase5ec-production-core-replay-protocol.json",
+  "workflow_run": {
+    "id": 46458194158,
+    "url": "https://github.com/Iniwura/falsum/actions/runs/46458194158"
+  },
+  "artifact": {
+    "id": 15397955025,
+    "name": "phase5ec-production-core-retrospective-replay",
+    "sha256": "f017cf87f0b70f6a7e408d347bb6cfc4999e3f256218c08961f337285de4b794",
+    "url": "https://github.com/Iniwura/falsum/actions/runs/46458194158/artifacts/15397955025"
+  },
+  "inputs": {
+    "phase5bo_protocol_git_blob_sha1": "f574aceaaad0fe3de14dae389ae89b74c021c675",
+    "phase5bo_result_git_blob_sha1": "bd0c7ea214d76b09767deeba89b32401a5874da1",
+    "phase5bo_module_git_blob_sha1": "440648d88febb8ddc88f4a7a98e5e4db94a65341",
+    "production_osv_module_git_blob_sha1": "b5bde26f2e38d97941d3f238e795dbfe4aec003b",
+    "advisory_snapshots_sha256_verified": 6,
+    "registry_snapshots_sha256_verified": 6,
+    "frozen_cases_replayed": 14
+  },
+  "coverage": {
+    "cases": 14,
+    "additional_unseen_cases_in_original_phase5bo": 12,
+    "regression_cases_in_original_phase5bo": 2,
+    "ecosystems": {
+      "PyPI": 6,
+      "npm": 8
+    },
+    "prerelease_cases": 5,
+    "phase5bo_reported_prerelease_cases": 4
+  },
+  "policies": {
+    "phase5bo_historical_candidate": {
+      "correct": 14,
+      "incorrect": 0,
+      "denominator": 14
+    },
+    "production_osv_core": {
+      "correct": 14,
+      "incorrect": 0,
+      "denominator": 14
+    }
+  },
+  "diagnostics": {
+    "historical_candidate_misses_corrected": [],
+    "historical_candidate_correct_cases_regressed": [],
+    "production_core_unknown_cases": [],
+    "phase5bo_prerelease_count_metadata_correction": {
+      "historical_reported_count": 4,
+      "recomputed_pep440_semver_count": 5,
+      "missed_case_ids": [
+        "dde13b57d6502181"
+      ],
+      "reason": "The Phase5BO count predicate did not recognize the PEP 440 'c' prerelease alias used by setuptools@0.6c11. This corrects coverage metadata only; it does not alter case labels or decisions."
+    }
+  },
+  "cases": [
+    {
+      "case_id": "8df2da52be65dfe5",
+      "target": {
+        "ecosystem": "npm",
+        "package": "axios",
+        "version": "0.30.0"
+      },
+      "advisory_id": "GHSA-jr5f-v2jv-69x6",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "INAPPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "fee485e2c2815519",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "pymongo",
+        "version": "3.9.0"
+      },
+      "advisory_id": "GHSA-98qm-wvgf-w4cf",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "APPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "cc5709e6dd6aae0f",
+      "target": {
+        "ecosystem": "npm",
+        "package": "shescape",
+        "version": "2.1.2"
+      },
+      "advisory_id": "GHSA-66pp-5p9w-q87j",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "INAPPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "52544753136f814c",
+      "target": {
+        "ecosystem": "npm",
+        "package": "shescape",
+        "version": "2.0.0-rc1"
+      },
+      "advisory_id": "GHSA-66pp-5p9w-q87j",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "APPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "ebad8e977101df8b",
+      "target": {
+        "ecosystem": "npm",
+        "package": "axios",
+        "version": "0.20.0-0"
+      },
+      "advisory_id": "GHSA-jr5f-v2jv-69x6",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "APPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "dde13b57d6502181",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "setuptools",
+        "version": "0.6c11"
+      },
+      "advisory_id": "GHSA-27x4-j476-jp5f",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "APPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "794eb47db8fa98e9",
+      "target": {
+        "ecosystem": "npm",
+        "package": "axios",
+        "version": "1.8.2"
+      },
+      "advisory_id": "GHSA-jr5f-v2jv-69x6",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "INAPPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "09f5c2d094f00f95",
+      "target": {
+        "ecosystem": "npm",
+        "package": "prismjs",
+        "version": "1.30.0"
+      },
+      "advisory_id": "GHSA-x7hr-w5r2-h6wg",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "INAPPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "a2608a0dfae68109",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "jinja2",
+        "version": "3.1.4"
+      },
+      "advisory_id": "GHSA-q2x7-8rv6-6q7h",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "APPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "1e139f78da63bac4",
+      "target": {
+        "ecosystem": "npm",
+        "package": "axios",
+        "version": "1.7.0-beta.0"
+      },
+      "advisory_id": "GHSA-jr5f-v2jv-69x6",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "APPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "59d9646a53b9c9dd",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "jinja2",
+        "version": "3.1.5"
+      },
+      "advisory_id": "GHSA-q2x7-8rv6-6q7h",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "INAPPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "b8cfbb8df540aa98",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "pymongo",
+        "version": "0.1pre"
+      },
+      "advisory_id": "GHSA-98qm-wvgf-w4cf",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "INAPPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "02499845537b08eb",
+      "target": {
+        "ecosystem": "npm",
+        "package": "prismjs",
+        "version": "1.29.0"
+      },
+      "advisory_id": "GHSA-x7hr-w5r2-h6wg",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "APPLICABLE",
+      "phase5bo_candidate_correct": true
+    },
+    {
+      "case_id": "012c1d64d22945c6",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "setuptools",
+        "version": "0.7.2"
+      },
+      "advisory_id": "GHSA-27x4-j476-jp5f",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "phase5bo_candidate_decision": "INAPPLICABLE",
+      "phase5bo_candidate_correct": true
+    }
+  ],
+  "interpretation": {
+    "retrospective_same_cohort": true,
+    "new_independent_holdout": false,
+    "independent_human_appsec_gold": false,
+    "historical_phase5bo_result_modified": false,
+    "production_core_exercised": true,
+    "live_registry_reads": false,
+    "summary": "The production osv.version_status resolver matched all 14 frozen Phase5BO reference labels using six pinned advisory and six pinned registry snapshots. This is a retrospective cross-implementation check, not a new holdout or human AppSec gold."
+  },
+  "limits": [
+    "The 14 Phase5BO cases were already evaluated by the separate improved candidate; this is a retrospective cross-implementation check.",
+    "The 12 additional cases are unseen relative to the Phase5BN cohort but not unseen to the Phase5BO project evaluation.",
+    "Reference labels are source-derived external version-applicability labels, not human semantic AppSec gold.",
+    "No exploitability, deployment safety, security clearance, customer adoption or superiority claim is inferred.",
+    "The historical Phase5BO 14/14 result remains unchanged."
+  ]
+}
