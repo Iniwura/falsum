@@ -143,6 +143,11 @@ def run_replay() -> dict[str, Any]:
         if row["phase5bo_candidate_correct"] is True and row["production_core_correct"] is False
     ]
     unknown = [row["case_id"] for row in cases if row["production_core_decision"] == "UNKNOWN_OR_INSUFFICIENT"]
+    recomputed_prerelease_cases = sum(1 for case in cases if _is_prerelease_target(case["target"]))
+    historical_prerelease_cases = phase5bo_result.get("coverage", {}).get("prerelease_cases")
+    original_prerelease_cases = phase5bo_result.get("metadata_correction", {}).get(
+        "previous_prerelease_cases", historical_prerelease_cases
+    )
 
     return {
         "status": "PHASE5EC_PRODUCTION_CORE_RETROSPECTIVE_REPLAY",
@@ -164,9 +169,9 @@ def run_replay() -> dict[str, Any]:
                 "PyPI": sum(1 for c in cases if c["target"]["ecosystem"] == "PyPI"),
                 "npm": sum(1 for c in cases if c["target"]["ecosystem"] == "npm"),
             },
-            "prerelease_cases": sum(1 for c in cases if _is_prerelease_target(c["target"])),
-            "phase5bo_reported_prerelease_cases": phase5bo_result.get("coverage", {}).get("prerelease_cases"),
-            "phase5bo_original_prerelease_cases_before_metadata_correction": phase5bo_result.get("metadata_correction", {}).get("previous_prerelease_cases"),
+            "prerelease_cases": recomputed_prerelease_cases,
+            "phase5bo_reported_prerelease_cases": historical_prerelease_cases,
+            "phase5bo_original_prerelease_cases_before_metadata_correction": original_prerelease_cases,
         },
         "policies": {
             "phase5bo_historical_candidate": {
@@ -178,9 +183,9 @@ def run_replay() -> dict[str, Any]:
         },
         "diagnostics": {
             "phase5bo_prerelease_count_metadata_correction": {
-                "historical_reported_count": phase5bo_result.get("metadata_correction", {}).get("previous_prerelease_cases", phase5bo_result.get("coverage", {}).get("prerelease_cases")),
-                "corrected_reported_count": phase5bo_result.get("coverage", {}).get("prerelease_cases"),
-                "recomputed_pep440_semver_count": sum(1 for c in cases if _is_prerelease_target(c["target"])),
+                "historical_reported_count": original_prerelease_cases,
+                "corrected_reported_count": recomputed_prerelease_cases,
+                "recomputed_pep440_semver_count": recomputed_prerelease_cases,
                 "missed_case_ids": [
                     c["case_id"] for c in cases
                     if c["target"]["ecosystem"] == "PyPI"
