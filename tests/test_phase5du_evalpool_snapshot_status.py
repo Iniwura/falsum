@@ -2,10 +2,11 @@ import http.client
 import json
 import socket
 import unittest
+from urllib.error import HTTPError
 from unittest.mock import patch
 from urllib.response import addinfourl
 
-from scripts.phase5du_evalpool_snapshot_status import URL, ProbeFailure, build_report, fetch, parse_response
+from scripts.phase5du_evalpool_snapshot_status import URL, NoRedirect, ProbeFailure, build_report, fetch, parse_response
 
 
 def payload(snapshot=None, active_snapshot=None):
@@ -278,6 +279,65 @@ class Phase5DUEvalPoolStatusTests(unittest.TestCase):
         finally:
             server.close()
             client.close()
+
+
+    def test_redirect_is_blocked_and_preserved_as_failure_report(self):
+        self.assertIsNone(
+            NoRedirect().redirect_request(
+                None, None, 302, "Found", {}, "https://example.invalid/redirect"
+            )
+        )
+
+        class RedirectOpener:
+            def open(self, request, timeout):
+                raise HTTPError(URL, 302, "Found", {}, None)
+
+        with patch(
+            "scripts.phase5du_evalpool_snapshot_status.build_opener",
+            return_value=RedirectOpener(),
+        ):
+            report = build_report()
+        self.assertEqual(report["status"], "REDIRECT_BLOCKED")
+        self.assertEqual(report["http_status"], 302)
+        self.assertFalse(report["per_row_usage_proven"])
+        self.assertNotIn("body", report)
+
+    def test_elapsed_deadline_stops_a_slow_trickling_response_and_preserves_report(self):
+        class SlowResponse:
+            headers = {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, traceback):
+                return False
+
+            def geturl(self):
+                return URL
+
+            def getcode(self):
+                return 200
+
+            def read1(self, limit):
+                return b"partial"
+
+        class SlowOpener:
+            def open(self, request, timeout):
+                return SlowResponse()
+
+        with patch(
+            "scripts.phase5du_evalpool_snapshot_status.build_opener",
+            return_value=SlowOpener(),
+        ), patch(
+            "scripts.phase5du_evalpool_snapshot_status.time.monotonic",
+            side_effect=[0.0, 0.0, 26.0],
+        ):
+            report = build_report()
+        self.assertEqual(report["status"], "NETWORK_TIMEOUT")
+        self.assertEqual(report["stage"], "response_body")
+        self.assertFalse(report["per_row_usage_proven"])
+        self.assertNotIn("body", report)
+        self.assertNotIn("raw_response", report)
 
 
 if __name__ == "__main__":
