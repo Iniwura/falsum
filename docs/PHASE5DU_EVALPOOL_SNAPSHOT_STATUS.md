@@ -29,3 +29,22 @@ The hosted workflow is [phase5du-evalpool-snapshot.yml](../.github/workflows/pha
 ## Score and next gate
 
 The fixed internal score remains **78/100**. A global active snapshot can strengthen ecosystem-state evidence but cannot prove that FALSUM's individual rows were used. Per-row use still requires an authorized, verifiable miner/validator record or maintainer confirmation. No official organizer score is assigned.
+
+
+## Exact-head result — 30 November 2026
+
+The read-only workflow reached the documented endpoint successfully:
+
+- Exact-head run: [46338250883](https://github.com/Iniwura/falsum/actions/runs/46338250883)
+- Aggregate artifact: [15340768021](https://github.com/Iniwura/falsum/actions/runs/46338250883/artifacts/15340768021)
+- Artifact JSON SHA-256: `63dc29f430fe0af9d7e2434379bdf21690742d67b715065885bd9484cca0a299`
+- Retrieval: `2026-11-30T02:01:02Z`
+- HTTP: `200`
+- Current epoch: `83`
+- Eligible rows: `1,379`
+- Rejected rows: `44`, all reported as `near_duplicate`
+- Submitters / eligible submitters / minimum: `11 / 11 / 3`
+- Latest snapshot and active snapshot have the same corpus version: `e08f9e9d3077c4f3939a7f9c6267d3fcf512078063fd111892656bcec86efb9c`
+- Both report `1,379` rows, `11` submitters, activation epoch `11`.
+
+**Interpretation:** the public endpoint confirms that a global `SECURITY_REVIEW_GENERAL` snapshot is active in epoch 83 and that the latest snapshot is the active one. It does **not** expose row-level membership or miner-use records. This run does not prove that any of FALSUM's previously reported 20 eligible rows were included in that snapshot or used in a miner score. The internal score remains unchanged.
