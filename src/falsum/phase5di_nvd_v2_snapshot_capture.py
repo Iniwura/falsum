@@ -110,7 +110,7 @@ def load_protocol(path: Path) -> dict[str, Any]:
         raise CaptureError("v2 immutable CVE List source is missing")
     if not isinstance(protocol.get("immutable_sources", {}).get("cisa_kev"), dict):
         raise CaptureError("v2 immutable CISA KEV source is missing")
-    if protocol.get("capture_provider", {}).get("executed_during_capture") is not False:
+    if protocol.get("provider_execution", {}).get("executed_during_capture") is not False:
         raise CaptureError("provider execution must remain disabled during source capture")
     return protocol
 
@@ -176,7 +176,7 @@ def verify_parent_v1(protocol: dict[str, Any], *, user_agent: str, timeout: floa
     if old_nvd.get("api") != new_nvd.get("api"):
         raise CaptureError("v2 NVD API endpoint differs from the immutable v1 source")
     old_provider = old.get("provider") or {}
-    new_provider = protocol.get("capture_provider") or {}
+    new_provider = protocol.get("provider_execution") or {}
     for field in ("repository", "commit", "intent"):
         if old_provider.get(field) != new_provider.get(field):
             raise CaptureError(f"v2 provider pin differs from immutable v1 field {field}")
