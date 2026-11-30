@@ -1,6 +1,16 @@
 name: Phase5Feedback - exact axios version-boundary reproduction
 
 on:
+  push:
+    branches: [fix/phase5feedback-axios-version-boundary-20261130]
+    paths:
+      - 'data/phase5feedback-axios-version-boundary-protocol.json'
+      - 'src/falsum/answer_claims.py'
+      - 'src/falsum/cli.py'
+      - 'scripts/phase5feedback_axios_version_boundary.py'
+      - 'tests/test_answer_claims.py'
+      - 'tests/test_answer_claims_cli.py'
+      - '.github/workflows/phase5feedback-axios-version-boundary.yml'
   pull_request:
     branches: [main]
     paths:
