@@ -12,10 +12,12 @@ import json
 from pathlib import Path
 from typing import Any
 
-from packaging.version import InvalidVersion, Version
-
 from .osv import version_status
-from .phase5bo_ecosystem_semantics import _load_evidence, _load_protocol
+from .phase5bo_ecosystem_semantics import (
+    _is_prerelease_target as _phase5bo_is_prerelease_target,
+    _load_evidence,
+    _load_protocol,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 PHASE5EC_PROTOCOL_PATH = "data/phase5ec-production-core-replay-protocol.json"
@@ -72,17 +74,9 @@ def production_decision(advisory: dict[str, Any], target: dict[str, str]) -> str
 
 
 def _is_prerelease_target(target: dict[str, str]) -> bool:
-    ecosystem = target.get("ecosystem")
-    version = target.get("version", "")
-    if ecosystem == "PyPI":
-        try:
-            return Version(version).is_prerelease
-        except InvalidVersion:
-            return False
-    if ecosystem == "npm":
-        # Strict SemVer prerelease is the hyphen segment before optional build metadata.
-        return "-" in version.split("+", 1)[0]
-    return False
+    # Reuse Phase5BO's PEP 440 / strict SemVer parser so the coverage count
+    # cannot drift from the ecosystem-native parser used by the candidate.
+    return _phase5bo_is_prerelease_target(target)
 
 
 def run_replay() -> dict[str, Any]:
