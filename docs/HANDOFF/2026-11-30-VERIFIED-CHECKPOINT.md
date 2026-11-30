@@ -113,8 +113,8 @@ A read-only metadata search found a potentially relevant source in [anvithagowda
 
 - The repository README says it uses `SECURITY_REVIEW_GENERAL` for package-version security checks.
 - Its `docs/MINERS.md` says miner answers from paid calls are retained as test fixtures; `docs/SUBMISSION.md` says the fixture records include payment proof and receipts.
-- The directory `test/fixtures/miner-responses/SECURITY_REVIEW_GENERAL/` contains 10 named fixture files (eight filenames marked `200-paid`, two marked `500-paid`). The directory tree and filenames were inspected only; no fixture bodies, receipts, transaction hashes, or response payloads were opened, copied, or uploaded.
-- The repository API metadata reports `license: null`, and a root `LICENSE` file is absent (404). Public visibility is not a reuse license.
+- The directory `test/fixtures/miner-responses/SECURITY_REVIEW_GENERAL/` at tree SHA `b0481d8550cd7b25f91d75f992072a7ac0b8ae8b` contains 10 named fixture files (eight filenames marked `200-paid`, two marked `500-paid`). The directory tree and filenames were inspected only; no fixture bodies, receipts, transaction hashes, or response payloads were opened, copied, or uploaded.
+- The repository API metadata reports `license: null`, and a root `LICENSE` file is absent (404). This means no explicit repository-level reuse license was found for the response fixtures, generated evaluation pairs, or other repository content. The underlying CISA/EPSS/CIRCL sources have their own terms, but those terms do not by themselves license PR Guard's constructed pair dataset. Public visibility is not a reuse license.
 
 This is a plausible same-Intent response-log candidate, but not a licensed corpus. The filenames suggest eight successful HTTP 200 captures and two HTTP 500 captures; this is filename metadata, not a content or quality assessment. The fixture files are not independent gold labels; the public docs do not establish independent human AppSec adjudication for each response. Do not inspect or reuse their raw bodies until the repository owner grants explicit rights and reference-label provenance is independently established.
 

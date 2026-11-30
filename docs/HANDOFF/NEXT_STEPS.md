@@ -1,6 +1,6 @@
 # Exact continuation point
 
-**Superseding checkpoint:** [30 November verified checkpoint](2026-11-30-VERIFIED-CHECKPOINT.md). Read it before following the older steps below; Phase5DI raw replay is now confirmed irreproducible because original NVD response bodies were never retained. A public same-Intent PR Guard fixture directory was also found (10 filename-labelled captures), but the repository has no declared license and no independent reference labels; do not inspect or reuse raw bodies pending permission and reference provenance.
+**Superseding checkpoint:** [30 November verified checkpoint](2026-11-30-VERIFIED-CHECKPOINT.md). Read it before following the older steps below; Phase5DI raw replay is now confirmed irreproducible because original NVD response bodies were never retained. A public same-Intent PR Guard fixture directory was also found (10 filename-labelled captures), but the repository has no declared license for its fixtures or generated pair files and no independent reference labels; do not inspect or reuse repository data pending permission and reference provenance.
 
 **Snapshot:** 29 November 2026  
 **Current main after handoff merge:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d`  
