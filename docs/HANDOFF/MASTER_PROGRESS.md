@@ -63,3 +63,8 @@ Verified exact-head Actions: #209 9/9, #210 10/10, #211 prior head 7/7, #212 13/
 ### 2026-11-30 — ACP PR #215 complete CI verification
 - Latest tested code head b1173870fdc181bd9fe0669c430ad1841a62d17f on draft [PR #215](https://github.com/Iniwura/falsum/pull/215): all 11 GitHub Actions workflows completed success, including Phase5BR 28 focused/adjacent tests, Phase5BE, Phase5BD, Phase5DG, Foundation, public Playwright/accessibility, independent reviewer replay, counterfactual draft gate, Windows LF reproducibility and official data diagnostic.
 - The only combined commit status failure is Vercel build-rate limit/upgrade page; no deployment was produced. This is not a test failure. PR remains draft and unmerged pending owner review.
+
+### 2026-11-30 — Phase5DG source-authority audit artifact reviewed
+- Artifact 15370163135 from workflow 46403258737; digest sha256:aba796f87a486f81449d2d03ab196c3ec836311de0ff7c6597f3112beba63539. Source audit authenticated 15 CVEProject records and 15 NVD responses; 11 were CISA KEV members and 4 non-KEV controls.
+- NVD-primary CVSS v3.1 was present in 5/15 overall, only 1/11 KEV members (9.09%) and 4/4 non-KEV controls (100%). Ten cases had alternative CVSS scores but no NVD-primary score; one source-score disagreement was preserved. Four preobserved NVD control scores matched. No record was missing and no primary-score ambiguity was observed.
+- This supports authority-aware abstention: CNA/ADP scores are recorded separately and never silently substituted for missing NVD-primary metrics. It is source coverage evidence, not a semantic evaluator accuracy result, paid Telegraph request or independent gold set.
