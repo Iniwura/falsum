@@ -14,35 +14,45 @@ AUDIT_OK = {
 class OriginalIdSbfBuildTests(unittest.TestCase):
     def test_success_requires_all_original_id_binaries_and_clean_tree(self):
         self.assertEqual(
-            classify(0, False, AUDIT_OK, 3, 0, True, True),
+            classify(0, False, AUDIT_OK, 3, 3, True, True, True),
             "ORIGINAL_DECLARED_ID_SBF_BUILD_SUCCEEDED",
         )
 
     def test_key_check_failure_is_not_success(self):
         self.assertEqual(
-            classify(1, False, AUDIT_OK, 0, 0, True, True),
+            classify(1, False, AUDIT_OK, 0, 0, False, True, True),
             "ANCHOR_BUILD_FAILED",
         )
 
-    def test_any_generated_keypair_fails_the_original_id_protocol(self):
+    def test_verified_disposable_keypairs_are_allowed_and_removed(self):
         self.assertEqual(
-            classify(0, False, AUDIT_OK, 3, 1, True, True),
-            "UNEXPECTED_KEYPAIR_GENERATED",
+            classify(0, False, AUDIT_OK, 3, 3, True, True, True),
+            "ORIGINAL_DECLARED_ID_SBF_BUILD_SUCCEEDED",
+        )
+
+    def test_unverified_or_wrong_count_keypairs_fail_closed(self):
+        self.assertEqual(
+            classify(0, False, AUDIT_OK, 3, 3, False, True, True),
+            "UNEXPECTED_OR_UNSAFE_KEYPAIR_GENERATED",
+        )
+        self.assertEqual(
+            classify(0, False, AUDIT_OK, 3, 1, True, True, True),
+            "UNEXPECTED_OR_UNSAFE_KEYPAIR_GENERATED",
         )
 
     def test_missing_binary_fails_closed(self):
         self.assertEqual(
-            classify(0, False, AUDIT_OK, 2, 0, True, True),
+            classify(0, False, AUDIT_OK, 2, 3, True, True, True),
             "EXPECTED_SBF_OUTPUT_MISSING",
         )
 
     def test_source_or_lock_drift_fails_closed(self):
         self.assertEqual(
-            classify(0, False, AUDIT_OK, 3, 0, False, True),
+            classify(0, False, AUDIT_OK, 3, 3, True, False, True),
             "SOURCE_OR_LOCK_MODIFIED",
         )
         self.assertEqual(
-            classify(0, False, AUDIT_OK, 3, 0, True, False),
+            classify(0, False, AUDIT_OK, 3, 3, True, True, False),
             "SOURCE_OR_LOCK_MODIFIED",
         )
 
@@ -50,13 +60,13 @@ class OriginalIdSbfBuildTests(unittest.TestCase):
         self.assertEqual(
             classify(0, False, {"program_ids_match_source": False,
                                 "workspace_members_match_cargo": True},
-                     3, 0, True, True),
+                     3, 3, True, True, True),
             "SOURCE_AND_CONFIG_ID_MISMATCH",
         )
         self.assertEqual(
             classify(0, False, {"program_ids_match_source": True,
                                 "workspace_members_match_cargo": False},
-                     3, 0, True, True),
+                     3, 3, True, True, True),
             "WORKSPACE_MEMBERS_MISMATCH",
         )
 
@@ -83,7 +93,7 @@ class OriginalIdSbfBuildTests(unittest.TestCase):
 
     def test_timeout_is_not_success(self):
         self.assertEqual(
-            classify(None, True, AUDIT_OK, 3, 0, True, True),
+            classify(None, True, AUDIT_OK, 3, 3, True, True, True),
             "TIMEOUT",
         )
 
