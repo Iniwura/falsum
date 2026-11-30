@@ -50,6 +50,9 @@ class Phase5DSFoundationReleaseLockTests(unittest.TestCase):
                 }
             },
             "foundation_release": {
+                "repository": "telegraphprotocol/telegraph-foundation",
+                "tag": "minicheck-deberta-v3-large-512-v1",
+                "download_base": "https://github.com/telegraphprotocol/telegraph-foundation/releases/download/minicheck-deberta-v3-large-512-v1",
                 "expected_sha256": {
                     "foundation.json": self.manifest_hash,
                     "tokenizer.json": self.tokenizer_hash,
@@ -174,6 +177,12 @@ class Phase5DSFoundationReleaseLockTests(unittest.TestCase):
                     verify_foundation_release_assets(
                         self.lock, self.manifest, self.tokenizer, self.sums
                     )
+
+    def test_lock_requires_the_pinned_official_release_source(self):
+        self.lock["foundation_release"]["download_base"] = "https://example.invalid/release"
+        self.write_lock()
+        with self.assertRaisesRegex(ValueError, "download URL does not match"):
+            load_release_lock(self.lock_path)
 
     def test_lock_requires_exact_files_and_valid_digests(self):
         self.lock["foundation_release"]["expected_sha256"]["extra.bin"] = "0" * 64
