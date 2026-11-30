@@ -47,6 +47,19 @@ class LocalIdentityTests(unittest.TestCase):
                                  f'declare_id!("{str(i)*43}");\n// unchanged control\n')
                 self.assertEqual((repo / "Anchor.toml").read_text().count(f'{name} = "{str(i)*43}"'), 2)
 
+    def test_malformed_ephemeral_keypair_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.fixture(repo)
+            def mock_call(args, *unused, **kwargs):
+                if args[1] == "new":
+                    Path(args[-1]).write_text("not-json")
+                    return subprocess.CompletedProcess(args, 0, "", "")
+                self.fail("pubkey must not be queried for malformed keypair")
+            with patch.object(dx, "call", side_effect=mock_call):
+                with self.assertRaisesRegex(RuntimeError, "valid JSON"):
+                    dx.rebind(repo, {})
+
     def test_zero_exit_without_binaries_not_success(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
