@@ -11,7 +11,7 @@ Read first:
 
 - Main remains `74d4daeb4fb32541f1078970222511702d4162df`; PR #213 is merged. PR #214 is also merged.
 - PR #219 remains draft/unmerged at `001d101ab5fcffb8afc7e425669b3940fd85aa36`. Its Phase5Feedback exact-head workflow [46440046199](https://github.com/Iniwura/falsum/actions/runs/46440046199) passed the parser/CLI tests and pinned Axios replay. New conservative parsing tests cover recommended-upgrade context in both clause orders and outside-range ambiguity.
-- The PR #219 head triggered 28 PR workflows. At the latest check, 27 completed successfully, one Phase5S larger Qwen model CPU job remained in progress, and zero had failed. Do not claim the suite is fully complete until the last model job finishes.
+- The PR #219 head triggered 28 PR workflows; all 28 completed successfully with zero failures, including the final Phase5S larger-model CPU job.
 - Foundation Python 3.11/3.12/3.13, Phase5CO ingestion, and Phase5DP patch checks passed. The broader suite includes Phase5BN/BJ/BP/T/Q/BI/Z/DG/P/S/K/U/C/M/F/AG, Phase4U, Phase5BO, Windows LF and independent reviewer replay; detailed metrics and limitations are in MASTER_PROGRESS.md and the scorecard.
 - **Phase5BN:** balanced 24-case version-applicability holdout; FALSUM 22/24, external resolver 24/24; two FALSUM misses are abstentions; no leakage. Not human AppSec gold.
 - **Phase5BJ:** 66 public-provider references, 27 applicable, 39 unknown, zero inapplicable; zero disagreement with exact-target interval baseline. No negative cases; no specificity claim.
@@ -29,7 +29,7 @@ Phase5DR reports 8/8 FALSUM source-bound pairwise matches versus 6/8 for the pub
 
 ## Remaining work, in order
 
-1. Let the Phase5S larger-model job finish. Inspect raw aggregate and preserve the result even if negative. Do not tune against the public challenge or call it expert gold.
+1. Phase5S is complete: both published Qwen2.5-0.5B and 1.5B models abstained on all 24 counterbalanced prompts. Preserve the negative result; do not tune against the public challenge or expand model sizes without a new source-grounded hypothesis and independent labels.
 2. Obtain owner approval before replying to Femtech-web in the existing [issue #113](https://github.com/Iniwura/falsum/issues/113) thread. They supplied one real Axios counterexample and offered to review the evidence contract; no follow-up message has been sent.
 3. Obtain a genuine independent Solana developer replay and qualified human adjudication of the 39 Phase5EA source-pointer findings. All remain unreviewed; no security clearance.
 4. Secure licensed, source-disjoint same-intent provider-response/reference material and competent independent human labels. Keep the 1/8 adapter quality result, 66.7% dataset surface-probe failure, negative #167/#160 results and all holdout failures.
