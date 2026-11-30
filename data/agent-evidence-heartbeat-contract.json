@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "scope": "constructed integration contract; no benchmark, new provider responses or mission completion",
+  "base": "37affe9362a5030a8a38c61d89d606ec6ffc0d5a",
+  "intent": "SECURITY_REVIEW_GENERAL",
+  "maximum_input_bytes": 65536,
+  "maximum_references": 100,
+  "required_packet_keys": [
+    "intent",
+    "target",
+    "references",
+    "response"
+  ],
+  "required_target_keys": [
+    "ecosystem",
+    "package",
+    "version"
+  ],
+  "required_response_keys": [
+    "verdict",
+    "vulnerability_count",
+    "issues",
+    "summary"
+  ],
+  "digest": "SHA-256 of exact input bytes, expected digest supplied through independent trusted caller configuration; not proof of provider origin",
+  "decision_contract": {
+    "applicable_or_negative": "FLAG_FOR_REVIEW",
+    "all_other_valid_inputs": "REVIEW_REQUIRED",
+    "invalid_or_unauthenticated": "INVALID_INPUT; nonzero exit"
+  },
+  "unconditional_limits": {
+    "security_clearance": false,
+    "automated_action_allowed": false,
+    "receipt_verified": false,
+    "freshness_verified": false,
+    "independent_adoption": false
+  },
+  "tests": [
+    "correct digest and applicable frozen advisory flags",
+    "negative verdict flags",
+    "fixed advisory never clears",
+    "unknown source never clears",
+    "missing code and missing references never clear",
+    "invalid digest fails closed",
+    "duplicate keys and unexpected fields rejected",
+    "oversize rejected",
+    "raw response text not emitted",
+    "no network or subprocess"
+  ]
+}
