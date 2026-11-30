@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -8,10 +9,7 @@ import { pathToFileURL } from "node:url";
 const root = resolve(process.argv[2] ?? "external/pr-guard");
 const output = resolve(process.argv[3] ?? "phase5eg-pr-guard-pipeline.json");
 const protocol = JSON.parse(readFileSync("data/phase5eg_pr_guard_routed_fixture_protocol.json", "utf8"));
-const externalHead = readFileSync(resolve(root, ".git/HEAD"), "utf8").trim();
-const head = (await import("node:child_process")).execFileSync(
-  "git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }
-).trim();
+const head = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 assert.equal(head, protocol.external_app.commit, "pinned PR Guard commit drift");
 
 const [{ runCheck }, { decide }] = await Promise.all([
