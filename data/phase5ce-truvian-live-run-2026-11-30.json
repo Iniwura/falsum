@@ -12,7 +12,8 @@
       "src/shield/memo.ts": "ebf135a016c99a91e9c26ef496e315d393afca87",
       "src/shield/preflight.ts": "3de968c428b2a305032d498627ce5858f9696111",
       "src/shield/public/docs/pages/limits.html": "5b11db1cf24953b9a1da7e44c4527b4452206ec0"
-    }
+    },
+    "run_log_path": "integrations/agents/examples/runs/mcp-demo-2026-11-30T13-47-48-525Z.json"
   },
   "run": {
     "step": "Truvian listing review: UNI on Ethereum, issuer screened",
