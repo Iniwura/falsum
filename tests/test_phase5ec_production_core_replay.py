@@ -44,6 +44,8 @@ class Phase5ECProductionCoreReplayTests(unittest.TestCase):
         })
         self.assertEqual(result["coverage"]["additional_unseen_cases"], 12)
         self.assertEqual(result["coverage"]["regression_cases"], 2)
+        self.assertEqual(result["coverage"]["prerelease_cases"], 4)
+        self.assertNotIn("metadata_correction", result)
 
     def test_protocol_is_explicitly_retrospective(self):
         protocol = json.loads((ROOT / "data/phase5ec-production-core-replay-protocol.json").read_text(encoding="utf-8"))
