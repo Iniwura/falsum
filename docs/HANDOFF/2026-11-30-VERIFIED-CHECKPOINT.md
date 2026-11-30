@@ -15,7 +15,7 @@ This checkpoint supersedes the earlier handoff's assumption that Phase5DI raw re
 |---|---|---|---|
 | [#209](https://github.com/Iniwura/falsum/pull/209) | \`35847c56d14e81309f2e799c21fb7073efcfabc4\` | Open, draft | Nine exact-head GitHub Actions workflows passed. Touchstone provenance hardening; no raw answer reuse. |
 | [#207](https://github.com/Iniwura/falsum/pull/207) | `36e76a7305f04fb4210a14732f1ccfbc48426f3e` | Open, not draft | Ten exact-head workflows passed; aggregate-only live EvalPool snapshot, no per-row usage proof; Vercel preview gate unresolved. |
-| [#210](https://github.com/Iniwura/falsum/pull/210) | \`c35b7211be09cec2dfcd372267a096c0643b08b7\` | Open, draft | Ten exact-head workflows passed before the Go case-sensitivity follow-up; latest head adds exact-case Go module path identity alongside PyPI normalization. |
+| [#210](https://github.com/Iniwura/falsum/pull/210) | \`c35b7211be09cec2dfcd372267a096c0643b08b7\` | Open, draft | All ten exact-head pull-request workflows passed on final head. Implements PEP 503 PyPI normalization, exact-case Go module identity, and malformed-identity fail-closed tests. |
 | [#184](https://github.com/Iniwura/falsum/pull/184) | \`9200b6c44314eb7adde17060efb81813aa9c81b4\` | Open, draft | Exact NVD raw replay failed closed; unrecoverable from retained evidence. |
 | [#200](https://github.com/Iniwura/falsum/pull/200) | \`9eb06478ca84d7c24c2b8bc2b3020b6afc072465\` | Closed, merged | Phase5DQ parsed-projection replay; compatibility evidence only. |
 | [#202](https://github.com/Iniwura/falsum/pull/202) | \`a3706ee8c2210ed42bf3bcebd3c7447cb274fd69\` | Closed, merged | Phase5DS official MiniCheck tokenizer integration. |
@@ -145,7 +145,7 @@ A wider read-only GitHub search did not establish another licensed, source-disjo
 
 PR #209 (Touchstone hardening) remains draft at exact head \`35847c56d14e81309f2e799c21fb7073efcfabc4\`; all nine exact-head GitHub Actions workflows passed. It adds immutable source checkout, license-file blob verification, CVE identity checks, strict CVSS family/version validation and separate metric source/type/version reporting.
 
-PR #210 remains draft at exact head \`c35b7211be09cec2dfcd372267a096c0643b08b7\`. Its tested predecessor \`ddbe9490740c1e0b23d1afa84cf71013a4be0703\` passed all ten pull-request workflows. The follow-up commit only corrected the helper docstring. On the tested code head, the Foundation matrix ran 1,772 tests on each of Python 3.11, 3.12 and 3.13, and five focused package-identity regression methods passed in each runtime, including Go module path case sensitivity. The final docstring-only head requires exact-head CI confirmation. This is deterministic source-contract correctness, not a measured benchmark improvement.
+PR #210 remains draft at exact head \`c35b7211be09cec2dfcd372267a096c0643b08b7\`; all ten exact-head pull-request workflows passed on this final head. The Go case-sensitivity change was implemented in predecessor \`ddbe9490740c1e0b23d1afa84cf71013a4be0703\`; the final commit only clarified the helper docstring. The final-head Foundation matrix ran 1,772 tests on each of Python 3.11, 3.12 and 3.13, and five focused package-identity regression methods passed in each runtime, including Go module path case sensitivity. This is deterministic source-contract correctness, not a measured benchmark improvement.
 
 ## 8. Next actions and stop rules
 
