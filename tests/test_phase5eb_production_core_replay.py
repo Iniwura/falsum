@@ -96,6 +96,21 @@ class Phase5EBProductionCoreReplayTests(unittest.TestCase):
         self.assertFalse(result["interpretation"]["falsum_beats_external_resolver"])
         self.assertFalse(result["interpretation"]["independent_human_appsec_gold"])
 
+    def test_verified_replay_result_reports_production_24_of_24_without_rewriting_history(self):
+        path = ROOT / "data/phase5eb-production-core-retrospective-replay-result.json"
+        result = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(result["policies"]["production_osv_core"], {
+            "correct": 24, "incorrect": 0, "denominator": 24
+        })
+        self.assertEqual(result["policies"]["historical_phase5bn_candidate"], {
+            "correct": 22, "incorrect": 2, "denominator": 24
+        })
+        self.assertEqual(result["historical_phase5bn_inputs"]["advisories_sha256_verified"], 12)
+        self.assertEqual(len(result["cases"]), 24)
+        self.assertFalse(result["interpretation"]["new_independent_holdout"])
+        self.assertFalse(result["interpretation"]["historical_phase5bn_result_modified"])
+        self.assertEqual(result["diagnostics"]["historical_correct_cases_regressed_by_production_core"], [])
+
     def test_protocol_explicitly_marks_this_as_retrospective_not_a_new_holdout(self):
         path = ROOT / "data/phase5eb-production-core-replay-protocol.json"
         protocol = json.loads(path.read_text(encoding="utf-8"))
