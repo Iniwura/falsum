@@ -7,7 +7,7 @@ on:
     branches:
       - feat/phase5di-v2-canonical-nvd-snapshot-20261130
     paths:
-      - data/phase5di-v2-capture-once.marker
+      - data/phase5di-v2-capture-retry-1.marker
   workflow_dispatch:
 
 permissions:
