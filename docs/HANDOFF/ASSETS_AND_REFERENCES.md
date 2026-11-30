@@ -48,6 +48,8 @@ The [repository manifest](REPOSITORY_MANIFEST.json) records all **1,002 Git tree
 - [Phase5CX ResQ full lockfile scan](../PHASE5CX_RESQ_FULL_LOCKFILE_SCAN.md): 160 non-calibration pairs; SemVer decided more cases than FALSUM.
 - [Phase5DC ResQ source replay](../PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md), [Phase5DD Anchor ID audit](../PHASE5DD_ANCHOR_PROGRAM_ID_AUDIT.md), [Phase5DL workspace build](../PHASE5DL_RESQ_ANCHOR_WORKSPACE_BUILD.md), [Phase5DN RC4 build](../PHASE5DN_RESQ_ANCHOR_RC4_BUILD.md): preserve all inconclusive outcomes.
 - [Phase5DI VulnRank NVD replay](https://github.com/Iniwura/falsum/blob/phase5di-vulnrank-nvd-response-replay-20261129/docs/PHASE5DI_VULNRANK_NVD_RESPONSE_REPLAY.md) exists on PR #184, not on main at handoff. Open the PR branch to inspect it.
+- [Phase5DI NVD envelope diagnostic](../PHASE5DI_NVD_ENVELOPE_DIAGNOSTIC.md) and [draft PR #222](https://github.com/Iniwura/falsum/pull/222): bounded raw-body/canonical-payload comparison; incomplete due NVD timeouts. Does not modify PR #184 v1.
+- [Phase5DS official MiniCheck tokenizer replay](../PHASE5DS_OFFICIAL_MINICHECK_TOKENIZER_REPLAY.md) and [draft PR #221](https://github.com/Iniwura/falsum/pull/221): pinned Foundation release digests and three-runtime compatibility evidence; no model-quality claim.
 
 ## Model and runtime artifacts that are not checked into Git
 
