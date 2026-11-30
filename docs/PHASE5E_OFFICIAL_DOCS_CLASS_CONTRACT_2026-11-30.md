@@ -42,7 +42,7 @@ The workflow checks out all three exact source commits, verifies every listed Gi
 
 ## Public demand context
 
-The public [Explore Intent catalogue](https://anjoman.ai/dashboard/explore/intents) showed `SECURITY_REVIEW_GENERAL` with 91 requests in the preceding 30 days and estimated earnings of $0.91 when checked on 30 November. The page explicitly says earnings are estimates based on successful requests multiplied by miner minimum price and are not verified buyer-funded revenue. This is a demand signal for the Intent, not FALSUM usage, adoption, a paid customer, a Ranking use record or a score improvement.
+A recent search-indexed [Explore Intent catalogue result](https://anjoman.ai/dashboard/explore/intents) showed `SECURITY_REVIEW_GENERAL` with 91 requests in the preceding 30 days and estimated earnings of $0.91. The result was crawled roughly three days before this 30 November run, so it is not a live snapshot. The page explicitly says earnings are estimates based on successful requests multiplied by miner minimum price and are not verified buyer-funded revenue. Treat this only as stale public demand context, not current network metrics, FALSUM usage, adoption, a paid customer, a Ranking use record or a score improvement.
 
 ## Decision and limitations
 
