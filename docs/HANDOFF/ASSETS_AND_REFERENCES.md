@@ -34,7 +34,7 @@ The [repository manifest](REPOSITORY_MANIFEST.json) records all **1,002 Git tree
 - Evidence format: [docs/EVIDENCE.md](../EVIDENCE.md).
 - Draft corpus limitations: [docs/CORPUS.md](../CORPUS.md).
 - Historical full development log: [docs/DEVELOPMENT_HISTORY.md](../DEVELOPMENT_HISTORY.md). It was archived on 12 November and is not the latest status.
-- Current scorecard: [29 November scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-29.md).
+- Current scorecard: [30 November scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-30.md).
 
 ## Most useful recent evidence and phase reports
 
