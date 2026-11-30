@@ -9,7 +9,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from datetime import datetime, timezone
 from pathlib import Path
+import re
 import time
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -50,13 +52,27 @@ def load_protocol(path: Path) -> dict[str, Any]:
     requests = protocol.get("requests")
     if not isinstance(case, dict) or case.get("cve_id") != "CVE-2026-136716":
         raise DiagnosticError("protocol must pin the frozen first Phase5DI CVE")
+    if case.get("nvd_api") != "https://services.nvd.nist.gov/rest/json/cves/2.0":
+        raise DiagnosticError("protocol NVD endpoint is not the pinned public API")
+    if case.get("query_parameter") != "cveId":
+        raise DiagnosticError("protocol NVD query parameter is invalid")
+    expected_digest = case.get("expected_raw_response_sha256_from_phase5dg")
+    if not isinstance(expected_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_digest):
+        raise DiagnosticError("protocol Phase5DG raw-response digest is invalid")
     if not isinstance(requests, dict) or requests.get("request_count") != 4:
         raise DiagnosticError("protocol must specify exactly four diagnostic requests")
+    if requests.get("method") != "GET" or requests.get("accept") != "application/json":
+        raise DiagnosticError("protocol request method or Accept header changed")
+    if requests.get("api_key_used") is not False:
+        raise DiagnosticError("diagnostic protocol must remain unauthenticated")
     profiles = requests.get("user_agents")
     if not isinstance(profiles, dict) or set(profiles) != {"phase5dg", "phase5di"}:
         raise DiagnosticError("protocol must pin both historical User-Agent profiles")
     if requests.get("minimum_interval_seconds") != 6.2:
         raise DiagnosticError("protocol must retain the frozen NVD pacing interval")
+    expected_order = ["Phase5DG user-agent", "Phase5DI user-agent", "Phase5DG user-agent", "Phase5DI user-agent"]
+    if requests.get("order") != expected_order:
+        raise DiagnosticError("protocol request order changed")
     if protocol.get("analysis", {}).get("no_raw_body_persistence") is not True:
         raise DiagnosticError("protocol must prohibit raw NVD response persistence")
     return protocol
@@ -245,9 +261,6 @@ def _fetch_one(
         "http_status": status,
         "headers": headers,
         "body_bytes": len(body),
-        "raw_body_sha256": sha256_bytes(body),
-        "raw_digest_matches_phase5dg": sha256_bytes(body)
-        == expected["expected_raw_response_sha256_from_phase5dg"],
         "raw_response_body_persisted": False,
     }
     if status != 200:
@@ -256,6 +269,11 @@ def _fetch_one(
     if not body or len(body) > MAX_RESPONSE_BYTES:
         record["error_type"] = "EmptyOrOversizedResponse"
         return record
+    raw_digest = sha256_bytes(body)
+    record["raw_body_sha256"] = raw_digest
+    record["raw_digest_matches_phase5dg"] = (
+        raw_digest == expected["expected_raw_response_sha256_from_phase5dg"]
+    )
 
     try:
         payload = json.loads(body.decode("utf-8", "strict"))
@@ -319,9 +337,9 @@ def classify_observations(records: list[dict[str, Any]]) -> str:
 def run_diagnostic(protocol: dict[str, Any]) -> dict[str, Any]:
     case = protocol["case"]
     request_spec = protocol["requests"]
-    url = request_spec["method"] and (
-        case["nvd_api"] + "?" + urlencode({case["query_parameter"]: case["cve_id"]})
-    )
+    if request_spec["method"] != "GET":
+        raise DiagnosticError("only the frozen GET request is supported")
+    url = case["nvd_api"] + "?" + urlencode({case["query_parameter"]: case["cve_id"]})
     expected = {
         "expected_raw_response_sha256_from_phase5dg": case[
             "expected_raw_response_sha256_from_phase5dg"
@@ -359,7 +377,7 @@ def run_diagnostic(protocol: dict[str, Any]) -> dict[str, Any]:
         "schema_version": 1,
         "protocol": protocol["protocol"],
         "status": "DIAGNOSTIC_COMPLETE" if len(records) == 4 and classification != "INCOMPLETE_SOURCE_OBSERVATION" else "DIAGNOSTIC_INCOMPLETE",
-        "observed_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        "observed_utc": datetime.now(timezone.utc).isoformat(),
         "case": {"cve_id": case["cve_id"]},
         "prior_evidence": protocol["prior_evidence"],
         "summary": {
@@ -375,7 +393,8 @@ def run_diagnostic(protocol: dict[str, Any]) -> dict[str, Any]:
             "unique_nvd_timestamps": len({r.get("nvd_timestamp") for r in records if r.get("nvd_timestamp")}),
             "all_stable_cve_projections_match_phase5dg": bool(records)
             and all(
-                all(r.get("stable_projection_matches_phase5dg", {}).values())
+                bool(r.get("stable_projection_matches_phase5dg"))
+                and all(r["stable_projection_matches_phase5dg"].values())
                 for r in records
             ),
             "classification": classification,
