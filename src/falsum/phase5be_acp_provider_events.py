@@ -13,6 +13,7 @@ history and independently verified Telegraph purchase custody.
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal, InvalidOperation
 import json
 from pathlib import Path
 import re
@@ -122,6 +123,16 @@ def _history_key(chain_id: int, job_id: str) -> tuple[int, str]:
     return chain_id, job_id
 
 
+def _offering_amount_matches(value: Any) -> bool:
+    """Require the exact fixed 0.01 USDC amount, not a truthy/coerced value."""
+    if type(value) not in (int, float):
+        return False
+    try:
+        return Decimal(str(value)) == Decimal("0.01")
+    except (InvalidOperation, ValueError):
+        return False
+
+
 def plan_events(
     raw_events: Any,
     *,
@@ -158,10 +169,14 @@ def plan_events(
         key = _history_key(event["chain_id"], event["job_id"])
         base = event
         state = states.setdefault(key, {"created": False, "budget": False,
-                                        "funded": False, "terminal": False,
-                                        "requirement": None, "buyer": None,
-                                        "provider": None})
-        if "provider" not in event["roles"] and event.get("kind") == "system":
+                                        "funded": False, "submitted": False,
+                                        "terminal": False, "requirement": None,
+                                        "buyer": None, "provider": None,
+                                        "evaluator": None})
+        if state["terminal"]:
+            plans.append(_refuse(base, "EVENT_AFTER_TERMINAL"))
+            continue
+        if "provider" not in event["roles"]:
             plans.append(_refuse(base, "PROVIDER_ROLE_NOT_PRESENT"))
             continue
 
@@ -169,13 +184,19 @@ def plan_events(
             if event["content_type"] != "requirement":
                 plans.append(_plan(base, "WAIT", "NON_REQUIREMENT_MESSAGE"))
                 continue
+            if not state["created"]:
+                plans.append(_refuse(base, "REQUIREMENT_BEFORE_JOB_CREATED"))
+                continue
             try:
                 sender = _identity(event["sender"], "requirement sender")
                 requirement = parse(str(event["content"]).encode("utf-8"))
             except (TypeError, ValueError, KeyError, UnicodeError, RecursionError) as exc:
                 plans.append(_refuse(base, f"MALFORMED_REQUIREMENT:{exc}"))
                 continue
-            if state["buyer"] is not None and sender.lower() != state["buyer"].lower():
+            if state["buyer"] is None:
+                plans.append(_refuse(base, "BUYER_NOT_BOUND_BY_JOB_CREATED"))
+                continue
+            if sender.lower() != state["buyer"].lower():
                 plans.append(_refuse(base, "BUYER_CHANGED_MID_JOB"))
                 continue
             if state["requirement"] is not None:
@@ -220,8 +241,20 @@ def plan_events(
             if state["created"]:
                 plans.append(_refuse(base, "DUPLICATE_JOB_CREATED"))
                 continue
+            try:
+                buyer = _identity(system.get("client"), "job client")
+                observed_provider = _identity(system.get("provider"), "job provider")
+                evaluator = _identity(system.get("evaluator"), "job evaluator")
+            except (TypeError, ValueError, KeyError) as exc:
+                plans.append(_refuse(base, f"INVALID_JOB_PARTICIPANT:{exc}"))
+                continue
+            if observed_provider.lower() != provider_wallet.lower():
+                plans.append(_refuse(base, "PROVIDER_IDENTITY_MISMATCH"))
+                continue
             state["created"] = True
-            state["buyer"] = system.get("client") or state["buyer"]
+            state["buyer"] = buyer
+            state["provider"] = observed_provider
+            state["evaluator"] = evaluator
             plans.append(_plan(base, "WAIT_FOR_REQUIREMENT", "JOB_CREATED"))
         elif event_type == "budget.set":
             if not state["created"] or state["requirement"] is None:
@@ -230,12 +263,26 @@ def plan_events(
             if state["budget"]:
                 plans.append(_refuse(base, "DUPLICATE_BUDGET"))
                 continue
+            if not _offering_amount_matches(system.get("amount")):
+                plans.append(_refuse(base, "BUDGET_AMOUNT_MISMATCH"))
+                continue
             state["budget"] = True
             plans.append(_plan(base, "WAIT_FOR_FUNDING", "BUDGET_SET"))
         elif event_type == "job.funded":
             if (not state["created"] or state["requirement"] is None
                     or not state["budget"] or state["funded"]):
                 plans.append(_refuse(base, "FUNDED_BEFORE_EXACT_LIFECYCLE"))
+                continue
+            try:
+                funded_buyer = _identity(system.get("client"), "funded job client")
+            except (TypeError, ValueError, KeyError) as exc:
+                plans.append(_refuse(base, f"INVALID_FUNDED_BUYER:{exc}"))
+                continue
+            if state["buyer"] is None or funded_buyer.lower() != state["buyer"].lower():
+                plans.append(_refuse(base, "FUNDED_BUYER_MISMATCH"))
+                continue
+            if not _offering_amount_matches(system.get("amount")):
+                plans.append(_refuse(base, "FUNDED_AMOUNT_MISMATCH"))
                 continue
             if "submit" not in event["available_tools"]:
                 plans.append(_refuse(base, "SUBMIT_TOOL_NOT_AUTHORIZED_BY_EVENT"))
@@ -291,8 +338,44 @@ def plan_events(
                                + " --deliverable <prepared-json> --chain-id " + str(event["chain_id"])
                                + " --json"))
         elif event_type == "job.submitted":
+            if not state["funded"] or state["submitted"]:
+                plans.append(_refuse(base, "SUBMITTED_BEFORE_FUNDING_OR_DUPLICATE"))
+                continue
+            try:
+                submitted_provider = _identity(system.get("provider"), "submitted provider")
+            except (TypeError, ValueError, KeyError) as exc:
+                plans.append(_refuse(base, f"INVALID_SUBMITTED_PROVIDER:{exc}"))
+                continue
+            if submitted_provider.lower() != provider_wallet.lower():
+                plans.append(_refuse(base, "SUBMITTED_PROVIDER_MISMATCH"))
+                continue
+            state["submitted"] = True
             plans.append(_plan(base, "WAIT_FOR_OUTCOME", "DELIVERABLE_SUBMITTED"))
         elif event_type in TERMINAL:
+            if not state["created"]:
+                plans.append(_refuse(base, "TERMINAL_BEFORE_JOB_CREATED"))
+                continue
+            if event_type == "job.completed":
+                try:
+                    evaluator = _identity(system.get("evaluator"), "completion evaluator")
+                except (TypeError, ValueError, KeyError) as exc:
+                    plans.append(_refuse(base, f"INVALID_COMPLETION_EVALUATOR:{exc}"))
+                    continue
+                if not state["submitted"] or state["evaluator"] is None:
+                    plans.append(_refuse(base, "COMPLETED_BEFORE_SUBMISSION"))
+                    continue
+                if evaluator.lower() != state["evaluator"].lower():
+                    plans.append(_refuse(base, "COMPLETION_EVALUATOR_MISMATCH"))
+                    continue
+            if event_type == "job.rejected":
+                try:
+                    rejector = _identity(system.get("rejector"), "job rejector")
+                except (TypeError, ValueError, KeyError) as exc:
+                    plans.append(_refuse(base, f"INVALID_REJECTOR:{exc}"))
+                    continue
+                if rejector.lower() not in {state["buyer"].lower(), provider_wallet.lower()}:
+                    plans.append(_refuse(base, "REJECTOR_NOT_A_JOB_PARTICIPANT"))
+                    continue
             state["terminal"] = True
             plans.append(_plan(base, "CLOSE", "TERMINAL_EVENT"))
     return plans
