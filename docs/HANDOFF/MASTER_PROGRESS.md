@@ -344,3 +344,10 @@ The existing [issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues
 - Same eight candidate preference pairs: FALSUM source-bound 8/8; published external adapter 6/8 (+25 percentage points); context-aware SemVer 7/8 with one abstention; verdict-only 6/8 with one abstention. FALSUM false acceptance/rejection rates were both 0 on this sample.
 - Limits: eight pairs, six GHSA IDs with two repeated; author-reviewed AI-assisted choices; no independent human AppSec gold; private Anjoman overlap unknown; FALSUM decisions reused unchanged from Phase5CD; published adapter inference not reproduced. Bounded preference agreement only, not a general accuracy or vulnerability-detection benchmark.
 - **Score impact: none.** The scorecard was updated separately at branch commit `e58a947e2edbe175b30501a6bd15edbe3bbe107f`; checks on that docs-only follow-up remain pending. Internal score remains 78/100.
+
+
+### 2026-11-30 — latest workflow status refresh
+
+- PR #219 head `001d101ab5fcffb8afc7e425669b3940fd85aa36`: 27/28 PR workflows completed successfully, zero failures; the only remaining run is Phase5S's larger Qwen CPU pass [46440045718](https://github.com/Iniwura/falsum/actions/runs/46440045718). The small-model artifact is already available and recorded; no larger-model result is claimed until the job completes.
+- PR #220 scorecard head `e58a947e2edbe175b30501a6bd15edbe3bbe107f`: 5/7 PR workflows completed successfully, two in progress (Foundation, Phase5DG and Playwright/accessibility statuses tracked by run [46442639189](https://github.com/Iniwura/falsum/actions/runs/46442639189), [46442639149](https://github.com/Iniwura/falsum/actions/runs/46442639149), [46442639379](https://github.com/Iniwura/falsum/actions/runs/46442639379)); zero failures.
+- PR #211 master plan/ledger branch head `f4361ef2dd82bea16757a02b8e27e1d1ff0b71a4`; plan, ledger and next steps are committed. PR #211 and PR #220 remain draft/unmerged. Main remains `74d4daeb4fb32541f1078970222511702d4162df`.
