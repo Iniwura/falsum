@@ -54,17 +54,18 @@ class ProviderEventTests(unittest.TestCase):
         raw_events = [
             envelope({"kind": "system", "onChainJobId": "42", "chainId": 84532,
                       "event": {"type": "job.created", "jobId": "42",
-                                 "client": self.buyer, "provider": self.wallet}},
+                                 "client": self.buyer, "provider": self.wallet,
+                                 "evaluator": self.buyer}},
                      "open", []),
             envelope({"kind": "message", "onChainJobId": "42", "chainId": 84532,
                       "from": self.buyer, "contentType": "requirement",
                       "content": json.dumps(requirement)}, "open", ["setBudget"]),
             envelope({"kind": "system", "onChainJobId": "42", "chainId": 84532,
-                      "event": {"type": "budget.set", "jobId": "42"}},
+                      "event": {"type": "budget.set", "jobId": "42", "amount": 0.01}},
                      "budget_set", []),
             envelope({"kind": "system", "onChainJobId": "42", "chainId": 84532,
                       "event": {"type": "job.funded", "jobId": "42",
-                                 "client": self.buyer}},
+                                 "client": self.buyer, "amount": 0.01}},
                      "funded", ["submit"]),
         ]
         return raw_events, history, trusted
@@ -85,6 +86,93 @@ class ProviderEventTests(unittest.TestCase):
         self.assertEqual(self.execute()[3]["recommendation"], "ACCEPT")
         self.assertEqual(self.execute("INAPPLICABLE")[3]["recommendation"], "REJECT")
         self.assertEqual(self.execute(custody=False)[3]["recommendation"], "HOLD")
+
+
+    def test_requirement_must_follow_job_created(self):
+        raw_events, history, trusted = self.bundle()
+        raw_events[0], raw_events[1] = raw_events[1], raw_events[0]
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[0]["reason"], "REQUIREMENT_BEFORE_JOB_CREATED")
+        self.assertEqual(plans[1]["action"], "WAIT_FOR_REQUIREMENT")
+
+    def test_job_created_binds_provider_buyer_and_evaluator(self):
+        raw_events, history, trusted = self.bundle()
+        raw_events[0]["entry"]["event"]["provider"] = "0x" + "8" * 40
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[0]["reason"], "PROVIDER_IDENTITY_MISMATCH")
+
+        raw_events, history, trusted = self.bundle()
+        raw_events[0]["entry"]["event"]["client"] = "not-an-address"
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertTrue(plans[0]["reason"].startswith("INVALID_JOB_PARTICIPANT:"))
+
+    def test_budget_and_funding_amounts_must_match(self):
+        raw_events, history, trusted = self.bundle()
+        raw_events[2]["entry"]["event"]["amount"] = 0.02
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[2]["reason"], "FUNDED_AMOUNT_MISMATCH")
+
+        raw_events, history, trusted = self.bundle()
+        raw_events[2]["entry"]["event"]["amount"] = 0
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[2]["reason"], "BUDGET_AMOUNT_INVALID")
+
+    def test_non_provider_message_role_is_held(self):
+        raw_events, history, trusted = self.bundle()
+        raw_events[1]["roles"] = ["client"]
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[1]["reason"], "PROVIDER_ROLE_NOT_PRESENT")
+
+    def test_terminal_and_submission_order_is_enforced(self):
+        raw_events, history, trusted = self.bundle()
+        submitted = {"jobId": "42", "chainId": 84532, "status": "submitted",
+                     "roles": ["provider"], "availableTools": [],
+                     "entry": {"kind": "system", "onChainJobId": "42", "chainId": 84532,
+                               "event": {"type": "job.submitted", "jobId": "42",
+                                         "provider": self.wallet}}}
+        completed = {"jobId": "42", "chainId": 84532, "status": "completed",
+                     "roles": ["provider"], "availableTools": [],
+                     "entry": {"kind": "system", "onChainJobId": "42", "chainId": 84532,
+                               "event": {"type": "job.completed", "jobId": "42",
+                                         "evaluator": self.buyer}}}
+        expired = {"jobId": "42", "chainId": 84532, "status": "expired",
+                   "roles": ["provider"], "availableTools": [],
+                   "entry": {"kind": "system", "onChainJobId": "42", "chainId": 84532,
+                             "event": {"type": "job.expired", "jobId": "42}}}
+        plans = events.plan_events(raw_events + [submitted, completed, expired],
+                                   provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[4]["action"], "WAIT_FOR_OUTCOME")
+        self.assertEqual(plans[5]["action"], "CLOSE")
+        self.assertEqual(plans[6]["reason"], "EVENT_AFTER_TERMINAL")
+
+        raw_events, history, trusted = self.bundle()
+        plans = events.plan_events(raw_events + [completed],
+                                   provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[-1]["reason"], "COMPLETED_BEFORE_SUBMISSION")
 
     def test_no_mutation_is_executed(self):
         for plan in self.execute():
