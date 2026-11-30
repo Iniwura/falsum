@@ -35,9 +35,14 @@ def git_blob_sha1(data: bytes) -> str:
 
 def read_pinned(repo: Path, spec: dict[str, Any]) -> bytes:
     path = spec["path"]
-    candidate = repo / path
+    relative = Path(path)
+    require(not relative.is_absolute() and ".." not in relative.parts, f"unsafe source path: {path}")
+    repo_root = repo.resolve()
+    candidate = repo_root / relative
     require(candidate.is_file() and not candidate.is_symlink(), f"missing or unsafe source file: {path}")
-    data = candidate.read_bytes()
+    resolved = candidate.resolve(strict=True)
+    require(resolved.is_relative_to(repo_root), f"source path escapes checkout: {path}")
+    data = resolved.read_bytes()
     actual = git_blob_sha1(data)
     require(actual == spec["git_blob_sha1"], f"Git blob mismatch for {path}: {actual}")
     return data
@@ -69,6 +74,9 @@ def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[str, Any]:
         contents[spec["path"]] = data
         source_hashes.append({"path": spec["path"], "git_blob_sha1": spec["git_blob_sha1"]})
 
+    picks_text = contents["corpus/test/picks.md"].decode("utf-8")
+    require("PRs with ≥1 security TP finding**: 8" in picks_text,
+            "pinned selection notes no longer declare eight security-TP PRs")
     manifest = json.loads(contents["corpus/test/test.json"])
     require(type(manifest) is list, "test manifest is not a JSON array")
     require(len(manifest) == protocol["selection"]["test_set_total_prs"], "test manifest size changed")
@@ -105,6 +113,8 @@ def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[str, Any]:
         require(manifest_row["head"] == pr["head"], f"head commit mismatch for {key}")
         owner = owner_from_repo_url(repo_url)
         require(owner == spec["owner"], f"owner mismatch for {key}: {owner}")
+        pull_url = f"https://github.com/{owner}/{spec['repository']}/pull/{int(pr['pr_number'])}"
+        require(pull_url in picks_text, f"selected security PR missing from pinned picks.md: {pull_url}")
         require(str(manifest_row["nwo"]).lower() == f"{owner}/{spec['repository']}".lower(),
                 f"nwo mismatch for {key}")
         require(owner not in owners, f"source owner repeated in frozen cohort: {owner}")
