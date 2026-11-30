@@ -1,6 +1,6 @@
 # Phase5DS — official MiniCheck tokenizer integration replay
 
-**Status: implementation committed; exact-head Actions result pending.** This is a read-only integration against the current official Telegraph adapter kit. It does not train or export an adapter.
+**Status: original v1 integration completed and verified; release-lock v2.1 follow-up also passed exact-head CI.** This is a read-only integration against the current official Telegraph adapter kit. It does not train or export an adapter.
 
 ## Why this replaces the stale ModernBERT reproduction
 
@@ -126,4 +126,26 @@ The three artifacts from original run [46332082346](https://github.com/Iniwura/f
 
 The Phase5DS workflow now runs these tests on Python 3.11, 3.12 and 3.13 before each official tokenizer replay. It uploads only the aggregate report.
 
-**Current status:** amended implementation committed on `fix/phase5ds-release-digest-lock-20261130`; exact-head CI and replay result pending. The original v1 result remains 3/3 passed. The follow-up has no score impact: internal score remains **78/100** until independent evidence supports a change.
+**Validation complete — exact head:** `4de14139310d8d0a94e7c554b681f91ce203b3e4`.
+
+- Draft PR: [#221](https://github.com/Iniwura/falsum/pull/221).
+- Exact-head workflow: [run 46432043786](https://github.com/Iniwura/falsum/actions/runs/46432043786) — **3/3 Python matrix jobs passed**.
+- The ten release-lock regression tests passed on Python 3.11, 3.12 and 3.13.
+- Each runtime then completed the pinned official MiniCheck trainer replay and uploaded its aggregate-only report.
+- All three reports show the exact expected and actual release hashes match, the manifest tokenizer digest matches, both immutable ancestry blobs verify, and four additional release-wide checksum entries are accepted.
+- Each runtime again passed 3,040 checked-in trainer vectors and 3,040 Foundation-derived vectors with zero mismatches.
+- The Hugging Face base-model tokenizer remains byte-identical to the Foundation tokenizer.
+
+| Runtime | Artifact | ZIP SHA-256 |
+|---|---:|---|
+| Python 3.11 | [15384859615](https://github.com/Iniwura/falsum/actions/runs/46432043786/artifacts/15384859615) | `1ebcad8687df0ea083f80d136b3fdc29a8cfede2f2066e013d7fee5e915a2c75` |
+| Python 3.12 | [15384264825](https://github.com/Iniwura/falsum/actions/runs/46432043786/artifacts/15384264825) | `2bc9e386cfdf16ae6e23efe07ae15e5a7ba2352336cf20c4c94c3b3440f24fda` |
+| Python 3.13 | [15384868854](https://github.com/Iniwura/falsum/actions/runs/46432043786/artifacts/15384868854) | `39af69ccf460c6f9360ac9c5f2d63ad21afe10d663cca59cd401169710cc3053` |
+
+All three ZIP hashes were recomputed locally and match the GitHub artifact metadata. Each ZIP contains only `PHASE5DS-MINICHECK-TOKENIZER.json`; the uploaded evidence contains no raw text, tokenizer files, generated vectors or model weights.
+
+The separate repository Foundation tests workflow also passed on Python 3.11, 3.12 and 3.13 at the same exact head: [run 46432043634](https://github.com/Iniwura/falsum/actions/runs/46432043634).
+
+**Interpretation:** the additional release-byte identity checks are now exercised successfully on all three supported runtimes. The original v1 result remains unchanged. This is still tokenizer/toolchain compatibility evidence only, not model-quality evidence, security accuracy, universal equivalence, Telegraph material acceptance, ranking change, independent reproduction or adoption.
+
+**Score impact: none.** Keep the internal score at **78/100**. PR #221 remains draft and unmerged; no paid request, wallet action, signature, registration, deployment, demo publication or official submission occurred.
