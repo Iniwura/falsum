@@ -74,6 +74,16 @@ class ReviewBenchIngestUnitTests(unittest.TestCase):
         self.assertEqual(len(data["frozen_security_cohort_owners"]), 8)
         self.assertTrue(data["observed"]["source_owner_disjoint_with_full_reviewbench_manifest"])
 
+    def test_local_protocol_and_addendum_blobs_are_pinned(self) -> None:
+        self.assertEqual(
+            ingest.git_blob_sha1(ingest.DEFAULT_PROTOCOL.read_bytes()),
+            ingest.EXPECTED_PROTOCOL_BLOB_SHA1,
+        )
+        self.assertEqual(
+            ingest.git_blob_sha1(ingest.DEFAULT_ADDENDUM.read_bytes()),
+            ingest.EXPECTED_ADDENDUM_BLOB_SHA1,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
