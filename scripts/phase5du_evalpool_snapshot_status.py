@@ -147,6 +147,8 @@ def fetch() -> tuple[int, bytes]:
         if 300 <= exc.code < 400:
             raise ProbeFailure("REDIRECT_BLOCKED", http_status=exc.code) from exc
         raise ProbeFailure("HTTP_UNAVAILABLE", http_status=exc.code) from exc
+    except http.client.HTTPException as exc:
+        raise ProbeFailure("INVALID_RESPONSE", error_type=type(exc).__name__) from exc
     except (TimeoutError, OSError) as exc:
         raise ProbeFailure("NETWORK_UNAVAILABLE", error_type=type(exc).__name__) from exc
     except URLError as exc:
