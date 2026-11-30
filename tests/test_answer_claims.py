@@ -115,6 +115,32 @@ class AnswerClaimTests(unittest.TestCase):
         with self.assertRaisesRegex(SourceError, "requested advisory ID"):
             parse_osv(raw, "GHSA-9x7m-2c5q-f3w8")
 
+    def test_known_alias_is_accepted_as_the_same_advisory(self):
+        result = verify_version_claims(
+            "axios 1.7.4 is fixed under CVE-2024-39338",
+            RECORD,
+            "npm",
+            "axios",
+        )
+        self.assertEqual(result["status"], "consistent")
+        self.assertEqual(result["cited_advisory_ids"], ["CVE-2024-39338"])
+        self.assertEqual(result["unresolved_advisory_ids"], [])
+
+    def test_unresolved_cited_id_stays_unknown_and_skips_version_clearance(self):
+        result = verify_version_claims(
+            "axios 1.7.4 is fixed under GHSA-9x7m-2c5q-f3w8",
+            RECORD,
+            "npm",
+            "axios",
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertEqual(result["reason"], "unresolved_or_unmatched_advisory_id")
+        self.assertEqual(
+            result["unresolved_advisory_ids"],
+            ["GHSA-9X7M-2C5Q-F3W8"],
+        )
+        self.assertEqual(result["claims"][0]["source_status"], "not_checked")
+
     def test_osv_404_fails_closed_instead_of_producing_a_clean_status(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(SourceError, "OSV fetch failed"):
