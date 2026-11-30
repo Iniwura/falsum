@@ -12,6 +12,30 @@ _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _GIT_BLOB_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
+def _safe_repo_path(value: Any, label: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"{label} path is missing")
+    path = PurePosixPath(value)
+    if path.is_absolute() or ".." in path.parts or "\\" in value:
+        raise ValueError(f"{label} path is invalid")
+    return value
+
+
+def _verify_git_blob(repo_root: Path, path: str, expected: str, label: str) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(repo_root), "rev-parse", f"HEAD:{path}"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise ValueError(f"{label} Git blob cannot be resolved from HEAD")
+    actual = result.stdout.strip()
+    if actual != expected:
+        raise ValueError(f"{label} Git blob differs from frozen release-lock provenance")
+    return actual
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -23,18 +47,27 @@ def sha256_file(path: Path) -> str:
 def load_release_lock(path: Path) -> tuple[dict[str, Any], str]:
     raw = path.read_bytes()
     lock = json.loads(raw.decode("utf-8", "strict"))
-    if not isinstance(lock, dict) or lock.get("schema_version") != 2:
+    if (
+        not isinstance(lock, dict)
+        or lock.get("schema_version") != 2
+        or lock.get("amendment_version") != 1
+    ):
         raise ValueError("unsupported Foundation release-lock protocol version")
 
     parent = lock.get("parent_protocol")
     if not isinstance(parent, dict):
         raise ValueError("release-lock parent protocol metadata is missing")
-    parent_path = parent.get("path")
-    parsed_path = PurePosixPath(str(parent_path or ""))
-    if parsed_path.is_absolute() or not parsed_path.parts or ".." in parsed_path.parts:
-        raise ValueError("release-lock parent protocol path is invalid")
+    _safe_repo_path(parent.get("path"), "parent protocol")
     if not isinstance(parent.get("git_blob_sha1"), str) or not _GIT_BLOB_RE.fullmatch(parent["git_blob_sha1"]):
         raise ValueError("release-lock parent protocol Git blob is invalid")
+
+    amendment = lock.get("amendment")
+    supersedes = amendment.get("supersedes") if isinstance(amendment, dict) else None
+    if not isinstance(supersedes, dict):
+        raise ValueError("release-lock amendment provenance is missing")
+    _safe_repo_path(supersedes.get("path"), "superseded lock")
+    if not isinstance(supersedes.get("git_blob_sha1"), str) or not _GIT_BLOB_RE.fullmatch(supersedes["git_blob_sha1"]):
+        raise ValueError("superseded lock Git blob is invalid")
 
     release = lock.get("foundation_release")
     if not isinstance(release, dict):
@@ -51,19 +84,22 @@ def load_release_lock(path: Path) -> tuple[dict[str, Any], str]:
 
 def verify_parent_protocol_blob(lock: dict[str, Any], repo_root: Path) -> str:
     parent = lock["parent_protocol"]
-    path = parent["path"]
-    result = subprocess.run(
-        ["git", "-C", str(repo_root), "rev-parse", f"HEAD:{path}"],
-        check=False,
-        capture_output=True,
-        text=True,
+    return _verify_git_blob(
+        repo_root,
+        parent["path"],
+        parent["git_blob_sha1"],
+        "Parent Phase5DS protocol",
     )
-    if result.returncode != 0:
-        raise ValueError("parent Phase5DS protocol blob cannot be resolved from HEAD")
-    actual = result.stdout.strip()
-    if actual != parent["git_blob_sha1"]:
-        raise ValueError("parent Phase5DS protocol blob differs from frozen release-lock provenance")
-    return actual
+
+
+def verify_superseded_lock_blob(lock: dict[str, Any], repo_root: Path) -> str:
+    supersedes = lock["amendment"]["supersedes"]
+    return _verify_git_blob(
+        repo_root,
+        supersedes["path"],
+        supersedes["git_blob_sha1"],
+        "Superseded Phase5DS release lock",
+    )
 
 
 def _parse_sha256sums(path: Path) -> dict[str, str]:
@@ -76,15 +112,19 @@ def _parse_sha256sums(path: Path) -> dict[str, str]:
             raise ValueError(f"malformed SHA256SUMS entry at line {line_number}")
         digest, raw_name = parts
         name = raw_name.lstrip("*")
-        if name not in _REQUIRED_FILES:
-            raise ValueError(f"unexpected SHA256SUMS filename: {name}")
-        if name in entries:
-            raise ValueError(f"duplicate SHA256SUMS entry: {name}")
+        if (
+            not name
+            or name in {".", ".."}
+            or "/" in name
+            or "\\" in name
+            or name in entries
+        ):
+            raise ValueError(f"invalid or duplicate SHA256SUMS filename at line {line_number}")
         digest = digest.lower()
         if not _SHA256_RE.fullmatch(digest):
             raise ValueError(f"invalid SHA256SUMS digest for {name}")
         entries[name] = digest
-    if set(entries) != _REQUIRED_FILES:
+    if not _REQUIRED_FILES.issubset(entries):
         missing = sorted(_REQUIRED_FILES - set(entries))
         raise ValueError(f"SHA256SUMS is missing required entries: {','.join(missing)}")
     return entries
@@ -120,4 +160,5 @@ def verify_foundation_release_assets(
         "actual_sha256": actual,
         "sha256sums_matches_frozen_lock": True,
         "manifest_tokenizer_digest_matches_frozen_lock": True,
+        "additional_release_checksum_entries": len(sums) - len(_REQUIRED_FILES),
     }
