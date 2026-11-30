@@ -130,6 +130,8 @@ def verify_version_claims(
     package/version ranges. It is not a security clearance or an answer-level
     correctness judgment.
     """
+    if not isinstance(text, str):
+        raise TypeError("answer text must be a string")
     cited_ids = sorted({
         match.group(0).upper()
         for match in ADVISORY_ID_TOKEN.finditer(text)
