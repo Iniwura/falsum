@@ -55,6 +55,11 @@ jobs:
           test "$(git -C "$ROOT" rev-parse HEAD)" = "$COMMIT"
           echo "PR_GUARD_ROOT=$ROOT" >> "$GITHUB_ENV"
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
       - name: Install pinned external app dependencies
         working-directory: ${{ runner.temp }}/pr-guard
         run: npm ci
