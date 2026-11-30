@@ -34,7 +34,8 @@ class LocalIdentityTests(unittest.TestCase):
             identities = iter(["2"*43, "3"*43, "4"*43])
             def mock_call(args, *unused, **kwargs):
                 if args[1] == "new":
-                    Path(args[-1]).write_text("mock-not-a-key")
+                    import json
+                    Path(args[-1]).write_text(json.dumps([0] * 64))
                     return subprocess.CompletedProcess(args, 0, "", "")
                 return subprocess.CompletedProcess(args, 0, next(identities), "")
             with patch.object(dx, "call", side_effect=mock_call), patch.object(
