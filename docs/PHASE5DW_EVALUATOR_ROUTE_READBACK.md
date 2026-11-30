@@ -10,11 +10,11 @@ Phase5DF already recorded exact canonical Intent names, schemas, listed provider
 
 The existing Phase5DF workflow now captures allow-listed evaluator/lifecycle metadata:
 
-- [Workflow 46369887516](https://github.com/Iniwura/falsum/actions/runs/46369887516)
-- Exact source head: 1bf5f2b0667ec7bbffd230e670145279306c379b
-- [Artifact 15353468943](https://github.com/Iniwura/falsum/actions/runs/46369887516/artifacts/15353468943)
-- Artifact size: 13,327 bytes
-- ZIP SHA-256: afe1222d631a46e2d051475ab50a6bf2a212d86f28792fa1317e575c5c71fe4c
+- [Workflow 46370552092](https://github.com/Iniwura/falsum/actions/runs/46370552092)
+- Exact source head: ac2e576699ba0ce7dd86cb4b9bb8c29a3e3d2f90
+- [Artifact 15354640629](https://github.com/Iniwura/falsum/actions/runs/46370552092/artifacts/15354640629)
+- Artifact size: 13,205 bytes
+- ZIP SHA-256: 2cccb6d2473623676379dbb32177b64f3997e4d0ed7e96e28ab8a71579b380eb
 - 13 offline Phase5DF contract tests passed before the live GET read.
 
 Re-run from the repository root:
@@ -72,3 +72,6 @@ This does not prove whether a family-level FALSUM adapter is registered elsewher
 3. Keep the PR Guard corpus excluded pending permission and continue seeking a licensed, source-disjoint same-Intent response/reference corpus.
 4. Do not merge PR #207 while its required Vercel/branch-protection gate is unresolved.
 5. Merge PR #208 only after all exact-head workflows pass and review the final diff.
+
+
+The final exact-head run completed all ten GitHub Actions workflows successfully. The Vercel preview status failed with its free-tier build-rate-limit response; this is an external deployment quota, not a failed application test. PR #208 remains open and unmerged pending resolution of the required preview/branch-protection gate.
