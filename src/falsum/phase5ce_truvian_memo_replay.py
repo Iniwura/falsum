@@ -301,7 +301,35 @@ def assess_truvian_fields(fields: Any, memo_input: dict[str, Any], chain_reads: 
     """Apply the existing FALSUM gate plus Truvian's target-bound scan contract."""
     result = dict(assess(fields))
     if type(fields) is dict:
-        no_examination = not_examined(fields.get("summary"), fields.get("issues"))
+        verdict = fields.get("verdict")
+        issues = fields.get("issues")
+        summary = fields.get("summary")
+        if verdict == "Needs changes":
+            # Truvian treats this verdict as REVIEW, not FLAG. Preserve only
+            # independently blocking scan facts / issue rules as FLAG.
+            result["decision"] = "REVIEW"
+            reasons = [item for item in result["reasons"] if item != "NEGATIVE_VERDICT"]
+            if "VERDICT_NEEDS_CHANGES" not in reasons:
+                reasons.append("VERDICT_NEEDS_CHANGES")
+            facts = summary_facts(summary if isinstance(summary, str) else "")
+            blocking = []
+            if facts["honeypot"] == "yes":
+                blocking.append("SCAN_FACT_BLOCK_HONEYPOT")
+            if facts["buy_tax"] is not None and facts["buy_tax"] >= 50:
+                blocking.append("SCAN_FACT_BLOCK_BUY_TAX")
+            if facts["sell_tax"] is not None and facts["sell_tax"] >= 50:
+                blocking.append("SCAN_FACT_BLOCK_SELL_TAX")
+            if isinstance(issues, list) and any(
+                isinstance(item, str) and re.search(r"honeypot|blacklist|cannot sell|rug", item, re.I)
+                for item in issues
+            ):
+                blocking.append("ISSUE_BLOCK")
+            if blocking:
+                result["decision"] = "FLAG"
+                reasons.extend(blocking)
+            result["reasons"] = reasons
+
+        no_examination = not_examined(summary, issues)
         if no_examination and result["decision"] != "FLAG":
             # Truvian's source rule treats this answer as no evidence either
             # way. Preserve a genuinely blocking verdict, otherwise fail
