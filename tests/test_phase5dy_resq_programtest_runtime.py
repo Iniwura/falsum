@@ -46,7 +46,7 @@ class ProgramTestRuntimeTests(unittest.TestCase):
         log += f"\ntest {names[0]} ... ignored"
         log += "\ntest result: ok. 43 passed; 0 failed; 1 ignored;"
         result = parse_test_output(log, expected_tests=PHASE5DY_EXPECTED_TESTS)
-        self.assertEqual(result["expected_tests_observed"], 32)
+        self.assertEqual(result["expected_tests_observed"], 33)
         self.assertEqual(result["expected_tests_passed"], 32)
         self.assertEqual(result["expected_tests_ignored"], 1)
         self.assertEqual(result["expected_tests_not_passed"], [names[0]])
@@ -58,7 +58,7 @@ class ProgramTestRuntimeTests(unittest.TestCase):
         log += f"\ntest {names[0]} ... ok"
         log += "\ntest result: ok. 34 passed; 0 failed; 0 ignored;"
         result = parse_test_output(log, expected_tests=PHASE5DY_EXPECTED_TESTS)
-        self.assertEqual(result["expected_tests_observed"], 32)
+        self.assertEqual(result["expected_tests_observed"], 33)
         self.assertEqual(result["expected_tests_passed"], 32)
         self.assertEqual(result["expected_test_duplicate_names"], [names[0]])
         self.assertFalse(expected_suite_passed(result, PHASE5DY_EXPECTED_TESTS))
