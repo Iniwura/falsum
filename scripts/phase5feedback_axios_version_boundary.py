@@ -78,9 +78,24 @@ def main(argv: list[str] | None = None) -> int:
     try:
         parse_osv(raw, negative_id)
     except SourceError:
-        negative_control = "FAIL_CLOSED_SOURCE_ID_MISMATCH"
+        source_identity_rejected = True
     else:
         raise ValueError("unrelated advisory record was accepted for unknown ID")
+    unresolved_citation = verify_version_claims(
+        f"axios 1.7.4 is fixed under {negative_id}",
+        record,
+        source["package"]["ecosystem"],
+        source["package"]["name"],
+    )
+    need(
+        unresolved_citation["status"] == "unknown"
+        and unresolved_citation["unresolved_advisory_ids"] == [negative_id.upper()],
+        "answer with an unresolved advisory citation was not kept unknown",
+    )
+    negative_control = (
+        "FAIL_CLOSED_SOURCE_ID_AND_UNRESOLVED_ANSWER_CITATION"
+        if source_identity_rejected else "FAILED"
+    )
 
     report = {
         "status": STATUS,
