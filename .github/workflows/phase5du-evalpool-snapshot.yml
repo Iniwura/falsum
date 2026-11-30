@@ -42,6 +42,10 @@ jobs:
               if p.get(name):
                   s=p[name]
                   print(f"- {name}: corpus={s['corpus_version']} rows={s['rows']} submitters={s['submitters']} activation_epoch={s['activation_epoch']}")
+          for row in p.get("counts", []):
+              print(f"- count: {row['status']} / {row.get('reason') or 'all'} = {row['count']}")
+          if p.get("raw_response_sha256"):
+              print(f"- raw_response_sha256: {p['raw_response_sha256']}")
           print()
           print(p.get("limitation", "No row-level use claim is made."))
           PY
