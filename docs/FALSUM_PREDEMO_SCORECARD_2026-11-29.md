@@ -446,7 +446,7 @@ This validates the current official tokenizer path over the finite checked-in an
 ### Phase5DX — Steady public Solana application replay
 
 - [PR #214](https://github.com/Iniwura/falsum/pull/214) merged to main as [f95d611](https://github.com/Iniwura/falsum/commit/f95d6112a71b9d38b3b1ba7ec2bce5ef465d63d7).
-- [Post-merge main replay](https://github.com/Iniwura/falsum/actions/runs/46405039474) passed on the merge commit. [Sanitized artifact](https://github.com/Iniwura/falsum/actions/runs/46405039474/artifacts/15370199831).
+- [Post-merge main replay](https://github.com/Iniwura/falsum/actions/runs/46405039474) passed on the merge commit. [Sanitized artifact](https://github.com/Iniwura/falsum/actions/runs/46405039474/artifacts/15370069326).
 - Read-only discovery used only same-origin Next.js static assets from Steady's public proof page; it selected one steady-api-production-df2c081e.up.railway.app host and /ledger route. The initial guessed frontend path returned HTTP 404 and was retained as a negative result.
 - Live ledger: 115 entries; 115/115 current memo signatures; 115/115 first-version memo signatures; 84/84 settlement signatures and links; zero signature or linkage failures.
 - One distinct self-reported signer, not independently anchored. Application-reported scores were 75/84 Steady hits and 84/84 Frontier hits; neither is independent ground truth.
