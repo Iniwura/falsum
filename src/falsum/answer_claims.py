@@ -29,7 +29,11 @@ UNAFFECTED_WORD = re.compile(
 )
 NEGATION_WORD = re.compile(r"\b(?:not|never|no\s+longer)\b", re.I)
 RANGE_WORD = re.compile(
-    r"(?:<=|>=|<|>)|\b(?:before|after|below|above|earlier|later|prior|through|between|since|until)\b",
+    r"(?:<=|>=|<|>)|\b(?:before|after|below|above|earlier|later|prior|through|between|since|until|outside|range)\b",
+    re.I,
+)
+RECOMMENDED_VERSION_CONTEXT = re.compile(
+    r"\b(?:recommended|suggested)\s+(?:upgrade|version|release)\b",
     re.I,
 )
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|[;\n]+")
@@ -58,14 +62,20 @@ def _split_independent_clauses(text: str) -> list[str]:
     """Split coordination only when both sides independently name and classify a version.
 
     This keeps shared predicates such as "1.7.2 and 1.7.3 are affected"
-    together, while separating "1.7.4 is fixed, and 1.7.2 is affected".
+    together, while separating independent status clauses and explicit
+    recommended-version phrases from adjacent affected-version claims.
     """
     for match in CLAUSE_SPLIT.finditer(text):
         left, right = text[:match.start()].strip(), text[match.end():].strip()
+        left_status, right_status = _has_status(left), _has_status(right)
+        separate_recommendation = (
+            (left_status and RECOMMENDED_VERSION_CONTEXT.search(right))
+            or (right_status and RECOMMENDED_VERSION_CONTEXT.search(left))
+        )
         if (
             left and right
             and _has_version(left) and _has_version(right)
-            and _has_status(left) and _has_status(right)
+            and ((left_status and right_status) or separate_recommendation)
         ):
             return (
                 _split_independent_clauses(left)
