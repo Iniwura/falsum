@@ -261,7 +261,9 @@
     "historical_phase5bo_result_modified": false,
     "production_core_exercised": true,
     "live_registry_reads": false,
-    "summary": "The production osv.version_status resolver matched all 14 frozen Phase5BO reference labels using six pinned advisory and six pinned registry snapshots. This is a retrospective cross-implementation check, not a new holdout or human AppSec gold."
+    "summary": "The production osv.version_status resolver matched all 14 frozen Phase5BO reference labels using six pinned advisory and six pinned registry snapshots. This is a retrospective cross-implementation check, not a new holdout or human AppSec gold.",
+    "historical_phase5bo_decisions_modified": false,
+    "phase5bo_coverage_metadata_corrected_after_this_run": true
   },
   "limits": [
     "The 14 Phase5BO cases were already evaluated by the separate improved candidate; this is a retrospective cross-implementation check.",
@@ -269,5 +271,8 @@
     "Reference labels are source-derived external version-applicability labels, not human semantic AppSec gold.",
     "No exploitability, deployment safety, security clearance, customer adoption or superiority claim is inferred.",
     "The historical Phase5BO 14/14 result remains unchanged."
-  ]
+  ],
+  "verification_stage": "HISTORICAL_PRE_METADATA_FIX_RUN",
+  "superseded_by_latest_source_replay": true,
+  "superseded_reason": "After this artifact was produced, the Phase5BO prerelease coverage counter and derived result metadata were corrected from four to five without changing any case decision or the 14/14 policy score. Phase5EC source pins were updated to the corrected Phase5BO module and result; a fresh exact-head replay is pending."
 }
