@@ -287,6 +287,7 @@ with open(sys.argv[2], "a", encoding="utf-8") as summary:
     summary.write(f"- Generated Foundation-tokenizer vectors: {generated['vectors']} / 0 mismatches ({generated['random_vectors']} seeded random + fixed/long probes)\n")
     summary.write(f"- Base-model tokenizer byte-identical to Foundation release: {report['model_tokenizer']['byte_identical_to_foundation_release']}\n")
     summary.write("- This verifies the official tokenizer gate only. It does not establish model quality, security accuracy, blind-holdout performance, Anjoman acceptance, ranking change, independent reproduction or adoption.\n")
+PY
 fi
 
 echo "Phase5DS official MiniCheck tokenizer integration completed."
