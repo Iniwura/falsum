@@ -69,7 +69,7 @@ class OriginalIdSbfBuildTests(unittest.TestCase):
     def test_workflow_upload_uses_runner_temp_expression(self):
         workflow = (ROOT / ".github" / "workflows" / "phase5dx-resq-local-identity-build.yml").read_text(encoding="utf-8")
         self.assertIn("path: ${{ runner.temp }}/phase5dz-original-id-sbf.json", workflow)
-        self.assertNotIn(r"\\${{ runner.temp }}", workflow)
+        self.assertNotIn(r"\${{ runner.temp }}", workflow)
 
 
 if __name__ == "__main__":
