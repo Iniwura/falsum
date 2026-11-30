@@ -1,0 +1,399 @@
+{
+  "status": "PHASE5EB_PRODUCTION_CORE_RETROSPECTIVE_REPLAY",
+  "protocol": "data/phase5eb-production-core-replay-protocol.json",
+  "workflow_run": {
+    "id": 46453654731,
+    "url": "https://github.com/Iniwura/falsum/actions/runs/46453654731"
+  },
+  "artifact": {
+    "id": 15395290682,
+    "name": "phase5eb-production-core-retrospective-replay",
+    "sha256": "7024c6a295ed826cef2e29bc7268944201473ac3e08c0c394440ad5d31854984",
+    "url": "https://github.com/Iniwura/falsum/actions/runs/46453654731/artifacts/15395290682"
+  },
+  "historical_phase5bn_inputs": {
+    "protocol_path": "data/phase5bn-corrected-independent-holdout-protocol.json",
+    "protocol_git_blob_sha1": "7473089995aafcbe41c3ffbf351202f6302bb648",
+    "result_path": "data/phase5bn-corrected-independent-holdout-result.json",
+    "result_git_blob_sha1": "1a693a7449e083e654b4dec7f0764e09166ad777",
+    "production_osv_module_git_blob_sha1": "b5bde26f2e38d97941d3f238e795dbfe4aec003b",
+    "historical_candidate_module_git_blob_sha1": "10f02391da3cb945cd63285bfdd88b634cebc090",
+    "historical_phase5bn_module_git_blob_sha1": "33069a49c7d9aea5b40a62ad89af63564c2de0ad",
+    "phase5eb_protocol_git_blob_sha1": "b3e383eee078fd94599b3b61a7add6ce245f0048",
+    "advisory_commit": "76955defc62d048f8f7cc68bc39a2f6dd1899ebe",
+    "advisories_sha256_verified": 12,
+    "frozen_cases_replayed": 24
+  },
+  "policies": {
+    "historical_phase5bn_candidate": {
+      "correct": 22,
+      "incorrect": 2,
+      "denominator": 24
+    },
+    "production_osv_core": {
+      "correct": 24,
+      "incorrect": 0,
+      "denominator": 24
+    }
+  },
+  "diagnostics": {
+    "historical_misses_corrected_by_production_core": [
+      "dde13b57d6502181",
+      "b8cfbb8df540aa98"
+    ],
+    "historical_correct_cases_regressed_by_production_core": [],
+    "production_core_unknown_cases": []
+  },
+  "cases": [
+    {
+      "case_id": "3aa38f340ff2de1a",
+      "target": {
+        "ecosystem": "npm",
+        "package": "tough-cookie",
+        "version": "2.2.2"
+      },
+      "advisory_id": "GHSA-qhv9-728r-6jqg",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "APPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "031bace70bff19ca",
+      "target": {
+        "ecosystem": "npm",
+        "package": "tar",
+        "version": "7.5.18"
+      },
+      "advisory_id": "GHSA-23hp-3jrh-7fpw",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "APPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "2c32de7d35ede29a",
+      "target": {
+        "ecosystem": "npm",
+        "package": "tar",
+        "version": "0.0.1"
+      },
+      "advisory_id": "GHSA-29xp-372q-xqph",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "INAPPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "dde13b57d6502181",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "setuptools",
+        "version": "0.6c11"
+      },
+      "advisory_id": "GHSA-27x4-j476-jp5f",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "UNKNOWN_OR_INSUFFICIENT",
+      "historical_phase5bn_correct": false
+    },
+    {
+      "case_id": "5b428c10cdfc8a31",
+      "target": {
+        "ecosystem": "npm",
+        "package": "node-fetch",
+        "version": "2.6.7"
+      },
+      "advisory_id": "GHSA-r683-j2x4-v87g",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "INAPPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "f2969f9933f28ad0",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "pymongo",
+        "version": "4.18.0"
+      },
+      "advisory_id": "GHSA-8fvv-fgr5-f8ch",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "APPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "7999d9cafce7d9bf",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "pymongo",
+        "version": "4.18.1"
+      },
+      "advisory_id": "GHSA-8fvv-fgr5-f8ch",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "INAPPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "104f1880e76b7966",
+      "target": {
+        "ecosystem": "npm",
+        "package": "tough-cookie",
+        "version": "2.3.2"
+      },
+      "advisory_id": "GHSA-g7q5-pjjr-gqvp",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "APPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "e3546f3a39a253a1",
+      "target": {
+        "ecosystem": "npm",
+        "package": "tough-cookie",
+        "version": "2.3.3"
+      },
+      "advisory_id": "GHSA-g7q5-pjjr-gqvp",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "INAPPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "0b6aac20f1626830",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "cryptography",
+        "version": "41.0.7"
+      },
+      "advisory_id": "GHSA-3ww4-gg4f-jr7f",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "APPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "012c1d64d22945c6",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "setuptools",
+        "version": "0.7.2"
+      },
+      "advisory_id": "GHSA-27x4-j476-jp5f",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "INAPPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "48f2d38baa3204eb",
+      "target": {
+        "ecosystem": "npm",
+        "package": "tar",
+        "version": "7.5.1"
+      },
+      "advisory_id": "GHSA-29xp-372q-xqph",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "APPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "4b4fee0eb0f09d42",
+      "target": {
+        "ecosystem": "npm",
+        "package": "node-fetch",
+        "version": "0.1.0"
+      },
+      "advisory_id": "GHSA-vp56-6g26-6827",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "INAPPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "a207bf2807a25750",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "cryptography",
+        "version": "38.0.2"
+      },
+      "advisory_id": "GHSA-39hc-v87j-747x",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "APPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "b8cfbb8df540aa98",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "pymongo",
+        "version": "0.1pre"
+      },
+      "advisory_id": "GHSA-98qm-wvgf-w4cf",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "UNKNOWN_OR_INSUFFICIENT",
+      "historical_phase5bn_correct": false
+    },
+    {
+      "case_id": "230f2a210b9a2921",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "cryptography",
+        "version": "0.1"
+      },
+      "advisory_id": "GHSA-39hc-v87j-747x",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "INAPPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "b9a09f7cd9c24834",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "setuptools",
+        "version": "78.1.0"
+      },
+      "advisory_id": "GHSA-5rjg-fvgr-3xxf",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "APPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "5d9c8cafa36c21d9",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "pymongo",
+        "version": "4.18.2"
+      },
+      "advisory_id": "GHSA-98qm-wvgf-w4cf",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "APPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "bf354b87ffce4cdb",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "setuptools",
+        "version": "78.1.1"
+      },
+      "advisory_id": "GHSA-5rjg-fvgr-3xxf",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "INAPPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "1d341883222bfd24",
+      "target": {
+        "ecosystem": "npm",
+        "package": "tough-cookie",
+        "version": "2.3.0"
+      },
+      "advisory_id": "GHSA-qhv9-728r-6jqg",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "INAPPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "676c16a7a8c9fcd2",
+      "target": {
+        "ecosystem": "npm",
+        "package": "node-fetch",
+        "version": "3.1.0"
+      },
+      "advisory_id": "GHSA-r683-j2x4-v87g",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "APPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "dad2394cd2707520",
+      "target": {
+        "ecosystem": "PyPI",
+        "package": "cryptography",
+        "version": "42.0.0"
+      },
+      "advisory_id": "GHSA-3ww4-gg4f-jr7f",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "INAPPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "f3ae170ddb53ab42",
+      "target": {
+        "ecosystem": "npm",
+        "package": "node-fetch",
+        "version": "3.2.9"
+      },
+      "advisory_id": "GHSA-vp56-6g26-6827",
+      "reference_label": "APPLICABLE",
+      "production_core_decision": "APPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "APPLICABLE",
+      "historical_phase5bn_correct": true
+    },
+    {
+      "case_id": "11be490213f89213",
+      "target": {
+        "ecosystem": "npm",
+        "package": "tar",
+        "version": "7.5.19"
+      },
+      "advisory_id": "GHSA-23hp-3jrh-7fpw",
+      "reference_label": "INAPPLICABLE",
+      "production_core_decision": "INAPPLICABLE",
+      "production_core_correct": true,
+      "historical_phase5bn_decision": "INAPPLICABLE",
+      "historical_phase5bn_correct": true
+    }
+  ],
+  "interpretation": {
+    "retrospective_same_cohort": true,
+    "new_independent_holdout": false,
+    "independent_human_appsec_gold": false,
+    "historical_phase5bn_result_modified": false,
+    "production_core_exercised": true,
+    "summary": "The production osv.version_status resolver matched all 24 frozen Phase5BN external version-applicability labels, correcting the two prerelease abstentions from the older numeric-only benchmark adapter. This is a retrospective replay on the same 24 cases, not a new holdout or human AppSec gold."
+  },
+  "limits": [
+    "The 24 cases were already observed in Phase5BN; this replay is diagnostic, not independent holdout evidence.",
+    "Reference labels are external version-applicability labels, not human semantic AppSec gold.",
+    "No exploitability, deployment safety, security clearance, customer adoption or superiority claim is inferred.",
+    "The historical Phase5BN 22/24 result remains unchanged and must continue to be reported as originally recorded."
+  ]
+}
