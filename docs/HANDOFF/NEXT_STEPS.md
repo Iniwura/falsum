@@ -46,3 +46,8 @@ Phase5DR reports 8/8 FALSUM source-bound pairwise matches versus 6/8 for the pub
 - Keep PR #211, #212, #217, #219, #220, #221 and #222 draft/unmerged unless explicitly approved. PR #213 and #214 are already merged.
 - Official deadline: **1 December 2026, 23:59 UTC**. If the fixed score remains below 90/100 at the deadline, stop hackathon-specific work and report the shortfall. Do not claim a demo, submission, independent adoption or background work that did not occur.
 - Record every material batch, exact commit, run, artifact, result, limitation and approval gate in MASTER_PROGRESS.md.
+
+
+## External reviewer follow-up
+
+Owner-approved request sent to Femtech-web in [issue #113 comment #7282227530](https://github.com/Iniwura/falsum/issues/113#issuecomment-7282227530), linking the hardened parser/tests and 28/28 CI. Await a response; no repeated nudge or adoption claim. If feedback arrives, reproduce it as a frozen regression before changing code.
