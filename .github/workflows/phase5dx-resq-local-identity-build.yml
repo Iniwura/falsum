@@ -10,8 +10,6 @@ on:
       - 'tests/test_phase5dx_resq_local_identity_build.py'
       - 'tests/test_phase5dy_resq_programtest_runtime.py'
       - 'tests/test_phase5dz_resq_original_id_sbf_build.py'
-      - 'docs/PHASE5DY_RESQ_PROGRAMTEST_RUNTIME.md'
-      - 'docs/PHASE5DZ_ORIGINAL_ID_SBF_BUILD.md'
       - '.github/workflows/phase5dx-resq-local-identity-build.yml'
   workflow_dispatch:
 permissions:
