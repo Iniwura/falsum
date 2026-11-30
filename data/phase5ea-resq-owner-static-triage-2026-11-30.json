@@ -1,0 +1,415 @@
+{
+  "classification": "OWNER_SIDE_PRELIMINARY_STATIC_SOURCE_TRIAGE_NOT_INDEPENDENT_REVIEW",
+  "queue_sha256": "c76349f33847a19d6d899f6b11292ee56ddee1f10ee3dc17e1cfe3e05711fe82",
+  "source_repo": "resq-software/programs",
+  "source_commit": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+  "scanner_commit": "98df9dda6f5c1572c0cb785b3e2048b6a1be52da",
+  "finding_count": 39,
+  "decision_counts": {
+    "contradicted": 35,
+    "insufficient_evidence": 4
+  },
+  "reviewer_identity_verified": false,
+  "reviewer_independence_verified": false,
+  "security_clearance": false,
+  "accuracy_claimed": false,
+  "limitations": [
+    "Owner-side assistant-assisted static source triage only; not independent human adjudication.",
+    "No exploit proof-of-concept, local-validator reproduction, fuzzing, or dynamic on-chain test was run.",
+    "Scanner-positive-only sample; cannot estimate recall, false negatives, or overall scanner accuracy.",
+    "Four Clock timestamp arithmetic findings remain insufficient_evidence pending a documented runtime bound; checked arithmetic is recommended as defense in depth.",
+    "No security clearance, audit certification, accuracy claim, score increase, or third-party adoption is claimed."
+  ],
+  "decisions": [
+    {
+      "finding_id": "0a566f1706720143862e645d62c7806adb7e3fb3a18d53a840a040864f42f3c8",
+      "rule": "missing_signer_check",
+      "path": "resq-airspace/src/instructions/transfer_ownership.rs",
+      "line": 43,
+      "source_blob": "e9a15cba2ce2887bde8814979cb51b5acbeb31f9",
+      "decision": "contradicted",
+      "rationale": "The account context already declares `owner: Signer<'info>` and binds the mutable AirspaceAccount with `has_one = owner`.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/transfer_ownership.rs#L25-L30; reported handler anchor https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/transfer_ownership.rs#L43"
+    },
+    {
+      "finding_id": "17ccd6c7cef83a94e5fa76f0b1f7ade95f28f688e6adefd4a171fbea5c7c927c",
+      "rule": "missing_signer_check",
+      "path": "resq-airspace/src/instructions/grant_permit.rs",
+      "line": 56,
+      "source_blob": "75fd02547e552c8ac60c0fe7859b9fa7d90d9576",
+      "decision": "contradicted",
+      "rationale": "The account context already declares `owner: Signer<'info>` and binds the AirspaceAccount with `has_one = owner`.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/grant_permit.rs#L30-L34; reported handler anchor https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/grant_permit.rs#L56"
+    },
+    {
+      "finding_id": "1810ae7376a7bbdd75c55bc7f1f7ee31bd0c03af96ec6fbd00eb5808ee2726b",
+      "rule": "integer_overflow",
+      "path": "resq-delivery/src/error.rs",
+      "line": 29,
+      "source_blob": "7db6b3c784f1f5e27c27619438ae4239034cbb55",
+      "decision": "contradicted",
+      "rationale": "The flagged line is an Anchor #[msg(...)] error-message string; it contains no executable arithmetic.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-delivery/src/error.rs#L28-L30"
+    },
+    {
+      "finding_id": "1fa853e08183229452671d6c061f3203fce0c2f4b07adf0fe3abfa0b94cedc53",
+      "rule": "integer_overflow",
+      "path": "resq-airspace/src/state/airspace_account.rs",
+      "line": 81,
+      "source_blob": "99f8705696ad0b435b342b3e6e96d8984e9de2b5",
+      "decision": "contradicted",
+      "rationale": "The flagged expression is a compile-time account-size LEN constant made from small fixed field widths; it has no runtime or attacker-controlled operands.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/state/airspace_account.rs#L81"
+    },
+    {
+      "finding_id": "246218cf3f9fa1c283b650446957edc22c8b2bb276837f5bd36c777cc978c79c",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 379,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "The flagged line is an Anchor error-message string, not executable arithmetic.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L369-L386"
+    },
+    {
+      "finding_id": "2d0a868201ba53fb384a88a3532b54a93cee4a0899e0c92dcb7b3a2d64b91d3d",
+      "rule": "integer_overflow",
+      "path": "resq-delivery/src/error.rs",
+      "line": 32,
+      "source_blob": "7db6b3c784f1f5e27c27619438ae4239034cbb55",
+      "decision": "contradicted",
+      "rationale": "The flagged line is an Anchor #[msg(...)] error-message string; it contains no executable arithmetic.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-delivery/src/error.rs#L31-L33"
+    },
+    {
+      "finding_id": "3511a01f8bbc0ae2d54c6ba9c37fadfa1e32910bea699fd14a931fadaab496cf",
+      "rule": "integer_overflow",
+      "path": "resq-airspace/src/instructions/record_crossing.rs",
+      "line": 93,
+      "source_blob": "5a9e3edb634ad745c0d4cfa35fb6141d16791f8a",
+      "decision": "insufficient_evidence",
+      "rationale": "The code adds 60 to `clock.unix_timestamp` without `checked_add`; the value is obtained through `Clock::get()` (line 79), not from instruction arguments. No attacker-controlled Clock value or feasible overflow path is demonstrated by the inspected source. Keep unresolved pending a documented runtime bound; harden with `checked_add`.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/record_crossing.rs#L92-L94"
+    },
+    {
+      "finding_id": "3b98d0588cf75b6a623396d5f0ba994cd74a7a82204f37d98875c3b896a92d78",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 221,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "Offsets and lengths are decoded from u16, constrained to exact small values before use, and checked against data.len() before the slices are taken; these additions cannot overflow in this bounded path.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L170-L222"
+    },
+    {
+      "finding_id": "3c8291e01252fbb31ca4f2b6bbbd01df098628c7b8377b387f528ee3f29f4d0b",
+      "rule": "integer_overflow",
+      "path": "resq-airspace/src/error.rs",
+      "line": 59,
+      "source_blob": "f8446b810937fed9731ccff0926078bfa2878ea1",
+      "decision": "contradicted",
+      "rationale": "The flagged line is an Anchor #[msg(...)] error-message string; it contains no executable arithmetic.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/error.rs#L58-L60"
+    },
+    {
+      "finding_id": "4ee36e1a5e6e201346f2214fac3be16eb0a23708d58656be8a439fe18de18ab9",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 369,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "The flagged line is an Anchor error-message string, not executable arithmetic.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L369-L386"
+    },
+    {
+      "finding_id": "54f927254e1d218455e0c256d82738ee343bbe05b904d1b7e44247ff34ca5375",
+      "rule": "integer_overflow",
+      "path": "resq-delivery/src/state/delivery_record.rs",
+      "line": 60,
+      "source_blob": "52ff352295af80de1dcbff4f41ce851b3287c73d",
+      "decision": "contradicted",
+      "rationale": "The flagged expression is a compile-time account-size LEN constant made from small fixed field widths; it has no runtime or attacker-controlled operands.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-delivery/src/state/delivery_record.rs#L60"
+    },
+    {
+      "finding_id": "5e44156ce9e1f59878f8678f7fc6b5ca7390e74e8f4520f27174e983b22265c4",
+      "rule": "integer_overflow",
+      "path": "resq-delivery/src/instructions/record_delivery.rs",
+      "line": 80,
+      "source_blob": "2ed3c7a5c79d9474451115f6f76dc93f018417c7",
+      "decision": "insufficient_evidence",
+      "rationale": "The code adds 60 to `clock.unix_timestamp` without `checked_add`; the value is obtained through `Clock::get()` (line 72), not from instruction arguments. No attacker-controlled Clock value or feasible overflow path is demonstrated by the inspected source. Keep unresolved pending a documented runtime bound; harden with `checked_add`.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-delivery/src/instructions/record_delivery.rs#L79-L81"
+    },
+    {
+      "finding_id": "67487084fdac590e59514af169fe5cb630c9e3b606659d5eb63954931a3b324d",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 403,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "The flagged arithmetic is inside cfg(test) unit tests and uses small fixed constants; it is not part of the on-chain execution path.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L389-L450"
+    },
+    {
+      "finding_id": "6bac8e2fc2093fbced00b08978e1dec8541ac1665811ed591dec6b7a10c11042",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 399,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "The flagged arithmetic is inside cfg(test) unit tests and uses small fixed constants; it is not part of the on-chain execution path.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L389-L450"
+    },
+    {
+      "finding_id": "724c06e0fc63d228428e73254eba07a396a03d845469350c0c2d17f0aeb031f7",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 207,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "Offsets and lengths are decoded from u16, constrained to exact small values before use, and checked against data.len() before the slices are taken; these additions cannot overflow in this bounded path.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L170-L222"
+    },
+    {
+      "finding_id": "76b24258e5d9491f0d1faeef00a0e0853a793796b072c7dc415f8d418089e27d",
+      "rule": "integer_overflow",
+      "path": "resq-delivery/src/error.rs",
+      "line": 35,
+      "source_blob": "7db6b3c784f1f5e27c27619438ae4239034cbb55",
+      "decision": "contradicted",
+      "rationale": "The flagged line is an Anchor #[msg(...)] error-message string; it contains no executable arithmetic.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-delivery/src/error.rs#L34-L36"
+    },
+    {
+      "finding_id": "843a34c1dc872dfe8aeb41e2fb8f8347cbe9177964d3312793f8d5a9c352383b",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 385,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "The flagged line is an Anchor error-message string, not executable arithmetic.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L369-L386"
+    },
+    {
+      "finding_id": "89251ac073e120ce2580afbe3a8a328773e8181a5619fab2ad00c4189da87381",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 215,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "Offsets and lengths are decoded from u16, constrained to exact small values before use, and checked against data.len() before the slices are taken; these additions cannot overflow in this bounded path.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L170-L222"
+    },
+    {
+      "finding_id": "8faf56f96623bdc5a85f43ff24f0ecdecb8265f66bad2e8dc9234ef54a38036c",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 33,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "The flagged expression is a compile-time telemetry payload size constant (62 bytes), not runtime arithmetic.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L33"
+    },
+    {
+      "finding_id": "98f595c74ef54e43794c6cea55169a9a2b5ded553b9288ab1939904122f2203d",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 153,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "`current_index - 1` is preceded by `require!(current_index > 0)`, so the subtraction cannot underflow.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L149-L154"
+    },
+    {
+      "finding_id": "9b8266ccf3cf2d3c8401f85566a95790d45a29871ed128cf4ea358eeecaaa532",
+      "rule": "missing_signer_check",
+      "path": "resq-airspace/src/instructions/update_policy.rs",
+      "line": 41,
+      "source_blob": "c1254c371225e9e0c129d31eb3107399d1c8b4aa",
+      "decision": "contradicted",
+      "rationale": "The account context already declares `owner: Signer<'info>` and enforces `has_one = owner` on the mutable AirspaceAccount.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/update_policy.rs#L28-L33; reported handler anchor https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/update_policy.rs#L41"
+    },
+    {
+      "finding_id": "9cebf8b53e11492c2f2dd14a6684b8b6505ceeca07b03539399c7efaad66a992",
+      "rule": "missing_signer_check",
+      "path": "resq-airspace/src/instructions/close_permit.rs",
+      "line": 53,
+      "source_blob": "6dc3e8be5620baf69060e1d7b257ccfcc91778cf",
+      "decision": "contradicted",
+      "rationale": "The account context already declares `owner: Signer<'info>` and enforces `has_one = owner` on the AirspaceAccount.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/close_permit.rs#L29-L33; reported handler anchor https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/close_permit.rs#L53"
+    },
+    {
+      "finding_id": "b33d19a3338429c53ef601e6aa1cef9c866c8b05b259671cda1de6d7152af6ec",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 220,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "Offsets and lengths are decoded from u16, constrained to exact small values before use, and checked against data.len() before the slices are taken; these additions cannot overflow in this bounded path.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L170-L222"
+    },
+    {
+      "finding_id": "b9337956a28623f765c5d846db1ff587a05c221383c241976afcb05f6d80f3cc",
+      "rule": "unchecked_account",
+      "path": "resq-gating/src/lib.rs",
+      "line": 326,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "Although the field is AccountInfo, it is constrained to the instructions-sysvar program ID; the code also uses checked sysvar instruction loaders and includes a CHECK comment. The account is not an unconstrained caller-selected account.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L149-L154; https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L324-L327"
+    },
+    {
+      "finding_id": "baf9d63099a4d867b7df754d569608f2ad5374966d58c7a4149ee7261f5405a7",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 222,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "Offsets and lengths are decoded from u16, constrained to exact small values before use, and checked against data.len() before the slices are taken; these additions cannot overflow in this bounded path.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L170-L222"
+    },
+    {
+      "finding_id": "c76e8b1c4130514490fa03f46a2f4fe0b2d7bf315fe1174cf22b8a48747af507",
+      "rule": "integer_overflow",
+      "path": "resq-airspace/src/error.rs",
+      "line": 62,
+      "source_blob": "f8446b810937fed9731ccff0926078bfa2878ea1",
+      "decision": "contradicted",
+      "rationale": "The flagged line is an Anchor #[msg(...)] error-message string; it contains no executable arithmetic.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/error.rs#L61-L63"
+    },
+    {
+      "finding_id": "c9131bd7b9f2395e3bf105f724ab043d76e3002f5b9eaff7d11ebf740b34ab22",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 416,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "The flagged arithmetic is inside cfg(test) unit tests and uses small fixed constants; it is not part of the on-chain execution path.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L389-L450"
+    },
+    {
+      "finding_id": "c943e3ad488d70efac31a967caa4186bf221917fcb585fd8e56f5e1864be3bc0",
+      "rule": "missing_signer_check",
+      "path": "resq-airspace/src/instructions/initialize_property.rs",
+      "line": 60,
+      "source_blob": "ffa85b6d65f0ecbb81c4c9c5735092db899fc24c",
+      "decision": "contradicted",
+      "rationale": "The account context already declares `owner: Signer<'info>`; the owner is also the payer for the new account.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/initialize_property.rs#L30-L30; reported handler anchor https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/initialize_property.rs#L60"
+    },
+    {
+      "finding_id": "ce035a0a40ae6932674e6742eb240fb2b2d873cbd79d2b78dffd11a260433f92",
+      "rule": "missing_signer_check",
+      "path": "resq-delivery/src/instructions/record_delivery.rs",
+      "line": 64,
+      "source_blob": "2ed3c7a5c79d9474451115f6f76dc93f018417c7",
+      "decision": "contradicted",
+      "rationale": "The account context already declares `drone: Signer<'info>`; the signer also funds the new DeliveryRecord.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-delivery/src/instructions/record_delivery.rs#L32-L32; reported handler anchor https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-delivery/src/instructions/record_delivery.rs#L64"
+    },
+    {
+      "finding_id": "ced0497299d64b5145d8fd0a4f7f1ef4b160211c87401f6e53603c73789ffd8a",
+      "rule": "missing_signer_check",
+      "path": "resq-airspace/src/instructions/record_crossing.rs",
+      "line": 71,
+      "source_blob": "5a9e3edb634ad745c0d4cfa35fb6141d16791f8a",
+      "decision": "contradicted",
+      "rationale": "The account context already declares `drone: Signer<'info>`, the authority that signs and pays any crossing fee.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/record_crossing.rs#L33-L33; reported handler anchor https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/record_crossing.rs#L71"
+    },
+    {
+      "finding_id": "cf125b5ee2423707856c25f2a4d4b747c33443dfdc9a5936594bba49c038e751",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 439,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "The flagged arithmetic is inside cfg(test) unit tests and uses small fixed constants; it is not part of the on-chain execution path.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L389-L450"
+    },
+    {
+      "finding_id": "d00384a74ed72d3c2c957de842b6d7c85d759671cd436f92dd90972f1b6f5891",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 311,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "The flagged expression is a compile-time account-size constant made from small fixed field widths, not runtime or attacker-controlled arithmetic.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L311"
+    },
+    {
+      "finding_id": "d9982f878aa70072aa73c731d1828af0a9f6193565255e7b42feef7238605aa6",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 282,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "The flagged expression is a compile-time account-size constant made from small fixed field widths, not runtime or attacker-controlled arithmetic.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L282"
+    },
+    {
+      "finding_id": "d9e678c28f03032498a06ff72660cba02bc721a34272090c968b8eb25eac0ee4",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 211,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "Offsets and lengths are decoded from u16, constrained to exact small values before use, and checked against data.len() before the slices are taken; these additions cannot overflow in this bounded path.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L170-L222"
+    },
+    {
+      "finding_id": "e090f21a54c0101b20caad2d26dd1c1b092284e70c725dee2f74b7f6086e7426",
+      "rule": "integer_overflow",
+      "path": "resq-gating/src/lib.rs",
+      "line": 412,
+      "source_blob": "6e8e763840803aa73e8da0e3927e41cebf7b73d3",
+      "decision": "contradicted",
+      "rationale": "The flagged arithmetic is inside cfg(test) unit tests and uses small fixed constants; it is not part of the on-chain execution path.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L389-L450"
+    },
+    {
+      "finding_id": "e38575aa2089145fd45ec52a66cd4c39c134e35274a63af6f7411aa30856f694",
+      "rule": "integer_overflow",
+      "path": "resq-airspace/src/instructions/record_crossing.rs",
+      "line": 89,
+      "source_blob": "5a9e3edb634ad745c0d4cfa35fb6141d16791f8a",
+      "decision": "insufficient_evidence",
+      "rationale": "The code subtracts 300 from `clock.unix_timestamp` without `checked_sub`; the value is obtained through `Clock::get()` (line 79), not from instruction arguments. No attacker-controlled Clock value or feasible overflow path is demonstrated by the inspected source. Keep unresolved pending a documented runtime bound; harden with `checked_sub`.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/record_crossing.rs#L88-L90"
+    },
+    {
+      "finding_id": "eb87a7c933e73b7ae2bbd2c3e5ffcc191fb199eef3a52e7df009d290d211fc6b",
+      "rule": "integer_overflow",
+      "path": "resq-airspace/src/state/permit.rs",
+      "line": 51,
+      "source_blob": "e95f3441f15e63bb457201466530704c62b935c9",
+      "decision": "contradicted",
+      "rationale": "The flagged expression is a compile-time account-size LEN constant made from small fixed field widths; it has no runtime or attacker-controlled operands.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/state/permit.rs#L51"
+    },
+    {
+      "finding_id": "ef53c1a70ded9ae25479faa2f64d43a413c8cd5958054ce2ee4d5dbafa5788e7",
+      "rule": "integer_overflow",
+      "path": "resq-delivery/src/instructions/record_delivery.rs",
+      "line": 76,
+      "source_blob": "2ed3c7a5c79d9474451115f6f76dc93f018417c7",
+      "decision": "insufficient_evidence",
+      "rationale": "The code subtracts 300 from `clock.unix_timestamp` without `checked_sub`; the value is obtained through `Clock::get()` (line 72), not from instruction arguments. No attacker-controlled Clock value or feasible overflow path is demonstrated by the inspected source. Keep unresolved pending a documented runtime bound; harden with `checked_sub`.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-delivery/src/instructions/record_delivery.rs#L75-L77"
+    },
+    {
+      "finding_id": "fa819bbeb512d8f34fb75e2f6011d7c241335e034876b5930cf9f414ce1f55b0",
+      "rule": "missing_signer_check",
+      "path": "resq-airspace/src/instructions/update_treasury.rs",
+      "line": 41,
+      "source_blob": "78ae8d00c5c5b4017ab12c44aec66dbe7eafaa49",
+      "decision": "contradicted",
+      "rationale": "The account context already declares `owner: Signer<'info>` and enforces `has_one = owner` on the mutable AirspaceAccount.",
+      "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/update_treasury.rs#L25-L30; reported handler anchor https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/update_treasury.rs#L41"
+    }
+  ]
+}
