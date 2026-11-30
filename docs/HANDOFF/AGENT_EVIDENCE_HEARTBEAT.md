@@ -1,0 +1,48 @@
+# Agent evidence heartbeat — optional evaluator integration
+
+Base: `37affe9362a5030a8a38c61d89d606ec6ffc0d5a`. Pre-implementation contract: `3f08593def0d9d03ab8ecf7a48fecf2e684ef0bd`.
+
+## Why this matters
+
+The official [Personal Agent mission](https://hackathon.telegraphprotocol.com/missions/personal-agent) describes continuous purchases of fresh intelligence in an agent heartbeat. Its examples buy WEB_SEARCH, QUESTION_ANSWERING, WEATHER_CHECK and CRYPTO_PRICE, among other Intents. SECURITY_REVIEW_GENERAL is not established here as a required Intent for commercial use case #21. This contribution is a reusable local security-evidence review step for a potential existing builder, not a claim of mission completion.
+
+OpenClaw [skills documentation](https://docs.openclaw.ai/tools/skills) and Hermes [skills documentation](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills) support skill instructions. The portable draft skill is in `integrations/skills/falsum-evidence-review/SKILL.md`. No agent runtime installation or marketplace publishing has been performed.
+
+## Interface
+
+Input is a bounded JSON projection, not an original provider body, and contains exactly:
+
+- intent: SECURITY_REVIEW_GENERAL
+- target: ecosystem, package, version
+- references: list of identifiers (maximum 100)
+- response: verdict, vulnerability_count, issues, summary
+
+An independently trusted caller supplies the exact-byte SHA-256. Digest equality checks local integrity only; it does not authenticate the producer, original request, receipt, projection completeness or freshness. The pinned Phase5AG source roster is small and historical. The Phase5AR integrity gate is structural, not semantic security review.
+
+Run from repository root:
+
+```sh
+PYTHONPATH=src python -m falsum.agent_evidence_heartbeat --expected-sha256 "$EXPECTED_SHA256" < "$APPROVED_PACKET"
+```
+
+Only use trusted operator-controlled file paths and digest configuration. The constructed test fixtures are in the test module. Do not derive an expected digest from the incoming untrusted packet. A reviewer may derive it from their own known, locally authored fixture for a reproducibility test, not as origin proof.
+
+The caller must treat all outcomes as review/hold, never clearance:
+
+| Decision | Meaning |
+|---|---|
+| FLAG_FOR_REVIEW | Negative structured verdict or applicable frozen reference; escalate for review |
+| REVIEW_REQUIRED | No such flag established; still incomplete |
+| INVALID_INPUT (exit 2) | Invalid, oversized, mismatched or source-validation failure |
+
+All outputs deny automated action and security clearance. No raw answer, target or reference text is returned. No network calls, writes, credentials, payments or child process are part of the gate.
+
+## Verification and limits
+
+`PYTHONPATH=src python -m unittest discover -s tests -p 'test_agent_evidence_heartbeat.py' -v`
+
+This is a deterministic integration contract with constructed packets and the existing authenticated advisory roster; it does not create a holdout, score accuracy or prove independent developer adoption. Exact-head CI is required. No real OpenClaw/Hermes runtime, heartbeat schedule, fresh provider purchase, or external integration is verified by this work. The internal score remains 78/100 and the 90/100 demo gate is unmet. ACP remains suspended. No external outreach, submission or merge is authorized.
+
+## Next action
+
+A consenting external builder can review the skill and run it against their locally controlled projection in an existing heartbeat. Actual integration, receipt binding, and commercial mission requirements need separate evidence; do not publish or submit without owner approval.
