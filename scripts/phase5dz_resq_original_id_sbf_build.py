@@ -39,8 +39,8 @@ def _checked(args: list[str], cwd: Path, env: dict[str, str], timeout: int = 120
 
 
 def classify(exit_code: int | None, timed_out: bool, audit: dict[str, Any],
-             binary_count: int, keypair_count: int, tracked_clean: bool,
-             lock_unchanged: bool) -> str:
+             binary_count: int, keypair_count: int, ephemeral_keypairs_safe: bool,
+             tracked_clean: bool, lock_unchanged: bool) -> str:
     if timed_out:
         return "TIMEOUT"
     if not audit.get("program_ids_match_source"):
@@ -49,13 +49,52 @@ def classify(exit_code: int | None, timed_out: bool, audit: dict[str, Any],
         return "WORKSPACE_MEMBERS_MISMATCH"
     if exit_code != 0:
         return "ANCHOR_BUILD_FAILED"
-    if keypair_count:
-        return "UNEXPECTED_KEYPAIR_GENERATED"
+    if keypair_count != len(PROGRAMS) or not ephemeral_keypairs_safe:
+        return "UNEXPECTED_OR_UNSAFE_KEYPAIR_GENERATED"
     if binary_count != len(PROGRAMS):
         return "EXPECTED_SBF_OUTPUT_MISSING"
     if not tracked_clean or not lock_unchanged:
         return "SOURCE_OR_LOCK_MODIFIED"
     return "ORIGINAL_DECLARED_ID_SBF_BUILD_SUCCEEDED"
+
+
+def inspect_and_remove_ephemeral_keypairs(
+    deploy: Path, env: dict[str, str]
+) -> tuple[bool, list[dict[str, str]], list[str]]:
+    paths = sorted(deploy.glob("*-keypair.json")) if deploy.exists() else []
+    expected_names = {f"{name}-keypair.json" for name in PROGRAMS}
+    actual_names = {path.name for path in paths}
+    records: list[dict[str, str]] = []
+    safe = actual_names == expected_names and len(paths) == len(PROGRAMS)
+    if safe:
+        for name, declared_id in PROGRAMS.items():
+            path = deploy / f"{name}-keypair.json"
+            if path.is_symlink() or not path.is_file():
+                safe = False
+                break
+            try:
+                secret = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                safe = False
+                break
+            if (not isinstance(secret, list) or len(secret) != 64
+                    or any(type(value) is not int or value < 0 or value > 255
+                           for value in secret)):
+                safe = False
+                break
+            public_key = _checked(["solana-keygen", "pubkey", str(path)], deploy, env)
+            if not public_key or public_key == declared_id:
+                safe = False
+                break
+            records.append({"file": path.name, "public_key": public_key,
+                            "matches_original_declared_id": "false"})
+    removed: list[str] = []
+    if safe:
+        for path in paths:
+            path.unlink()
+            removed.append(path.name)
+        safe = not list(deploy.glob("*-keypair.json"))
+    return safe, records, removed
 
 
 def classify_runtime(exit_code: int | None, timed_out: bool, tests: dict[str, Any],
@@ -130,6 +169,9 @@ def run(output: Path) -> dict[str, Any]:
                         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                     }
         keypairs = sorted(deploy.glob("*-keypair.json")) if deploy.exists() else []
+        ephemeral_keypairs_safe, keypair_records, removed_keypairs = (
+            inspect_and_remove_ephemeral_keypairs(deploy, env)
+        )
         lock_after = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
         inputs_after = {
             name: hashlib.sha256((repo / name).read_bytes()).hexdigest()
@@ -143,8 +185,10 @@ def run(output: Path) -> dict[str, Any]:
             and audit_after.get("program_ids_match_source")
             and audit_after.get("workspace_members_match_cargo")
         )
-        build_classification = classify(exit_code, timed_out, audit, len(binaries),
-                                         len(keypairs), tracked_clean, lock_before == lock_after)
+        build_classification = classify(
+            exit_code, timed_out, audit, len(binaries), len(keypairs),
+            ephemeral_keypairs_safe, tracked_clean, lock_before == lock_after
+        )
         sbf_runtime = {
             "classification": "NOT_RUN_BUILD_PREREQUISITE_FAILED",
             "exit_code": None,
@@ -244,6 +288,10 @@ def run(output: Path) -> dict[str, Any]:
             "binaries": binaries,
             "keypair_file_count": len(keypairs),
             "keypair_files_generated": bool(keypairs),
+            "ephemeral_keypairs_verified": ephemeral_keypairs_safe,
+            "ephemeral_keypair_public_records": keypair_records,
+            "ephemeral_keypair_files_removed_before_runtime": removed_keypairs,
+            "no_keypair_files_remain_for_runtime": not list(deploy.glob("*-keypair.json")),
             "tracked_source_unchanged": tracked_clean,
             "cargo_lock_unchanged": lock_before == lock_after,
             "deployment": False,
@@ -256,8 +304,9 @@ def run(output: Path) -> dict[str, Any]:
             "diagnostics": dm._diagnostics(log, work)[-8:],
             "limitations": [
                 "Anchor --ignore-keys bypasses only the keypair-versus-declare_id check; no deployment or signing is performed.",
-                "The binaries are compiled with the original source declare_id values, but no matching original program keypair is supplied or proven.",
-                "This is an SBF compilation result only, not an SBF runtime, deployment, security audit or independent reproduction.",
+                "Anchor generated disposable local keypairs; their public keys were checked not to match original declared IDs, and the files were deleted before SBF runtime tests.",
+                "No matching original program keypair is supplied or proven; generated local keypairs do not establish deployment authority.",
+                "A passing local SBF runtime is not public-cluster deployment, a security audit or independent reproduction.",
             ],
         }
     output.parent.mkdir(parents=True, exist_ok=True)
