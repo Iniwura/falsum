@@ -46,3 +46,7 @@ This is a deterministic integration contract with constructed packets and the ex
 ## Next action
 
 A consenting external builder can review the skill and run it against their locally controlled projection in an existing heartbeat. Actual integration, receipt binding, and commercial mission requirements need separate evidence; do not publish or submit without owner approval.
+
+## Pinned Hermes component replay
+
+The separately committed protocol at `dc6d22fc6b561392998853e27c83b57a93c65c28` pins the official Hermes commit and the three imported module blob identities. The CI harness invokes the original discovery iterator and frontmatter parser with an isolated skill directory, checks normal safe YAML parsing and platform eligibility, and exercises the documented CLI on three constructed inputs. It executes only the authenticated component files, not the full agent, and uses no model, credentials or scheduler. Source: [Hermes skill utilities](https://github.com/NousResearch/hermes-agent/blob/cb4c3f9aa9f1f99314abd6b540c20edf8d64214c/agent/skill_utils.py). Exact-head CI must pass before claiming component compatibility. OpenClaw remains untested at runtime; no real paid or continuous workflow, adoption or score increase is claimed.
