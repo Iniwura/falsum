@@ -278,6 +278,7 @@ class Phase5DIV2CaptureTests(unittest.TestCase):
                     "commit": "2" * 40,
                     "path": "known_exploited_vulnerabilities.json",
                     "git_blob_sha1": git_blob_sha1(raw),
+                    "license": "CC0-1.0",
                     "catalog_version": "2026.11.27",
                     "date_released": "2026-11-27T18:03:12.5733Z",
                     "declared_count": 1808,
