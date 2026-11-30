@@ -6,7 +6,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import subprocess
 import sys
 
 from falsum.answer_claims import verify_version_claims
@@ -37,7 +36,8 @@ def need(condition: bool, message: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-root", type=Path, required=True)
+    parser.add_argument("--source-file", type=Path, required=True)
+    parser.add_argument("--source-commit", required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
 
@@ -50,15 +50,9 @@ def main(argv: list[str] | None = None) -> int:
          "invalid frozen Phase5Feedback protocol")
 
     source = protocol["source"]
-    root = args.source_root
-    need((root / ".git").exists(), "source checkout is not a Git repository")
-    head = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=root, check=True,
-        capture_output=True, text=True,
-    ).stdout.strip()
-    need(head == source["commit"], "advisory source commit differs from frozen protocol")
-
-    raw = (root / source["path"]).read_bytes()
+    need(args.source_commit == source["commit"],
+         "advisory source commit differs from frozen protocol")
+    raw = args.source_file.read_bytes()
     actual_blob = git_blob(raw)
     need(actual_blob == source["git_blob_sha1"],
          "pinned advisory Git blob differs from frozen protocol")
@@ -92,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         "status": STATUS,
         "source": {
             "repository": source["repository"],
-            "commit": head,
+            "commit": args.source_commit,
             "path": source["path"],
             "git_blob_sha1": actual_blob,
             "advisory_id": record["id"],
@@ -125,6 +119,6 @@ def main(argv: list[str] | None = None) -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (OSError, ValueError, SourceError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, SourceError) as exc:
         print(f"PHASE5FEEDBACK ERROR: {exc}", file=sys.stderr)
         raise SystemExit(1)
