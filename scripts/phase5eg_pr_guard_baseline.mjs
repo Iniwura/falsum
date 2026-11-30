@@ -11,7 +11,10 @@ const results = [];
 
 for (const spec of protocol.fixtures) {
   const capture = JSON.parse(readFileSync(resolve(external, spec.path), "utf8"));
-  const vars = { ecosystem: "npm", name: "lodash", version: "4.17.15" };
+  const target = capture.request?.params?.target;
+  const vars = spec.check === "deps"
+    ? { ecosystem: "npm", name: "lodash", version: "4.17.15", depsdev_system: "npm" }
+    : { diff: target, review: target, files: ["src/users.js"] };
   const route = {
     intent: spec.request_intent,
     params: capture.request.params,
@@ -20,13 +23,13 @@ for (const spec of protocol.fixtures) {
   const judged = judgeRouted(
     { ok: capture.ok, status: capture.status, body: capture.body, costUsd: capture.costUsd },
     route,
-    [{ minerId: "77010", normalizer: "depsdev-version" }],
+    [{ minerId: String(spec.fallback.miner_id), normalizer: spec.fallback.normalizer }],
     vars,
   );
-  if (judged.reject !== spec.expected_pr_guard_reject) {
-    throw new Error(`${spec.name}: PR Guard reject drift: ${judged.reject}`);
+  if (judged.reject !== spec.expected_pr_guard_reject || judged.systematic !== true) {
+    throw new Error(`${spec.name}: PR Guard route disposition drift: ${JSON.stringify(judged)}`);
   }
-  results.push({ name: spec.name, reject: judged.reject });
+  results.push({ name: spec.name, reject: judged.reject, systematic: judged.systematic });
 }
 
 writeFileSync(output, JSON.stringify(results, null, 2) + "\n");
