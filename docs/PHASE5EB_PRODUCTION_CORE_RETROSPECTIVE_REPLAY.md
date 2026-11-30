@@ -17,6 +17,26 @@ This phase replays the same 24 Phase5BN cases through the production `osv.versio
 
 The original Phase5BN protocol and 22/24 result are not changed. The workflow emits a separate replay artifact.
 
+
+## Verified retrospective replay result
+
+The first exact-head replay completed successfully:
+
+- **Production core:** 24/24 against the frozen Phase5BN reference labels.
+- **Historical Phase5BN adapter:** remains 22/24.
+- **Advisory source integrity:** 12/12 pinned SHA-256 values verified.
+- **Case coverage:** 24/24 frozen target/version pairs mapped.
+- **Historical misses corrected:** `dde13b57d6502181` (`setuptools@0.6c11`) and `b8cfbb8df540aa98` (`pymongo@0.1pre`).
+- **Regressions:** zero.
+- **Unknown production-core outcomes:** zero.
+
+Workflow: [46453654731](https://github.com/Iniwura/falsum/actions/runs/46453654731)  
+Artifact: [phase5eb-production-core-retrospective-replay](https://github.com/Iniwura/falsum/actions/runs/46453654731/artifacts/15395290682)  
+Artifact SHA-256: `7024c6a295ed826cef2e29bc7268944201473ac3e08c0c394440ad5d31854984`  
+Committed summary: `data/phase5eb-production-core-retrospective-replay-result.json`
+
+This confirms a benchmark-adapter mismatch on the historical cohort; it does not establish a new 24-case holdout or superiority over external resolvers.
+
 ## Claim limits
 
 This is a retrospective same-cohort diagnostic, not a new independent holdout. It does not replace or erase the original 22/24 result. The reference labels are external version-applicability labels, not human AppSec gold. No exploitability, deployment safety, security clearance, superiority, customer adoption, or ranking-improvement claim is made.
