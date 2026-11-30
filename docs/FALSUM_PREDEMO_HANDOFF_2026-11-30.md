@@ -86,3 +86,30 @@ The Mission 14 thread records Sireadell's report of 498 `SECURITY_REVIEW_GENERAL
 - No EvalPool rows were fetched, copied, transformed, or used. No benchmark was run. Do not reuse this material unless the contributor provides clear permission/licensing and confirms they control the relevant rights, including any third-party response payloads.
 
 **Score impact: none.** If permission becomes available, freeze source identities, inclusion rules and splits before any candidate change; compare verdict-only, a credible context-aware checker and FALSUM on identical inputs. Otherwise continue with the validated public-source ingestion harness and preserve the missing-reference blocker.
+
+
+### Phase5DP official adapter-kit class patch — exact-head replay (30 November 2026)
+
+The existing Foundation run on this handoff branch executed the frozen 18-family patch proposal against the exact pinned official sources:
+
+- [Foundation run 46532472193](https://github.com/Iniwura/falsum/actions/runs/46532472193), Phase5DP job completed successfully.
+- [Aggregate patch artifact 15431953306](https://github.com/Iniwura/falsum/actions/runs/46532472193/artifacts/15431953306), ZIP SHA-256 `90da55964f25924822acd3209fc32b452fdd376da958e48b82548a6607549f22`.
+- Frozen roster: all 18 mismatches in the 31-family adapter whitelist; two correctly classified Hybrid controls preserved; 97 other on-network Judgment/Hybrid families remain outside the whitelist.
+- Proposed map: 29 Judgment / 2 Hybrid, with the whitelist still 31. The patch applied to a disposable checkout; official Go catalog and adapterbuild tests passed, and `cmd/adapterbuild` built.
+
+This remains an unadopted local patch proposal. The public official repositories are still at bounties `d0789fe004372341bf53121e9468ee66bd8bd0b2` and telegraph-wasm-baseline `a2f02cd52bff4e2969d5db01658806a2daa22cf5`; no maintainer reconciliation or upstream write is available. Do not register a FALSUM package while the live Judgment / offline Hybrid conflict persists. **Score impact: none.**
+
+### Phase5DG source-availability audit — provider comparison still blocked (30 November 2026)
+
+The exact-head [Phase5DG run 46532472172](https://github.com/Iniwura/falsum/actions/runs/46532472172) authenticated 15 CVEproject records and received all 15 NVD records for the frozen cohort. The aggregate result is:
+
+- 11 KEV members; only 1 has an NVD-primary CVSS v3.1 metric (1/11, 9.09%).
+- Four non-KEV controls; all four have an NVD-primary metric (4/4).
+- Five of 15 records have an NVD-primary v3.1 metric; ten do not provide one.
+- One NVD-versus-other-source score disagreement; four preobserved NVD controls match 4/4.
+- Telegraph reference projection coverage is 5/15 (33.3%).
+- Decision: `SOURCE_AUDIT_COMPLETE_PROVIDER_BENCHMARK_BLOCKED`.
+
+[Aggregate artifact 15431669201](https://github.com/Iniwura/falsum/actions/runs/46532472172/artifacts/15431669201), ZIP SHA-256 `7fd9f11296b60238f1de3cfd1379ea197c53197f36355026a6149cb8be136049`.
+
+This is a source-availability audit on the frozen cohort, not a new holdout, provider comparison, human reference set, or measured improvement. It explains why the exact 15-case provider benchmark cannot be completed from the retained source projection. No source hash was relaxed and no provider inference was run. **Score impact: none.**
