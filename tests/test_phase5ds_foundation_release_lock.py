@@ -76,7 +76,7 @@ class Phase5DSFoundationReleaseLockTests(unittest.TestCase):
             f"{self.tokenizer_hash}  tokenizer.json\n",
             encoding="utf-8",
         )
-        with self.assertRaisesRegex(ValueError, "frozen SHA-256 for foundation.json"):
+        with self.assertRaisesRegex(ValueError, "SHA256SUMS value differs from frozen release lock for foundation.json"):
             verify_foundation_release_assets(
                 self.lock, self.manifest, self.tokenizer, self.sums
             )
@@ -118,6 +118,7 @@ class Phase5DSFoundationReleaseLockTests(unittest.TestCase):
             f"{self.tokenizer_hash}  tokenizer.json\n",
             encoding="utf-8",
         )
+        self.lock["foundation_release"]["expected_sha256"]["foundation.json"] = changed_manifest_hash
         with self.assertRaisesRegex(ValueError, "manifest_tokenizer_digest"):
             verify_foundation_release_assets(
                 self.lock, self.manifest, self.tokenizer, self.sums
