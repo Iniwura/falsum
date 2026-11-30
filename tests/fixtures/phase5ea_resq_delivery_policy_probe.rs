@@ -113,11 +113,16 @@ async fn delivery_record_accepted_outside_airspace_policy_characterization() {
 
     // Valid serialized AirspaceAccount: Permit policy, altitude 100..=200 m,
     // and a square polygon around (0, 0). The delivery point is in New York.
-    let airspace_pubkey = SolanaPubkey::new_unique();
+    let owner = Keypair::new();
+    let property_id = [0x42u8; 32];
+    let (airspace_pubkey, bump) = SolanaPubkey::find_program_address(
+        &[b"airspace".as_ref(), property_id.as_ref()],
+        &sdk_pubkey(resq_airspace::id()),
+    );
     let treasury = SolanaPubkey::new_unique();
     let state = AirspaceAccount {
-        owner: anchor_lang::prelude::Pubkey::new_unique(),
-        property_id: [0x42u8; 32],
+        owner: anchor_pubkey(owner.pubkey()),
+        property_id,
         min_alt_m: 100,
         max_alt_m: 200,
         poly: [
@@ -134,7 +139,7 @@ async fn delivery_record_accepted_outside_airspace_policy_characterization() {
         policy: AccessPolicy::Permit,
         fee_lamports: 500_000,
         treasury: anchor_pubkey(treasury),
-        bump: 255,
+        bump,
     };
     let mut data = Vec::with_capacity(AirspaceAccount::LEN);
     state.try_serialize(&mut data).unwrap();
