@@ -89,3 +89,23 @@ This is a real, independently maintained, human-audited code-review reference co
 - Paid calls, wallet/signature actions: none.
 
 Official deadline: **1 December 2026, 23:59 UTC**. If the score remains below 90 at that deadline, hackathon-specific work stops unless the user grants new permission. No demo below 90.
+
+
+## Phase5DU — ReviewBench duplicate-scoring regression
+
+- [Reproduction report](PHASE5DU_REVIEWBENCH_DUPLICATE_SCORING_REPRODUCER.md).
+- [Pinned upstream issue #118](https://github.com/review-bench/ReviewBench/issues/118), still open at the inspected source commit; maintainer acknowledged it and said a fix was planned.
+- Exact ReviewBench commit: [86b8fd643e7bbcf41d1cdddd54cc450a420075d1](https://github.com/review-bench/ReviewBench/commit/86b8fd643e7bbcf41d1cdddd54cc450a420075d1). Four relevant source Git blob IDs are pinned in the Phase5DU protocol.
+- Deterministic reproduction uses the actual upstream resolver and scorer with supplied matcher correspondences. A duplicate candidate is classified as an additional TP, raising augmented precision and recall from 0.500 to 0.667 in the controlled 2-golden / 3-candidate counterexample.
+- [Proposed patch](../patches/phase5du-reviewbench-candidate-duplicate-dedup.patch) separates duplicates from truly unmatched findings, excludes duplicates from classification and the scored candidate denominator, and preserves candidates that also match a new golden.
+- This is a synthetic minimal scoring-path reproducer, not a benchmark or accuracy result. No model or paid call was made. The other issue #118 concerns (bot-review leakage and network/API access) remain outside this patch.
+- ReviewBench connected permission is pull/read-only; no upstream PR or issue comment was submitted. No maintainer adoption is claimed.
+- **Score unchanged: 78/100 (19/20, 17/20, 13/20, 18/20, 11/20).** No credit for a reproducer or author-run CI.
+
+### Next actionable handoff
+
+1. Run the Phase5DU baseline reproducer against the exact pinned ReviewBench commit.
+2. Apply the proposal only to the temporary checkout and run the patched regression tests.
+3. Keep the patch in FALSUM until an authorized upstream contribution path or maintainer request exists.
+4. Monitor existing issue #118 for a maintainer fix; do not repeat outreach.
+5. Continue the separate same-Intent response corpus and actual Telegraph/Solana adoption work. Phase5DU does not close those gates.

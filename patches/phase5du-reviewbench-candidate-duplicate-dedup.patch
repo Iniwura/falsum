@@ -1,0 +1,343 @@
+diff --git a/scripts/lib/match-types.ts b/scripts/lib/match-types.ts
+--- a/scripts/lib/match-types.ts
++++ b/scripts/lib/match-types.ts
+@@ -1,68 +1,99 @@
+-/**
+- * Types for the matching pipeline.
+- */
+-
+-export interface RawCorrespondence {
+-  candidate_index: number;
+-  matched_golden_indices: number[];
+-}
+-
+-export interface MatchResult {
+-  pr: {
+-    repo: string;
+-    pr_number: number;
+-    base: string;
+-    head: string;
+-  };
+-  raw_correspondences: RawCorrespondence[];
+-  candidate_count: number;
+-  golden_count: number;
+-}
+-
+-export interface ScoringInput {
+-  matched: Set<number>;
+-  matchedToGolden: Map<number, number>;
+-  unmatched: Set<number>;
+-  coveredGolden: Set<number>;
+-  raw: RawCorrespondence[];
+-}
+-
+-export function resolveForScoring(
+-  correspondences: RawCorrespondence[],
+-  goldenCount: number,
+-): ScoringInput {
+-  const coveredGolden = new Set<number>();
+-  const claimedGolden = new Map<number, number>();
+-  const matched = new Set<number>();
+-  const matchedToGolden = new Map<number, number>();
+-  const seenCandidates = new Set<number>();
+-
+-  for (const corr of correspondences) {
+-    if (seenCandidates.has(corr.candidate_index)) continue;
+-    seenCandidates.add(corr.candidate_index);
+-
+-    const validGoldenIndices = [...new Set(corr.matched_golden_indices)]
+-      .filter((gi) => Number.isInteger(gi) && gi >= 0 && gi < goldenCount)
+-      .sort((a, b) => a - b);
+-
+-    if (validGoldenIndices.length === 0) continue;
+-
+-    for (const gi of validGoldenIndices) {
+-      coveredGolden.add(gi);
+-    }
+-
+-    for (const gi of validGoldenIndices) {
+-      if (!claimedGolden.has(gi)) {
+-        claimedGolden.set(gi, corr.candidate_index);
+-        matched.add(corr.candidate_index);
+-        matchedToGolden.set(corr.candidate_index, gi);
+-        break;
+-      }
+-    }
+-  }
+-
+-  const allCandidates = new Set(correspondences.map((c) => c.candidate_index));
+-  const unmatched = new Set([...allCandidates].filter((i) => !matched.has(i)));
+-
+-  return { matched, matchedToGolden, unmatched, coveredGolden, raw: correspondences };
+-}
++/**
++ * Types for the matching pipeline.
++ */
++
++export interface RawCorrespondence {
++  candidate_index: number;
++  matched_golden_indices: number[];
++}
++
++export interface MatchResult {
++  pr: {
++    repo: string;
++    pr_number: number;
++    base: string;
++    head: string;
++  };
++  raw_correspondences: RawCorrespondence[];
++  candidate_count: number;
++  golden_count: number;
++}
++
++export interface ScoringInput {
++  matched: Set<number>;
++  matchedToGolden: Map<number, number>;
++  unmatched: Set<number>;
++  duplicates: Set<number>;
++  duplicateOf: Map<number, number>;
++  coveredGolden: Set<number>;
++  raw: RawCorrespondence[];
++}
++
++export function resolveForScoring(
++  correspondences: RawCorrespondence[],
++  goldenCount: number,
++): ScoringInput {
++  const coveredGolden = new Set<number>();
++  const claimedGolden = new Map<number, number>();
++  const matched = new Set<number>();
++  const matchedToGolden = new Map<number, number>();
++  const seenCandidates = new Set<number>();
++  const duplicates = new Set<number>();
++  const duplicateOf = new Map<number, number>();
++
++  for (const corr of correspondences) {
++    if (seenCandidates.has(corr.candidate_index)) continue;
++    seenCandidates.add(corr.candidate_index);
++
++    const validGoldenIndices = [...new Set(corr.matched_golden_indices)]
++      .filter((gi) => Number.isInteger(gi) && gi >= 0 && gi < goldenCount)
++      .sort((a, b) => a - b);
++
++    if (validGoldenIndices.length === 0) continue;
++
++    for (const gi of validGoldenIndices) {
++      coveredGolden.add(gi);
++    }
++
++    const unclaimedGoldenIndices = validGoldenIndices.filter(
++      (gi) => !claimedGolden.has(gi),
++    );
++    if (unclaimedGoldenIndices.length === 0) {
++      const duplicateOfCandidate = validGoldenIndices
++        .map((gi) => claimedGolden.get(gi))
++        .find(
++          (candidateIndex): candidateIndex is number =>
++            candidateIndex !== undefined,
++        );
++      if (duplicateOfCandidate !== undefined) {
++        duplicates.add(corr.candidate_index);
++        duplicateOf.set(corr.candidate_index, duplicateOfCandidate);
++      }
++      continue;
++    }
++
++    for (const gi of unclaimedGoldenIndices) {
++      if (!claimedGolden.has(gi)) {
++        claimedGolden.set(gi, corr.candidate_index);
++        matched.add(corr.candidate_index);
++        matchedToGolden.set(corr.candidate_index, gi);
++        break;
++      }
++    }
++  }
++
++  const allCandidates = new Set(correspondences.map((c) => c.candidate_index));
++  const unmatched = new Set(
++    [...allCandidates].filter((i) => !matched.has(i) && !duplicates.has(i)),
++  );
++
++  return {
++    matched,
++    matchedToGolden,
++    unmatched,
++    duplicates,
++    duplicateOf,
++    coveredGolden,
++    raw: correspondences,
++  };
++}
+diff --git a/scripts/eval/eval.ts b/scripts/eval/eval.ts
+--- a/scripts/eval/eval.ts
++++ b/scripts/eval/eval.ts
+@@ -75,5 +75,6 @@
+   end_line: number;
+   message: string;
+-  status: "matched_tp" | "matched_fp" | "novel_tp" | "novel_fp";
++  status: "matched_tp" | "matched_fp" | "novel_tp" | "novel_fp" | "duplicate";
+   matched_golden_index?: number;
++  duplicate_of_candidate_index?: number;
+   /** Every golden the matcher said this finding covers; recall counts all of them, the scored match is the first free one. */
+@@ -95,4 +96,7 @@
+ interface PRDetailedOutput {
+   pr_key: string;
++  raw_candidate_count: number;
++  scored_candidate_count: number;
++  duplicate_candidate_count: number;
+   candidate_findings: FindingDetail[];
+ }
+@@ -420,8 +424,8 @@
+   );
+   const correspondences = pipeline.correspondences;
+ 
+-  // Build scoring input before classification so duplicate matches that lose
+-  // scoring credit are classified alongside truly novel findings.
++  // Repeated matches to an already-claimed golden are duplicates, not novel
++  // findings. Keep them out of classification and the scored candidate count.
+   const scoring = resolveForScoring(
+     correspondences,
+     golden.findings.length,
+@@ -510,5 +514,5 @@
+       severity: g.severity,
+       category: g.category,
+     })),
+-    candidate_count: candidate.findings.length,
++    candidate_count: candidate.findings.length - scoring.duplicates.size,
+     matched: scoring.matchedToGolden,
+@@ -528,6 +532,21 @@
+   const findingDetails: FindingDetail[] = candidate.findings.map((f, i) => {
+     const goldenIdx = scoring.matchedToGolden.get(i);
+     const covered_golden_indices = coveredBy.get(i) ?? [];
++    const duplicateOfCandidate = scoring.duplicateOf.get(i);
++    if (duplicateOfCandidate !== undefined) {
++      return {
++        file: f.file,
++        start_line: f.start_line,
++        end_line: f.end_line,
++        message: f.message,
++        status: "duplicate",
++        duplicate_of_candidate_index: duplicateOfCandidate,
++        covered_golden_indices,
++        matched_to_ground_truth: false,
++        llm_judged_match: false,
++        match_method: "none",
++      };
++    }
+     if (goldenIdx !== undefined) {
+       const g = golden.findings[goldenIdx];
+       return {
+@@ -585,4 +604,7 @@
+   const details: PRDetailedOutput = {
+     pr_key: prKeyStr,
++    raw_candidate_count: candidate.findings.length,
++    scored_candidate_count: candidate.findings.length - scoring.duplicates.size,
++    duplicate_candidate_count: scoring.duplicates.size,
+     candidate_findings: findingDetails,
+   };
+diff --git a/tests/match-types.test.ts b/tests/match-types.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/match-types.test.ts
+@@ -0,0 +1,100 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++
++import { resolveForScoring } from "../scripts/lib/match-types.ts";
++import { scorePR, type ClassifiedFinding } from "../scripts/eval/scorer.ts";
++
++const golden: ClassifiedFinding[] = [
++  {
++    file: "src/auth.ts",
++    start_line: 10,
++    end_line: 10,
++    message: "Missing authorization check",
++    tp_fp: "tp",
++    severity: "high",
++    category: "security",
++  },
++  {
++    file: "src/session.ts",
++    start_line: 20,
++    end_line: 20,
++    message: "Session timeout is not enforced",
++    tp_fp: "tp",
++    severity: "medium",
++    category: "security",
++  },
++];
++
++test("a candidate that only repeats an already-claimed golden is excluded", () => {
++  const scoring = resolveForScoring(
++    [
++      { candidate_index: 0, matched_golden_indices: [0] },
++      { candidate_index: 1, matched_golden_indices: [] },
++      { candidate_index: 2, matched_golden_indices: [0] },
++    ],
++    golden.length,
++  );
++
++  assert.deepEqual([...scoring.matchedToGolden.entries()], [[0, 0]]);
++  assert.deepEqual([...scoring.duplicates], [2]);
++  assert.deepEqual([...scoring.duplicateOf.entries()], [[2, 0]]);
++  assert.deepEqual([...scoring.unmatched], [1]);
++
++  const unmatched = new Map<number, ClassifiedFinding>([
++    [
++      1,
++      {
++        file: "src/other.ts",
++        start_line: 3,
++        end_line: 3,
++        message: "Unsubstantiated issue",
++        tp_fp: "fp",
++        severity: "low",
++        category: "security",
++      },
++    ],
++  ]);
++  const result = scorePR({
++    pr_key: "duplicate-regression",
++    golden,
++    candidate_count: 3 - scoring.duplicates.size,
++    matched: scoring.matchedToGolden,
++    unmatched: scoring.unmatched,
++    covered_golden: scoring.coveredGolden,
++    unmatched_classifications: unmatched,
++  });
++  const metrics = result.metrics.overall;
++  assert.equal(metrics.candidate_count, 2);
++  assert.equal(metrics.unmatched_tp_count, 0);
++  assert.equal(metrics.unmatched_fp_count, 1);
++  assert.equal(metrics.novel_tp_count, 0);
++  assert.equal(metrics.augmented_precision, 0.5);
++  assert.equal(metrics.augmented_recall, 0.5);
++});
++
++test("a candidate that also matches a new golden is not discarded", () => {
++  const scoring = resolveForScoring(
++    [
++      { candidate_index: 0, matched_golden_indices: [0] },
++      { candidate_index: 1, matched_golden_indices: [0, 1] },
++    ],
++    golden.length,
++  );
++  assert.deepEqual([...scoring.matchedToGolden.entries()], [
++    [0, 0],
++    [1, 1],
++  ]);
++  assert.equal(scoring.duplicates.size, 0);
++});
++
++test("a genuinely unmatched candidate remains classifiable", () => {
++  const scoring = resolveForScoring(
++    [
++      { candidate_index: 0, matched_golden_indices: [0] },
++      { candidate_index: 1, matched_golden_indices: [] },
++    ],
++    golden.length,
++  );
++  assert.deepEqual([...scoring.unmatched], [1]);
++  assert.equal(scoring.duplicates.size, 0);
++});

@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5DU_REVIEWBENCH_DUPLICATE_SCORING_REGRESSION_PROPOSAL",
+  "date": "2026-11-30",
+  "external_source": {
+    "repository": "review-bench/ReviewBench",
+    "commit": "86b8fd643e7bbcf41d1cdddd54cc450a420075d1",
+    "license": "MIT",
+    "issue": "https://github.com/review-bench/ReviewBench/issues/118",
+    "issue_state_at_inspection": "open",
+    "maintainer_response": "Thank you for raising the issue; we will work on a fix soon.",
+    "connected_permissions": {
+      "pull": true,
+      "push": false
+    }
+  },
+  "pinned_source_blobs": {
+    "scripts/lib/match-types.ts": "3ad110766e7f33aa20d6a6dbfb14d93da8525b58",
+    "scripts/eval/scorer.ts": "4bddbfffcc5fc3a5b1eeda5074ea74f6c067bce4",
+    "scripts/classifier/prompts.ts": "17c2226d10a094e3e4bfafa3226950f29a540505",
+    "scripts/eval/eval.ts": "f9ec7732ed7e253cb54bd276ccbfbbd15ac888c9"
+  },
+  "reproduction": {
+    "type": "synthetic_minimal_scorer_input_counterexample",
+    "golden_true_positives": 2,
+    "raw_candidate_findings": 3,
+    "candidate_0": "matches golden finding 0",
+    "candidate_1": "unmatched and classified false positive",
+    "candidate_2": "exact duplicate of candidate 0; matcher also maps it to golden finding 0",
+    "matcher_correspondences": [
+      { "candidate_index": 0, "matched_golden_indices": [0] },
+      { "candidate_index": 1, "matched_golden_indices": [] },
+      { "candidate_index": 2, "matched_golden_indices": [0] }
+    ],
+    "baseline_classifier_labels": {
+      "1": "fp",
+      "2": "tp"
+    },
+    "baseline_expected": {
+      "matched_tp_count": 1,
+      "unmatched_tp_count": 1,
+      "unmatched_fp_count": 1,
+      "novel_tp_count": 1,
+      "candidate_count": 3,
+      "augmented_precision": 0.6666666666666666,
+      "augmented_recall": 0.6666666666666666
+    },
+    "proposed_patch_expected": {
+      "duplicate_candidate_indices": [2],
+      "duplicate_of_candidate": { "2": 0 },
+      "matched_tp_count": 1,
+      "unmatched_tp_count": 0,
+      "unmatched_fp_count": 1,
+      "novel_tp_count": 0,
+      "candidate_count": 2,
+      "augmented_precision": 0.5,
+      "augmented_recall": 0.5
+    }
+  },
+  "patch_scope": {
+    "resolver": "A candidate whose non-empty matched-golden set is entirely already claimed is marked duplicate and linked to the first candidate that claimed one of those goldens.",
+    "classification": "Duplicates are excluded from unmatched classification.",
+    "scoring": "Duplicates are excluded from the scored candidate denominator and reported separately in per-finding output.",
+    "partial_overlap": "A candidate that also matches at least one previously unclaimed golden remains eligible for that new match.",
+    "patch_file": "patches/phase5du-reviewbench-candidate-duplicate-dedup.patch"
+  },
+  "validation": {
+    "upstream_baseline_functions": "Actual pinned resolveForScoring and scorePR functions are imported and executed.",
+    "matcher": "Correspondences are supplied deterministically; no model matcher is called.",
+    "patched_regression_test": "Added to the temporary pinned ReviewBench checkout by applying the proposed patch.",
+    "paid_calls": false,
+    "external_writes": false,
+    "official_submission": false
+  },
+  "limitations": [
+    "This is a synthetic minimal scoring-path reproducer, not a benchmark or security-accuracy measurement.",
+    "The matcher output is supplied, not independently generated.",
+    "The proposed patch handles candidates that the existing matcher maps exclusively to already-claimed golden findings; it does not solve all semantic duplicates the matcher may fail to identify.",
+    "The patch does not address the separate bot-review leakage or upstream API allowlist concerns in issue 118.",
+    "No upstream PR or issue comment was submitted because connected ReviewBench permissions are read-only.",
+    "No external adoption or maintainer acceptance is claimed."
+  ],
+  "score_policy": {
+    "internal_score_before": 78,
+    "internal_score_after_unless_new_independent_evidence": 78,
+    "rubric": {
+      "technical_quality": 19,
+      "evaluation_coverage_originality": 17,
+      "measured_improvement": 13,
+      "evidence_reproducibility": 18,
+      "ecosystem_impact_adoption": 11
+    },
+    "official_score_assigned": false
+  }
+}
