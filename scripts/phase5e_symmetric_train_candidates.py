@@ -329,7 +329,7 @@ def run_experiment(output: Path) -> dict[str, Any]:
         expected_sources=expected_sources,
         expected_ground_truth_hash=cohort["external"]["ground_truth_content_hash"],
     )
-    if len(historical_rows) != int(protocol["historical_train_count"]):
+    if len(historical_rows) != HISTORICAL_ROWS:
         raise RuntimeError("historical train row count drift")
     if {row["source_provenance"]["repo_id"] for row in historical_rows} != set(train):
         raise RuntimeError("historical training repository coverage drift")
