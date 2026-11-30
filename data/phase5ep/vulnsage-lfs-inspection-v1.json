@@ -1,0 +1,65 @@
+{
+  "protocol_id": "FALSUM-PHASE5EP-VULNSAGE-LFS-METADATA-v1",
+  "frozen_utc_date": "2026-11-30",
+  "status": "frozen_before_full_lfs_retrieval",
+  "purpose": "Inspect the licensed VulnSage SQLite LFS object using metadata-only aggregation to determine whether it contains paired model outputs. This is not a Telegraph provider-response benchmark.",
+  "dataset": {
+    "repository": "Erroristotle/VulnSage",
+    "commit": "d696300451ab1f70b4c83332a2e9950d3e6ead13",
+    "path": "vulnerability_dataset/database/database.sqlite",
+    "lfs_pointer_git_blob_sha": "ff49d6e3c433aa1e5b7ebe7118c8aa3ca39f0233",
+    "lfs_oid_sha256": "1d560c85bec6ae7827d46695e4624471b43bfc7938cdb343b1919f36f76cae6e",
+    "size_bytes": 154038272,
+    "declared_license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Arastoo Zibaeirad and Marco Vieira, VulnSage, arXiv:2503.17885"
+  },
+  "inspection_policy": {
+    "database_integrity": "PRAGMA quick_check must return exactly ok",
+    "base_table": "vulnerabilities",
+    "model_table_prefix": "vulnerabilities_",
+    "strategies": ["BASELINE", "COT", "THINK", "THINK_VERIFY"],
+    "required_base_columns": [
+      "COMMIT_HASH",
+      "VULNERABLE_CODE_BLOCK",
+      "PATCHED_CODE_BLOCK",
+      "VULNERABILITY_CWE",
+      "VULNERABILITY_YEAR",
+      "DESCRIPTION_IN_PATCH",
+      "PROJECT"
+    ],
+    "allowed_output": [
+      "database SHA-256 and byte size",
+      "table and column names",
+      "aggregate row counts",
+      "aggregate project/CWE counts",
+      "paired and one-sided status coverage",
+      "aggregate status-value counts",
+      "orphan commit counts"
+    ],
+    "forbidden_output": [
+      "raw vulnerable or patched code",
+      "prompts",
+      "model answer text",
+      "reasoning text",
+      "row-level records",
+      "private or credential material"
+    ],
+    "raw_text_policy": "The script may inspect SQLite schema and aggregate counts only. It must never SELECT, export, log, or upload raw code, answer, prompt, or reasoning values."
+  },
+  "evaluation_boundary": {
+    "provider_response_corpus": false,
+    "human_answer_reference_pairs": false,
+    "same_intent_external_provider_pairs": false,
+    "telegraph_ranking_impact_claimed": false,
+    "accuracy_or_error_rates_computed": false,
+    "candidate_scoring_permitted": false,
+    "reason": "The published framework stores researcher-run model outputs for vulnerable and patched code variants. Those are not external Telegraph miner responses to identical SECURITY_REVIEW_GENERAL requests, and the source does not supply human-adjudicated chosen/rejected answer pairs."
+  },
+  "future_benchmark_gate": [
+    "Do not score this dataset as a SECURITY_REVIEW_GENERAL provider-response benchmark.",
+    "If a separate vulnerability-detection study is proposed, freeze a new source-disjoint cohort before candidate changes and keep it separate from the Telegraph evaluator scorecard.",
+    "Do not treat researcher-run model outputs or the original dataset labels as independent human AppSec gold.",
+    "Preserve attribution and the CC BY 4.0 terms if any derived aggregate is published."
+  ]
+}
