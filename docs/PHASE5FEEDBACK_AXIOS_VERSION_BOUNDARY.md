@@ -32,9 +32,10 @@ The source record is fetched at the pinned commit in CI and processed transientl
 
 ## Reproduction
 
-Fetch the advisory once into a write-once local snapshot:
+Install the CLI, then fetch the advisory once into a write-once local snapshot:
 
 ~~~bash
+python -m pip install -e .
 falsum fetch-osv GHSA-8hc4-vh64-cxmj --directory /tmp/falsum-osv
 cat > /tmp/axios-answer.txt <<'EOF'
 axios 1.7.4 is the first fixed release, and 1.7.2 is affected.
