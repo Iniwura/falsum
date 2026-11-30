@@ -7,6 +7,7 @@ model, infer missing answer labels, or copy Linux source code into this repo.
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import hashlib
 import io
@@ -47,15 +48,32 @@ def _get(url: str, *, accept: str = "application/vnd.github+json") -> bytes:
     return raw
 
 
-def _raw_url(dataset: dict, path: str) -> str:
+def _contents_api_url(dataset: dict, path: str) -> str:
     return (
-        f"https://raw.githubusercontent.com/{dataset['repository']}/"
-        f"{dataset['commit']}/{path}"
+        f"https://api.github.com/repos/{dataset['repository']}/contents/{path}"
+        f"?ref={dataset['commit']}"
     )
 
 
 def _api_url(repository: str, commit: str) -> str:
     return f"https://api.github.com/repos/{repository}/commits/{commit}"
+
+
+def _fetch_repo_file(dataset: dict, path: str, expected_blob_sha: str) -> bytes:
+    raw = _get(_contents_api_url(dataset, path))
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise IntakeError(f"invalid GitHub Contents API response for {path}") from exc
+    if payload.get("sha") != expected_blob_sha or payload.get("encoding") != "base64":
+        raise IntakeError(f"pinned Git blob/encoding mismatch for {path}")
+    try:
+        content = base64.b64decode(payload.get("content", ""), validate=False)
+    except (ValueError, TypeError) as exc:
+        raise IntakeError(f"invalid base64 content for {path}") from exc
+    if git_blob_sha(content) != expected_blob_sha:
+        raise IntakeError(f"decoded Git blob SHA mismatch for {path}")
+    return content
 
 
 def _parse_csv(raw: bytes) -> list[dict[str, str]]:
@@ -106,17 +124,19 @@ def _validate_csv_rows(rows: list[dict[str, str]], protocol: dict) -> None:
 
 
 def _verify_license_and_lfs_pointer(dataset: dict) -> dict:
-    readme = _get(_raw_url(dataset, dataset["readme_path"]), accept="text/plain")
-    if git_blob_sha(readme) != dataset["readme_git_blob_sha"]:
-        raise IntakeError("VulnSage README blob changed; license provenance no longer matches")
+    readme = _fetch_repo_file(dataset, dataset["readme_path"], dataset["readme_git_blob_sha"])
     readme_text = readme.decode("utf-8", errors="strict")
     if "Creative Commons Attribution 4.0 International License (CC BY 4.0)" not in readme_text:
         raise IntakeError("pinned README no longer declares the dataset CC BY 4.0 grant")
 
+    gitattributes = _fetch_repo_file(
+        dataset, dataset["gitattributes_path"], dataset["gitattributes_git_blob_sha"]
+    )
+    if "vulnerability_dataset/database/database.sqlite filter=lfs" not in gitattributes.decode("utf-8"):
+        raise IntakeError("pinned .gitattributes no longer marks the SQLite file as LFS")
+
     pointer_info = dataset["lfs_database"]
-    pointer = _get(_raw_url(dataset, pointer_info["path"]), accept="text/plain")
-    if git_blob_sha(pointer) != pointer_info["pointer_git_blob_sha"]:
-        raise IntakeError("VulnSage LFS pointer blob changed")
+    pointer = _fetch_repo_file(dataset, pointer_info["path"], pointer_info["pointer_git_blob_sha"])
     pointer_text = pointer.decode("ascii", errors="strict")
     expected_pointer = (
         "version https://git-lfs.github.com/spec/v1\n"
@@ -200,10 +220,8 @@ def run(protocol_path: Path, output_path: Path) -> dict:
     except (OSError, json.JSONDecodeError) as exc:
         raise IntakeError(f"cannot read protocol: {exc}") from exc
     dataset = protocol["dataset"]
-    csv_raw = _get(_raw_url(dataset, dataset["csv_path"]), accept="text/csv")
+    csv_raw = _fetch_repo_file(dataset, dataset["csv_path"], dataset["csv_git_blob_sha"])
     csv_blob = git_blob_sha(csv_raw)
-    if csv_blob != dataset["csv_git_blob_sha"]:
-        raise IntakeError("VulnSage source CSV Git blob SHA changed")
     rows = _parse_csv(csv_raw)
     _validate_csv_rows(rows, protocol)
     provenance = _verify_license_and_lfs_pointer(dataset)
