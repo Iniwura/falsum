@@ -177,7 +177,7 @@ def parse_osv(raw: bytes, advisory_id: str) -> dict:
 
 
 def _package_identity(ecosystem: str, name: str) -> str:
-    """Normalize Python distribution names only; retain other existing semantics."""
+    """Apply documented PyPI and Go package-identity semantics."""
     if not isinstance(name, str) or not name:
         raise SourceError('invalid package name')
     if ecosystem.casefold() == 'go':
