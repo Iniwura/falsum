@@ -9,6 +9,7 @@ on:
       - 'src/falsum/cli.py'
       - 'scripts/phase5feedback_axios_version_boundary.py'
       - 'tests/test_answer_claims.py'
+      - 'tests/test_answer_claims_cli.py'
       - '.github/workflows/phase5feedback-axios-version-boundary.yml'
   workflow_dispatch:
 
@@ -47,8 +48,10 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C advisory-database rev-parse HEAD)" = "dc024b3843e6864e571cf0f9646f51f38412128c"
+          python -m pip install -e .
           python -m py_compile src/falsum/answer_claims.py src/falsum/osv.py src/falsum/cli.py scripts/phase5feedback_axios_version_boundary.py
           python -m unittest discover -s tests -p 'test_answer_claims.py' -v
+          python -m unittest discover -s tests -p 'test_answer_claims_cli.py' -v
 
       - name: Replay outside developer counterexample against original advisory bytes
         env:
