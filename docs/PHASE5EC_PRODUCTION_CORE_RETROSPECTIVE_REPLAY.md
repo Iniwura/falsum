@@ -21,12 +21,12 @@ This is a retrospective cross-implementation check on the same 14 cases already 
 
 ## Metadata correction
 
-A source-level audit of Phase5BO's `prerelease_cases` coverage counter found the original result blob reported four even though five frozen targets are prereleases under the ecosystem-native parsers. This PR corrects the Phase5BO counter and result metadata to five while preserving all 14 case decisions and the 14/14 score:
+A source-level audit of Phase5BO's `prerelease_cases` coverage counter found the historical result blob reports four even though five frozen targets are prereleases under the ecosystem-native parsers. The recomputed Phase5BO audit now reports five; the historical result JSON remains frozen at four. Phase5EC records both values while preserving all 14 case decisions and the 14/14 score:
 
 - PyPI: `setuptools@0.6c11` (PEP 440 `c` alias), `pymongo@0.1pre`
 - npm: `shescape@2.0.0-rc1`, `axios@0.20.0-0`, `axios@1.7.0-beta.0`
 
-The old Phase5BO count predicate recognized hyphen prereleases, `pre` suffixes and `rc`, but missed the PEP 440 `c` alias. Phase5EC recomputes the count with `packaging.version.Version.is_prerelease` for PyPI and strict SemVer prerelease syntax for npm. This is a **coverage metadata correction only**; the original result blob is preserved in Git history, the corrected result records the prior count of four, and no case label or 14/14 policy score changes.
+The old Phase5BO count predicate recognized hyphen prereleases, `pre` suffixes and `rc`, but missed the PEP 440 `c` alias. Phase5EC recomputes the count with `packaging.version.Version.is_prerelease` for PyPI and strict SemVer prerelease syntax for npm. It reports five recomputed prerelease targets and separately retains the historical Phase5BO JSON count of four. This is a **coverage metadata correction only**; the original result blob is preserved, and no case label or 14/14 policy score changes.
 
 
 ## Verified retrospective replay result
@@ -50,4 +50,4 @@ This is a retrospective cross-implementation check, not a new independent holdou
 
 ### Revalidation after Phase5BO metadata correction
 
-The 14/14 artifact above is retained as a historical run from before the Phase5BO prerelease-counter correction. The Phase5BO module and result metadata are now corrected to report five prerelease targets; the Phase5EC protocol and source pins have been updated accordingly. The latest branch is awaiting a fresh exact-head Phase5BO/Phase5EC CI replay. The historical 14/14 decision result is unchanged; do not treat the older artifact as the final run for the updated source pins.
+The 14/14 Phase5BO artifact above is retained as a historical result whose stored prerelease count is four. The recomputed Phase5BO audit now reports five after recognizing `setuptools@0.6c11`; it does not rewrite the historical result JSON. Phase5EC pins that historical result, reports its stored count (four), and separately reports the recomputed count (five). The latest branch is awaiting a fresh exact-head Phase5BO/Phase5EC CI replay. The historical 14/14 decision result is unchanged; this retrospective replay is not a new holdout.
