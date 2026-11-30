@@ -1,0 +1,56 @@
+name: Phase5DI - NVD response envelope diagnostic
+
+on:
+  pull_request:
+    paths:
+      - 'data/phase5di-nvd-response-envelope-diagnostic-protocol.json'
+      - 'src/falsum/phase5di_nvd_response_envelope_diagnostic.py'
+      - 'tests/test_phase5di_nvd_response_envelope_diagnostic.py'
+      - '.github/workflows/phase5di-nvd-response-envelope-diagnostic.yml'
+      - 'docs/PHASE5DI_NVD_ENVELOPE_DIAGNOSTIC.md'
+  push:
+    branches:
+      - diag/phase5di-nvd-response-envelope-20261130
+    paths:
+      - 'data/phase5di-nvd-response-envelope-diagnostic-protocol.json'
+      - 'src/falsum/phase5di_nvd_response_envelope_diagnostic.py'
+      - 'tests/test_phase5di_nvd_response_envelope_diagnostic.py'
+      - '.github/workflows/phase5di-nvd-response-envelope-diagnostic.yml'
+      - 'docs/PHASE5DI_NVD_ENVELOPE_DIAGNOSTIC.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  envelope-diagnostic:
+    name: NVD response envelope diagnostic
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run offline diagnostic unit tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_phase5di_nvd_response_envelope_diagnostic.py' -v
+      - name: Fetch four bounded NVD observations and emit aggregate report
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: src
+        run: |
+          python -m falsum.phase5di_nvd_response_envelope_diagnostic \
+            --protocol data/phase5di-nvd-response-envelope-diagnostic-protocol.json \
+            --output phase5di-nvd-envelope-diagnostic.json
+      - name: Upload aggregate-only diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5di-nvd-envelope-diagnostic
+          path: phase5di-nvd-envelope-diagnostic.json
+          if-no-files-found: warn
+          retention-days: 30
