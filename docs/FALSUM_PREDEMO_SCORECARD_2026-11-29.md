@@ -663,3 +663,8 @@ No new evidence changes the fixed internal rubric. Preserve **78/100** (19/20 te
 - This is a retrospective compatibility replay of two known app cases. There are no human-adjudicated references, held-out accuracy estimates, independent reproduction, FALSUM adoption, Ranking use or network score improvement. The app's captured fallback findings are not independently adjudicated.
 
 **Score impact: none.** Preserve the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Official organizer score remains unknown.
+
+
+### Phase5EG reporting-precision correction (30 November 2026)
+
+The initial PR #240 aggregate label `exact_policy_agreement` was too strong because PR Guard's raw-route result is REJECT and FALSUM's is REVIEW. Follow-up [PR #243](https://github.com/Iniwura/falsum/pull/243) renames the field to `both_withheld_clearance_on_raw_route`, adds an explicit raw-route-only scope and bumps the report schema to v2. The two systems withhold clearance but do not produce identical decisions. The separate PR Guard `runCheck` replay records its later direct fallback and BLOCK result. This correction changes reporting precision only, not the case outcomes or score.
