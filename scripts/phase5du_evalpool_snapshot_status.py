@@ -195,6 +195,12 @@ def fetch() -> tuple[int, bytes]:
                 raise ProbeFailure("RESPONSE_TOO_LARGE", max_bytes=MAX_BYTES)
         if time.monotonic() > deadline:
             raise ProbeFailure("NETWORK_TIMEOUT", stage="response_body", total_timeout_seconds=TOTAL_TIMEOUT)
+        if declared_size is not None and len(raw) != declared_size:
+            raise ProbeFailure(
+                "INCOMPLETE_RESPONSE",
+                declared_bytes=declared_size,
+                received_bytes=len(raw),
+            )
         return http_status, bytes(raw)
 
 
