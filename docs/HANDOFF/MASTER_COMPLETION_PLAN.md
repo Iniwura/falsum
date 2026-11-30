@@ -174,3 +174,19 @@ This section supersedes the 15:17 checkpoint above for PR #219 and the broad wor
 - The request links the hardened parser at commit `001d101ab5fcffb8afc7e425669b3940fd85aa36`, its regression tests, and the exact-head 28/28 workflow [46440045718](https://github.com/Iniwura/falsum/actions/runs/46440045718).
 - Asked for one focused critique or minimal natural-language counterexample concerning adjacent-version status inheritance, recommended-upgrade clauses, outside-range ambiguity, and fail-closed unknown/404 handling.
 - No response has been received yet. No endorsement, adoption, security clearance, score increase, payment or deployment is claimed. Await reviewer response; do not send repeated nudges without a new reason.
+
+
+## 16. Current exact-head snapshot — 30 November 2026
+
+### Exact PR-head workflow state
+
+- Main remains `74d4daeb4fb32541f1078970222511702d4162df`; PR #213 and PR #214 are merged.
+- PR #211 master documentation: 7/7 PR workflows passed on head `468672d2a5ddbb65e51824a0578f09b36d294299`.
+- PR #212 agent evidence integration: 13/13 passed on head `9af3cc4497a8921dd0152e2408a89a0d7d355971`, including actual composite-action execution, isolated remote consumer, Hermes component and OpenClaw parser component checks. Owner-run only; no independent external adoption or full runtime.
+- PR #217 Phase5EA review queue: 9/9 passed on head `bf33d3c55596e087518d9cdde0e0e8e6923c865e`. Queue artifact [15376843712](https://github.com/Iniwura/falsum/actions/runs/46418460435/artifacts/15376843712), SHA-256 `7ce43bc8b617599a31e0d359e5446bb4f75449595f8e4ef47c31b7260849c1cb`. It contains 39 findings across 14 files; all 39 remain unreviewed.
+- PR #219 Phase5Feedback: 28/28 passed on head `001d101ab5fcffb8afc7e425669b3940fd85aa36`. This includes the Axios version-boundary case and the two published Qwen model source-sensitivity diagnostics; both models failed the source-present portion.
+- PR #220 scorecard: 7/7 passed on latest head `be235aac628ffe40075eb0435f7cc3a2bdabdec6`. Internal score remains 78/100, 90/100 owner gate, official score unknown.
+- PR #221 Foundation release integrity: 9/9 passed on head `41c09237d2fa908e452d60e86c2ff3166c0d1847`. The official tokenizer replay passed 3,040 checked-in and 3,040 Foundation-derived vectors per runtime on Python 3.11/3.12/3.13 with zero mismatches; release assets and lineage hashes were verified.
+- PR #222 NVD response envelope diagnostic: prior head `a9b1a8ff8587957ca01ca4228182a3ba029cd690` passed 8/8. A subsequent code review added exact returned-CVE-ID binding at new head `7483f5abf1b88eb6683218a4f16e7fe9c832c4a0`. Its latest GitHub Actions check-run snapshot has 19 checks (17 queued, two in progress, zero failed at inspection); the separate Vercel status is rate-limited and is not a GitHub Actions failure. The original Phase5DI v1 remains failed closed: 0/15 exact raw digests authenticated, zero VulnRank comparisons executed.
+- Independent reviewer follow-up: owner-approved comment [#7282227530](https://github.com/Iniwura/falsum/issues/113#issuecomment-7282227530) is posted; no response had arrived at the latest issue inspection.
+- Internal score remains **78/100**. No external adoption, human AppSec gold, paid FALSUM inference, active network ranking improvement, official submission or deployment is claimed.
