@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "scope": "local-only modified-identity ResQ compilation diagnostic; separate from unchanged Phase5DN",
+  "parent": "37affe9362a5030a8a38c61d89d606ec6ffc0d5a",
+  "source": {
+    "repo": "resq-software/programs",
+    "commit": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+    "inherit_nine_blob_checks": "Phase5DK"
+  },
+  "anchor": {
+    "commit": "750b9338820ee5708e21034df3c2ff0864a4936c",
+    "config_blob": "28ee6b20423310002f38c3f2c2e59289c1761552",
+    "lib_blob": "7b8c298871e10c1e3901aa2d7fb2765b7ea8217f",
+    "cli": "1.0.0-rc.4",
+    "solana": "3.1.10",
+    "rust": "1.100.1",
+    "platform_tools": "1.52"
+  },
+  "previous_failure": "Phase5DN 46278648302: zero binaries, program keypair versus source check",
+  "procedure": [
+    "Verify original source and existing combined patch digest",
+    "Apply existing combined config patch in disposable clone",
+    "Require fresh target/deploy without preexisting keys",
+    "Generate three ephemeral program identities using local solana-keygen, suppress all output, no wallet credentials",
+    "Replace precisely three declare_id literals and two matching cluster entries per program only in disposable source",
+    "Confirm generated public key, declaration and config match for each program; require exact permitted tracked diff",
+    "Run locked metadata and ordinary anchor build (no ignore-keys)",
+    "Record actual exit, bounded sanitized diagnostics, three expected ELF binary hashes if present, and source/lock drift",
+    "Destroy all temporary source, generated keypairs and binaries"
+  ],
+  "success": "Build exits zero; all three expected nonempty ELF .so files; no tracked source changes during build",
+  "failure": "Retain observed failure or partial artifacts; never infer original deployment identity or runtime correctness",
+  "restrictions": [
+    "No deployment, RPC transaction, wallet auth, private key exposure, paid call or upstream mutation",
+    "No use of real program keypair; modified identity means this is not an exact original build",
+    "No score increase solely for compilation"
+  ]
+}
