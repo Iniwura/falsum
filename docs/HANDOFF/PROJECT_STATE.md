@@ -110,3 +110,8 @@ The current main inspected for this checkpoint is `37affe9362a5030a8a38c61d89d60
 - PR #167 and #160 remain negative, draft research results. Do not tune against their frozen cohorts. PR #167 raw third-party responses remain rights-blocked; PR #160's labels are panel-relative, not independent human AppSec gold.
 
 The fixed internal score remains **78/100**, below the **90/100** demo gate. No score increase, independent human review, adoption, ranking change, or official submission is claimed.
+
+
+### Same-Intent PR Guard response source — metadata-only finding
+
+A read-only search found ten files in `anvithagowda098/pr-guard@f9c9c3d109fb75c1e2e7fcd61a709867883666a0` under `test/fixtures/miner-responses/SECURITY_REVIEW_GENERAL/`; eight filenames are marked `200-paid` and two `500-paid`. The project docs describe paid miner answers as test fixtures. The repository has no `LICENSE` file and its GitHub API `license` field is null. Raw fixture bodies were not opened or reused. This is a potential same-Intent response source, not an independently adjudicated gold set. The separate 80 generated pairs are for `VULNERABILITY_TRIAGE_GENERAL`, not security review. Keep all PR Guard response fixtures excluded until explicit permission and independent reference provenance exist.

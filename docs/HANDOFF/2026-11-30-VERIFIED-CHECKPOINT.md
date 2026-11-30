@@ -107,6 +107,21 @@ PR #209's source-pinned audit authenticates the Touchstone commit and files. It 
 
 The Touchstone repository declares MIT, but the third-party provider-answer payloads in its raw answer log have no separate license grant in the audited notice. Raw answer reuse remains blocked. The CVSS audit must also keep NVD-primary v3.1 distinct from secondary/CNA values: 9/11 cases have NVD-primary v3.1; two do not; two authority-score disagreements are recorded, one of which is cross-version. This is provenance evidence only, not human AppSec gold or a blind holdout.
 
+## 7. Same-Intent candidate found: PR Guard (not licensed)
+
+A read-only metadata search found a potentially relevant source in [anvithagowda098/pr-guard](https://github.com/anvithagowda098/pr-guard) at exact public main commit `f9c9c3d109fb75c1e2e7fcd61a709867883666a0`:
+
+- The repository README says it uses `SECURITY_REVIEW_GENERAL` for package-version security checks.
+- Its `docs/MINERS.md` says miner answers from paid calls are retained as test fixtures.
+- The directory `test/fixtures/miner-responses/SECURITY_REVIEW_GENERAL/` contains 10 named fixture files (eight filenames marked `200-paid`, two marked `500-paid`). Only directory metadata and filenames were inspected; no fixture bodies were opened, copied, or uploaded.
+- The repository API metadata reports `license: null`, and a root `LICENSE` file is absent (404). Public visibility is not a reuse license.
+
+This is a plausible same-Intent response-log candidate, but not a licensed corpus. The fixture files are not independent gold labels; the public docs do not establish independent human AppSec adjudication for each response. Do not inspect or reuse their raw bodies until the repository owner grants explicit rights and reference-label provenance is independently established.
+
+The separate `evaluation/vulnerability-triage/` directory contains 80 deterministically generated preference pairs for `VULNERABILITY_TRIAGE_GENERAL`, not `SECURITY_REVIEW_GENERAL` provider responses. Its stated sources are CISA KEV (public domain), FIRST EPSS (free with attribution), and CIRCL/CVE Program data terms. Do not misclassify these generated triage pairs as same-Intent security-review responses.
+
+**Disposition:** keep the PR Guard response fixtures excluded. Revisit only after explicit data-use permission, source/reference terms, and independent adjudication are available. No owner contact or external request was made.
+
 ## 7. Verified implementation progress
 
 PR #209 (Touchstone hardening) remains draft at exact head \`35847c56d14e81309f2e799c21fb7073efcfabc4\`; all nine exact-head GitHub Actions workflows passed. It adds immutable source checkout, license-file blob verification, CVE identity checks, strict CVSS family/version validation and separate metric source/type/version reporting.
