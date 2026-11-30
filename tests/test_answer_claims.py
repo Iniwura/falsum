@@ -47,6 +47,17 @@ class AnswerClaimTests(unittest.TestCase):
             ],
         )
 
+    def test_unsupported_dotted_suffix_is_not_truncated_to_a_clean_version(self):
+        self.assertEqual(
+            extract_version_claims("package 1.2.3.post1 is affected"),
+            [],
+        )
+        result = verify_version_claims(
+            "package 1.2.3.post1 is affected", RECORD, "npm", "axios"
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertEqual(result["reason"], "no_explicit_version_claims")
+
     def test_shared_predicate_applies_to_a_version_list(self):
         self.assertEqual(
             [claim.__dict__ for claim in extract_version_claims(
