@@ -170,6 +170,7 @@ def fetch() -> tuple[int, bytes]:
             raise ProbeFailure("HTTP_UNAVAILABLE", http_status=http_status)
 
         declared = response.headers.get("Content-Length")
+        declared_size = None
         if declared is not None:
             try:
                 declared_size = int(declared)
