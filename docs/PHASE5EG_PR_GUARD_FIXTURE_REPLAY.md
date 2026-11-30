@@ -79,3 +79,9 @@ The hosted workflow performs the pinned checkout and verifies all four fixture G
 This is a retrospective compatibility replay of two known external cases. It is not a held-out benchmark, human gold, a false-acceptance estimate, independent reproduction, FALSUM adoption, Ranking use or proof of network scoring improvement. PR Guard's own app code and tests are a baseline, not an independent evaluator. The direct fallback's findings are not independently adjudicated by this replay. No internal score increase is claimed.
 
 No live asks, payments, wallet/signature actions or external writes occur. PR Guard has not adopted FALSUM; no maintainer confirmation or independent developer reproduction is recorded.
+
+## Reporting-label correction
+
+The first PR #240 aggregate field `exact_policy_agreement` overstated the relationship: PR Guard's raw-route disposition is `REJECT_ROUTED_ANSWER`, while FALSUM's is `REVIEW`. They are distinct decisions. Both withhold security clearance at the raw-route stage, but they are not exact policy agreement. The corrected Python report is schema v2 and uses `both_withheld_clearance_on_raw_route`, with an explicit raw-route-only comparison scope. PR Guard's subsequent direct fallback and final BLOCK outcomes remain in the separate Node `runCheck` pipeline report.
+
+The corrected script blob was verified in [PR #242 workflow 46522816764](https://github.com/Iniwura/falsum/actions/runs/46522816764) on head `b29667b887262617c496bcf55c66f7aee5f21a38`; artifact [15427778078](https://github.com/Iniwura/falsum/actions/runs/46522816764/artifacts/15427778078), SHA-256 `efd54aed7a28ad489bdc018f24fb9e26c1b0c827cccbd49ce458a0016a32dc59`. Corrected summary: two PR Guard route rejections, two FALSUM reviews, and two raw-route cases where both withheld clearance; `held_out_accuracy=null`. This is a reporting-precision correction only. It does not change any case result or the 78/100 score.
