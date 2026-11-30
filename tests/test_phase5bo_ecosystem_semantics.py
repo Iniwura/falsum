@@ -66,9 +66,23 @@ class EcosystemSemanticsTests(unittest.TestCase):
 
     def test_additional_unseen_cases_and_claim_actions_are_scored(self):
         self.assertEqual(self.result["coverage"]["additional_unseen_cases"], 12)
-        self.assertEqual(self.result["coverage"]["prerelease_cases"], 5)
-        self.assertEqual(self.result["metadata_correction"]["previous_prerelease_cases"], 4)
-        self.assertFalse(self.result["metadata_correction"]["decision_labels_changed"])
+        # The committed Phase5BO result is historical and must remain byte-for-byte unchanged.
+        self.assertEqual(self.result["coverage"]["prerelease_cases"], 4)
+        self.assertNotIn("metadata_correction", self.result)
+
+        # Recompute the corrected metadata from the same frozen source cohort.
+        recomputed = m.audit(ROOT)
+        self.assertEqual(recomputed["coverage"]["prerelease_cases"], 5)
+        self.assertEqual(recomputed["metadata_correction"]["previous_prerelease_cases"], 4)
+        self.assertEqual(recomputed["metadata_correction"]["corrected_prerelease_cases"], 5)
+        self.assertFalse(recomputed["metadata_correction"]["decision_labels_changed"])
+        self.assertFalse(recomputed["metadata_correction"]["case_decisions_changed"])
+        self.assertFalse(recomputed["metadata_correction"]["policy_scores_changed"])
+        self.assertEqual(recomputed["policies"]["improved_candidate"], self.result["policies"]["improved_candidate"])
+        self.assertEqual(
+            recomputed["policies"]["structured_claim_action_selection"],
+            self.result["policies"]["structured_claim_action_selection"],
+        )
         self.assertEqual(self.result["policies"]["structured_claim_action_selection"], {
             "correct": 14, "incorrect": 0, "denominator": 14,
         })
