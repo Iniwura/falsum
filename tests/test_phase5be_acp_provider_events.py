@@ -38,11 +38,13 @@ class ProviderEventTests(unittest.TestCase):
         requirement = dict(schema=provider.REQUEST_SCHEMA, offering=provider.OFFERING,
                             report_job=report_job, report=report)
         history_entries = [
-            {"kind": "system", "event": {"type": "job.created"}},
+            {"kind": "system", "event": {"type": "job.created", "client": self.buyer,
+                                               "provider": self.wallet, "evaluator": self.buyer}},
             {"kind": "message", "from": self.buyer, "contentType": "requirement",
              "content": json.dumps(requirement)},
-            {"kind": "system", "event": {"type": "budget.set"}},
-            {"kind": "system", "event": {"type": "job.funded"}},
+            {"kind": "system", "event": {"type": "budget.set", "amount": 0.01}},
+            {"kind": "system", "event": {"type": "job.funded", "client": self.buyer,
+                                               "amount": 0.01}},
         ]
         history = {"protocol": "v2", "status": "funded", "chainId": 84532,
                    "jobId": "42", "entryCount": len(history_entries),
@@ -122,7 +124,7 @@ class ProviderEventTests(unittest.TestCase):
                                    histories={(84532, "42"): history},
                                    custodies={(84532, "42"): trusted},
                                    advisory_bytes=self.raw)
-        self.assertEqual(plans[2]["reason"], "FUNDED_AMOUNT_MISMATCH")
+        self.assertEqual(plans[3]["reason"], "FUNDED_AMOUNT_MISMATCH")
 
         raw_events, history, trusted = self.bundle()
         raw_events[2]["entry"]["event"]["amount"] = 0
