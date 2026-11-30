@@ -11,6 +11,7 @@ from scripts.phase5e_symmetric_train_candidates import (
     build_candidate_pair,
     exclude_duplicate_prompts,
     infer_source_anchor,
+    infer_source_anchor_detail,
     probe_summary,
 )
 
@@ -25,6 +26,17 @@ class Phase5ESymmetricTrainCandidateTests(unittest.TestCase):
         inferred = infer_source_anchor(source)
         self.assertEqual(inferred["line"], 3)
         self.assertEqual(inferred["category"], "sql_injection")
+
+    def test_abstention_reasons_are_reported_without_reference_fields(self):
+        self.assertEqual(infer_source_anchor_detail("x = 1\n")[1], "no_sink_pattern")
+        self.assertEqual(
+            infer_source_anchor_detail("cursor.execute(query)\nsubprocess.run(command, shell=True)\n")[1],
+            "multiple_sink_categories",
+        )
+        self.assertEqual(
+            infer_source_anchor_detail("cursor.execute(first)\ncursor.execute(second)\n")[1],
+            "multiple_sink_lines",
+        )
 
     def test_ambiguous_category_or_multiple_anchors_abstains(self):
         self.assertIsNone(infer_source_anchor(
