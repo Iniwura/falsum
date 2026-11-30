@@ -1,0 +1,119 @@
+name: Phase 5CV - frozen external paid-response replay
+
+on:
+  push:
+    branches:
+      - feat/phase5cv-paid-response-replay-20261129
+    paths:
+      - 'src/falsum/phase5cv_adversarialeval_paid_replay.py'
+      - 'src/falsum/osv.py'
+      - 'data/phase5cv-adversarialeval-paid-benchmark-protocol.json'
+      - 'tests/test_phase5cv_adversarialeval_paid_replay.py'
+      - '.github/workflows/phase5cv-adversarialeval-paid-replay.yml'
+  pull_request:
+    paths:
+      - 'src/falsum/phase5cv_adversarialeval_paid_replay.py'
+      - 'src/falsum/osv.py'
+      - 'data/phase5cv-adversarialeval-paid-benchmark-protocol.json'
+      - 'tests/test_phase5cv_adversarialeval_paid_replay.py'
+      - '.github/workflows/phase5cv-adversarialeval-paid-replay.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-contracts:
+    name: Replay contracts / Python 3.11
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install the pinned project package
+        run: python -m pip install -e .
+      - name: Run Phase 5CV deterministic contracts
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -m unittest tests.test_phase5cv_adversarialeval_paid_replay -v
+
+  external-paid-response-replay:
+    name: Re-authenticate and replay 18 source-disjoint package/version cases
+    needs: unit-contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Ritapossible/AdversarialEval
+          ref: d8ea6a389f58c16ec19f9243725629f813e31977
+          path: adversarial-eval
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FALSUM package
+        run: python -m pip install -e .
+      - name: Run source-authenticated, offline matched-input replay
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          python -m falsum.phase5cv_adversarialeval_paid_replay \
+            --source-root adversarial-eval \
+            --out phase5cv-evidence/PHASE5CV-EXTERNAL-PAID-RESPONSE-REPLAY.json
+      - name: Validate report and publish aggregate-only run summary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("phase5cv-evidence/PHASE5CV-EXTERNAL-PAID-RESPONSE-REPLAY.json").read_text())
+          assert report["status"] == "PHASE5CV_EXTERNAL_PAID_SECURITY_REPLAY_COMPLETED"
+          cohort = report["cohort"]
+          assert cohort["package_families"] == 9
+          assert cohort["package_version_cases"] == 18
+          assert cohort["unique_osv_advisory_ids"] == 98
+          assert cohort["selected_call_rows"] == 1440
+          assert cohort["http_200_deliveries"] == 476
+          assert cohort["valid_graded_answers"] == 177
+          assert cohort["correct_reference_answers"] == 95
+          assert cohort["wrong_reference_answers"] == 82
+          assert cohort["private_anjoman_overlap"] == "UNKNOWN"
+          assert cohort["blind_holdout"] is False
+          assert report["source_replay"]["offline_replay_matches_published_labels"] is True
+          assert report["source_replay"]["raw_labels_uploaded"] is False
+          assert len(report["per_package_family_round"]) == 27
+          for name in ("verdict_only", "verified_ask", "falsum_source_bound"):
+              metrics = report["methods"][name]
+              assert metrics["sample_size"] == 177
+              assert metrics["accepted"] + metrics["rejected"] + metrics["abstentions"] == 177
+              assert 0 <= metrics["coverage"] <= 1
+              assert metrics["false_acceptances"] >= 0
+              assert metrics["false_rejections"] >= 0
+              assert metrics["all_selected_call_coverage"]["call_rows"] == 1440
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## Phase 5CV: external paid-response replay\n\n")
+              summary.write("18 frozen package/version cases across 9 package families and 6 ecosystems; 3 rounds; 35 distinct provider labels; 1,440 selected call rows; 476 HTTP-200 deliveries; 177 valid graded answers (95 correct, 82 wrong by the frozen OSV package/version rule).\n\n")
+              summary.write("| Method | False acceptances | False rejections | Coverage | Abstentions | Selective accuracy |\n|---|---:|---:|---:|---:|---:|\n")
+              for name in ("verdict_only", "verified_ask", "falsum_source_bound"):
+                  m = report["methods"][name]
+                  summary.write(f"| {name} | {m['false_acceptances']} | {m['false_rejections']} | {m['coverage']:.1%} | {m['abstentions']} / {m['sample_size']} | {m['selective_accuracy'] if m['selective_accuracy'] is not None else 'n/a'} |\n")
+              summary.write("\nThe three methods consume the same delivered answers. Verified Ask was replayed offline and its labels reproduced byte-for-byte from the pinned source cache. Repeated provider responses/rounds are clustered by package family and round, not independent security cases. Private Anjoman and model-pretraining overlap remain UNKNOWN; this is not a blind holdout or human AppSec gold. Raw responses, miner identities, receipts, addresses and transaction data are not uploaded. No paid calls, wallet actions, external writes, official submission or demo publication occurred.\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5cv-external-paid-response-replay
+          path: phase5cv-evidence/PHASE5CV-EXTERNAL-PAID-RESPONSE-REPLAY.json
+          retention-days: 90
+          if-no-files-found: error

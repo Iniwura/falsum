@@ -1,7 +1,7 @@
 """Fetch public OSV records safely to immutable, digest-pinned source snapshots.
 
 Never accept caller-chosen URLs: this client only constructs the official OSV
-/v1/vulns/<validated CVE/GHSA id> endpoint. No redirects, small size cap,
+/v1/vulns/<validated OSV advisory id> endpoint. No redirects, small size cap,
 HTTPS certificate verification through Python's default TLS stack.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ class NoRedirects(HTTPRedirectHandler):
 def fetch_osv(advisory_id: str, directory: Path, *, opener=None) -> Path:
     """Fetch, verify identity, and persist with immutable metadata; no overwrite."""
     if not isinstance(advisory_id, str) or not ADVISORY.fullmatch(advisory_id):
-        raise SourceError('unsupported CVE/GHSA advisory ID')
+        raise SourceError('unsupported OSV advisory ID')
     target_dir = Path(directory)
     url = f'https://api.osv.dev/v1/vulns/{advisory_id}'
     path = target_dir / f'{advisory_id}.json'
