@@ -123,3 +123,14 @@ Automated review found that an HTTP chunked response missing its terminal zero c
 This hardens failure handling only. It does not establish FALSUM row inclusion, miner use, provider accuracy, ranking improvement or independent adoption.
 
 **Score impact: none.** Internal score remains **78/100** under the unchanged five-category rubric.
+
+
+### Phase5DU full transport review closure — 30 November 2026
+
+Seven automated review findings were addressed and all seven inline threads were answered/resolved. The final 16-test Phase5DU suite passed inside the complete Foundation test matrix on Python 3.11, 3.12 and 3.13: [run 46345520525](https://github.com/Iniwura/falsum/actions/runs/46345520525). Each version passed the full 1,782-test repository suite and all 16 Phase5DU regressions.
+
+The additional cases cover redirects, slow-trickle timeout, malformed endpoint, oversized Content-Length, Content-Length truncation, incomplete chunked framing, overlong chunk-size lines and malformed HTTP status lines. All failure reports remain body-free and bounded.
+
+The live aggregate status is still only global state. The public endpoint does not prove per-row inclusion or miner use. The Vercel status is failed due to the free-tier daily deployment quota; branch-protection policy could not be read through the connected GitHub integration (403). PR #204 remains open pending final check/review policy.
+
+**Score impact: none.** Preserve the fixed internal score at **78/100**. No measured improvement, new held-out corpus, external reproduction or Telegraph ranking impact was established by this transport work.

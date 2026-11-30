@@ -88,3 +88,26 @@ Regression tests use real socket-pair-backed HTTPResponse objects:
 [Exact-head Phase5DU workflow 46344727440](https://github.com/Iniwura/falsum/actions/runs/46344727440) passed all 10 focused tests and completed a fresh public aggregate read at 2026-11-30 03:04:26 UTC. The response reported HTTP 200, epoch 83, 11 eligible submitters against a minimum of 3, and per_row_usage_proven=false. [Aggregate artifact 15343013353](https://github.com/Iniwura/falsum/actions/runs/46344727440/artifacts/15343013353).
 
 The current code head for this verification was c6c9bf685a7b2a915a8131e3592e9cd5bcfafb40. The Vercel status remained failed due to the free-tier daily deployment quota; no upgrade/payment was attempted. Other broad repository workflows were still running at the last check. The internal score remains unchanged.
+
+
+## Full review closure and cross-version regression — 30 November 2026
+
+Seven automated review findings were addressed: redirect following, elapsed-time enforcement, missing-vs-null snapshot fields, sanitized transport/validation failure reports, short Content-Length bodies, incomplete chunked bodies, and other HTTP protocol/framing exceptions. The implementation now catches http.client.IncompleteRead separately and other http.client.HTTPException subclasses generically, reporting only bounded metadata and exception type. It never includes partial body bytes or response-derived exception messages.
+
+The focused suite now has 16 tests, including real socket-pair-backed HTTPResponse cases for:
+- redirects and off-endpoint final URLs;
+- slow-trickle elapsed-time expiry;
+- missing snapshot keys versus explicit null;
+- Content-Length truncation, exact length, no Content-Length and declared oversize;
+- incomplete and complete chunked bodies;
+- overlong chunk-size lines (LineTooLong);
+- BadStatusLine during open;
+- sanitized failure report persistence.
+
+[Foundation workflow 46345520525](https://github.com/Iniwura/falsum/actions/runs/46345520525) passed the complete 1,782-test repository suite on Python 3.11, 3.12 and 3.13. All 16 Phase5DU tests passed in each version. The exact test head was 39ea5d35ad2c6ba6464cb6132e3e71174632b697. The earlier [dedicated live Phase5DU run 46345306436](https://github.com/Iniwura/falsum/actions/runs/46345306436) passed 14 tests and read the public aggregate endpoint at epoch 83; [artifact 15344081148](https://github.com/Iniwura/falsum/actions/runs/46345306436/artifacts/15344081148).
+
+All seven inline review threads were answered and marked resolved. A re-review was requested; no additional inline finding was visible at the last check.
+
+The Vercel status remains failed due to the free-tier daily deployment quota. The GitHub integration returned 403 for branch-protection settings, so whether Vercel is a required check could not be established. PR #204 remains open; do not bypass a failed status or merge until the exact expected head, remaining checks and required-check policy are confirmed.
+
+No score increase is justified. The probe establishes only global aggregate snapshot state, not FALSUM row membership or miner use.
