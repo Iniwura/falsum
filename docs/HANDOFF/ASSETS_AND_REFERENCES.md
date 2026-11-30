@@ -34,11 +34,17 @@ The [repository manifest](REPOSITORY_MANIFEST.json) records all **1,002 Git tree
 - Evidence format: [docs/EVIDENCE.md](../EVIDENCE.md).
 - Draft corpus limitations: [docs/CORPUS.md](../CORPUS.md).
 - Historical full development log: [docs/DEVELOPMENT_HISTORY.md](../DEVELOPMENT_HISTORY.md). It was archived on 12 November and is not the latest status.
-- Current scorecard: [29 November scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-29.md).
+- Current scorecard: [30 November scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-30.md).
 
 ## Most useful recent evidence and phase reports
 
 - [Phase5BP public answer-quality report](../PHASE5BP_PUBLIC_ANSWER_QUALITY.md): 18/24 integrity checks, 2/6 fully supported actions, 4/6 holds.
+- [Phase5DQ VulnRank parsed-projection replay](../PHASE5DQ_VULNRANK_PROJECTION_REPLAY.md): reused 15-case projection; field-provenance compatibility finding, not a new holdout.
+- [Phase5DR published-adapter comparison](../PHASE5DR_PUBLISHED_ADAPTER_BASELINE.md): eight preference pairs; bounded agreement result with substantial label and sample limitations.
+- [Phase5DS official MiniCheck tokenizer replay](../PHASE5DS_OFFICIAL_MINICHECK_TOKENIZER_REPLAY.md): finite 3,040 checked-in + 3,040 generated vector compatibility per Python version.
+- [Phase5DT ReviewBench security ingestion](../PHASE5DT_REVIEWBENCH_SECURITY_INGEST.md): eight previously used source identities; ingestion/provenance only, no new held-out cohort.
+- [Phase5DU public EvalPool snapshot probe](https://github.com/Iniwura/falsum/pull/204): current global snapshot is active; per-row membership/use remains unproven.
+- [ReviewBench duplicate-scoring regression](https://github.com/Iniwura/falsum/pull/206): merged reproducible patch proposal against the pinned MIT scorer; synthetic minimal counterexample only, no accuracy or upstream-adoption claim. Exact-head run [46355757370](https://github.com/Iniwura/falsum/actions/runs/46355757370).
 - [Phase5BN corrected independent holdout](../PHASE5BN_CORRECTED_INDEPENDENT_HOLDOUT.md): 22/24 vs 24/24 external resolver.
 - [Phase5BO ecosystem semantics](../PHASE5BO_ECOSYSTEM_SEMANTICS.md): 14/14 structured decision and claim/action selections; display prose is not natural-language scoring.
 - [Phase5BQ Anjoman packet preparation](../PHASE5BQ_ANJOMAN_PAIR_PREPARATION.md) and [upload checklist](../PHASE5BQ_ANJOMAN_UPLOAD_CHECKLIST.md): 14 generated/unverified candidates, not submitted.
@@ -47,7 +53,7 @@ The [repository manifest](REPOSITORY_MANIFEST.json) records all **1,002 Git tree
 - [Phase5DG contributor row readback](../PHASE5DG_CONTRIBUTOR_ROW_READBACK.md): per-contributor state/provenance readback; historical result only.
 - [Phase5CX ResQ full lockfile scan](../PHASE5CX_RESQ_FULL_LOCKFILE_SCAN.md): 160 non-calibration pairs; SemVer decided more cases than FALSUM.
 - [Phase5DC ResQ source replay](../PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md), [Phase5DD Anchor ID audit](../PHASE5DD_ANCHOR_PROGRAM_ID_AUDIT.md), [Phase5DL workspace build](../PHASE5DL_RESQ_ANCHOR_WORKSPACE_BUILD.md), [Phase5DN RC4 build](../PHASE5DN_RESQ_ANCHOR_RC4_BUILD.md): preserve all inconclusive outcomes.
-- [Phase5DI VulnRank NVD replay](https://github.com/Iniwura/falsum/blob/phase5di-vulnrank-nvd-response-replay-20261129/docs/PHASE5DI_VULNRANK_NVD_RESPONSE_REPLAY.md) exists on PR #184, not on main at handoff. Open the PR branch to inspect it.
+- [Phase5DI VulnRank NVD replay](https://github.com/Iniwura/falsum/blob/phase5di-vulnrank-nvd-response-replay-20261129/docs/PHASE5DI_VULNRANK_NVD_RESPONSE_REPLAY.md) remains a failed exact-raw-response replay; do not restart or relax its digest gate.
 
 ## Model and runtime artifacts that are not checked into Git
 
