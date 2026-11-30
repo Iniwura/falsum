@@ -1,7 +1,9 @@
 diff --git a/scripts/lib/match-types.ts b/scripts/lib/match-types.ts
 --- a/scripts/lib/match-types.ts
 +++ b/scripts/lib/match-types.ts
-@@ -22,6 +22,8 @@ export interface ScoringInput {
+@@ -22,7 +22,9 @@
+ export interface ScoringInput {
+   matched: Set<number>;
    matchedToGolden: Map<number, number>;
    unmatched: Set<number>;
 +  duplicates: Set<number>;
@@ -9,16 +11,16 @@ diff --git a/scripts/lib/match-types.ts b/scripts/lib/match-types.ts
    coveredGolden: Set<number>;
    raw: RawCorrespondence[];
  }
-@@ -34,6 +36,8 @@ export function resolveForScoring(
+@@ -34,5 +36,7 @@
+   const coveredGolden = new Set<number>();
+   const claimedGolden = new Map<number, number>();
    const matched = new Set<number>();
    const matchedToGolden = new Map<number, number>();
    const seenCandidates = new Set<number>();
 +  const duplicates = new Set<number>();
 +  const duplicateOf = new Map<number, number>();
- 
-   for (const corr of correspondences) {
-     if (seenCandidates.has(corr.candidate_index)) continue;
-@@ -50,7 +54,20 @@ export function resolveForScoring(
+@@ -50,5 +54,20 @@
+     for (const gi of validGoldenIndices) {
        coveredGolden.add(gi);
      }
  
@@ -44,7 +46,7 @@ diff --git a/scripts/lib/match-types.ts b/scripts/lib/match-types.ts
        if (!claimedGolden.has(gi)) {
          claimedGolden.set(gi, corr.candidate_index);
          matched.add(corr.candidate_index);
-@@ -63,7 +80,11 @@ export function resolveForScoring(
+@@ -64,5 +83,15 @@
    }
  
    const allCandidates = new Set(correspondences.map((c) => c.candidate_index));
@@ -67,8 +69,7 @@ diff --git a/scripts/lib/match-types.ts b/scripts/lib/match-types.ts
 diff --git a/scripts/eval/eval.ts b/scripts/eval/eval.ts
 --- a/scripts/eval/eval.ts
 +++ b/scripts/eval/eval.ts
-@@ -73,7 +73,8 @@ interface FindingDetail {
-   start_line: number;
+@@ -75,4 +75,5 @@
    end_line: number;
    message: string;
 -  status: "matched_tp" | "matched_fp" | "novel_tp" | "novel_fp";
@@ -76,9 +77,7 @@ diff --git a/scripts/eval/eval.ts b/scripts/eval/eval.ts
    matched_golden_index?: number;
 +  duplicate_of_candidate_index?: number;
    /** Every golden the matcher said this finding covers; recall counts all of them, the scored match is the first free one. */
-   covered_golden_indices: number[];
-   golden_tp_fp?: "tp" | "fp";
-@@ -96,6 +97,9 @@ interface PRDetailedOutput {
+@@ -95,4 +96,7 @@
  interface PRDetailedOutput {
    pr_key: string;
 +  raw_candidate_count: number;
@@ -86,7 +85,7 @@ diff --git a/scripts/eval/eval.ts b/scripts/eval/eval.ts
 +  duplicate_candidate_count: number;
    candidate_findings: FindingDetail[];
  }
-@@ -420,8 +424,8 @@ async function evalPR(
+@@ -420,8 +424,8 @@
    );
    const correspondences = pipeline.correspondences;
  
@@ -97,16 +96,14 @@ diff --git a/scripts/eval/eval.ts b/scripts/eval/eval.ts
    const scoring = resolveForScoring(
      correspondences,
      golden.findings.length,
-@@ -502,7 +506,7 @@ async function evalPR(
+@@ -510,5 +514,5 @@
        severity: g.severity,
        category: g.category,
      })),
 -    candidate_count: candidate.findings.length,
 +    candidate_count: candidate.findings.length - scoring.duplicates.size,
      matched: scoring.matchedToGolden,
-     unmatched: scoring.unmatched,
-     covered_golden: scoring.coveredGolden,
-@@ -526,6 +530,20 @@ async function evalPR(
+@@ -528,4 +532,19 @@
    const findingDetails: FindingDetail[] = candidate.findings.map((f, i) => {
      const goldenIdx = scoring.matchedToGolden.get(i);
      const covered_golden_indices = coveredBy.get(i) ?? [];
@@ -128,9 +125,7 @@ diff --git a/scripts/eval/eval.ts b/scripts/eval/eval.ts
      if (goldenIdx !== undefined) {
        const g = golden.findings[goldenIdx];
        return {
-@@ -572,7 +590,10 @@ async function evalPR(
-   });
- 
+@@ -585,4 +604,7 @@
    const details: PRDetailedOutput = {
      pr_key: prKeyStr,
 +    raw_candidate_count: candidate.findings.length,
