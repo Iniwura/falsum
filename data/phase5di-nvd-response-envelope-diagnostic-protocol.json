@@ -1,0 +1,126 @@
+{
+  "protocol": "FALSUM Phase5DI NVD raw-response envelope diagnostic",
+  "protocol_version": 1,
+  "frozen_at_utc": "2026-11-30T13:55:00Z",
+  "base_repository": "Iniwura/falsum",
+  "base_commit": "74d4daeb4fb32541f1078970222511702d4162df",
+  "purpose": "Determine whether the first Phase5DI raw NVD response digest mismatch is explained by volatile API envelope/serialization differences, user-agent variation, or changed CVE content. This diagnostic does not relax Phase5DI v1, execute VulnRank, or claim the original 15-response replay is reproducible.",
+  "prior_evidence": {
+    "phase5dg": {
+      "workflow_run": 46243692539,
+      "artifact_id": 15302544801,
+      "artifact_zip_sha256": "2f2bcc7c997f646ffdd32f9fde27063fab7d4202568120651c8f7278f2ce529e",
+      "report_path": "phase5dg-cve-triage-source-audit.json",
+      "report_sha256": "393b3090c660840ebdc80720429430b6a4782a5bb4db37892786a1a2a3b5ab56",
+      "source_code_path": "src/falsum/phase5dg_cve_triage_source_audit.py",
+      "source_code_git_blob_sha1": "4f48e8655e4b792dcfa52a93fcd27efa79be3962",
+      "capture_method": "urllib.request.urlopen(...).read() returns response entity-body bytes; SHA-256 is computed over those bytes before JSON parsing. HTTP headers are not part of the digest.",
+      "user_agent": "FALSUM-Phase5DG/1.0 (+https://github.com/Iniwura/falsum)",
+      "accept": "application/json",
+      "response_body_retained": false
+    },
+    "phase5di_v1": {
+      "pull_request": 184,
+      "branch": "phase5di-vulnrank-nvd-response-replay-20261129",
+      "head_commit": "9200b6c44314eb7adde17060efb81813aa9c81b4",
+      "protocol_path": "data/phase5di-vulnrank-nvd-response-protocol.json",
+      "protocol_git_blob_sha1": "ee3c2ae49b37bc01fbd903f660a9a973f1b90672",
+      "replay_source_path": "src/falsum/phase5di_vulnrank_nvd_replay.py",
+      "replay_source_git_blob_sha1": "36298beb443096a78115c6844350ff65b6b0f32b",
+      "user_agent": "FALSUM-Phase5DI/1.0 (+https://github.com/Iniwura/falsum)",
+      "accept": "application/json",
+      "capture_method": "urllib.request.urlopen(...).read() returns response entity-body bytes; SHA-256 is computed over those bytes before JSON parsing.",
+      "failed_run": 46250796401,
+      "first_case_expected_raw_sha256": "ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3",
+      "first_case_observed_raw_sha256": "3e2a6729af62e992bd1e40c76a57f11bc1b2eba5860f2e7e4c94d70e6a5cddf3",
+      "raw_response_body_retained": false
+    }
+  },
+  "case": {
+    "cve_id": "CVE-2026-136716",
+    "nvd_api": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+    "query_parameter": "cveId",
+    "expected_raw_response_sha256_from_phase5dg": "ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3",
+    "phase5dg_observed_metadata": {
+      "published": "2026-11-26T01:17:10.517",
+      "last_modified": "2026-11-28T05:17:40.107",
+      "vuln_status": "Modified",
+      "primary_count": 0,
+      "primary_score": null,
+      "other_cvss_v31": [
+        {
+          "base_score": 9.8,
+          "severity": "CRITICAL",
+          "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "type": "Secondary",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ]
+    }
+  },
+  "requests": {
+    "method": "GET",
+    "accept": "application/json",
+    "api_key_used": false,
+    "request_count": 4,
+    "order": [
+      "Phase5DG user-agent",
+      "Phase5DI user-agent",
+      "Phase5DG user-agent",
+      "Phase5DI user-agent"
+    ],
+    "minimum_interval_seconds": 6.2,
+    "retries": "No retry after a failed request; record the failure and stop so the request count and order remain auditable.",
+    "user_agents": {
+      "phase5dg": "FALSUM-Phase5DG/1.0 (+https://github.com/Iniwura/falsum)",
+      "phase5di": "FALSUM-Phase5DI/1.0 (+https://github.com/Iniwura/falsum)"
+    }
+  },
+  "analysis": {
+    "raw_digest": "SHA-256 over exact bytes returned by urllib response.read(); no HTTP headers included.",
+    "canonical_payload_digest": "Parse strict UTF-8 JSON, remove only the top-level timestamp member, serialize the remaining full JSON object with UTF-8, sorted keys, compact separators and allow_nan=false, then SHA-256. No parsed field other than top-level timestamp is intentionally removed.",
+    "stable_cve_projection": [
+      "CVE id",
+      "published",
+      "lastModified",
+      "vulnStatus",
+      "all CVSS v3.1 metric entries with source, type, version, baseScore, vectorString and baseSeverity"
+    ],
+    "headers_recorded": [
+      "content-type",
+      "content-length",
+      "content-encoding",
+      "date",
+      "last-modified",
+      "etag",
+      "cache-control",
+      "age"
+    ],
+    "output_per_response": [
+      "request profile and ordinal",
+      "HTTP status",
+      "response body byte length",
+      "raw body SHA-256",
+      "top-level NVD timestamp",
+      "canonical full-payload SHA-256 after excluding only top-level timestamp",
+      "stable CVE projection and whether it matches Phase5DG's retained metadata",
+      "selected response headers"
+    ],
+    "no_raw_body_persistence": true
+  },
+  "interpretation_rules": [
+    "If raw body hashes differ but canonical full-payload hashes match after removing only top-level timestamp, the parsed JSON payload is identical apart from the top-level timestamp; raw byte differences may also include whitespace or object-key serialization order.",
+    "If canonical full-payload hashes differ but the stable CVE projection matches Phase5DG metadata, some other NVD response content changed or was serialized differently; this does not establish that the CVSS metrics changed.",
+    "If stable CVE fields or CVSS v3.1 metrics differ from Phase5DG's retained metadata, classify the relevant difference as source/content drift for the inspected fields.",
+    "If Phase5DG and Phase5DI user-agent profiles produce different stable projections, record user-agent-associated response variation; do not assume causation from four observations.",
+    "The original raw Phase5DG response bytes were not retained. Therefore the exact raw-body replay cannot be reconstructed from the saved artifact even if the diagnostic finds a likely volatile envelope field.",
+    "Do not modify Phase5DI v1 expected digests, replace them with current digests, run the VulnRank comparison, or report the 15-case replay as passed."
+  ],
+  "non_claims": [
+    "Not a Phase5DI provider comparison and not a VulnRank execution.",
+    "Not a new blind holdout, accuracy benchmark or model-quality result.",
+    "No raw NVD body, CVE description or full HTTP response is persisted or uploaded.",
+    "No API key, paid endpoint, Telegraph /ask, provider endpoint, wallet, signature, transaction or external write.",
+    "No proof of exact reproduction of the original Phase5DG raw bytes."
+  ]
+}
