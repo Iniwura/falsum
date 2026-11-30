@@ -102,11 +102,14 @@ class TelegraphAcpBindingTests(unittest.TestCase):
         }
         requirement_raw = raw_json(requirement)
         entries = [
-            {"kind": "system", "event": {"type": "job.created"}},
+            {"kind": "system", "event": {"type": "job.created", "client": buyer,
+                                         "provider": binding.FALSUM_PROVIDER_WALLET,
+                                         "evaluator": buyer}},
             {"kind": "message", "from": buyer, "contentType": "requirement",
              "content": requirement_raw.decode("utf-8")},
-            {"kind": "system", "event": {"type": "budget.set"}},
-            {"kind": "system", "event": {"type": "job.funded"}},
+            {"kind": "system", "event": {"type": "budget.set", "amount": 0.01}},
+            {"kind": "system", "event": {"type": "job.funded", "client": buyer,
+                                         "amount": 0.01}},
         ]
         history = {
             "protocol": "v2", "status": "funded", "chainId": binding.ACP_CHAIN_ID,
