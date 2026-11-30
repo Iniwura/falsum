@@ -51,7 +51,7 @@ This corpus supplies real code-review findings and human-audited TP/FP labels, b
 
 ReviewBench's official semantic matcher and unmatched-finding classifier require model calls. They were not run. This phase therefore calculates **no** false-acceptance rate, false-rejection rate, coverage, abstention, precision, recall or accuracy for FALSUM or any baseline.
 
-The public test set and its golden findings are not blind. The upstream PRs and review discussions are public, so an agent with network access could leak answers. The eight owners are disjoint within this cohort, but this phase does not claim complete source-owner disjointness from every prior or private FALSUM/Anjoman corpus. Private Anjoman overlap remains unknown.
+The public test set and its golden findings are not blind. The upstream PRs and review discussions are public, so an agent with network access could leak answers. A follow-up source-identity audit pins the full [219-PR ReviewBench manifest](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/corpus/manifest.json), Git blob `c12d9f760bd4d79965e5870eb860cbcf78c07c9a`. It contains 177 unique repository owners, and each of the eight selected owners occurs exactly once. This proves source-owner disjointness within the full ReviewBench corpus, not against every prior or private FALSUM/Anjoman corpus. Private Anjoman overlap remains unknown. The audit is preserved in [the source-owner addendum](../data/phase5dt-reviewbench-source-owner-disjointness-addendum.json) and is verified by the same ingestion script.
 
 ## Reproduction
 
@@ -73,7 +73,7 @@ python scripts/phase5dt_reviewbench_security_ingest.py \
 python -m unittest tests.test_phase5dt_reviewbench_security_ingest -v
 ```
 
-The GitHub Actions workflow is [phase5dt-reviewbench-security-ingest.yml](../.github/workflows/phase5dt-reviewbench-security-ingest.yml). Its artifact contains aggregate counts and hashes only.
+The GitHub Actions workflow is [phase5dt-reviewbench-security-ingest.yml](../.github/workflows/phase5dt-reviewbench-security-ingest.yml). It verifies the full 219-PR manifest and selected-owner counts as well as the 13 original source blobs. Its artifact contains aggregate counts and hashes only.
 
 ## Decision and next step
 
