@@ -249,8 +249,13 @@ def replay(protocol_path: Path, truvian_root: Path) -> dict[str, Any]:
     need(result.get("memo_sha256") == expected_memo_sha(protocol), "FALSUM replay memo digest changed")
     need(result.get("truvian_security_decision") == protocol["replay"]["expected_truvian_decision"],
          "Truvian memo security decision changed")
-    need(result.get("falsum_security_decision") == protocol["replay"]["expected_falsum_decision"],
-         "FALSUM did not fail closed on the published no-examination response")
+    need(
+        result.get("falsum_security_decision") == protocol["replay"]["expected_falsum_decision"],
+        "FALSUM did not fail closed on the published no-examination response; "
+        f"decision={result.get('falsum_security_decision')!r}; "
+        f"reasons={result.get('falsum_reasons')!r}; "
+        f"target_basis={result.get('target_basis')!r}",
+    )
     need(result.get("exact_agreement") is protocol["replay"]["expected_exact_agreement"],
          "FALSUM / Truvian compatibility agreement changed")
     need(protocol["run"]["finding_rule"] in result.get("truvian_security_rules", []),
