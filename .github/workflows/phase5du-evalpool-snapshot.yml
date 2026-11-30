@@ -1,0 +1,53 @@
+name: Phase5DU public EvalPool snapshot status (read-only)
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/phase5du-evalpool-snapshot.yml"
+      - "scripts/phase5du_evalpool_snapshot_status.py"
+      - "docs/PHASE5DU_EVALPOOL_SNAPSHOT_STATUS.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read public aggregate snapshot status
+        run: |
+          set -euo pipefail
+          python scripts/phase5du_evalpool_snapshot_status.py --out "$RUNNER_TEMP/phase5du-evalpool-status.json"
+      - name: Summarize status without claiming row-level use
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          from pathlib import Path
+          p=json.loads(Path(os.environ["RUNNER_TEMP"] + "/phase5du-evalpool-status.json").read_text())
+          print("# Phase5DU public EvalPool snapshot status")
+          print()
+          print(f"**Status:** {p['status']}")
+          print()
+          for k in ("current_epoch","submitters","eligible_submitters","min_submitters","eligible_submitter_minimum_met","latest_snapshot_is_active","per_row_usage_proven"):
+              if k in p: print(f"- {k}: {p[k]}")
+          for name in ("snapshot","active_snapshot"):
+              if p.get(name):
+                  s=p[name]
+                  print(f"- {name}: corpus={s['corpus_version']} rows={s['rows']} submitters={s['submitters']} activation_epoch={s['activation_epoch']}")
+          print()
+          print(p.get("limitation", "No row-level use claim is made."))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5du-evalpool-snapshot-status
+          path: ${{ runner.temp }}/phase5du-evalpool-status.json
+          if-no-files-found: error
+          retention-days: 7
