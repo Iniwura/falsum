@@ -127,6 +127,43 @@ class TestOSV(unittest.TestCase):
         ]
         self.assertEqual(version_status(r, 'npm', 'fixture-lib', '2.0.0'), 'unknown')
 
+    def test_pypi_distribution_name_equivalence(self):
+        r = record()
+        r['affected'][0]['package'] = {'ecosystem': 'PyPI', 'name': 'fixture-lib'}
+        r['affected'][0]['ranges'] = [{'type': 'ECOSYSTEM', 'events': [
+            {'introduced': '0'}, {'fixed': '2.0'},
+        ]}]
+        for name in ('Fixture_Lib', 'fixture.lib', 'FIXTURE---LIB', 'fixture-._lib'):
+            with self.subTest(name=name):
+                self.assertEqual(version_status(r, 'PyPI', name, '1.9'), 'affected')
+                self.assertEqual(version_status(r, 'PyPI', name, '2.0'), 'unaffected')
+        for name in ('fixturelib', 'fixture-other', 'fixture_lib_extra', 'fixture-lib-',
+                     ' fixture-lib', 'fixture/lib', 'fixture-líb'):
+            with self.subTest(name=name):
+                self.assertEqual(version_status(r, 'PyPI', name, '2.0'), 'unknown')
+
+    def test_pypi_source_name_equivalence_and_malformed_sibling(self):
+        r = record()
+        r['affected'][0]['package'] = {'ecosystem': 'PyPI', 'name': 'Fixture_Lib'}
+        r['affected'][0]['ranges'] = [{'type': 'ECOSYSTEM', 'events': [
+            {'introduced': '0'}, {'fixed': '2.0'},
+        ]}]
+        self.assertEqual(version_status(r, 'PyPI', 'fixture-lib', '2.0'), 'unaffected')
+        for malformed in (None, 123, [], 'fixture-lib-', 'fixture/lib'):
+            with self.subTest(name=malformed):
+                bad = copy.deepcopy(r)
+                bad['affected'].append({'package': {'ecosystem': 'PyPI', 'name': malformed}})
+                self.assertEqual(version_status(bad, 'PyPI', 'fixture-lib', '2.0'), 'unknown')
+
+    def test_pypi_normalization_not_applied_to_npm(self):
+        self.assertEqual(version_status(record(), 'npm', 'fixture_lib', '1.0.0'), 'unknown')
+        self.assertEqual(version_status(record(), 'npm', 'fixture.lib', '1.0.0'), 'unknown')
+
+    def test_malformed_ecosystem_abstains(self):
+        r = record()
+        r['affected'][0]['package']['ecosystem'] = 123
+        self.assertEqual(version_status(r, 'npm', 'fixture-lib', '1.0.0'), 'unknown')
+
     def test_advisory_identity(self):
         self.assertEqual(parse_osv(raw_record(), 'CVE-2026-12345')['id'], ID)
         with self.assertRaises(SourceError):
