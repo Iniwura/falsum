@@ -1,8 +1,13 @@
 name: Phase5DI v2 - canonical NVD source snapshot capture
 
-# Live NVD capture is manual-only; PR synchronization must not repeat public-source requests.
-# Run workflow_dispatch only after reviewing the frozen protocol and transport checks.
+# One-time read-only live capture: the immutable marker path is the only push trigger.
+# Subsequent code changes do not repeat unauthenticated NVD requests.
 on:
+  push:
+    branches:
+      - feat/phase5di-v2-canonical-nvd-snapshot-20261130
+    paths:
+      - data/phase5di-v2-capture-once.marker
   workflow_dispatch:
 
 permissions:
