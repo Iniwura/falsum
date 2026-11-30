@@ -63,4 +63,12 @@ Regression coverage uses a socket-pair-backed real HTTPResponse/addinfourl, not 
 
 Implementation commits: 89a53a140908a5235ebc5fabfbe800656361fb23 and a1ecbe89f5660aed0f73271228d15fcc87037e9f. Regression-test commits: 8d57f36b7cb7cf5a7c9acdb743721c69ca6726b9 and b92626b6c45388d7be1b6139a0a9d0fbf2b524bf.
 
-The updated PR head is b92626b6c45388d7be1b6139a0a9d0fbf2b524bf. Exact-head CI has not yet been observed for this update, so the correction is implemented but not yet verified by hosted tests. Do not merge until the exact head passes the focused workflow and the remaining PR checks are reviewed.
+The final documented PR head for this follow-up is 5fa1e2e6347ab37c70d5943d57d1afd81603758d.
+
+Exact-head hosted verification:
+- [Phase5DU workflow 46343807778](https://github.com/Iniwura/falsum/actions/runs/46343807778) completed successfully on this exact head. The live GET returned HTTP 200 and ACTIVE_SNAPSHOT_CONFIRMED at epoch 83; the run executed all 8 focused tests, including the real HTTPResponse truncated-body regression, exact-length control and no-Content-Length control. [Aggregate artifact 15342773526](https://github.com/Iniwura/falsum/actions/runs/46343807778/artifacts/15342773526), ZIP SHA-256 `20f9460e2dba5ca1dc40786546ba48a1c653be3382351e66920d3a2638ac2136`.
+- [Foundation matrix and shared protocol run 46343807804](https://github.com/Iniwura/falsum/actions/runs/46343807804) completed successfully across Python 3.11, 3.12 and 3.13; the Phase5CO ingestion and Phase5DP source-pinned patch replay jobs also passed.
+- The exact-head Actions listing contained 13 runs: 12 completed successfully and the unrelated Phase5DG source audit remained in progress at the last check.
+- The Vercel preview check failed because the free-tier daily deployment quota was exhausted. No upgrade or payment was attempted.
+
+The transport correction is now verified by the dedicated hosted workflow and the repository test matrix. PR #204 remains open pending final review and completion of the remaining workflow; do not treat the Vercel quota failure as a code-test failure or bypass it with an upgrade.
