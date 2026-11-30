@@ -1,0 +1,99 @@
+name: Phase5DU ReviewBench duplicate scoring regression
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/phase5du-reviewbench-duplicate-reproducer.yml"
+      - "data/phase5du-reviewbench-duplicate-reproducer-protocol.json"
+      - "scripts/phase5du_reviewbench_duplicate_reproducer.mjs"
+      - "patches/phase5du-reviewbench-candidate-duplicate-dedup.patch"
+      - "docs/PHASE5DU_REVIEWBENCH_DUPLICATE_SCORING_REPRODUCER.md"
+      - "docs/FALSUM_PREDEMO_SCORECARD_2026-11-30.md"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase5du-reviewbench-duplicate-reproducer.yml"
+      - "data/phase5du-reviewbench-duplicate-reproducer-protocol.json"
+      - "scripts/phase5du_reviewbench_duplicate_reproducer.mjs"
+      - "patches/phase5du-reviewbench-candidate-duplicate-dedup.patch"
+      - "docs/PHASE5DU_REVIEWBENCH_DUPLICATE_SCORING_REPRODUCER.md"
+      - "docs/FALSUM_PREDEMO_SCORECARD_2026-11-30.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch exact ReviewBench source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/ReviewBench"
+          mkdir -p "$source_dir"
+          git -C "$source_dir" init
+          git -C "$source_dir" remote add origin https://github.com/review-bench/ReviewBench.git
+          git -C "$source_dir" fetch --depth 1 origin 86b8fd643e7bbcf41d1cdddd54cc450a420075d1
+          git -C "$source_dir" checkout --detach FETCH_HEAD
+          test "$(git -C "$source_dir" rev-parse HEAD)" = "86b8fd643e7bbcf41d1cdddd54cc450a420075d1"
+
+      - name: Install isolated TypeScript loader
+        run: npm install --prefix "$RUNNER_TEMP/tsx" --no-package-lock tsx@4.21.0
+
+      - name: Reproduce pinned upstream scoring behavior
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/phase5du"
+          REVIEWBENCH_ROOT="$RUNNER_TEMP/ReviewBench" \
+          OUT_PATH="$RUNNER_TEMP/phase5du/baseline.json" \
+            "$RUNNER_TEMP/tsx/node_modules/.bin/tsx" \
+            "$GITHUB_WORKSPACE/scripts/phase5du_reviewbench_duplicate_reproducer.mjs" baseline
+
+      - name: Apply proposed duplicate-exclusion patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C "$RUNNER_TEMP/ReviewBench" apply --check \
+            "$GITHUB_WORKSPACE/patches/phase5du-reviewbench-candidate-duplicate-dedup.patch"
+          git -C "$RUNNER_TEMP/ReviewBench" apply \
+            "$GITHUB_WORKSPACE/patches/phase5du-reviewbench-candidate-duplicate-dedup.patch"
+          git -C "$RUNNER_TEMP/ReviewBench" diff --check
+
+      - name: Verify patched scoring behavior
+        shell: bash
+        run: |
+          set -euo pipefail
+          REVIEWBENCH_ROOT="$RUNNER_TEMP/ReviewBench" \
+          OUT_PATH="$RUNNER_TEMP/phase5du/patched.json" \
+            "$RUNNER_TEMP/tsx/node_modules/.bin/tsx" \
+            "$GITHUB_WORKSPACE/scripts/phase5du_reviewbench_duplicate_reproducer.mjs" patched
+
+      - name: Run proposed upstream regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/ReviewBench"
+          node --import "$RUNNER_TEMP/tsx/node_modules/tsx/dist/loader.mjs" \
+            --test tests/match-types.test.ts
+
+      - name: Upload aggregate reproduction evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5du-reviewbench-duplicate-regression
+          path: ${{ runner.temp }}/phase5du/*.json
+          if-no-files-found: error
+          retention-days: 7
