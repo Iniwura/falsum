@@ -201,7 +201,7 @@ class EcosystemSemanticsTests(unittest.TestCase):
         actual = m.audit(ROOT)
         correction = actual["metadata_correction"]
         historical_blob = hashlib.sha1(
-            b"blob " + str(len(historical_raw)).encode("ascii") + b"\\0" + historical_raw
+            b"blob " + str(len(historical_raw)).encode("ascii") + bytes([0]) + historical_raw
         ).hexdigest()
 
         self.assertEqual(correction["previous_result_git_blob_sha1"], historical_blob)
