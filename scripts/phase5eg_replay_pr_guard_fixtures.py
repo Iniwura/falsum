@@ -45,6 +45,7 @@ def main() -> int:
         "official_issue": protocol["external_app"]["official_issue"],
         "retrospective": True,
         "benchmark_eligible": False,
+        "comparison_scope": "raw-route-stage-only; PR Guard direct fallback and final app decision are recorded separately by the Node pipeline replay.",
         "cases": [],
         "claims": {
             "human_gold": False,
@@ -93,6 +94,14 @@ def main() -> int:
         ):
             raise SystemExit(f"{spec['name']}: FALSUM did not fail closed: {falsum}")
 
+        both_withheld = (
+            baseline_case["systematic"] is True
+            and falsum["decision"] == "REVIEW"
+            and falsum["security_clearance"] is False
+        )
+        if not both_withheld:
+            raise SystemExit(f"{spec['name']}: raw-route clearance was not withheld by both systems")
+
         case = {
             "name": spec["name"],
             "fixture_path": spec["path"],
@@ -113,7 +122,7 @@ def main() -> int:
                 "reasons": falsum["reasons"],
                 "security_clearance": falsum["security_clearance"],
             },
-            "exact_policy_agreement": True,
+            "both_withheld_clearance_on_raw_route": both_withheld,
         }
 
         if "expected_advisory_matches" in spec:
@@ -152,7 +161,7 @@ def main() -> int:
         "fixture_count": len(report["cases"]),
         "pr_guard_rejected": sum(x["pr_guard"]["decision"] == "REJECT_ROUTED_ANSWER" for x in report["cases"]),
         "falsum_review": sum(x["falsum"]["decision"] == "REVIEW" for x in report["cases"]),
-        "exact_policy_agreements": sum(x["exact_policy_agreement"] for x in report["cases"]),
+        "both_withheld_clearance_on_raw_route": sum(x["both_withheld_clearance_on_raw_route"] for x in report["cases"]),
         "held_out_accuracy": None,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
