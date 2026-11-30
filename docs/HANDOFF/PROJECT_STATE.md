@@ -105,3 +105,7 @@ The exact open-PR list can change. Re-fetch it before acting.
 - The current scorecard reset the fixed internal gate to 78/100.
 - The owner requires at least 90/100 before demo.
 - Do not increase the score simply because a phase, PR or CI run is green.
+
+### PR #209 post-review hardening
+
+The draft Touchstone provenance audit has been hardened without altering the frozen source or observed cohort: exact commit checkout, license blob verification, strict CVSS family/version and CVE identity validation, and distinct metric authority provenance. Exact-head CI for the amendment must be checked separately from prior successful run `46383113941`. Internal score stays 78/100.

@@ -81,3 +81,7 @@ Do not open a new benchmark phase until its question, source-disjoint cohort, in
 - If an external API is rate-limited or inaccessible, record the exact error and continue with non-dependent tasks.
 - If the task requires a wallet signature, upload, payment, purchase, transaction, signer change or official submission, stop for owner approval.
 - If no evidence justifies moving 78 to 90, report that the gate is not met. Never manufacture points to meet the target.
+
+## PR #209 post-review hardening
+
+The draft provenance runner now requires immutable source checkout, license-blob verification, explicit CVSS v3.1 primary identity, source/type/version retention, CVE identity validation and focused negative tests. The original frozen cohort, scores and raw-data reuse prohibition remain unchanged. Recheck exact-head CI before any merge decision. This is an engineering correction, not a score increase or independent human review.

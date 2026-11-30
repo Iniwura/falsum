@@ -46,9 +46,11 @@ The internal score remains **78/100**. No accuracy, error-rate, adoption, rankin
 ```bash
 git clone https://github.com/Iniwura/falsum.git
 cd falsum
+# Set FALSUM_COMMIT to the reviewed PR head SHA before running.
+git checkout --detach "${FALSUM_COMMIT:?set reviewed FALSUM commit}"
 git init /tmp/touchstone
 git -C /tmp/touchstone remote add origin https://github.com/miracle352/touchstone.git
-git -C /tmp/touchstone fetch --depth 1 origin main
+git -C /tmp/touchstone fetch --depth 1 origin 94dbc979fdaedf7ad44d651fa52881832840166a
 git -C /tmp/touchstone checkout --detach FETCH_HEAD
 test "$(git -C /tmp/touchstone rev-parse HEAD)" = "94dbc979fdaedf7ad44d651fa52881832840166a"
 
@@ -59,3 +61,7 @@ python -m unittest discover -s tests -p 'test_phase5du_touchstone_provenance.py'
 ```
 
 The report contains hashes, counts and authority-split aggregates only. It does not contain raw provider answers.
+
+## Post-review hardening (30 November)
+
+The original source, hashes, cohort, observed counts and decision are unchanged. The amended runner fetches the immutable commit rather than mutable main, verifies the declared license bytes, checks CVE identity, validates CVSS family/version and separates other primary metrics from secondary metrics. Report schema v2 retains per-metric source, type and version (no raw answers). The two historical disagreement cases include one cross-version comparison; they are not both same-version authority disagreements. Regression tests cover malformed metrics, wrong version, non-NVD or v3.0 primary, CVE identity and changed license bytes. New exact-head CI is required; the earlier green run `46383113941` remains historical evidence for the previous head, not the amended code.

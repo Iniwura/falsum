@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -52,27 +53,45 @@ def current_commit(repo: Path) -> str:
     ).stdout.strip()
 
 
-def authority_scores(metrics: dict[str, Any]) -> dict[str, list[float]]:
-    """Return v3 scores split by NVD-primary versus every secondary metric."""
-    result = {"nvd_primary": [], "secondary": []}
+def authority_scores(metrics: dict[str, Any]) -> dict[str, Any]:
+    """Preserve CVSS v3 source/type/version; primary means NVD v3.1 only."""
+    result: dict[str, Any] = {"nvd_primary": [], "secondary": [], "other": [], "metrics": []}
+    versions = {"cvssMetricV30": "3.0", "cvssMetricV31": "3.1"}
+    require(isinstance(metrics, dict), "malformed metrics object")
     for family, entries in metrics.items():
         if not family.startswith("cvssMetricV3"):
             continue
-        if not isinstance(entries, list):
-            raise AuditError(f"malformed metrics family: {family}")
+        require(family in versions, f"unsupported CVSS v3 metric family: {family}")
+        require(isinstance(entries, list), f"malformed metrics family: {family}")
         for entry in entries:
-            if not isinstance(entry, dict) or not isinstance(entry.get("cvssData"), dict):
-                raise AuditError(f"malformed metric entry in {family}")
-            score = entry["cvssData"].get("baseScore")
-            if not isinstance(score, (int, float)) or isinstance(score, bool):
-                raise AuditError(f"malformed base score in {family}")
-            if entry.get("source") == "nvd@nist.gov" and entry.get("type") == "Primary":
-                result["nvd_primary"].append(float(score))
+            require(isinstance(entry, dict) and isinstance(entry.get("cvssData"), dict), f"malformed metric entry in {family}")
+            data = entry["cvssData"]
+            version, source, kind = data.get("version"), entry.get("source"), entry.get("type")
+            require(version == versions[family], f"CVSS version mismatch in {family}")
+            require(isinstance(source, str) and bool(source.strip()), f"missing metric source in {family}")
+            require(kind in ("Primary", "Secondary"), f"unsupported metric type in {family}")
+            score = data.get("baseScore")
+            require(isinstance(score, (int, float)) and not isinstance(score, bool) and math.isfinite(score) and 0 <= score <= 10, f"malformed base score in {family}")
+            if family == "cvssMetricV31" and source == "nvd@nist.gov" and kind == "Primary":
+                bucket = "nvd_primary"
+            elif kind == "Secondary":
+                bucket = "secondary"
             else:
-                result["secondary"].append(float(score))
-    for values in result.values():
-        values.sort()
+                bucket = "other"
+            result[bucket].append(float(score))
+            result["metrics"].append({"family": family, "version": version, "source": source, "type": kind, "base_score": float(score), "bucket": bucket})
+    for bucket in ("nvd_primary", "secondary", "other"):
+        result[bucket].sort()
+    result["metrics"].sort(key=lambda row: (row["family"], row["source"], row["type"], row["base_score"]))
     return result
+
+
+def record_metrics(document: dict[str, Any], expected_cve: str) -> dict[str, Any]:
+    vulnerabilities = document.get("vulnerabilities")
+    require(isinstance(vulnerabilities, list) and len(vulnerabilities) == 1, f"unexpected NVD shape for {expected_cve}")
+    cve = vulnerabilities[0]["cve"]
+    require(cve.get("id") == expected_cve, f"NVD CVE identity mismatch for {expected_cve}")
+    return cve["metrics"]
 
 
 def audit(
@@ -87,7 +106,7 @@ def audit(
 
     contents: dict[str, bytes] = {}
     source_hashes = []
-    for spec in source["audited_files"]:
+    for spec in [source["license_file"], *source["audited_files"]]:
         contents[spec["path"]] = read_pinned(repo, spec)
         source_hashes.append({"path": spec["path"], "git_blob_sha1": spec["git_blob_sha1"]})
     truth_specs = source["nvd_truth_files"]
@@ -128,9 +147,7 @@ def audit(
     secondary_cases = []
     for spec in truth_specs:
         document = json.loads(contents[spec["path"]])
-        vulnerabilities = document.get("vulnerabilities")
-        require(isinstance(vulnerabilities, list) and len(vulnerabilities) == 1, f"unexpected NVD shape for {spec['cve']}")
-        metrics = vulnerabilities[0]["cve"]["metrics"]
+        metrics = record_metrics(document, spec["cve"])
         split = authority_scores(metrics)
         secondary = split["secondary"]
         if split["nvd_primary"]:
@@ -142,15 +159,17 @@ def audit(
             secondary_cases.append(spec["cve"])
         if primary and secondary and set(primary) != set(secondary):
             disagreement_cases.append(spec["cve"])
-        authority_rows.append({"cve": spec["cve"], "nvd_primary_v3_scores": primary, "secondary_v3_scores": split["secondary"]})
+        authority_rows.append({"cve": spec["cve"], "nvd_primary_v31_scores": primary, "secondary_v3_scores": secondary, "other_primary_v3_scores": split["other"], "metric_provenance": split["metrics"]})
 
     expected_policy = protocol["cvss_authority_policy"]
+    require(len(authority_rows) - len(no_primary_cases) == expected_policy["nvd_primary_v31_cases"], "NVD-primary v3.1 count changed")
+    require(len(secondary_cases) == expected_policy["cases_with_secondary_v3_metrics"], "secondary metric count changed")
     require(len(no_primary_cases) == len(expected_policy["cases_without_nvd_primary_v31"]), "NVD-primary case count changed")
     require(sorted(no_primary_cases) == sorted(expected_policy["cases_without_nvd_primary_v31"]), "NVD-primary case roster changed")
     require(sorted(disagreement_cases) == sorted(expected_policy["cases_with_authority_score_disagreement"]), "authority-disagreement roster changed")
 
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "status": "PHASE5DU_TOUCHSTONE_PROVENANCE_AUDIT_OK",
         "external_source": {
             "repository": source["repository"],
