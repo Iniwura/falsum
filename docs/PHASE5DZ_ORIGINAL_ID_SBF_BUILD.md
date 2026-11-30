@@ -32,3 +32,15 @@ The receipt confirms `BPF_OUT_DIR` points to the SBF output directory and the pi
 Aggregate artifact: [15375452485](https://github.com/Iniwura/falsum/actions/runs/46410001676/artifacts/15375452485), ZIP SHA-256 `6d9bdf64f044637b49a71b6953060b3b89e0d519ea671e687569377ce2af02af`.
 
 This proves local SBF compilation and local SBF execution under the pinned Agave ProgramTest harness. It does not prove original private-key possession, deployment authority, public-cluster deployment, security certification, independent reproduction or maintainer adoption.
+
+## Strict per-test acceptance rerun — 30 November 2026
+
+Final hardened run [46414246027, attempt 2](https://github.com/Iniwura/falsum/actions/runs/46414246027) completed successfully on code head `0817128d2ad74b60ddec55710e861b244eb2d092`.
+
+- **Phase5DX:** 3/3 disposable-local-identity SBF ELF builds passed with normal Anchor key checks. Artifact [15377612023](https://github.com/Iniwura/falsum/actions/runs/46414246027/artifacts/15377612023), ZIP SHA-256 `faa4891b8477608c62545226acb8b4fe81f4fb7179ece9e8842d99fe6373e4ab`.
+- **Phase5DY:** original-source host ProgramTest passed 42 tests, 0 failed, 0 ignored; all 31 expected integration tests individually passed exactly once, with no duplicate expected names. Artifact [15376353518](https://github.com/Iniwura/falsum/actions/runs/46414246027/artifacts/15376353518), ZIP SHA-256 `ba63d21d357c9eb2a4aae41025524ebaf7d1a2c113321b4140bec825c4361a26`.
+- **Phase5DZ:** original-declared-ID SBF build passed for all 3 programs. Three generated 64-byte disposable keypairs were validated not to match any original declared program ID, deleted, and absence rechecked before runtime. Original-source SBF ProgramTest passed 42 tests, 0 failed, 0 ignored; all 31 expected integration tests individually passed exactly once, with no duplicate expected names. Receipt confirms `BPF_OUT_DIR` set, BPF preferred by pinned Agave v3.1.10 ProgramTest, original program IDs matched, source and `Cargo.lock` unchanged, and only the disposable `Anchor.toml` patch present. Artifact [15377706737](https://github.com/Iniwura/falsum/actions/runs/46414246027/artifacts/15377706737), ZIP SHA-256 `46b1179beeae452e39c9b33cee4731d57a9f7a75551f2e6bea54e4cbee4c119c`.
+
+The strict parser now requires every pinned integration test to appear exactly once as `ok`; failed, ignored, missing or duplicate expected tests fail the gate. Regression tests cover an ignored expected test despite 42 aggregate passes and a duplicated expected name. This supersedes the earlier 46410001676 runtime acceptance result, which is retained as historical evidence only.
+
+This completes local SBF compilation and execution under the pinned Agave ProgramTest harness. It does not prove original private-key possession, deployment authority, public-cluster deployment, security certification, independent reproduction or maintainer adoption.
