@@ -55,7 +55,7 @@ The inspector never selects or writes raw code, prompts, answer text or reasonin
 
 ## Verified result — 30 November 2026
 
-Exact-head workflow: [46470935600](https://github.com/Iniwura/falsum/actions/runs/46470935600). The metadata artifact is [15401324990](https://github.com/Iniwura/falsum/actions/runs/46470935600/artifacts/15401324990).
+Exact-head workflow: [46471537894](https://github.com/Iniwura/falsum/actions/runs/46470935600). The metadata artifact is [15401324990](https://github.com/Iniwura/falsum/actions/runs/46470935600/artifacts/15401324990).
 
 - The 154,038,272-byte object matched the pinned LFS SHA-256 exactly.
 - SQLite `quick_check` returned `ok`.
@@ -64,6 +64,6 @@ Exact-head workflow: [46470935600](https://github.com/Iniwura/falsum/actions/run
 - Projects: Linux 198, Mozilla 321, Xen 74.
 - Ten model tables each contain 593 rows; all 5,930 model rows join to the base table, with zero orphan commit rows.
 - The four strategies across ten model tables provide 23,720 paired vulnerable/patched status rows.
-- Reasoning columns exist for COT, THINK and THINK_VERIFY. One THINK_VERIFY reasoning pair is missing in the DeepSeek-R1 7B table; the other inspected reasoning pairs are complete.
+- Reasoning columns exist for COT, THINK and THINK_VERIFY. One THINK_VERIFY reasoning pair is missing in the CodeLlama 7B table; the other inspected reasoning pairs are complete.
 
 This confirms a substantial external model-output dataset, but it does not resolve the required Telegraph corpus gap. These are researcher-run model outputs on different vulnerable/patched code inputs, not external provider answers to identical `SECURITY_REVIEW_GENERAL` requests or human-adjudicated answer/reference pairs. No source-disjoint cohort, candidate comparison, accuracy metric or score increase is claimed.
