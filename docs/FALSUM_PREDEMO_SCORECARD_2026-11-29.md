@@ -609,3 +609,26 @@ No score change. The new 24-case holdout shows FALSUM below the external resolve
 - The disclosed source-blind constant-code-choice-plus-no-source-abstain baseline matched 16/24; always-abstain matched 8/24. No model training or prompt tuning was performed. The models did not demonstrate source-sensitive security-review capability.
 - Aggregate artifacts: Qwen2.5-0.5B [15388364263](https://github.com/Iniwura/falsum/actions/runs/46440045718/artifacts/15388364263), SHA-256 `f86df1015f15c9b9415f25d4aed892ebb91c8386fd9088eb932f34eeece87d78`; Qwen2.5-1.5B [15389982592](https://github.com/Iniwura/falsum/actions/runs/46440045718/artifacts/15389982592), SHA-256 `921d4fe8fa27fada670ce4196433fa77621d22e475a6e40883c2ab36bfecf936`.
 - **Score impact: none.** Researcher-operated inference, public researcher references, zero independent AppSec gold, no adoption and no registered evaluator. Preserve the negative result and do not expand model sizes without a new source-grounded hypothesis and independent labels.
+
+
+## 30 November 2026 late checkpoint — VulnSage cohort boundary and ResQ behavior probes
+
+### Phase5EP v2 — auxiliary cohort audit merged
+
+- [PR #233](https://github.com/Iniwura/falsum/pull/233) merged at [df193d758f6facbf68e5ce7a41b8eece44f0b9cd](https://github.com/Iniwura/falsum/commit/df193d758f6facbf68e5ce7a41b8eece44f0b9cd); all 9/9 exact-head PR workflows passed ([Phase5EP run](https://github.com/Iniwura/falsum/actions/runs/46473556462)).
+- The pinned 154,038,272-byte CC BY 4.0 SQLite object passed SHA-256 and SQLite quick_check. Its new_vulnerabilities table has nine rows, all nine exact CVE/commit pairs match the pre-frozen Phase5EO source protocol, and identifiers are disjoint from the 593-row base table.
+- All ten model-output tables have 0/9 coverage for this auxiliary cohort. There are no paired model outputs, human answer/reference labels, or same-intent Telegraph provider responses. This is a precise corpus blocker, not a negative FALSUM accuracy result. No raw IDs, code, prompts, answers or reasoning were exported. No benchmark or score increase is claimed.
+
+### Phase5EA — pinned ResQ behavior characterization
+
+- [PR #234](https://github.com/Iniwura/falsum/pull/234) carries three FALSUM-owned ProgramTest probes onto current main. Its exact head is 5bee71d3781725c4933b3ed80625e9d4178945a4; current-main revalidation is in progress. The Phase5DX workflow [46475902523](https://github.com/Iniwura/falsum/actions/runs/46475902523) was last observed installing the pinned Anchor CLI; do not infer a result until it completes. The prior-head run [46465682937](https://github.com/Iniwura/falsum/actions/runs/46465682937) passed 34/34 expected tests (31 pinned upstream plus three FALSUM probes), 45 total passing, zero failed/ignored, with original-ID SBF build/runtime separately reported.
+- The source is pinned to ResQ commit 76ac2d3765b7d5defa403c1b141e898782b4c923. A valid Open-policy crossing outside the stored polygon is accepted by record_crossing, while the README says on-chain policy-as-code enforces geofencing. This is a reproducible README/implementation mismatch; no severity is assigned.
+- route_root is stored but not read by submit_attestation; a correctly signed attestation is accepted without a route-membership proof. This remains a contract question absent an explicit route-proof requirement.
+- record_delivery accepts a record outside the referenced polygon/altitude band without a permit. The README describes delivery as a separate immutable record coordinated off-chain, so this remains a design-boundary question, not a confirmed policy bypass.
+- [ResQ issue #105](https://github.com/resq-software/programs/issues/105) was updated once with the reproducible result and exact links. No maintainer response or independent reproduction is recorded. No upstream source was changed.
+
+### Score decision and next action
+
+No score change. The fixed internal rubric remains **78/100**: technical 19/20, evaluation coverage/originality 17/20, measured improvement 13/20, evidence/reproducibility 18/20, ecosystem impact/adoption 11/20. The VulnSage audit is a negative corpus-availability result; the ResQ probes are author-run local compatibility evidence. Neither establishes independent human gold, provider-ranking improvement, adoption or active Telegraph snapshot usage.
+
+Next: finish exact-head PR #234 CI, resolve any regression without weakening the pinned-source gates, and merge only the verified head. Then pursue independent maintainer/developer reproduction through the existing discussions; do not repeat outreach. The licensed, same-intent paired Telegraph corpus and independent human review remain the primary blockers. No demo below 90/100.
