@@ -56,8 +56,9 @@ EXPECTED_TESTS = {
     "test_stale_timestamp_is_rejected",
     "test_truncated_precompile_does_not_panic",
     "host_processor_can_initialize_property_account",
-    "outside_polygon_crossing_is_accepted_characterization",
 }
+FALSUM_PROBE_TESTS = {"outside_polygon_crossing_is_accepted_characterization"}
+PHASE5DY_EXPECTED_TESTS = EXPECTED_TESTS | FALSUM_PROBE_TESTS
 TEST_LINE = re.compile(r"^test ([A-Za-z0-9_:]+) \.\.\. (ok|FAILED|ignored)$", re.MULTILINE)
 SUMMARY = re.compile(r"test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;")
 TIMEOUT_SECONDS = 5400
@@ -81,7 +82,7 @@ def verify_source(repo: Path) -> None:
         raise RuntimeError("ResQ source commit mismatch")
 
 
-def parse_test_output(log: str) -> dict:
+def parse_test_output(log: str, expected_tests: set[str] = EXPECTED_TESTS) -> dict:
     tests = [{"name": name, "result": result}
              for name, result in TEST_LINE.findall(log)]
     summaries = [{"result": result, "passed": int(passed),
@@ -94,26 +95,26 @@ def parse_test_output(log: str) -> dict:
     for test in tests:
         by_name.setdefault(test["name"], []).append(test["result"])
     names = set(by_name)
-    expected_tests_passed = sum(by_name.get(name) == ["ok"] for name in EXPECTED_TESTS)
-    expected_tests_failed = sum("FAILED" in by_name.get(name, []) for name in EXPECTED_TESTS)
-    expected_tests_ignored = sum("ignored" in by_name.get(name, []) for name in EXPECTED_TESTS)
-    duplicate_names = sorted(name for name in EXPECTED_TESTS
+    expected_tests_passed = sum(by_name.get(name) == ["ok"] for name in expected_tests)
+    expected_tests_failed = sum("FAILED" in by_name.get(name, []) for name in expected_tests)
+    expected_tests_ignored = sum("ignored" in by_name.get(name, []) for name in expected_tests)
+    duplicate_names = sorted(name for name in expected_tests
                              if len(by_name.get(name, [])) > 1)
-    not_passed = sorted(name for name in EXPECTED_TESTS
+    not_passed = sorted(name for name in expected_tests
                         if by_name.get(name) != ["ok"])
     return {
         "test_line_count": len(tests),
         "passed_test_lines": sum(x["result"] == "ok" for x in tests),
         "failed_test_lines": sum(x["result"] == "FAILED" for x in tests),
-        "expected_test_count": len(EXPECTED_TESTS),
-        "expected_tests_observed": len(EXPECTED_TESTS & names),
+        "expected_test_count": len(expected_tests),
+        "expected_tests_observed": len(expected_tests & names),
         "expected_tests_passed": expected_tests_passed,
         "expected_tests_failed": expected_tests_failed,
         "expected_tests_ignored": expected_tests_ignored,
         "expected_test_duplicate_names": duplicate_names,
         "expected_tests_not_passed": not_passed,
-        "missing_expected_tests": sorted(EXPECTED_TESTS - names),
-        "unexpected_test_names": sorted(names - EXPECTED_TESTS),
+        "missing_expected_tests": sorted(expected_tests - names),
+        "unexpected_test_names": sorted(names - expected_tests),
         "summaries": summaries,
         "passed": passed,
         "failed": failed,
@@ -121,11 +122,11 @@ def parse_test_output(log: str) -> dict:
     }
 
 
-def expected_suite_passed(parsed: dict) -> bool:
-    """Require every pinned test and FALSUM probe exactly once as ok, with no ignored tests."""
+def expected_suite_passed(parsed: dict, expected_tests: set[str] = EXPECTED_TESTS) -> bool:
+    """Require the selected expected test set exactly once as ok, with no ignored tests."""
     return (
-        parsed.get("expected_tests_observed") == len(EXPECTED_TESTS)
-        and parsed.get("expected_tests_passed") == len(EXPECTED_TESTS)
+        parsed.get("expected_tests_observed") == len(expected_tests)
+        and parsed.get("expected_tests_passed") == len(expected_tests)
         and parsed.get("expected_tests_failed", 0) == 0
         and parsed.get("expected_tests_ignored", 0) == 0
         and not parsed.get("expected_test_duplicate_names")
@@ -176,7 +177,7 @@ def run(repo_parent: Path, output: Path) -> dict:
             stdout = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
             stderr = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
             log = stdout + "\n" + stderr
-        parsed = parse_test_output(log)
+        parsed = parse_test_output(log, expected_tests=PHASE5DY_EXPECTED_TESTS)
         lock_after = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
         tracked_clean = _checked(["git", "diff", "--quiet", "HEAD", "--"], cwd=repo) == ""
         untracked = _checked(
@@ -185,7 +186,7 @@ def run(repo_parent: Path, output: Path) -> dict:
         probe_untracked_only = untracked == [probe_rel]
         success = (
             exit_code == 0 and not timed_out and lock_before == lock_after
-            and tracked_clean and probe_untracked_only and expected_suite_passed(parsed)
+            and tracked_clean and probe_untracked_only and expected_suite_passed(parsed, PHASE5DY_EXPECTED_TESTS)
         )
         # Keep only normalized, bounded error diagnostics in the public receipt.
         diagnostics = []
