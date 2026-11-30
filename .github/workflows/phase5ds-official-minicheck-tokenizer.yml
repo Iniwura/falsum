@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   official-tokenizer-gate:
-    name: Official trainer tokenizer gate / Python \${{ matrix.python }}
+    name: Official trainer tokenizer gate / Python ${{ matrix.python }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '\${{ matrix.python }}'
+          python-version: '${{ matrix.python }}'
       - name: Test the frozen Foundation release digest lock
         env:
           PYTHONPATH: src
@@ -56,7 +56,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: phase5ds-minicheck-tokenizer-python-\${{ matrix.python }}
-          path: \${{ runner.temp }}/phase5ds-evidence/
+          name: phase5ds-minicheck-tokenizer-python-${{ matrix.python }}
+          path: ${{ runner.temp }}/phase5ds-evidence/
           if-no-files-found: warn
           retention-days: 30
