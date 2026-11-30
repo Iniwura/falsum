@@ -94,3 +94,6 @@ Verified exact-head Actions: #209 9/9, #210 10/10, #211 prior head 7/7, #212 13/
 ### 2026-11-30 — Adapter class conflict rechecked against latest upstream kit main
 - Latest telegraphprotocol/telegraph-wasm-baseline main still includes SECURITY_REVIEW and VULNERABILITY_TRIAGE in compiledHybrid (compiled_class.go blob a720c805a9c5752d955841071ed3b9ae2e446d6f; catalog.go blob 36b403031d6ee904c01bd82e6df89847c9785aed). The previously observed live node catalogue snapshot classifies SECURITY_REVIEW_GENERAL as judgment.
 - Updating the pinned kit is not a resolution; the conflict persists in current upstream main. Adapter export/registration remains BLOCKED pending authoritative maintainer reconciliation and passing quality/data gates.
+
+### 2026-11-30 — Latest Phase5DX workflow intermediate checkpoint
+- Exact-head workflow run 46405704232 has passed focused safety/classification tests, native dependencies, pinned Rust/Solana/Anchor installation, Anchor source identity verification, and the Phase5DX disposable-identity SBF build step. The original-source host ProgramTest step is still running; Phase5DZ original-ID build/SBF runtime has not yet run in this workflow. Do not count the full run as passed until all steps finish.
