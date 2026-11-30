@@ -66,6 +66,17 @@ class ResQOwnerStaticTriageTests(unittest.TestCase):
         self.assertFalse(self.data["security_clearance"])
         self.assertFalse(self.data["accuracy_claimed"])
 
+    def test_unflagged_source_scope_and_existing_config_cross_reference_are_preserved(self):
+        scope = self.data["unflagged_source_scope_review"]
+        self.assertEqual(len(scope["files"]), 6)
+        self.assertIn("No additional security issue identified", scope["result"])
+        self.assertTrue(any("not a representative negative sample" in x for x in scope["limitations"]))
+        related = self.data["related_existing_configuration_evidence"]
+        self.assertEqual(related["classification"], "PREVIOUSLY_DOCUMENTED_CONFIGURATION_MISMATCH_CORROBORATED_NOT_NEW")
+        self.assertEqual(related["anchor_id_decoded_bytes"], 33)
+        self.assertEqual(related["declared_id_decoded_bytes"], 32)
+        self.assertIn("not a new finding", related["note"])
+
     def test_four_clock_arithmetic_cases_remain_unresolved(self):
         unresolved = [x for x in self.data["decisions"] if x["decision"] == "insufficient_evidence"]
         anchors = {(x["path"], x["line"]) for x in unresolved}
