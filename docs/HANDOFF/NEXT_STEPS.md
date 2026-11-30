@@ -1,41 +1,48 @@
-# FALSUM continuation handoff — 30 November 2026
+# FALSUM continuation handoff — 30 November 2026 (live checkpoint)
 
 Read these first:
 - [Master completion plan](MASTER_COMPLETION_PLAN.md)
 - [Master progress ledger](MASTER_PROGRESS.md)
-- [Fixed pre-demo scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-29.md)
-- [Current draft Solana runtime PR #213](https://github.com/Iniwura/falsum/pull/213)
+- [Current scorecard update PR #220](https://github.com/Iniwura/falsum/pull/220)
+- [Current main head](https://github.com/Iniwura/falsum/commit/74d4daeb4fb32541f1078970222511702d4162df)
 
-## Current verified state
+## Verified repository state
 
-- Main: [f95d6112](https://github.com/Iniwura/falsum/commit/f95d6112a71b9d38b3b1ba7ec2bce5ef465d63d7).
-- [PR #214](https://github.com/Iniwura/falsum/pull/214) merged the read-only Steady Solana replay. [Exact run 46404377625](https://github.com/Iniwura/falsum/actions/runs/46404377625) passed all nine PR workflows; the published transaction finalized at slot 475692597 with `meta.err === null`. This is owner-run compatibility evidence, not independent adoption or ranking impact.
-- [PR #213](https://github.com/Iniwura/falsum/pull/213) remains draft. Historical [run 46410001676](https://github.com/Iniwura/falsum/actions/runs/46410001676) passed the original-ID SBF build/runtime, but code review found its test parser did not require each expected integration test to pass individually.
-- The parser now requires all 31 pinned integration tests exactly once as `ok`, with no duplicates, ignored or failed tests. The focused regression step passed on exact head `0817128d2ad74b60ddec55710e861b244eb2d092`; [run 46414246027](https://github.com/Iniwura/falsum/actions/runs/46414246027) is still in progress. Do not make a strict-gate SBF claim until this run completes and its aggregate artifact is inspected.
-- The current official Evaluators client-bundle extraction records 40/15/10/10/5/20 and a 28/40 measurement-validity minimum; common overall floor 70/100. This is separate from the user's fixed internal rubric.
+- Main head: `74d4daeb4fb32541f1078970222511702d4162df`, merging [PR #213](https://github.com/Iniwura/falsum/pull/213).
+- **Solana local build/runtime gate:** exact-head run [46418403208](https://github.com/Iniwura/falsum/actions/runs/46418403208) passed on `a1a5b2691d4757df424bdb0b877816464b63d0c1`. Phase5DX built 3/3 SBF binaries; Phase5DY passed 42 tests with all 31 expected upstream integration tests individually passing exactly once; Phase5DZ built 3/3 original-declared-ID SBF binaries and passed 42 SBF tests with all 31 expected integration tests individually passing exactly once. Disposable keypairs were validated against audited original IDs, deleted and absence rechecked. All 24 GitHub Actions check runs passed. The separate Vercel preview failed only because the free daily deployment quota was exhausted; no deployment or RPC transaction occurred.
+- [PR #214](https://github.com/Iniwura/falsum/pull/214) Steady replay is also merged. Its published transaction finalized at slot 475692597 with `meta.err === null`; this remains owner-run compatibility evidence, not independent adoption or ranking impact.
+- [PR #212](https://github.com/Iniwura/falsum/pull/212): reusable GitHub Actions consumer, isolated remote consumer without a local FALSUM checkout and pinned Hermes/OpenClaw component checks passed 13/13. Full agent runtime, discovery, recurrence and third-party adoption are not verified.
+- [PR #217](https://github.com/Iniwura/falsum/pull/217), Phase5EA: exact-head workflow passed; artifact [15376843712](https://github.com/Iniwura/falsum/actions/runs/46418460435/artifacts/15376843712) was inspected. It contains 39 source-pointer findings across 14 files (30 integer_overflow, 8 missing_signer_check, 1 unchecked_account). Every item is still unreviewed. Queue generation is complete; independent human adjudication is not.
+- [PR #219](https://github.com/Iniwura/falsum/pull/219), Phase5Feedback: exact-head run [46425669772](https://github.com/Iniwura/falsum/actions/runs/46425669772) passed. One outside developer Axios counterexample was reproduced: 1.7.2 affected, 1.7.4 unaffected. This is one regression case, not a benchmark or expert gold set.
+- [PR #221](https://github.com/Iniwura/falsum/pull/221), Phase5DS: exact-head run [46435751714](https://github.com/Iniwura/falsum/actions/runs/46435751714) passed on Python 3.11/3.12/3.13, including release-lock regressions and 3,040 tokenizer vectors per runtime with zero mismatches. This is tokenizer/release compatibility, not model quality.
+- [PR #222](https://github.com/Iniwura/falsum/pull/222), Phase5DI: the NVD envelope diagnostic completed four observations for one CVE. It explains differing raw bytes/timestamps and metadata drift but does not reconstruct the original body or repair the failed v1 result (0/15 exact digests, 0 VulnRank comparisons).
+- Internal score remains **78/100**. Owner-set demo gate is **90/100**. Official score is unknown. Do not add points for owner-run CI, compatibility, packaging or one outside counterexample.
 
-## Fixed internal score
+## Workstreams that remain in scope
 
-**78/100**, unchanged:
-- Technical quality: 19/20
-- Evaluation coverage/originality: 17/20
-- Measured improvement: 13/20
-- Evidence/reproducibility: 18/20
-- Ecosystem impact/adoption: 11/20
+1. **Independent Solana / ResQ review:** obtain a genuine independent developer reproduction of the pinned SBF build/runtime and source findings. Use the independent replay checklist and Phase5EA source-pointer queue. The queue is not a verdict; all 39 findings remain unreviewed. No reviewer contact has been made in this batch.
+2. **Evaluator measurement:** acquire licensed, independently authored, source-disjoint same-intent response/reference material; obtain qualified human adjudication with dissent/abstention; compare source-bound, verdict-only, citation-only and competent context-aware baselines on identical inputs. Preserve the 1/8 model-quality result, 66.7% dataset surface-probe failure, negative #167/#160 results and all failed holdouts. Do not tune on sealed holdouts or weaken thresholds.
+3. **Telegraph material and Anjoman:** the historical 20/20 SECURITY_REVIEW_GENERAL rows remain eligible only; row-level active-snapshot membership and actual ranking use are unverified. Fourteen generated candidates still require human review; generated material must not be relabelled human-authored. Upload/sign only with owner approval.
+4. **Official adapter:** retain the MiniCheck-DeBERTa-v3-Large 512 / lora-v2 route. Reconcile the live node's judgment classification with the offline kit's hybrid classification. Do not export/register a package until the genuine dataset and model gates pass. Keep PRs #192/#193 draft.
+5. **Agent integrations:** move from pinned component compatibility to actual Hermes skill runtime, OpenClaw discovery/runtime/recurrence and an independent external GitHub Actions consumer. First-party/owner-run CI is not independent adoption.
+6. **Telegraph missions:** Mission 01 Exchange (#189), Mission 10 Model Economy (#198), Mission 14 Web3 Native & DeFi (#202), and the distinct Virtuals Discord showcase use case #08 remain separate. Each needs a legitimate application workflow, genuine Telegraph request/receipt, checked result, useful application outcome, cost/latency and failure evidence. Shared tests do not complete multiple missions.
+7. **Virtuals ACP:** provider lifecycle hardening is prepare-only. ACP remains suspended pending explicit owner approval, a permitted sandbox/network and a distinct authorized buyer/collaborator. No live job, payment or settlement is claimed.
+8. **Negative/blocked research:** preserve Phase5DI v1's 0/15 exact digest failure, #167/#160 negative results, #184, #192/#193 gate failures, #207 read-only EvalPool limits, and Vercel free-tier deployment quota. Do not silently remove them.
 
-The user's pre-demo threshold is **90/100**. No demo, official submission, paid request, wallet action, signature, deployment or external publication below/without authorization.
+## Execution order
 
-## Highest-value next actions
+1. Prepare the independent Solana reviewer packet and preserve the unadjudicated 39-finding queue.
+2. Continue source-disjoint evaluator/reference work without accessing sealed holdouts.
+3. Establish authentic Telegraph material acceptance and row-level use evidence.
+4. Resolve adapter class/source conflict and data/model gates only when authentic evidence permits.
+5. Advance full agent runtime and independent consumption.
+6. Reassess mission-specific paid/receipt/application outcomes only with explicit approval.
+7. Run combined release checks and update the scorecard only when new evidence directly supports a rubric category.
 
-1. Verify [run 46414246027](https://github.com/Iniwura/falsum/actions/runs/46414246027) to completion. Inspect its exact-head jobs and the new Phase5DZ aggregate artifact. If it fails, preserve the negative result and fix only a demonstrated defect; do not weaken the gate.
-2. After the run, update [PR #213](https://github.com/Iniwura/falsum/pull/213), this handoff and the scorecard with the exact final result. Keep PR #213 draft; its branch is one commit behind current main and no merge is needed for this verification.
-3. After the strict run completes, add one factual update to the existing [independent reproduction discussion, issue #113](https://github.com/Iniwura/falsum/issues/113), linking the strict-gate result and the Steady replay. The public Mission 10/14 threads contain other teams' work, not FALSUM adoption; the Steady transfer-verification provider cited there is Truvian node 8453. A single targeted clarification comment in Mission 10 issue #198 was denied with 403 Resource not accessible by integration; no comment was posted. Do not bypass that read-only boundary, repeat the existing permission/reproduction asks, or contact the same developers again without a substantive response.
-4. Keep the same-intent accuracy comparison blocked until a licensed, independently authored, source-disjoint provider-response/reference corpus exists. The PR Guard 80-pair set remains excluded without license/permission. The MIT AdversarialEval corpus has 40 preference pairs, but only eight match FALSUM's frozen GHSA/package-advisory scope; the other 32 are outside this source-bound policy. The published adapter's 31/40 is not FALSUM performance. The FALSUM candidate model artifact was not retained; its separate model gate remains 1/8.
-5. Treat [telegraph-wasm-baseline commit a2f02cd](https://github.com/telegraphprotocol/telegraph-wasm-baseline/commit/a2f02cd52bff4e2969d5db01658806a2daa22cf5) as the current adapter kit: MiniCheck-DeBERTa-v3-Large 512, lora-v2. ModernBERT/lora-v1 is incompatible. FALSUM's MiniCheck data gate failed on 103 training pairs (66.7% answer-only surface probe >65%, unique_prompts=false); no training/export ran. The live node says SECURITY_REVIEW_GENERAL is judgment while the offline kit whitelist says hybrid. Keep both blockers visible; do not weaken the data gate, tune the failed holdout, register a package or bypass the read-only Telegraph integration.
-6. Keep FALSUM's 20/20 SECURITY_REVIEW_GENERAL rows described as eligible only. Per-row active-snapshot membership and actual ranking use remain unverified.
-7. Re-score only if new independent measurement, an accepted material event, or an outside developer reproduction directly supports a fixed category. Do not award points for owner-run CI, packaging, compatibility replay or unanswered outreach.
+## Authorization and deadline gates
 
-## Deadline and stop condition
-
-Official deadline: **1 December 2026, 23:59 UTC**. If the fixed internal score remains below 90 at that time, stop hackathon-specific work and report the shortfall. Do not continue past the deadline without new permission. No recording capability has been established; if the threshold is reached before the deadline but recording is unavailable, provide a runnable 2–5 minute demo plan instead of claiming a recording.
-
+- ACP funding, paid Telegraph inference/settlement, wallet or signer actions, public RPC transactions, testnet/mainnet deployment, external messages, registrations, package uploads, PR merges and official submissions require the relevant explicit owner approval.
+- Do not pay to bypass Vercel's free daily deployment limit without approval. A preview status failure is not a source/test failure.
+- Keep PR #211, #212, #217, #219, #220, #221 and #222 draft/unmerged unless explicitly approved. PR #213 is already merged; do not imply otherwise.
+- Official deadline: **1 December 2026, 23:59 UTC**. If the fixed internal score remains below 90/100 at the deadline, stop hackathon-specific work and report the shortfall. Do not claim a demo, submission, independent adoption or background work that did not occur.
+- Record every material batch, exact commit, run, artifact, result, limitation and approval gate in [MASTER_PROGRESS.md](MASTER_PROGRESS.md).
