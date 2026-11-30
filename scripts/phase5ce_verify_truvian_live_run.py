@@ -95,7 +95,11 @@ def inspect_run_log(root: Path, protocol: dict[str, Any]) -> dict[str, Any]:
     output = run_step.get("result", {}).get("output")
     need(type(output) is dict, "Truvian listing run has no output object")
     need(output.get("decision") == run_spec["app_decision"], "Truvian app decision changed")
-    need(output.get("network") == run_spec["network"], "Truvian payment network label changed")
+
+    network_step = _find_step(steps, run_spec["network_step"])
+    network_output = network_step.get("result", {}).get("output")
+    need(type(network_output) is dict, "Truvian session network observation is missing")
+    need(network_output.get("network") == run_spec["network"], "Truvian session payment network label changed")
 
     findings = output.get("findings")
     need(type(findings) is list, "Truvian findings must be a list")
@@ -161,7 +165,7 @@ def inspect_run_log(root: Path, protocol: dict[str, Any]) -> dict[str, Any]:
             "signature_present": True,
             "run_log_verification": True,
         },
-        "network": output["network"],
+        "session_network": network_output["network"],
     }
 
 
