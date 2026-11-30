@@ -192,9 +192,12 @@ class AsyncHTTPTests(unittest.TestCase):
 
     def test_zero_chunk_without_terminating_trailer_line_is_incomplete(self):
         # Regression for http.client accepting EOF after the zero-size line.
+        body = json.dumps(payload(), separators=(",", ":")).encode()
+        chunk = format(len(body), "x").encode() + b"\r\n" + body + b"\r\n"
         wire = (
             b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n"
-            b"4\r\ntest\r\n0\r\n"
+            + chunk
+            + b"0\r\n"
         )
         with self.assertRaises(ProbeFailure) as caught:
             self.run_response([wire])
@@ -222,6 +225,29 @@ class AsyncHTTPTests(unittest.TestCase):
         with self.assertRaises(ProbeFailure) as caught:
             self.run_response(wire_parts, delay=0.04, timeout=0.15)
         self.assertEqual(caught.exception.status, "NETWORK_TIMEOUT")
+
+
+    def test_slow_trickle_headers_cannot_extend_total_deadline(self):
+        wire_parts = [
+            b"HTTP/1.1 200 OK\\r\\n",
+            b"Content-Type: application/json\\r\\n",
+            b"Content-Length: 2\\r\\n",
+            b"\\r\\n",
+            b"{}",
+        ]
+        with self.assertRaises(ProbeFailure) as caught:
+            self.run_response(wire_parts, delay=0.04, timeout=0.12)
+        self.assertEqual(caught.exception.status, "NETWORK_TIMEOUT")
+
+    def test_malformed_chunk_trailer_is_rejected(self):
+        wire = (
+            b"HTTP/1.1 200 OK\\r\\nTransfer-Encoding: chunked\\r\\n\\r\\n"
+            b"1\\r\\nx\\r\\n0\\r\\ninvalid-trailer\\r\\n\\r\\n"
+        )
+        with self.assertRaises(ProbeFailure) as caught:
+            self.run_response([wire])
+        self.assertEqual(caught.exception.status, "INVALID_RESPONSE")
+        self.assertEqual(caught.exception.details["error_type"], "InvalidTrailer")
 
     def test_redirect_is_blocked_without_following_location(self):
         wire = b"HTTP/1.1 302 Found\r\nLocation: https://example.com/\r\nContent-Length: 0\r\n\r\n"
