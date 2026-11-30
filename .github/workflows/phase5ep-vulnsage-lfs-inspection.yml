@@ -4,6 +4,7 @@ on:
     paths:
       - "data/phase5ep/**"
       - "scripts/phase5ep_vulnsage_lfs_inspect.py"
+      - "scripts/phase5ep_vulnsage_new_table_audit.py"
       - "docs/PHASE5EP_VULNSAGE_LFS_INSPECTION.md"
       - ".github/workflows/phase5ep-vulnsage-lfs-inspection.yml"
   workflow_dispatch:
