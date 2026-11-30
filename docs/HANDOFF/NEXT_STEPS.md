@@ -1,57 +1,41 @@
-# Exact continuation point
+# FALSUM continuation handoff — 30 November 2026
 
-**Superseding checkpoint:** [30 November verified checkpoint](2026-11-30-VERIFIED-CHECKPOINT.md). Read it before following the older steps below; Phase5DI raw replay is now confirmed irreproducible because original NVD response bodies were never retained. A public same-Intent PR Guard fixture directory was also found (10 filename-labelled captures), but the repository has no declared license for its fixtures or generated pair files and no independent reference labels; do not inspect or reuse repository data pending permission and reference provenance.
+Read these first:
+- [Master completion plan](MASTER_COMPLETION_PLAN.md)
+- [Master progress ledger](MASTER_PROGRESS.md)
+- [Fixed pre-demo scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-29.md)
+- [Current draft Solana runtime PR #213](https://github.com/Iniwura/falsum/pull/213)
 
-**Snapshot:** 29 November 2026  
-**Current main after handoff merge:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d`  
-**Underlying project code/evidence snapshot:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
-**Deadline:** 1 December 2026, 23:59 UTC  
-**Internal score:** 78/100  
-**Required before demo:** 90/100
+## Current verified state
 
-## Phase5DI — exact raw replay investigation completed; preserve the failure
+- Main: [f95d6112](https://github.com/Iniwura/falsum/commit/f95d6112a71b9d38b3b1ba7ec2bce5ef465d63d7).
+- [PR #214](https://github.com/Iniwura/falsum/pull/214) merged the read-only Steady Solana replay. [Exact run 46404377625](https://github.com/Iniwura/falsum/actions/runs/46404377625) passed all nine PR workflows; the published transaction finalized at slot 475692597 with `meta.err === null`. This is owner-run compatibility evidence, not independent adoption or ranking impact.
+- [PR #213](https://github.com/Iniwura/falsum/pull/213) remains draft. Historical [run 46410001676](https://github.com/Iniwura/falsum/actions/runs/46410001676) passed the original-ID SBF build/runtime, but code review found its test parser did not require each expected integration test to pass individually.
+- The parser now requires all 31 pinned integration tests exactly once as `ok`, with no duplicates, ignored or failed tests. The focused regression step passed on exact head `0817128d2ad74b60ddec55710e861b244eb2d092`; [run 46414246027](https://github.com/Iniwura/falsum/actions/runs/46414246027) is still in progress. Do not make a strict-gate SBF claim until this run completes and its aggregate artifact is inspected.
+- The current official Evaluators client-bundle extraction records 40/15/10/10/5/20 and a 28/40 measurement-validity minimum; common overall floor 70/100. This is separate from the user's fixed internal rubric.
 
-[PR #184](https://github.com/Iniwura/falsum/pull/184) remains open/draft at head `9200b6c44314eb7adde17060efb81813aa9c81b4`. Exact-head workflow [46250796401](https://github.com/Iniwura/falsum/actions/runs/46250796401) failed closed on its first NVD case: expected raw-body SHA-256 `ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3`, observed `3e2a6729af62e992bd1e40c76a57f11bc1b2eba5860f2e7e4c94d70e6a5cddf3`; zero of 15 responses matched and zero provider comparisons ran.
+## Fixed internal score
 
-The investigation is complete. Phase5DG's runner reads the NVD HTTP body, parses it, and records its SHA-256, but it does not persist the raw response bytes. The authenticated Phase5DG artifact [15302544801](https://github.com/Iniwura/falsum/actions/runs/46243692539/artifacts/15302544801) contains an aggregate JSON report with response digests and parsed metric provenance, not original NVD response bodies. Therefore the exact historical bytes cannot be replayed, and the mismatch cannot be classified as serialization/envelope variation versus changed source content. Do not weaken the digest, substitute a current response, or claim exact replay.
+**78/100**, unchanged:
+- Technical quality: 19/20
+- Evaluation coverage/originality: 17/20
+- Measured improvement: 13/20
+- Evidence/reproducibility: 18/20
+- Ecosystem impact/adoption: 11/20
 
-[PR #200 / Phase5DQ](https://github.com/Iniwura/falsum/pull/200) is merged and provides the separately versioned parsed-projection replay. Its final exact-head workflow [46317448220](https://github.com/Iniwura/falsum/actions/runs/46317448220) passed. It confirms 5/5 NVD-primary cases, 10/10 no-primary cases where the adapter emits a secondary/CNA value in the manifest-declared primary field, and 15/15 numeric permutation invariance; one case remains source/type ambiguous because original metric ordering was not retained. This is parsed-projection compatibility evidence, not exact raw replay or accuracy.
+The user's pre-demo threshold is **90/100**. No demo, official submission, paid request, wallet action, signature, deployment or external publication below/without authorization.
 
-**Disposition:** retain PR #184's failed source-replay record unchanged. Do not spend further time re-fetching the same mutable NVD API responses. Reopen this line only if the original response bodies are recovered from an authenticated capture archive; none are currently retained.
+## Highest-value next actions
 
-## Then triage the two completed negative PRs
+1. Verify [run 46414246027](https://github.com/Iniwura/falsum/actions/runs/46414246027) to completion. Inspect its exact-head jobs and the new Phase5DZ aggregate artifact. If it fails, preserve the negative result and fix only a demonstrated defect; do not weaken the gate.
+2. After the run, update [PR #213](https://github.com/Iniwura/falsum/pull/213), this handoff and the scorecard with the exact final result. Keep PR #213 draft; its branch is one commit behind current main and no merge is needed for this verification.
+3. Add one factual update to the existing [independent reproduction discussion, issue #113](https://github.com/Iniwura/falsum/issues/113), linking the strict-gate result and the Steady replay. Do not repeat the existing permission/reproduction requests or contact the same developers again without a substantive response.
+4. Keep the same-intent accuracy comparison blocked until a licensed, independently authored, source-disjoint provider-response/reference corpus exists. The PR Guard 80-pair set remains excluded without license/permission. The MIT AdversarialEval corpus has 40 preference pairs, but only eight match FALSUM's frozen GHSA/package-advisory scope; the other 32 are outside this source-bound policy. The published adapter's 31/40 is not FALSUM performance. The FALSUM candidate model artifact was not retained; its separate model gate remains 1/8.
+5. Keep the official node/catalogue versus offline adapter-kit class conflict visible. The connected integration is read-only on Telegraph repositories; do not attempt an alternate identity, package registration or upstream write.
+6. Keep FALSUM's 20/20 SECURITY_REVIEW_GENERAL rows described as eligible only. Per-row active-snapshot membership and actual ranking use remain unverified.
+7. Re-score only if new independent measurement, an accepted material event, or an outside developer reproduction directly supports a fixed category. Do not award points for owner-run CI, packaging, compatibility replay or unanswered outreach.
 
-### PR #167 — Phase5CV
+## Deadline and stop condition
 
-[PR #167](https://github.com/Iniwura/falsum/pull/167) has a completed 18-case, 1,440-row replay. The stronger context-aware Verified Ask baseline dominates FALSUM on this cohort. The report is valuable because it shows a real limitation. Do not tune thresholds against this cohort or turn the result into a win. Review whether tests, report and claim boundaries are complete, then decide with the owner whether to merge the negative result.
+Official deadline: **1 December 2026, 23:59 UTC**. If the fixed internal score remains below 90 at that time, stop hackathon-specific work and report the shortfall. Do not continue past the deadline without new permission. No recording capability has been established; if the threshold is reached before the deadline but recording is unavailable, provide a runnable 2–5 minute demo plan instead of claiming a recording.
 
-### PR #160 — Phase5CQ
-
-[PR #160](https://github.com/Iniwura/falsum/pull/160) has a completed IronBee panel-relative transfer test. The category-only baseline is substantially stronger than FALSUM. The labels are an LLM panel, not independent human AppSec gold, and the model config was selected on the broader benchmark. Preserve the negative result. Do not present it as model improvement. Review and recommend merge/close without changing the cohort.
-
-### PR #29 — demo capture
-
-[PR #29](https://github.com/Iniwura/falsum/pull/29) contains an actual Chromium 1920×1080 capture workflow for the older static evidence experience. It was left open pending footage review and subtitle/audio editing. It is not a finished demo. Do not spend time polishing video before the 90/100 gate is met and the current product story is fixed.
-
-## High-value work after Phase5DI
-
-Prioritize these in order:
-
-1. **Independent human review.** Get a qualified security reviewer to adjudicate a small, source-disjoint, pre-registered cohort. Use a clear review protocol and publish disagreement/abstention. No self-review or LLM-only panel may be labelled human gold.
-2. **Independent developer reproduction.** Obtain a forked workflow run or an independently executed reproduction from a developer outside the project. Capture the exact public evidence URL and commit. An author-run workflow is not independent.
-3. **Actual integration proof.** Find a real app/provider integration path that can consume the narrow output without implying security clearance. Prove a concrete input → FALSUM evidence decision → safe output workflow, with an external developer confirming it.
-4. **Measurement validity.** Use a genuinely source-disjoint cohort, frozen before execution, and compare against strong, competent baselines on identical inputs. Report false accepts, false rejects, coverage, abstentions and selective accuracy. If FALSUM loses, preserve it and fix the underlying policy before another fresh holdout.
-5. **Mission-specific usefulness.** Check current live Intent schemas before proposing a contribution. Do not relabel existing rows to fit a new mission.
-6. **Developer activation.** Prefer actual outside runs, review contributions, repeat integrations and accepted fixes over more social posts, star counts or author-controlled CI.
-7. **Re-audit.** Re-score all six official criteria independently. No score increases without evidence that directly satisfies a criterion.
-
-Do not open a new benchmark phase until its question, source-disjoint cohort, independent label source, strong baselines, success/failure criteria and score relevance are stated first.
-
-## Stop conditions
-
-- If source data cannot be re-authenticated, stop and report the limitation.
-- If a strong baseline dominates, preserve the negative result and do not tune on the holdout.
-- If independent human reviewers are unavailable, do not call labels gold.
-- If an external API is rate-limited or inaccessible, record the exact error and continue with non-dependent tasks.
-- If the task requires a wallet signature, upload, payment, purchase, transaction, signer change or official submission, stop for owner approval.
-- If no evidence justifies moving 78 to 90, report that the gate is not met. Never manufacture points to meet the target.
