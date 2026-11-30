@@ -21,11 +21,11 @@
     "strategies": ["BASELINE", "COT", "THINK", "THINK_VERIFY"],
     "required_base_columns": [
       "COMMIT_HASH",
-      "vulnerable_code_block",
-      "patched_code_block",
+      "VULNERABLE_CODE_BLOCK",
+      "PATCHED_CODE_BLOCK",
       "VULNERABILITY_CWE",
       "VULNERABILITY_YEAR",
-      "description_in_patch",
+      "DESCRIPTION_IN_PATCH",
       "PROJECT"
     ],
     "allowed_output": [
