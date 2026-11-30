@@ -179,6 +179,23 @@ def _parse_semver(value: object, *, partial: bool = False) -> tuple[tuple[int, i
     return core, tuple(prerelease) if raw_pre is not None else None
 
 
+def _is_prerelease_target(target: dict[str, str]) -> bool:
+    ecosystem = target.get("ecosystem")
+    version = target.get("version", "")
+    if ecosystem == "PyPI":
+        _, Version, InvalidVersion = _load_packaging()
+        try:
+            return Version(version).is_prerelease
+        except InvalidVersion:
+            return False
+    if ecosystem == "npm":
+        try:
+            return _parse_semver(version)[1] is not None
+        except EcosystemSemanticsError:
+            return False
+    return False
+
+
 def _semver_compare(left: tuple[tuple[int, int, int], tuple[tuple[int, object], ...] | None],
                     right: tuple[tuple[int, int, int], tuple[tuple[int, object], ...] | None]) -> int:
     if left[0] != right[0]:
@@ -706,7 +723,7 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
             "coverage": {"total_cases": len(candidate_rows), "regression_cases": 2, "additional_unseen_cases": 12,
                          "ecosystems": {"PyPI": sum(row["target"]["ecosystem"] == "PyPI" for row in candidate_rows),
                                         "npm": sum(row["target"]["ecosystem"] == "npm" for row in candidate_rows)},
-                         "prerelease_cases": sum("-" in row["target"]["version"] or row["target"]["version"].endswith("pre") or "rc" in row["target"]["version"] for row in candidate_rows)},
+                         "prerelease_cases": sum(_is_prerelease_target(row["target"]) for row in candidate_rows)},
             "interpretation": {"all_candidate_cases_resolved": candidate_correct == len(candidate_rows),
                                "structured_claim_actions_resolved": structured_correct == len(candidate_rows),
                                "natural_language_answer_evaluation": {"performed": False, "scored": False,
