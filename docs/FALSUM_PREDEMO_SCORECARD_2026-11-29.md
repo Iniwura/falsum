@@ -669,3 +669,23 @@ The current [official rules](https://hackathon.telegraphprotocol.com/rules) were
 ### Score impact
 
 **No score change. Internal score remains 78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). The Phase5EB result corrects a benchmark-adapter mismatch on an old cohort; Phase5DI v2 improves source-ingestion safety but has no live capture artifact yet. Neither establishes independent human evaluation, Telegraph material use, ranking uplift or external adoption. The 90/100 pre-demo gate remains unmet.
+
+
+### Phase5EC production-core cross-check — 30 November 2026
+
+- Phase5EC replayed the frozen Phase5BO 14-case cohort through production `src/falsum/osv.py::version_status`: **14/14**.
+- Six advisory snapshots and six registry snapshots were SHA-256 verified offline; no live registry reads.
+- The separate historical Phase5BO candidate also remains 14/14; Phase5BO's result file was not changed.
+- The production replay had zero unknown outcomes and zero regressions.
+- A metadata audit found the Phase5BO coverage counter reported four prereleases but the frozen targets contain five under ecosystem-native semantics. It missed PEP 440's `c` alias in `setuptools@0.6c11`. This changes coverage metadata only, not any decision label or score.
+- Workflow [46458194158](https://github.com/Iniwura/falsum/actions/runs/46458194158); artifact [15397955025](https://github.com/Iniwura/falsum/actions/runs/46458194158/artifacts/15397955025).
+
+This is a retrospective cross-implementation check, not a new independent holdout or human AppSec gold.
+
+### Consolidated PR state
+
+- [PR #224](https://github.com/Iniwura/falsum/pull/224) — owner-side ResQ triage and runtime-context note; latest exact-head CI 21 successful, two skipped, zero failures; draft/unmerged.
+- [PR #227](https://github.com/Iniwura/falsum/pull/227) — Phase5EB/EC production-core replays; Phase5EB 24/24 retrospective replay and Phase5EC 14/14 offline replay; exact-head CI is running on the latest documentation/result update.
+- PR #225 was closed as superseded by PR #227 to avoid duplicate pull requests.
+- [PR #226](https://github.com/Iniwura/falsum/pull/226) — this scorecard update; draft/unmerged.
+
