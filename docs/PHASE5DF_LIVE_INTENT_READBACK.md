@@ -160,7 +160,7 @@ Observed evaluator routing at 2026-11-30 06:56 UTC:
 | VULNERABILITY_TRIAGE_GENERAL | generic | active |
 | WASH_TRADING_DETECTION_GENERAL | generic | active |
 
-All eight report kind=judgment and bootstrap_evaluator=false. SECURITY_REVIEW_GENERAL is active but the child Intent detail reports a generic evaluator route, not an adapter-backed route. SMART_CONTRACT_AUDIT_GENERAL reports an adapter route but remains uncallable: its lifecycle reasons say both input and output formats are absent. CRYPTO_TRANSFER_VERIFY_GENERAL is also registered for missing formats.
+All eight report kind=judgment and bootstrap_evaluator=false. SECURITY_REVIEW_GENERAL is active but the child Intent detail reports a generic evaluator route, not an adapter-backed route. SMART_CONTRACT_AUDIT_GENERAL reports an adapter route but remains uncallable: its schema readback is incomplete because request params and response fields are absent. CRYPTO_TRANSFER_VERIFY_GENERAL is also registered for missing formats.
 
 This is a current public-node snapshot only. It does not identify the generic evaluator, prove whether a family-level FALSUM adapter is registered elsewhere, establish FALSUM row membership in the active Ranking half, or prove a miner score used FALSUM material. Per-row use remains unproven and requires an authorized private use record or maintainer/validator confirmation.
 
