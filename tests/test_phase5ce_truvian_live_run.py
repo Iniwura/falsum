@@ -18,10 +18,10 @@ class PublishedTruvianRunTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
         cls.source_blobs = verify_sources(TRUVIAN_ROOT, cls.protocol["external_app"])
-        cls.run = inspect_run_log(TRUVIAN_ROOT, cls.protocol)
+        cls.run_summary = inspect_run_log(TRUVIAN_ROOT, cls.protocol)
 
     def test_run_is_a_real_security_review_general_application_purchase(self) -> None:
-        purchase = self.run["security_purchase"]
+        purchase = self.run_summary["security_purchase"]
         self.assertEqual(purchase["intent"], "SECURITY_REVIEW_GENERAL")
         self.assertEqual(purchase["miner"], "TxLens")
         self.assertEqual(purchase["cost_usd"], 0.02)
