@@ -10,7 +10,10 @@
     "issue_state_at_freeze": "open",
     "issue_label_at_freeze": "status:triage",
     "issue_comments_at_freeze": 0,
-    "mission_context": ["Mission 10 — Model Economy", "Mission 14 — Web3 Native & DeFi"],
+    "mission_context": [
+      "Mission 10 — Model Economy",
+      "Mission 14 — Web3 Native & DeFi"
+    ],
     "reported_network_state": {
       "intent": "SECURITY_REVIEW_GENERAL",
       "miner_count": 32,
@@ -40,7 +43,10 @@
         "git_blob_sha1": "bccd553853b2f30faefb338cdc69ef1ec6dbd626",
         "miner_id": "77010",
         "normalizer": "depsdev-version",
-        "expected_payload": {"pkg": "lodash", "ver": "4.17.15"},
+        "expected_payload": {
+          "pkg": "lodash",
+          "ver": "4.17.15"
+        },
         "expected_outcome": {
           "status": "ok",
           "severity": "high",
@@ -49,7 +55,9 @@
           "finding_count": 6,
           "app_verdict": "BLOCK"
         }
-      }
+      },
+      "check": "deps",
+      "job_target": "lodash@4.17.15"
     },
     {
       "name": "code-diff-off-target",
@@ -80,8 +88,11 @@
           "disagreement": false,
           "finding_count": 2,
           "app_verdict": "BLOCK"
-        }
-      }
+        },
+        "expected_payload_target_field": "input.code"
+      },
+      "check": "diff",
+      "job_target": "src/users.js"
     }
   ],
   "expected_decisions": {
@@ -94,8 +105,13 @@
   },
   "pipeline_replay": {
     "method": "Invoke the pinned PR Guard runCheck with a mocked Telegraph transport that returns only the frozen routed and direct-fallback capture objects. No live ask, miner call, payment, wallet, signature or network write occurs.",
-    "expected_call_order": ["routed", "direct-fallback"],
-    "expected_routing_health": {"SECURITY_REVIEW_GENERAL": false},
+    "expected_call_order": [
+      "routed",
+      "direct-fallback"
+    ],
+    "expected_routing_health": {
+      "SECURITY_REVIEW_GENERAL": false
+    },
     "assertions": [
       "The routed raw response is rejected before normalization.",
       "The same target is sent to the pinned vetted fallback fixture.",
