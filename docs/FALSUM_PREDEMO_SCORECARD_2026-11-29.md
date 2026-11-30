@@ -609,3 +609,83 @@ No score change. The new 24-case holdout shows FALSUM below the external resolve
 - The disclosed source-blind constant-code-choice-plus-no-source-abstain baseline matched 16/24; always-abstain matched 8/24. No model training or prompt tuning was performed. The models did not demonstrate source-sensitive security-review capability.
 - Aggregate artifacts: Qwen2.5-0.5B [15388364263](https://github.com/Iniwura/falsum/actions/runs/46440045718/artifacts/15388364263), SHA-256 `f86df1015f15c9b9415f25d4aed892ebb91c8386fd9088eb932f34eeece87d78`; Qwen2.5-1.5B [15389982592](https://github.com/Iniwura/falsum/actions/runs/46440045718/artifacts/15389982592), SHA-256 `921d4fe8fa27fada670ce4196433fa77621d22e475a6e40883c2ab36bfecf936`.
 - **Score impact: none.** Researcher-operated inference, public researcher references, zero independent AppSec gold, no adoption and no registered evaluator. Preserve the negative result and do not expand model sizes without a new source-grounded hypothesis and independent labels.
+
+
+## 30 November 2026 — continuation checkpoint
+
+### Version-applicability benchmark clarification
+
+- **Phase5BN historical result remains 22/24.** That result measures the historical candidate adapter imported from Phase5BM, which uses a numeric-only version parser.
+- **Phase5EB production-core retrospective replay: 24/24.** The exact production `src/falsum/osv.py::version_status` resolver was run against the same 24 frozen Phase5BN cases. All 12 pinned advisory SHA-256 values verified; 24/24 target pairs mapped; the two prerelease abstentions (`setuptools@0.6c11`, `pymongo@0.1pre`) were correctly resolved; zero regressions and zero unknown outcomes. This is a same-cohort retrospective diagnostic, not a new holdout, not human AppSec gold, and does not overwrite the historical 22/24 result. Exact-head workflow [46454065486](https://github.com/Iniwura/falsum/actions/runs/46454065486); artifact [15396650093](https://github.com/Iniwura/falsum/actions/runs/46454065486/artifacts/15396650093).
+- **Phase5BO remains 14/14.** Its separate improved candidate covers 12 additional unseen cases plus two regression cases, six advisories and PyPI/npm ecosystem semantics. It is still a bounded external version-applicability benchmark, not human AppSec gold or free-form natural-language answer evaluation. See [protocol](../data/phase5bo-ecosystem-semantics-protocol.json) and [result](../data/phase5bo-ecosystem-semantics-result.json).
+
+### ResQ / Phase5EA source-review checkpoint
+
+- The original Phase5EA queue remains 39 scanner pointers across 14 files, with all 39 still marked `UNREVIEWED` in the original queue.
+- Owner-side preliminary source triage is recorded separately in draft [PR #224](https://github.com/Iniwura/falsum/pull/224): 35 contradicted, four insufficient evidence, zero supported. All 14 referenced source-file blob IDs matched; the six unflagged Rust source files in the 20-file scope were also inspected. The review submission accounting is complete (39/39, zero missing), but explicitly does not verify reviewer identity, independence, semantic correctness, security clearance or recall.
+- The four unresolved findings are `Clock::get().unix_timestamp +/- 300/60` arithmetic in airspace/delivery instructions. No attacker-controlled or feasible overflow path was established in the source-only pass; checked arithmetic remains recommended as defense in depth.
+- The manual review corroborated the already-documented Phase5DC Anchor program-ID mismatch (Anchor.toml value decodes to 33 bytes vs the 32-byte `declare_id!`). This is not a new scanner finding and is not counted in the 39.
+- PR #224 latest exact-head CI: **21 successful checks, two intentionally skipped, zero failures**. It remains draft/unmerged.
+- No independent Solana reviewer adjudication has arrived. The owner-approved follow-up in [issue #113](https://github.com/Iniwura/falsum/issues/113#issuecomment-7282227530) has not received a response at the latest check. Do not relabel owner-side triage as independent review.
+
+### Phase5EB implementation record
+
+- [PR #225](https://github.com/Iniwura/falsum/pull/225) adds a pinned, reproducible production-core retrospective replay and tests. Latest exact-head CI: **22 successful checks, two intentionally skipped, zero failures**.
+- The committed result preserves the old Phase5BN result and records the production-core replay separately. It claims no new holdout or human gold.
+- PR #225 remains draft/unmerged.
+
+### Score impact
+
+**No score change. Internal score remains 78/100; owner gate remains 90/100; official score remains unknown.** These additions improve traceability and resolve a benchmark-harness mismatch, but do not satisfy independent human adjudication, independent external adoption, real Telegraph acceptance/ranking, or the remaining same-intent provider-evaluation requirements. Do not promote the demo to competition-ready on this evidence alone.
+
+
+## 30 November 2026 — production resolver replay and source-ingestion hardening
+
+### Phase5EB — production resolver retrospective
+
+- [PR #225](https://github.com/Iniwura/falsum/pull/225) merged as [commit 2741ba0](https://github.com/Iniwura/falsum/commit/2741ba06e12753814a101daac0d1ff274e7a4859).
+- The original Phase5BN candidate result remains **22/24**. Its candidate was the historical numeric-only Phase5BM adapter.
+- The actual production `osv.version_status` resolver replayed the same 24 frozen cases at **24/24**, resolving the two PEP 440 prerelease abstentions. All 12 pinned advisory hashes matched; zero regressions and zero unknown outcomes.
+- Evidence: [exact replay workflow 46454065486](https://github.com/Iniwura/falsum/actions/runs/46454065486), [artifact 15396650093](https://github.com/Iniwura/falsum/actions/runs/46454065486/artifacts/15396650093), artifact SHA-256 `061f520cbe360f24958973e6c158387a5f0b2f09ad1c15d40b1c6e5f36905b6f`.
+- This is a retrospective replay on the same cohort, not a new holdout, not human AppSec gold, and not evidence of superiority over an external security reviewer.
+
+### Phase5DI v2 — reproducible NVD source capture
+
+- Draft [PR #223](https://github.com/Iniwura/falsum/pull/223): code/test head `76e05f2c61d354f41be324aa9b591b92b2dd77bb` passed all seven PR workflows. Latest branch head `985582682c6635a645ed14bf423755c32f298308` only changes the live-capture workflow to manual-only; no new PR workflow result or live 15-case capture is recorded for that workflow-only head.
+- Code review found default redirect-following and permissive duplicate-key JSON parsing. The new transport allow-lists HTTPS source hosts/endpoints, rejects redirects and final-URL changes, checks identity encoding and Content-Length, and rejects duplicate JSON keys and non-standard numeric constants.
+- All seven exact-head PR workflows passed: [Foundation 46456230388](https://github.com/Iniwura/falsum/actions/runs/46456230388), [Windows LF 46456230472](https://github.com/Iniwura/falsum/actions/runs/46456230472), [public-source replay 46456230569](https://github.com/Iniwura/falsum/actions/runs/46456230569), [Playwright/accessibility 46456230262](https://github.com/Iniwura/falsum/actions/runs/46456230262), [Phase 5AG 46456230226](https://github.com/Iniwura/falsum/actions/runs/46456230226), [counterfactual evaluation 46456230383](https://github.com/Iniwura/falsum/actions/runs/46456230383), and [official-data diagnostic 46456230229](https://github.com/Iniwura/falsum/actions/runs/46456230229).
+- The 15-case live NVD capture has **not** run. The v2 protocol deliberately stores canonical full-payload hashes and safe projections, not raw NVD bodies; it is not a byte-for-byte raw-body archive. No provider comparison or accuracy result follows from this ingestion work.
+
+### Independent evaluation-material blocker
+
+- The current same-Intent draft still has six training pairs and zero independent reviews; no verified row-level active-snapshot usage or ranking impact.
+- PR Guard's public vulnerability-triage material is for a different Intent (`VULNERABILITY_TRIAGE_GENERAL`), not the FALSUM security-review task. The repository and evaluation directory still expose no LICENSE file. Do not copy or ingest its generated rows without permission/licensing.
+- The required next evidence remains licensed, independently authored same-Intent responses and reference decisions, with source-disjoint held-out identities and contributor/active-snapshot provenance. No synthetic gold or retrospective-as-held-out claim.
+
+### Official rules recheck
+
+The current [official rules](https://hackathon.telegraphprotocol.com/rules) were re-read on 30 November. Section 7 says Evaluators delivery selection prioritizes distinct missions, improved H2 app workflows, independently verified missing mission-critical Intent needs, then technical quality; the Evaluators excellence tie-break is proven measurement improvement or valuable new coverage, then validity. The public page extraction still defaults to Apps & Agents, so no new Evaluators-specific numeric category allocation is claimed. Official scoring remains separate from the fixed internal rubric.
+
+### Score impact
+
+**No score change. Internal score remains 78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). The Phase5EB result corrects a benchmark-adapter mismatch on an old cohort; Phase5DI v2 improves source-ingestion safety but has no live capture artifact yet. Neither establishes independent human evaluation, Telegraph material use, ranking uplift or external adoption. The 90/100 pre-demo gate remains unmet.
+
+
+### Phase5EC production-core cross-check — 30 November 2026
+
+- Phase5EC replayed the frozen Phase5BO 14-case cohort through production `src/falsum/osv.py::version_status`: **14/14**.
+- Six advisory snapshots and six registry snapshots were SHA-256 verified offline; no live registry reads.
+- The separate historical Phase5BO candidate also remains 14/14; Phase5BO's result file was not changed.
+- The production replay had zero unknown outcomes and zero regressions.
+- A metadata audit found the Phase5BO coverage counter reported four prereleases but the frozen targets contain five under ecosystem-native semantics. It missed PEP 440's `c` alias in `setuptools@0.6c11`. This changes coverage metadata only, not any decision label or score.
+- Workflow [46458194158](https://github.com/Iniwura/falsum/actions/runs/46458194158); artifact [15397955025](https://github.com/Iniwura/falsum/actions/runs/46458194158/artifacts/15397955025).
+
+This is a retrospective cross-implementation check, not a new independent holdout or human AppSec gold.
+
+### Consolidated PR state
+
+- [PR #224](https://github.com/Iniwura/falsum/pull/224) — owner-side ResQ triage and runtime-context note; latest exact-head CI 21 successful, two skipped, zero failures; draft/unmerged.
+- [PR #227](https://github.com/Iniwura/falsum/pull/227) — Phase5EB/EC production-core replays; Phase5EB 24/24 retrospective replay and Phase5EC 14/14 offline replay; exact-head CI is running on the latest documentation/result update.
+- PR #225 was closed as superseded by PR #227 to avoid duplicate pull requests.
+- [PR #226](https://github.com/Iniwura/falsum/pull/226) — this scorecard update; draft/unmerged.
+

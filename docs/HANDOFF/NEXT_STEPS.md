@@ -75,3 +75,15 @@ Do not open a new benchmark phase until its question, source-disjoint cohort, in
 - If an external API is rate-limited or inaccessible, record the exact error and continue with non-dependent tasks.
 - If the task requires a wallet signature, upload, payment, purchase, transaction, signer change or official submission, stop for owner approval.
 - If no evidence justifies moving 78 to 90, report that the gate is not met. Never manufacture points to meet the target.
+
+
+## 30 November 2026 — current actionable handoff
+
+1. **Phase5DI v2 capture:** [PR #223](https://github.com/Iniwura/falsum/pull/223) remains draft. Code/test head `76e05f2c61d354f41be324aa9b591b92b2dd77bb` passed seven PR workflows, including redirect, endpoint, body-framing and strict-JSON regressions. Latest branch head `985582682c6635a645ed14bf423755c32f298308` only changes the live-capture workflow to manual-only and has no new PR workflow result. The 15-case NVD capture remains unexecuted; do not treat offline CI as a live source-capture result. V2 retains canonical hashes/projections, not raw response bodies.
+2. **Do not expand RealVuln or PR Guard for points.** The former already produced a negative candidate result; the latter's 80 rows are a different Intent and currently lack a repository/evaluation LICENSE. No reuse without permission.
+3. **Independent same-Intent material remains the critical blocker.** Require licensed provider responses and independent reference decisions, source-disjoint identities frozen before execution, at least five contributors and ten usable pairs before claiming the official 30-pair evaluation path. Preserve the current six training pairs / zero independent reviews as a negative gate.
+4. **Preserve Phase5EB accurately.** [PR #225](https://github.com/Iniwura/falsum/pull/225) merged at `2741ba06e12753814a101daac0d1ff274e7a4859`. It records 24/24 through the production resolver on the same historical 24 cases; Phase5BN's 22/24 adapter result remains unchanged. No score increase.
+5. **External reproduction:** do not repeat requests on [ResQ issue #105](https://github.com/resq-software/programs/issues/105) or FALSUM issue #113. Wait for the existing developer/maintainer responses; the ResQ SBF result is owner-run compatibility, not adoption.
+6. **Current internal gate:** 78/100 against the fixed 90/100 pre-demo threshold. No demo or official submission below 90. Official competition deadline: 1 December 2026, 23:59 UTC.
+
+If an external corpus, live capture, or independent review remains unavailable, keep the score unchanged and report the exact blocker. Do not replace missing evidence with more constructed tests or owner-run CI.
