@@ -18,6 +18,8 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PROTOCOL = ROOT / "data" / "phase5dt-reviewbench-security-corpus-protocol.json"
 DEFAULT_ADDENDUM = ROOT / "data" / "phase5dt-reviewbench-source-owner-disjointness-addendum.json"
+EXPECTED_PROTOCOL_BLOB_SHA1 = "a4bdfbc0899090ff91157787ae3e7e2360d501ff"
+EXPECTED_ADDENDUM_BLOB_SHA1 = "eedf164020b37b307000160a6cce38b4ff7dfb3c"
 
 
 class IngestError(RuntimeError):
@@ -58,8 +60,14 @@ def owner_from_repo_url(url: str) -> str:
 
 
 def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL, addendum_path: Path = DEFAULT_ADDENDUM) -> dict[str, Any]:
-    protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
-    addendum = json.loads(addendum_path.read_text(encoding="utf-8"))
+    protocol_bytes = protocol_path.read_bytes()
+    addendum_bytes = addendum_path.read_bytes()
+    require(git_blob_sha1(protocol_bytes) == EXPECTED_PROTOCOL_BLOB_SHA1,
+            "frozen protocol Git blob changed")
+    require(git_blob_sha1(addendum_bytes) == EXPECTED_ADDENDUM_BLOB_SHA1,
+            "source-owner addendum Git blob changed")
+    protocol = json.loads(protocol_bytes)
+    addendum = json.loads(addendum_bytes)
     external = protocol["external_source"]
     expected_commit = external["commit"]
     actual_commit = subprocess.run(
@@ -203,6 +211,10 @@ def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL, addendum_path: Pat
     return {
         "schema_version": 1,
         "status": "PHASE5DT_REVIEWBENCH_SECURITY_CORPUS_INGEST_OK",
+        "frozen_artifacts": {
+            "protocol_git_blob_sha1": EXPECTED_PROTOCOL_BLOB_SHA1,
+            "source_owner_addendum_git_blob_sha1": EXPECTED_ADDENDUM_BLOB_SHA1,
+        },
         "external_source": {
             "repository": external["repository"],
             "commit": actual_commit,
