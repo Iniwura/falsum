@@ -1,11 +1,17 @@
 # Exact continuation point — 30 November 2026
 
-**Main:** `e97b9bdd542ddeba2dda1452ab879299375ccc36`  
+**Main:** `e0de8c8a9ac77a9f89ce2c93de94f359fc89fcb7`  
 **Internal score:** 78/100  
 **Pre-demo gate:** 90/100  
 **Deadline:** 1 December 2026, 23:59 UTC
 
-## 1. Resolve PR #204 without bypassing checks
+## Merged PR #206 — ReviewBench scorer-path reproducer
+
+[PR #206](https://github.com/Iniwura/falsum/pull/206) merged at `e0de8c8a9ac77a9f89ce2c93de94f359fc89fcb7`. Its [exact-head workflow 46355757370](https://github.com/Iniwura/falsum/actions/runs/46355757370) passed the pinned baseline replay, patch application, patched replay and 3 upstream regression tests (3 passed, 0 failed). The controlled case moved augmented precision/recall from 0.667 to 0.500 by excluding one exact duplicate candidate. Matcher correspondences were supplied; this is a synthetic minimal scorer-input counterexample, not a real agent-output benchmark, accuracy estimate or network improvement. ReviewBench remains pull/read-only; no upstream patch or adoption is claimed. The merge commit's Vercel status later failed because the free-tier daily deployment quota was exhausted; all nine exact-head GitHub Actions runs and the pre-merge Vercel check passed.
+
+Do not spend another run expanding this synthetic case. Monitor the existing [ReviewBench issue #118](https://github.com/review-bench/ReviewBench/issues/118) without repeated outreach; if the maintainer publishes a fix, compare against that new immutable commit.
+
+## 1. Preserve PR #204 without bypassing checks
 
 [PR #204 / Phase5DU](https://github.com/Iniwura/falsum/pull/204) is open at `dbd24f1426542cfe197b66e0b6c76f8bad5a6b63`.
 
