@@ -64,16 +64,18 @@ class Phase5EOfficialDocsClassContractTests(unittest.TestCase):
 
     def test_pinned_kit_compiled_hybrid_map_wins_over_judgment_fallback(self) -> None:
         adapter = parse_go_string_set(
-            '''var judgmentOrHybrid = map[string]struct{}{
+            """var judgmentOrHybrid = map[string]struct{}{
                 "SECURITY_REVIEW": {},
                 "CODE_REVIEW": {},
-            }''',
+            }
+            """,
             "judgmentOrHybrid",
         )
         hybrid = parse_go_string_set(
-            '''var compiledHybrid = map[string]struct{}{
+            """var compiledHybrid = map[string]struct{}{
                 "SECURITY_REVIEW": {},
-            }''',
+            }
+            """,
             "compiledHybrid",
         )
         self.assertEqual(classify_kit("SECURITY_REVIEW", adapter, hybrid), "hybrid")
