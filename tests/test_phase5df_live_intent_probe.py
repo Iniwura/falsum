@@ -93,6 +93,19 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
                 "request": {"params": [{"name": "cve_id", "type": "string"}]},
                 "response": {"fields": [{"name": "cvss_base_score", "type": "number"}]},
                 "onchain": {"ready": False},
+                "evaluation": {
+                    "kind": "judgment",
+                    "via": "adapter",
+                    "bootstrap_evaluator": False,
+                    "adapter_url": "https://private.example.invalid/adapter",
+                    "private_key": "must-not-be-copied",
+                },
+                "lifecycle": {
+                    "state": "active",
+                    "since": "2026-11-17T06:30:39.750592Z",
+                    "reasons": ["ready for ranked evaluation"],
+                    "internal_trace": "must-not-be-copied",
+                },
             },
         }
         summary = _schema_summary("VULNERABILITY_TRIAGE_GENERAL", good)
@@ -100,6 +113,26 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         self.assertTrue(summary["identity_matches"])
         self.assertEqual(summary["request_params"][0]["name"], "cve_id")
         self.assertEqual(summary["response_fields"][0]["name"], "cvss_base_score")
+        self.assertEqual(
+            summary["evaluation"],
+            {
+                "kind": "judgment",
+                "via": "adapter",
+                "bootstrap_evaluator": False,
+                "route_state": "ADAPTER_BACKED",
+            },
+        )
+        self.assertEqual(
+            summary["lifecycle"],
+            {
+                "state": "active",
+                "since": "2026-11-17T06:30:39.750592Z",
+                "reasons": ["ready for ranked evaluation"],
+            },
+        )
+        self.assertNotIn("adapter_url", __import__("json").dumps(summary))
+        self.assertNotIn("private_key", __import__("json").dumps(summary))
+        self.assertNotIn("internal_trace", __import__("json").dumps(summary))
 
         wrong_identity = {
             "http_status": 200,
@@ -111,6 +144,35 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         self.assertEqual(
             _schema_summary("VULNERABILITY_TRIAGE_GENERAL", wrong_identity)["state"],
             "INTENT_IDENTITY_MISMATCH",
+        )
+
+
+    def test_missing_or_malformed_evaluator_metadata_is_not_inferred(self) -> None:
+        from falsum.phase5df_live_intent_probe import _schema_summary
+
+        response = {
+            "http_status": 200,
+            "json": {
+                "intent_name": "VULNERABILITY_TRIAGE_GENERAL",
+                "request": {"params": [{"name": "cve_id"}]},
+                "response": {"fields": [{"name": "cvss_base_score"}]},
+                "evaluation": {"kind": "judgment", "via": "adapter/unknown", "bootstrap_evaluator": "false"},
+                "lifecycle": {"state": "active" * 20, "since": 123, "reasons": ["  " ]},
+            },
+        }
+        summary = _schema_summary("VULNERABILITY_TRIAGE_GENERAL", response)
+        self.assertEqual(
+            summary["evaluation"],
+            {
+                "kind": "judgment",
+                "via": None,
+                "bootstrap_evaluator": None,
+                "route_state": "UNCLASSIFIED",
+            },
+        )
+        self.assertEqual(
+            summary["lifecycle"],
+            {"state": None, "since": None, "reasons": []},
         )
 
     def test_empty_schema_arrays_are_not_treated_as_a_working_contract(self) -> None:
@@ -149,6 +211,9 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
             "class": "judgment",
             "request": {"params": [{"name": "cve_id", "type": "string"}]},
             "response": {"fields": [{"name": "cvss_base_score", "type": "number"}]},
+            "evaluation": {"kind": "judgment", "via": "generic", "bootstrap_evaluator": False},
+            "lifecycle": {"state": "active", "since": "2026-11-17T06:30:39.750592Z", "reasons": []},
+            "unreviewed_detail": {"endpoint": "https://private.example.invalid"},
         }
 
         def fake_fetch(url: str, timeout: float = 20.0) -> dict:
@@ -198,6 +263,11 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         self.assertTrue(report["summary"]["triage_general_schema_and_provider_present"])
         candidate = report["candidate_intents"][0]
         self.assertEqual(candidate["schema"]["request_params"][0]["name"], "cve_id")
+        self.assertEqual(candidate["schema"]["evaluation"]["route_state"], "GENERIC_EVALUATOR")
+        self.assertEqual(candidate["schema"]["lifecycle"]["state"], "active")
+        self.assertNotIn("json", candidate["detail_response"])
+        self.assertNotIn("body_excerpt", candidate["detail_response"])
+        self.assertNotIn("private.example.invalid", __import__("json").dumps(candidate))
         self.assertEqual(candidate["miners"]["listed_count"], 1)
         self.assertNotIn("endpoint", candidate["miners"]["entries"][0])
         self.assertEqual(candidate["pool_status"]["state"], "READABLE")
