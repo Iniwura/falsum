@@ -12,7 +12,6 @@ import hashlib
 import json
 import re
 import subprocess
-from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -52,12 +51,13 @@ def parse_go_string_set(source: str, variable: str) -> set[str]:
     if start < 0:
         raise ValueError(f"Go map declaration not found: {variable}")
     body_start = start + len(marker)
-    body_end = source.find("\n}", body_start)
-    if body_end < 0:
+    closing = re.search(r"(?m)^[ \t]*}[ \t]*$", source[body_start:])
+    if closing is None:
         raise ValueError(f"Go map has no closing brace: {variable}")
+    body = source[body_start:body_start + closing.start()]
     entries = re.findall(
         r'^\s*"([A-Z][A-Z0-9_]*)"\s*:\s*\{\}',
-        source[body_start:body_end],
+        body,
         flags=re.MULTILINE,
     )
     if not entries:
