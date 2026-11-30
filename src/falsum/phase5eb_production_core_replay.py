@@ -23,6 +23,7 @@ MAX_BYTES = 8_000_000
 
 PINNED_BLOBS = {
     PROTOCOL_PATH: "7473089995aafcbe41c3ffbf351202f6302bb648",
+    PHASE5EB_PROTOCOL_PATH: "b3e383eee078fd94599b3b61a7add6ce245f0048",
     HISTORICAL_RESULT_PATH: "1a693a7449e083e654b4dec7f0764e09166ad777",
     "src/falsum/osv.py": "b5bde26f2e38d97941d3f238e795dbfe4aec003b",
     "src/falsum/phase5bm_independent_balanced_holdout.py": "10f02391da3cb945cd63285bfdd88b634cebc090",
@@ -119,6 +120,16 @@ def production_decision(advisory: dict[str, Any], target: dict[str, str]) -> str
 
 
 def _load_inputs() -> tuple[dict[str, Any], dict[str, Any]]:
+    phase5eb_protocol = _read_pinned_json(PHASE5EB_PROTOCOL_PATH)
+    need(phase5eb_protocol.get("status") == "PHASE5EB_PRODUCTION_CORE_RETROSPECTIVE_REPLAY_PROTOCOL_FROZEN",
+         "Phase5EB replay protocol status changed")
+    need(phase5eb_protocol.get("scope", {}).get("cases") == 24
+         and phase5eb_protocol.get("scope", {}).get("advisories") == 12,
+         "Phase5EB replay scope changed")
+    need(phase5eb_protocol.get("pinned_inputs", {}).get("phase5bn_protocol_git_blob_sha1") == PINNED_BLOBS[PROTOCOL_PATH]
+         and phase5eb_protocol.get("pinned_inputs", {}).get("phase5bn_result_git_blob_sha1") == PINNED_BLOBS[HISTORICAL_RESULT_PATH]
+         and phase5eb_protocol.get("pinned_inputs", {}).get("production_osv_module_git_blob_sha1") == PINNED_BLOBS["src/falsum/osv.py"],
+         "Phase5EB pinned input contract changed")
     protocol = _read_pinned_json(PROTOCOL_PATH)
     historical = _read_pinned_json(HISTORICAL_RESULT_PATH)
     need(protocol.get("status") == "PHASE5BN_CORRECTED_INDEPENDENT_LABEL_HOLDOUT_FROZEN",
