@@ -6,7 +6,7 @@ from urllib.error import HTTPError
 from unittest.mock import patch
 from urllib.response import addinfourl
 
-from scripts.phase5du_evalpool_snapshot_status import URL, NoRedirect, ProbeFailure, build_report, fetch, parse_response
+from scripts.phase5du_evalpool_snapshot_status import MAX_BYTES, URL, NoRedirect, ProbeFailure, build_report, fetch, parse_response
 
 
 def payload(snapshot=None, active_snapshot=None):
@@ -390,6 +390,74 @@ class Phase5DUEvalPoolStatusTests(unittest.TestCase):
         self.assertFalse(report["per_row_usage_proven"])
         self.assertNotIn("error", report)
         self.assertNotIn("private response text", repr(report))
+
+
+    def test_declared_oversize_response_is_preserved_as_failure_report(self):
+        class OversizeResponse:
+            headers = {"Content-Length": str(MAX_BYTES + 1)}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, traceback):
+                return False
+
+            def geturl(self):
+                return URL
+
+            def getcode(self):
+                return 200
+
+            def read1(self, limit):
+                raise AssertionError("oversize response must be rejected before body read")
+
+        class OversizeOpener:
+            def open(self, request, timeout):
+                return OversizeResponse()
+
+        with patch(
+            "scripts.phase5du_evalpool_snapshot_status.build_opener",
+            return_value=OversizeOpener(),
+        ):
+            report = build_report()
+        self.assertEqual(report["status"], "RESPONSE_TOO_LARGE")
+        self.assertEqual(report["declared_bytes"], MAX_BYTES + 1)
+        self.assertFalse(report["per_row_usage_proven"])
+        self.assertNotIn("body", report)
+        self.assertNotIn("raw_response", report)
+
+    def test_wrong_final_endpoint_is_preserved_as_invalid_report(self):
+        class WrongEndpointResponse:
+            headers = {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, traceback):
+                return False
+
+            def geturl(self):
+                return "https://devnode.telegraphprotocol.com:444/api/evalpool/status?intent_id=SECURITY_REVIEW_GENERAL"
+
+            def getcode(self):
+                return 200
+
+            def read1(self, limit):
+                raise AssertionError("off-endpoint body must not be read")
+
+        class WrongEndpointOpener:
+            def open(self, request, timeout):
+                return WrongEndpointResponse()
+
+        with patch(
+            "scripts.phase5du_evalpool_snapshot_status.build_opener",
+            return_value=WrongEndpointOpener(),
+        ):
+            report = build_report()
+        self.assertEqual(report["status"], "INVALID_RESPONSE")
+        self.assertIn("outside the exact pinned HTTPS endpoint", report["error"])
+        self.assertFalse(report["per_row_usage_proven"])
+        self.assertNotIn("raw_response", report)
 
 
 if __name__ == "__main__":
