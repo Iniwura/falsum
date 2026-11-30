@@ -19,7 +19,9 @@
       "lfs_oid": "1d560c85bec6ae7827d46695e4624471b43bfc7938cdb343b1919f36f76cae6e",
       "size_bytes": 154038272,
       "downloaded": false
-    }
+    },
+    "gitattributes_path": ".gitattributes",
+    "gitattributes_git_blob_sha": "62f3edc3bb495da73487bf4a095c33bee908107c"
   },
   "source_disjointness": {
     "existing_falsum_cve_search": "All nine CVE IDs returned zero indexed matches in Iniwura/falsum at freeze time.",
