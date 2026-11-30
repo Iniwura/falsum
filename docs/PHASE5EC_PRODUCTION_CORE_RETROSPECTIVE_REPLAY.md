@@ -47,3 +47,7 @@ Artifact SHA-256: `f017cf87f0b70f6a7e408d347bb6cfc4999e3f256218c08961f337285de4b
 Committed result: `data/phase5ec-production-core-retrospective-replay-result.json`
 
 This is a retrospective cross-implementation check, not a new independent holdout or human AppSec gold.
+
+### Revalidation after Phase5BO metadata correction
+
+The 14/14 artifact above is retained as a historical run from before the Phase5BO prerelease-counter correction. The Phase5BO module and result metadata are now corrected to report five prerelease targets; the Phase5EC protocol and source pins have been updated accordingly. The latest branch is awaiting a fresh exact-head Phase5BO/Phase5EC CI replay. The historical 14/14 decision result is unchanged; do not treat the older artifact as the final run for the updated source pins.
