@@ -1,7 +1,8 @@
 {
   "schema": "falsum.phase5eg.pr_guard_routed_fixture_protocol.v1",
   "frozen_at": "2026-11-30T21:45:00Z",
-  "purpose": "Retrospective, read-only compatibility replay against PR Guard's published routed SECURITY_REVIEW_GENERAL fixtures. This is not a held-out benchmark or security-accuracy evaluation.",
+  "pipeline_supplement_frozen_at": "2026-11-30T21:48:29Z",
+  "purpose": "Retrospective, read-only compatibility replay against PR Guard's published routed SECURITY_REVIEW_GENERAL fixtures and the exact direct fallback captures used by its pinned runCheck pipeline. This is not a held-out benchmark or security-accuracy evaluation.",
   "external_app": {
     "repository": "anvithagowda098/pr-guard",
     "commit": "f9c9c3d109fb75c1e2e7fcd61a709867883666a0",
@@ -33,7 +34,22 @@
         "lodash": 0,
         "4.17.15": 0
       },
-      "expected_pr_guard_reject": "miner 77003 answered in its own format, and not about this target"
+      "expected_pr_guard_reject": "miner 77003 answered in its own format, and not about this target",
+      "fallback": {
+        "path": "test/fixtures/miner-responses/SECURITY_REVIEW/77010-npm-lodash-4.17.15-200-paid.json",
+        "git_blob_sha1": "bccd553853b2f30faefb338cdc69ef1ec6dbd626",
+        "miner_id": "77010",
+        "normalizer": "depsdev-version",
+        "expected_payload": {"pkg": "lodash", "ver": "4.17.15"},
+        "expected_outcome": {
+          "status": "ok",
+          "severity": "high",
+          "confirmed": true,
+          "disagreement": false,
+          "finding_count": 6,
+          "app_verdict": "BLOCK"
+        }
+      }
     },
     {
       "name": "code-diff-off-target",
@@ -50,7 +66,22 @@
         "GHSA-5hqf-87jh-5c5q"
       ],
       "expected_pr_guard_reject": "miner 77003 answered in its own format, and not about this target",
-      "interpretation": "Two returned advisories mention SQL injection/eval but concern unrelated products (SourceCodester Food Ordering System and datamodel-code-generator). Keyword overlap is not target relevance."
+      "interpretation": "Two returned advisories mention SQL injection/eval but concern unrelated products (SourceCodester Food Ordering System and datamodel-code-generator). Keyword overlap is not target relevance.",
+      "fallback": {
+        "path": "test/fixtures/miner-responses/SECURITY_REVIEW_GENERAL/5530-review-sqli-eval-diff-200-paid.json",
+        "git_blob_sha1": "97931d0c376b8bc590f9dab73e5e2c2b29fcac94",
+        "miner_id": "5530",
+        "normalizer": "verity-security",
+        "same_exact_code_target_as_routed_fixture": true,
+        "expected_outcome": {
+          "status": "ok",
+          "severity": "critical",
+          "confirmed": true,
+          "disagreement": false,
+          "finding_count": 2,
+          "app_verdict": "BLOCK"
+        }
+      }
     }
   ],
   "expected_decisions": {
@@ -60,6 +91,18 @@
       "reason": "NO_VALID_ANSWER",
       "security_clearance": false
     }
+  },
+  "pipeline_replay": {
+    "method": "Invoke the pinned PR Guard runCheck with a mocked Telegraph transport that returns only the frozen routed and direct-fallback capture objects. No live ask, miner call, payment, wallet, signature or network write occurs.",
+    "expected_call_order": ["routed", "direct-fallback"],
+    "expected_routing_health": {"SECURITY_REVIEW_GENERAL": false},
+    "assertions": [
+      "The routed raw response is rejected before normalization.",
+      "The same target is sent to the pinned vetted fallback fixture.",
+      "The direct fallback is normalized and checked by the pinned app's deterministic local rules where applicable.",
+      "The pinned app policy returns BLOCK for both captured cases.",
+      "FALSUM's response-integrity gate returns REVIEW and never grants security clearance for the raw routed advisory arrays."
+    ]
   },
   "replay_rules": {
     "no_live_asks": true,
@@ -72,8 +115,9 @@
   "claim_limits": [
     "Retrospective fixtures first published by the external app; not previously unused or blind holdout data.",
     "No human-adjudicated vulnerability labels or reference answers are present.",
-    "PR Guard's own published test is an app baseline, not an independent evaluator.",
-    "A fail-closed match is compatibility, not accuracy improvement, adoption, Ranking use, or network scoring improvement.",
+    "PR Guard's own published test and runCheck implementation are an app baseline, not an independent evaluator.",
+    "The full fallback replay is deterministic compatibility evidence; it does not prove the captured miner findings are correct or establish vulnerability accuracy.",
+    "A fail-closed match is compatibility, not accuracy improvement, adoption, Ranking use, or network score improvement.",
     "Do not change the fixed internal score from this replay alone."
   ]
 }
