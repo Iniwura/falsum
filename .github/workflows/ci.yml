@@ -88,3 +88,62 @@ jobs:
           path: ${{ runner.temp }}/phase5dp-evidence/
           if-no-files-found: error
           retention-days: 30
+
+  phase5eg-pr-guard-replay:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase5eg-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read pinned PR Guard source commit
+        id: pins
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          protocol = json.loads(Path("data/phase5eg_pr_guard_routed_fixture_protocol.json").read_text())
+          print("commit=" + protocol["external_app"]["commit"])
+          PY
+      - name: Checkout pinned PR Guard source and fixtures
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/pr-guard"
+          git init "$ROOT"
+          git -C "$ROOT" remote add origin https://github.com/anvithagowda098/pr-guard.git
+          git -C "$ROOT" fetch --depth=1 origin "${{ steps.pins.outputs.commit }}"
+          git -C "$ROOT" checkout --detach FETCH_HEAD
+          test "$(git -C "$ROOT" rev-parse HEAD)" = "${{ steps.pins.outputs.commit }}"
+          echo "PR_GUARD_ROOT=$ROOT" >> "$GITHUB_ENV"
+      - name: Install pinned PR Guard dependencies
+        working-directory: ${{ runner.temp }}/pr-guard
+        run: npm ci
+      - name: Run PR Guard's published routed regression
+        working-directory: ${{ runner.temp }}/pr-guard
+        run: node --test --test-name-pattern="routed SECURITY_REVIEW_GENERAL went to miner 77003" test/normalize.test.js
+      - name: Replay PR Guard's routed and direct-fallback pipeline
+        run: |
+          node scripts/phase5eg_pr_guard_baseline.mjs "$PR_GUARD_ROOT" "$RUNNER_TEMP/phase5eg-pr-guard-baseline.json"
+          node scripts/phase5eg_pr_guard_pipeline.mjs "$PR_GUARD_ROOT" "$RUNNER_TEMP/phase5eg-pr-guard-pipeline.json"
+      - name: Replay raw routed fixtures through FALSUM
+        run: |
+          python -m pip install -e .
+          python scripts/phase5eg_replay_pr_guard_fixtures.py "$PR_GUARD_ROOT" "$RUNNER_TEMP/phase5eg-pr-guard-baseline.json" --out "$RUNNER_TEMP/phase5eg-pr-guard-report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5eg-pr-guard-pr-gate
+          path: |
+            ${{ runner.temp }}/phase5eg-pr-guard-pipeline.json
+            ${{ runner.temp }}/phase5eg-pr-guard-report.json
+          if-no-files-found: warn
+          retention-days: 90
