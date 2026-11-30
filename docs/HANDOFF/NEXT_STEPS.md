@@ -1,3 +1,5 @@
+> **Live-state supersession — 30 November 2026, 20:05 UTC:** The current main head is `60f243b27fb693d35043ab84ccf1d5575ad24aaf`. Use the [current pre-demo handoff](../FALSUM_PREDEMO_HANDOFF_2026-11-30.md) and [current scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-29.md). The 29 November snapshot below is historical; its PR #184 / #219 continuation order and status are not current. PR #219, #220, #233 and #234 are merged; independent review, row-level Ranking use and licensed same-Intent references remain external gates.
+
 # Exact continuation point
 
 **Snapshot:** 29 November 2026  
