@@ -192,6 +192,28 @@ class EcosystemSemanticsTests(unittest.TestCase):
         self.assertFalse(m._is_prerelease_target({"ecosystem": "PyPI", "version": "0.7.2"}))
         self.assertFalse(m._is_prerelease_target({"ecosystem": "npm", "version": "1.2.3"}))
 
+    def test_audit_preserves_historical_result_and_reports_prerelease_metadata_correction(self):
+        historical_path = ROOT / "data/phase5bo-ecosystem-semantics-result.json"
+        historical_raw = historical_path.read_bytes()
+        historical = json.loads(historical_raw.decode("utf-8"))
+        actual = m.audit(ROOT)
+        correction = actual["metadata_correction"]
+        historical_blob = hashlib.sha1(
+            b"blob " + str(len(historical_raw)).encode("ascii") + b"\\0" + historical_raw
+        ).hexdigest()
+
+        self.assertEqual(correction["previous_result_git_blob_sha1"], historical_blob)
+        self.assertEqual(correction["previous_prerelease_cases"], historical["coverage"]["prerelease_cases"])
+        self.assertEqual(correction["corrected_prerelease_cases"], actual["coverage"]["prerelease_cases"])
+        self.assertEqual(actual["coverage"]["prerelease_cases"], 5)
+        self.assertEqual(actual["cases"], historical["cases"])
+        self.assertEqual(actual["policies"], historical["policies"])
+
+        normalized = copy.deepcopy(actual)
+        normalized.pop("metadata_correction")
+        normalized["coverage"]["prerelease_cases"] = historical["coverage"]["prerelease_cases"]
+        self.assertEqual(normalized, historical)
+
     def test_snapshot_manifest_has_hashes_for_every_registry_and_advisory(self):
         self.assertEqual(len(self.protocol["registries"]), 6)
         self.assertEqual(len(self.protocol["advisories"]), 6)
