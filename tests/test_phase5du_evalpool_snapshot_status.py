@@ -340,5 +340,40 @@ class Phase5DUEvalPoolStatusTests(unittest.TestCase):
         self.assertNotIn("raw_response", report)
 
 
+    def test_overlong_chunk_size_line_produces_sanitized_failure_report(self):
+        server, client = socket.socketpair()
+        try:
+            overlong_size_line = b"1" * 65537 + b"\r\n"
+            server.sendall(
+                b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n"
+                + overlong_size_line
+                + b"x\r\n0\r\n\r\n"
+            )
+            server.shutdown(socket.SHUT_WR)
+            response = http.client.HTTPResponse(client)
+            response.begin()
+            wrapped = addinfourl(response, response.headers, URL, 200)
+
+            class OneResponseOpener:
+                def open(self, request, timeout):
+                    return wrapped
+
+            with patch(
+                "scripts.phase5du_evalpool_snapshot_status.build_opener",
+                return_value=OneResponseOpener(),
+            ):
+                report = build_report()
+            self.assertEqual(report["status"], "INVALID_RESPONSE")
+            self.assertEqual(report["framing"], "chunked")
+            self.assertEqual(report["error_type"], "LineTooLong")
+            self.assertEqual(report["received_bytes"], 0)
+            self.assertFalse(report["per_row_usage_proven"])
+            self.assertNotIn("error", report)
+            self.assertNotIn("body", report)
+        finally:
+            server.close()
+            client.close()
+
+
 if __name__ == "__main__":
     unittest.main()
