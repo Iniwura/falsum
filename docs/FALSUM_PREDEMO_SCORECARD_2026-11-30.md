@@ -97,3 +97,16 @@ This is a real, independently maintained, human-audited code-review reference co
 - Paid calls, wallet/signature actions: none.
 
 Official deadline: **1 December 2026, 23:59 UTC**. If the score remains below 90 at that deadline, hackathon-specific work stops unless the user grants new permission. No demo below 90.
+
+
+### Phase5DU transport-integrity review follow-up — 30 November 2026
+
+A code review found that a valid-looking body shorter than its declared Content-Length could be accepted by HTTPResponse.read1() at EOF. The probe now rejects mismatches as INCOMPLETE_RESPONSE before JSON parsing and retains only declared/received byte counts. Three real HTTPResponse transport cases are covered: truncated body rejected, exact declared length accepted, and absent Content-Length accepted.
+
+- [Exact-head Phase5DU workflow 46343807778](https://github.com/Iniwura/falsum/actions/runs/46343807778): live read succeeded and all 8 focused tests passed.
+- [Foundation matrix 46343807804](https://github.com/Iniwura/falsum/actions/runs/46343807804): Python 3.11, 3.12 and 3.13 passed.
+- At last check, 12/13 PR workflow runs completed successfully; the unrelated Phase5DG source audit remained in progress. Vercel preview was blocked by the free-tier daily deployment cap.
+
+This hardens transport evidence only. It does not prove FALSUM row membership, miner use, provider accuracy, ranking improvement or independent adoption.
+
+**Score impact: none.** Keep the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption).
