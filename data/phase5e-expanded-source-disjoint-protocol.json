@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_BEFORE_EXPANDED_BUILDER_OR_MODEL_CHANGES",
+  "frozen_at_utc": "2026-11-29T18:54:25Z",
+  "intent": "SECURITY_REVIEW_GENERAL",
+  "family": "SECURITY_REVIEW",
+  "package_class": "hybrid",
+  "official_kit": {
+    "repository": "telegraphprotocol/telegraph-wasm-baseline",
+    "commit": "a2f02cd52bff4e2969d5db01658806a2daa22cf5"
+  },
+  "external": {
+    "repository": "kolega-ai/Real-Vuln-Benchmark",
+    "commit": "d376b96b64337de19e01e17a51ddb2f54814f432",
+    "benchmark_version": "4.0.0",
+    "ground_truth_version": "3.1.1",
+    "ground_truth_content_hash": "sha256:a5160afd5c02dbaf8185e64c322fec88552ffefd723e7b491d84e530bbafc754",
+    "license": "Apache-2.0",
+    "manifest_url": "https://raw.githubusercontent.com/kolega-ai/Real-Vuln-Benchmark/d376b96b64337de19e01e17a51ddb2f54814f432/benchmark-manifest.json"
+  },
+  "inclusion_criteria": [
+    "manifest authorship must equal human_authored",
+    "manifest language must equal python",
+    "ground-truth repo_url and commit_sha must exactly match the frozen manifest entry",
+    "each repository must contain at least one scoring manual_review finding",
+    "only the 26 explicitly listed repository identities are included"
+  ],
+  "cohort_summary": {
+    "repositories": 26,
+    "distinct_source_owners": 18,
+    "manual_review_findings": 679,
+    "vulnerable": 555,
+    "false_positive_traps": 124,
+    "max_findings_per_repository": 16
+  },
+  "repositories": [
+    {
+      "id": "realvuln-damn-vulnerable-flask-application",
+      "owner": "kolega-ai-dev",
+      "repo_url": "https://github.com/kolega-ai-dev/realvuln-Damn-Vulnerable-Flask-Application",
+      "commit_sha": "55f63201c85190e760a8fa34a580a9bf918dbf36",
+      "manual_review": 19,
+      "positive": 11,
+      "negative": 8,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-damn-vulnerable-graphql-application",
+      "owner": "dolevf",
+      "repo_url": "https://github.com/dolevf/Damn-Vulnerable-GraphQL-Application",
+      "commit_sha": "a961308c02d1fb462b192681c336b0739e432da7",
+      "manual_review": 35,
+      "positive": 31,
+      "negative": 4,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-djangoat",
+      "owner": "Contrast-Security-OSS",
+      "repo_url": "https://github.com/Contrast-Security-OSS/DjanGoat",
+      "commit_sha": "082c88bfefced508ae083b92b459c808f95e905e",
+      "manual_review": 40,
+      "positive": 34,
+      "negative": 6,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-dsvpwa",
+      "owner": "sgabe",
+      "repo_url": "https://github.com/sgabe/DSVPWA",
+      "commit_sha": "a06abb306ed3699bb2f073e3f41d3d9c57012819",
+      "manual_review": 34,
+      "positive": 28,
+      "negative": 6,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-dsvw",
+      "owner": "stamparm",
+      "repo_url": "https://github.com/stamparm/DSVW",
+      "commit_sha": "7d40f4b7939c901610ed9b85724552d60e7d63fa",
+      "manual_review": 30,
+      "positive": 26,
+      "negative": 4,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-dvblab",
+      "owner": "mamgad",
+      "repo_url": "https://github.com/mamgad/DVBLab",
+      "commit_sha": "25bdef1e32055bfb6366856acc5db829e61e3647",
+      "manual_review": 25,
+      "positive": 21,
+      "negative": 4,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-dvpwa",
+      "owner": "anxolerd",
+      "repo_url": "https://github.com/anxolerd/dvpwa",
+      "commit_sha": "a1d8f89fac2e57093189853c6527c2b01fc1d9c1",
+      "manual_review": 26,
+      "positive": 22,
+      "negative": 4,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-extremely-vulnerable-flask-app",
+      "owner": "manuelz120",
+      "repo_url": "https://github.com/manuelz120/extremely-vulnerable-flask-app",
+      "commit_sha": "d5d8875559e21222bbbaadb7b9f0af592c6eb7fa",
+      "manual_review": 21,
+      "positive": 17,
+      "negative": 4,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-flask-xss",
+      "owner": "terrabitz",
+      "repo_url": "https://github.com/terrabitz/Flask_XSS",
+      "commit_sha": "4d6f500246696d9078e141d7eabcc34087c54faa",
+      "manual_review": 25,
+      "positive": 20,
+      "negative": 5,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-insecure-web",
+      "owner": "brenesrm",
+      "repo_url": "https://github.com/brenesrm/insecure-web",
+      "commit_sha": "5d1b791bb6c2d1397843f29ee6a0d5c9386dd667",
+      "manual_review": 10,
+      "positive": 8,
+      "negative": 2,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-intentionally-vulnerable-python-application",
+      "owner": "kolega-ai-dev",
+      "repo_url": "https://github.com/kolega-ai-dev/realvuln-Intentionally-Vulnerable-Python-Application",
+      "commit_sha": "3804a18ae666b296675f9a60bc617e527beae520",
+      "manual_review": 7,
+      "positive": 5,
+      "negative": 2,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-lets-be-bad-guys",
+      "owner": "mpirnat",
+      "repo_url": "https://github.com/mpirnat/lets-be-bad-guys",
+      "commit_sha": "7cbf11014bfc6dc9e199dc0b8a64e4597bc2338f",
+      "manual_review": 23,
+      "positive": 19,
+      "negative": 4,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-owasp-web-playground",
+      "owner": "kolega-ai-dev",
+      "repo_url": "https://github.com/kolega-ai-dev/realvuln-OWASP-Web-Playground",
+      "commit_sha": "5e682aca1b58e03362a5fbd9fc88c37626e429ce",
+      "manual_review": 29,
+      "positive": 23,
+      "negative": 6,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-pygoat",
+      "owner": "kolega-ai-dev",
+      "repo_url": "https://github.com/kolega-ai-dev/realvuln-pygoat",
+      "commit_sha": "2fb0c600245f50670e8b9233c784afe61e8b340b",
+      "manual_review": 64,
+      "positive": 54,
+      "negative": 10,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-python-app",
+      "owner": "kolega-ai-dev",
+      "repo_url": "https://github.com/kolega-ai-dev/realvuln-python-app",
+      "commit_sha": "a33452268ef7489ebeb44f65a1bae06eda2072ab",
+      "manual_review": 25,
+      "positive": 21,
+      "negative": 4,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-python-insecure-app",
+      "owner": "kolega-ai-dev",
+      "repo_url": "https://github.com/kolega-ai-dev/realvuln-python-insecure-app",
+      "commit_sha": "80b894a2f754590747a31c92b2088be086421953",
+      "manual_review": 10,
+      "positive": 8,
+      "negative": 2,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-pythonssti",
+      "owner": "TheWation",
+      "repo_url": "https://github.com/TheWation/PythonSSTI",
+      "commit_sha": "76339c27d5a870c0a81bad6aee5f9bd516592145",
+      "manual_review": 3,
+      "positive": 2,
+      "negative": 1,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-threatbyte",
+      "owner": "anotherik",
+      "repo_url": "https://github.com/anotherik/ThreatByte",
+      "commit_sha": "c4db46f72586c4ecb65859051ea037018dbf0e5e",
+      "manual_review": 25,
+      "positive": 20,
+      "negative": 5,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-vampi",
+      "owner": "erev0s",
+      "repo_url": "https://github.com/erev0s/VAmPI",
+      "commit_sha": "1713b54b601ad29582581eeda4b31fceb1319874",
+      "manual_review": 13,
+      "positive": 9,
+      "negative": 4,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-vfapi",
+      "owner": "naryal2580",
+      "repo_url": "https://github.com/naryal2580/vfapi",
+      "commit_sha": "f36f177e1a32aa49272f4eb52f8be0af3e8f6bc3",
+      "manual_review": 11,
+      "positive": 9,
+      "negative": 2,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-vulnerable-api",
+      "owner": "kolega-ai-dev",
+      "repo_url": "https://github.com/kolega-ai-dev/realvuln-Vulnerable-API",
+      "commit_sha": "f7797964e1cd63a1cbcc8ced721fa41db674c8e0",
+      "manual_review": 17,
+      "positive": 14,
+      "negative": 3,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-vulnerable-flask-app",
+      "owner": "we45",
+      "repo_url": "https://github.com/we45/Vulnerable-Flask-App",
+      "commit_sha": "b6a4f97afd466e83e1f60781494252dec1c37039",
+      "manual_review": 21,
+      "positive": 17,
+      "negative": 4,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-vulnerable-python-apps",
+      "owner": "LinuxUser255",
+      "repo_url": "https://github.com/LinuxUser255/Vulnerable_Python_Apps",
+      "commit_sha": "6336c77e6db523a5df34c4b628dff4159110797a",
+      "manual_review": 21,
+      "positive": 16,
+      "negative": 5,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-vulnerable-tornado-app",
+      "owner": "kolega-ai-dev",
+      "repo_url": "https://github.com/kolega-ai-dev/realvuln-Vulnerable_Tornado_App",
+      "commit_sha": "7aca8b78ba948c841d6cb1cc2a244922a27e842b",
+      "manual_review": 15,
+      "positive": 12,
+      "negative": 3,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-vulnpy",
+      "owner": "Contrast-Security-OSS",
+      "repo_url": "https://github.com/Contrast-Security-OSS/vulnpy",
+      "commit_sha": "d1d0f64c06f038fe59a049e0e6001bfaf9839697",
+      "manual_review": 94,
+      "positive": 78,
+      "negative": 16,
+      "authorship": "human_authored",
+      "language": "python"
+    },
+    {
+      "id": "realvuln-vulpy",
+      "owner": "fportantier",
+      "repo_url": "https://github.com/fportantier/vulpy",
+      "commit_sha": "5249cc8b05a1c37f6b2f757b1cf16a509c327122",
+      "manual_review": 36,
+      "positive": 30,
+      "negative": 6,
+      "authorship": "human_authored",
+      "language": "python"
+    }
+  ],
+  "split_plan": {
+    "train": [
+      "realvuln-damn-vulnerable-flask-application",
+      "realvuln-djangoat",
+      "realvuln-dvpwa",
+      "realvuln-extremely-vulnerable-flask-app",
+      "realvuln-insecure-web",
+      "realvuln-intentionally-vulnerable-python-application",
+      "realvuln-owasp-web-playground",
+      "realvuln-pygoat",
+      "realvuln-python-app",
+      "realvuln-python-insecure-app",
+      "realvuln-pythonssti",
+      "realvuln-vampi",
+      "realvuln-vfapi",
+      "realvuln-vulnerable-api",
+      "realvuln-vulnerable-flask-app",
+      "realvuln-vulnerable-python-apps",
+      "realvuln-vulnerable-tornado-app",
+      "realvuln-vulnpy"
+    ],
+    "validation": [
+      "realvuln-dsvpwa",
+      "realvuln-dvblab",
+      "realvuln-lets-be-bad-guys",
+      "realvuln-threatbyte"
+    ],
+    "holdout": [
+      "realvuln-damn-vulnerable-graphql-application",
+      "realvuln-dsvw",
+      "realvuln-flask-xss",
+      "realvuln-vulpy"
+    ]
+  },
+  "split_owner_sets": {
+    "train": [
+      "Contrast-Security-OSS",
+      "LinuxUser255",
+      "TheWation",
+      "anxolerd",
+      "brenesrm",
+      "erev0s",
+      "kolega-ai-dev",
+      "manuelz120",
+      "naryal2580",
+      "we45"
+    ],
+    "validation": [
+      "anotherik",
+      "mamgad",
+      "mpirnat",
+      "sgabe"
+    ],
+    "holdout": [
+      "dolevf",
+      "fportantier",
+      "stamparm",
+      "terrabitz"
+    ]
+  },
+  "split_policy": "18 train / 4 validation / 4 held-out repositories; no GitHub source owner is shared across splits",
+  "selection_policy": "Within each pinned repository, take at most 16 non-non_scoring manual_review findings, alternating false-positive traps then vulnerable findings in ground-truth order. Candidate answers are generated without is_vulnerable; the separate reference ledger applies manual_review only after candidate generation.",
+  "answer_provenance": {
+    "kind": "FALSUM-derived source-analysis candidates",
+    "human_authored_answers": false,
+    "eligible_for_anjoman": false,
+    "provider_responses": false,
+    "purpose": "adapter diagnostic and source-disjoint holdout only"
+  },
+  "reporting_rules": [
+    "report actual generated pair counts per split and per repository",
+    "fail rather than silently reassigning a repository if any frozen split member produces zero pairs",
+    "report false acceptance, false rejection, coverage and abstention only when an authentic external answer/reference contract supports them",
+    "do not label derived candidate preference accuracy as provider accuracy or network improvement"
+  ]
+}

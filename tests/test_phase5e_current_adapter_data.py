@@ -125,5 +125,105 @@ class Phase5ECurrentAdapterDataTests(unittest.TestCase):
         self.assertFalse(report["anjoman_eligible"])
 
 
+    def test_explicit_split_plan_is_repository_and_owner_disjoint(self):
+        def row(repo: str, owner: str, index: int) -> dict:
+            return {
+                "prompt": f"p{index}", "chosen": "c", "rejected": f"r{index}",
+                "source_provenance": {
+                    "repo_id": repo, "source_owner": owner,
+                    "human_authored_case": True, "human_authored_answer": False,
+                    "eligible_for_anjoman": False,
+                },
+            }
+        repos = ["a", "b", "c", "d"]
+        plan = {
+            "train": ["a", "b"],
+            "validation": ["c"],
+            "holdout": ["d"],
+        }
+        rows = [
+            row("a", "train-owner-a", 0),
+            row("b", "train-owner-b", 1),
+            row("c", "validation-owner", 2),
+            row("d", "holdout-owner", 3),
+        ]
+        splits = m.split_rows(rows, repos, plan)
+        self.assertEqual(len(splits["train"]), 2)
+        self.assertEqual(len(splits["validation"]), 1)
+        self.assertEqual(len(splits["holdout"]), 1)
+        report = m.audit_rows(splits)
+        self.assertTrue(report["source_owner_split_disjoint"])
+        self.assertEqual(report["source_owner_split_overlaps"]["train_vs_holdout"], [])
+
+    def test_explicit_split_plan_rejects_source_owner_overlap(self):
+        rows = []
+        for repo, owner, index in (
+            ("a", "shared-owner", 0),
+            ("b", "shared-owner", 1),
+            ("c", "holdout-owner", 2),
+        ):
+            rows.append({
+                "prompt": f"p{index}", "chosen": "c", "rejected": f"r{index}",
+                "source_provenance": {"repo_id": repo, "source_owner": owner},
+            })
+        plan = {"train": ["a"], "validation": ["b"], "holdout": ["c"]}
+        with self.assertRaises(m.AdapterDataError):
+            m.split_rows(rows, ["a", "b", "c"], plan)
+
+    def test_explicit_split_plan_requires_every_frozen_repo_to_produce_rows(self):
+        rows = [{
+            "prompt": "p0", "chosen": "c", "rejected": "r0",
+            "source_provenance": {"repo_id": "a", "source_owner": "owner-a"},
+        }, {
+            "prompt": "p1", "chosen": "c", "rejected": "r1",
+            "source_provenance": {"repo_id": "b", "source_owner": "owner-b"},
+        }]
+        plan = {"train": ["a"], "validation": ["b"], "holdout": ["c"]}
+        with self.assertRaises(m.AdapterDataError):
+            m.split_rows(rows, ["a", "b", "c"], plan)
+
+    def test_build_rows_checks_frozen_ground_truth_hash_before_fetching_cases(self):
+        payloads = {
+            m.REALVULN_MANIFEST_URL: {
+                "repos": {},
+                "ground_truth_content_hash": "sha256:actual",
+            },
+        }
+        def fetch(url: str) -> bytes:
+            return json.dumps(payloads[url]).encode("utf-8")
+        with self.assertRaises(m.AdapterDataError):
+            m.build_rows(
+                ["repo-a"],
+                fetcher=fetch,
+                expected_ground_truth_hash="sha256:expected",
+            )
+
+
+
+    def test_frozen_multicluster_protocol_has_owner_disjoint_splits(self):
+        protocol_path = Path(__file__).resolve().parents[1] / "data" / "phase5e-expanded-source-disjoint-protocol.json"
+        protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+        repositories = protocol["repositories"]
+        owners = {source["id"]: source["owner"] for source in repositories}
+        plan = protocol["split_plan"]
+        self.assertEqual(len(repositories), 26)
+        self.assertEqual(protocol["cohort_summary"]["distinct_source_owners"], 18)
+        self.assertEqual(len(plan["train"]), 18)
+        self.assertEqual(len(plan["validation"]), 4)
+        self.assertEqual(len(plan["holdout"]), 4)
+        self.assertEqual(set(plan["train"] + plan["validation"] + plan["holdout"]), set(owners))
+        owner_sets = {
+            name: {owners[repo] for repo in repo_ids}
+            for name, repo_ids in plan.items()
+        }
+        self.assertFalse(owner_sets["train"] & owner_sets["validation"])
+        self.assertFalse(owner_sets["train"] & owner_sets["holdout"])
+        self.assertFalse(owner_sets["validation"] & owner_sets["holdout"])
+        self.assertFalse(protocol["answer_provenance"]["human_authored_answers"])
+        self.assertFalse(protocol["answer_provenance"]["eligible_for_anjoman"])
+        self.assertFalse(protocol["answer_provenance"]["provider_responses"])
+
+
+
 if __name__ == "__main__":
     unittest.main()

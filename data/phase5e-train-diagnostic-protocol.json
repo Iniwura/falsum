@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "purpose": "Diagnose the failed Phase5E dataset without opening validation or holdout repositories",
+  "original_head": "67131e194387807d1ff7a44e3f7e14051eb6be27",
+  "builder_git_blob": "a78b0b71bdd63cd08ffcecf9e0fd86af92e29b9a",
+  "cohort_git_blob": "d8468eb2720e76104bfe2f5f8a85031ef45856f7",
+  "historical_train_count": 103,
+  "scope": "train only; original train repository selection unchanged",
+  "metrics": [
+    "exact prompt duplicate groups and rows",
+    "cross-repository exact prompt duplicate groups",
+    "preferred strategy counts",
+    "preferred/rejected candidate status counts",
+    "preferred/rejected category specificity",
+    "filler-token occurrence asymmetry",
+    "reference status by preferred strategy"
+  ],
+  "limits": [
+    "no validation or holdout source fetch",
+    "no new model training or gate rerun",
+    "no content or prompts in artifacts",
+    "no changes to original cohort, thresholds, labels or builder",
+    "no package export, submission, payment or registration",
+    "not independent gold or performance improvement"
+  ]
+}
