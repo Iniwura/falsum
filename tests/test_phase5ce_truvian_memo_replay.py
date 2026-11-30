@@ -149,6 +149,35 @@ class TargetBoundAssessmentTests(unittest.TestCase):
         self.assertEqual(result["decision"], "FLAG")
         self.assertIn("NEGATIVE_VERDICT", result["reasons"])
 
+    def test_needs_changes_is_review_not_flag(self):
+        fields = {
+            "verdict": "Needs changes", "vulnerability_count": 1,
+            "issues": ["The proxy owner can replace implementation code."],
+            "summary": f"WETH at {WETH}: Needs changes before approval.",
+        }
+        result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+        self.assertEqual(result["decision"], "REVIEW")
+        self.assertIn("VERDICT_NEEDS_CHANGES", result["reasons"])
+
+    def test_needs_changes_keeps_independent_blocking_scan_fact(self):
+        fields = {
+            "verdict": "Needs changes", "vulnerability_count": 1, "issues": [],
+            "summary": f"WETH at {WETH}: honeypot: yes; buy tax 0%, sell tax 0%; top 10 holders own 20%.",
+        }
+        result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+        self.assertEqual(result["decision"], "FLAG")
+        self.assertIn("SCAN_FACT_BLOCK_HONEYPOT", result["reasons"])
+
+    def test_needs_changes_keeps_independent_blocking_issue(self):
+        fields = {
+            "verdict": "Needs changes", "vulnerability_count": 1,
+            "issues": ["The contract owner can blacklist any holder."],
+            "summary": f"WETH at {WETH}: review required.",
+        }
+        result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+        self.assertEqual(result["decision"], "FLAG")
+        self.assertIn("ISSUE_BLOCK", result["reasons"])
+
     def test_existing_issue_and_missing_code_still_require_review(self):
         fields = {"verdict": "Secure", "vulnerability_count": 0,
                   "issues": ["it is an upgradeable proxy, so its code can be replaced"],
