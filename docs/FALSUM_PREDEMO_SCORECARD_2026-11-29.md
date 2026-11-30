@@ -474,7 +474,7 @@ The current FALSUM draft gate remains negative: six training pairs, zero indepen
 
 - The Steady reproduction request was prepared for the existing [Mission 14 discussion](https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-7273098533), but the connected GitHub integration returned 403 Resource not accessible by integration when attempting to comment. No comment was posted and no alternate identity was used.
 - The 80-pair PR Guard corpus remains excluded pending explicit permission in [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113). The Truvian repository has no root license, so its evaluator data was not reused.
-- No independent outside reproduction, qualified critique, official evaluation-material admission, or network scoring use has been established.
+- No independent outside reproduction, qualified critique, verified per-row frozen-snapshot membership, or resulting network scoring use has been established.
 
 **Internal score impact: none.** Keep the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). These real app integrations are useful compatibility evidence, but they do not measure evaluator accuracy or establish adoption. Official scoring remains separate; no organizer score is assigned.
 
