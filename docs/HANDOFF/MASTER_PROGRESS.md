@@ -24,3 +24,9 @@ Verified exact-head Actions: #209 9/9, #210 10/10, #211 prior head 7/7, #212 13/
 - Owner requested complete scope retention and Git-based progress tracking.
 - Master plan saved in commit 2bf5bf5bb17041573a8883c8027bcf4f188ee6ac on existing draft PR #211, not main.
 - Next executable work: Solana local identity/build diagnostics. ACP remains pending explicit resumption, separate buyer/sandbox and individual approval; no payment or signer changes.
+
+### 2026-11-30 — Solana Phase5DX implementation
+- [Draft PR #213](https://github.com/Iniwura/falsum/pull/213), exact head 3a798d8ca75ee5d50a14dd570a11ebe699032005; frozen protocol commit 31c537b7ded2f6383e7f4b422ce9e68991d68f2e. Five commits: protocol, runner, tests, workflow, report.
+- Source-backed diagnosis: Anchor RC4 pinned cli/src/config.rs lazily generates a missing program keypair; cli/src/lib.rs checks the public key against declare_id!, explaining the type of previous error even after configuration correction. Prior exact key not retained; no claim of reconstructing it.
+- New distinct local-only variant creates three disposable identities, changes only local clone declarations/config, retains normal key checking, requires three expected ELF files and no build-time tracked drift. No original identity certification. Previous negative Phase5DN unchanged.
+- State: IMPLEMENTED; exact-head execution and build result pending. Next inspect dedicated CI, preserve compiler errors if any, then evaluate local runtime testing. PR mergeability not yet established; no merges or deployments. ACP still tracked and blocked by owner authorization/environment/buyer. Score 78/100 unchanged.
