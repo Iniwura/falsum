@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/phase5dt-reviewbench-security-ingest.yml"
       - "data/phase5dt-reviewbench-security-corpus-protocol.json"
+      - "data/phase5dt-reviewbench-source-owner-disjointness-addendum.json"
       - "scripts/phase5dt_reviewbench_security_ingest.py"
       - "tests/test_phase5dt_reviewbench_security_ingest.py"
       - "docs/PHASE5DT_REVIEWBENCH_SECURITY_INGEST.md"
@@ -13,6 +14,7 @@ on:
     paths:
       - ".github/workflows/phase5dt-reviewbench-security-ingest.yml"
       - "data/phase5dt-reviewbench-security-corpus-protocol.json"
+      - "data/phase5dt-reviewbench-source-owner-disjointness-addendum.json"
       - "scripts/phase5dt_reviewbench_security_ingest.py"
       - "tests/test_phase5dt_reviewbench_security_ingest.py"
       - "docs/PHASE5DT_REVIEWBENCH_SECURITY_INGEST.md"
