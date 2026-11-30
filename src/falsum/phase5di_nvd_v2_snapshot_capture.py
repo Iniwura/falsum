@@ -201,7 +201,14 @@ def verify_parent_v1(protocol: dict[str, Any], *, user_agent: str, timeout: floa
         )
         if expected != actual:
             raise CaptureError(f"v2 cohort diverges from the immutable v1 case identity: {new_case['cve_id']}")
-    return {"http_status": status, "git_blob_sha1": blob, "cohort_cases_verified": 15}
+    return {
+        "http_status": status,
+        "repository": parent["repository"],
+        "commit": parent["commit"],
+        "path": parent["path"],
+        "git_blob_sha1": blob,
+        "cohort_cases_verified": 15,
+    }
 
 
 def verify_cisa_kev(protocol: dict[str, Any], *, user_agent: str, timeout: float) -> tuple[dict[str, Any], set[str]]:
@@ -236,6 +243,10 @@ def verify_cisa_kev(protocol: dict[str, Any], *, user_agent: str, timeout: float
         {
             "http_status": status,
             "git_blob_sha1": blob,
+            "repository": source["repository"],
+            "commit": source["commit"],
+            "path": source["path"],
+            "license": source["license"],
             "catalog_version": payload["catalogVersion"],
             "date_released": payload["dateReleased"],
             "record_count": len(entries),
@@ -412,6 +423,12 @@ def run_capture(protocol: dict[str, Any]) -> dict[str, Any]:
             },
             "nvd": {
                 "api": source["api"],
+                "api_version": source["api_version"],
+                "method": source["method"],
+                "query_parameter": source["query_parameter"],
+                "user_agent": source["user_agent"],
+                "unauthenticated_pacing_seconds": source["unauthenticated_pacing_seconds"],
+                "timeout_seconds": source["timeout_seconds"],
                 "api_key_used": False,
                 "canonicalization": source["response_identity"]["primary"],
                 "verified_response_count": len(observations),
