@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 from falsum.phase5di_nvd_response_envelope_diagnostic import (
+    DiagnosticError,
     canonical_payload_sha256,
     classify_observations,
     compare_phase5dg_metadata,
@@ -99,7 +100,7 @@ class Phase5DINvdEnvelopeDiagnosticTests(unittest.TestCase):
     def test_projection_rejects_wrong_cardinality(self):
         current = payload()
         current["vulnerabilities"].append(copy.deepcopy(current["vulnerabilities"][0]))
-        with self.assertRaisesRegex(ValueError, "exactly one vulnerability"):
+        with self.assertRaisesRegex(DiagnosticError, "exactly one vulnerability"):
             stable_cve_projection(current)
 
     def test_phase5dg_metadata_comparison_matches_saved_first_case(self):
