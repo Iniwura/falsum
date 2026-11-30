@@ -113,8 +113,8 @@ Official deadline: **1 December 2026, 23:59 UTC**. If the score remains below 90
 
 ## Phase5DW — live evaluator route and lifecycle readback (30 November 2026)
 
-- [FALSUM PR #208](https://github.com/Iniwura/falsum/pull/208), exact source head 1bf5f2b0667ec7bbffd230e670145279306c379b.
-- [Live readback workflow 46369887516](https://github.com/Iniwura/falsum/actions/runs/46369887516) completed successfully. The workflow ran 13 offline contract tests, then performed GET-only reads of the eight exact canonical mission-family Intents and uploaded [artifact 15353468943](https://github.com/Iniwura/falsum/actions/runs/46369887516/artifacts/15353468943), 13,327 bytes; ZIP SHA-256 afe1222d631a46e2d051475ab50a6bf2a212d86f28792fa1317e575c5c71fe4c.
+- [FALSUM PR #208](https://github.com/Iniwura/falsum/pull/208), exact source head ac2e576699ba0ce7dd86cb4b9bb8c29a3e3d2f90.
+- [Live readback workflow 46370552092](https://github.com/Iniwura/falsum/actions/runs/46370552092) completed successfully. The workflow ran 13 offline contract tests, then performed GET-only reads of the eight exact canonical mission-family Intents and uploaded [artifact 15354640629](https://github.com/Iniwura/falsum/actions/runs/46370552092/artifacts/15354640629), 13,205 bytes; ZIP SHA-256 2cccb6d2473623676379dbb32177b64f3997e4d0ed7e96e28ab8a71579b380eb.
 - Live SECURITY_REVIEW_GENERAL: evaluation.kind=judgment, evaluation.via=generic, bootstrap_evaluator=false, lifecycle active. The public detail therefore does not report an adapter-backed evaluator route for this child Intent at this read. It does not identify which generic evaluator is active.
 - Live SMART_CONTRACT_AUDIT_GENERAL: evaluation.via=adapter, but lifecycle remains registered; the node reports that both input and output schemas are absent. This is a concrete example that an adapter route alone does not make an Intent callable.
 - The other six mission Intents were also read. Seven of eight report via=generic; one (SMART_CONTRACT_AUDIT_GENERAL) reports via=adapter. Two remain registered because their response/input formats are missing. All eight report kind=judgment and bootstrap_evaluator=false.
@@ -130,3 +130,6 @@ Official deadline: **1 December 2026, 23:59 UTC**. If the score remains below 90
 2. Obtain private per-row Ranking-use confirmation for FALSUM's material or keep network use unproven.
 3. Keep the 80 PR Guard pairs excluded until permission is granted; keep the same-Intent source-disjoint response corpus gate open.
 4. Keep PR #207 unmerged while its Vercel quota/branch-protection requirement is unresolved. PR #208 may merge only after all exact-head checks pass.
+
+
+Final Phase5DW exact-head verification on 30 November: all ten GitHub Actions workflows passed on ac2e576699ba0ce7dd86cb4b9bb8c29a3e3d2f90, including the live Intent readback. Vercel preview returned a free-tier build-rate-limit failure. PR #208 remains open and unmerged pending the external preview/branch-protection gate. Score remains 78/100.
