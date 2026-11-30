@@ -375,5 +375,22 @@ class Phase5DUEvalPoolStatusTests(unittest.TestCase):
             client.close()
 
 
+    def test_http_protocol_failure_during_open_is_sanitized(self):
+        class BadStatusOpener:
+            def open(self, request, timeout):
+                raise http.client.BadStatusLine("private response text must not escape")
+
+        with patch(
+            "scripts.phase5du_evalpool_snapshot_status.build_opener",
+            return_value=BadStatusOpener(),
+        ):
+            report = build_report()
+        self.assertEqual(report["status"], "INVALID_RESPONSE")
+        self.assertEqual(report["error_type"], "BadStatusLine")
+        self.assertFalse(report["per_row_usage_proven"])
+        self.assertNotIn("error", report)
+        self.assertNotIn("private response text", repr(report))
+
+
 if __name__ == "__main__":
     unittest.main()
