@@ -26,7 +26,8 @@ The source record is fetched at the pinned commit in CI and processed transientl
 - src/falsum/answer_claims.py extracts explicit version/status claims and verifies each exact version through the existing OSV version_status implementation.
 - The falsum check-osv-claims command provides a reusable CLI against an existing digest-pinned OSV snapshot.
 - Ambiguous, unsupported, negated, range-based or conflicting claims return unknown; a source contradiction returns contradicted.
-- An unresolved advisory ID or an OSV 404 remains an error. It is never interpreted as unaffected.
+- If the answer cites a GHSA/CVE, every cited identifier must match the pinned record's canonical ID or aliases. An unresolved citation remains unknown and skips version clearance.
+- An unresolved advisory lookup or OSV 404 remains an error. It is never interpreted as unaffected.
 - A consistent result means only that explicit version claims match one pinned advisory's package/version range. It is not answer-level correctness, exploitability, reachability or security clearance.
 
 ## Reproduction
@@ -64,7 +65,7 @@ The dedicated workflow .github/workflows/phase5feedback-axios-version-boundary.y
 2. verifies the exact Git blob;
 3. runs parser, fail-closed and CLI tests;
 4. executes the public counterexample against the original advisory bytes;
-5. confirms the unknown-ID negative control;
+5. confirms that both an unrelated source ID and an unresolved ID cited in answer text fail closed;
 6. uploads only the aggregate result.
 
 Exact-head run and artifact links will be added after CI completes.
