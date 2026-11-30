@@ -343,14 +343,14 @@ The existing [issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues
 - Aggregate artifact [15387529609](https://github.com/Iniwura/falsum/actions/runs/46441739118/artifacts/15387529609), SHA-256 `f7ff47ed606f108e90f5ba4c0bf2bd1746244be711a78d4c25053a850380d36d`, was downloaded and inspected.
 - Same eight candidate preference pairs: FALSUM source-bound 8/8; published external adapter 6/8 (+25 percentage points); context-aware SemVer 7/8 with one abstention; verdict-only 6/8 with one abstention. FALSUM false acceptance/rejection rates were both 0 on this sample.
 - Limits: eight pairs, six GHSA IDs with two repeated; author-reviewed AI-assisted choices; no independent human AppSec gold; private Anjoman overlap unknown; FALSUM decisions reused unchanged from Phase5CD; published adapter inference not reproduced. Bounded preference agreement only, not a general accuracy or vulnerability-detection benchmark.
-- **Score impact: none.** The scorecard was updated separately at branch commit `e58a947e2edbe175b30501a6bd15edbe3bbe107f`; checks on that docs-only follow-up remain pending. Internal score remains 78/100.
+- **Score impact: none.** The scorecard was updated separately; the latest PR #220 head `be235aac628ffe40075eb0435f7cc3a2bdabdec6` passed 7/7 PR-triggered workflows. Internal score remains 78/100.
 
 
 ### 2026-11-30 — latest workflow status refresh
 
 - PR #219 head `001d101ab5fcffb8afc7e425669b3940fd85aa36`: all 28/28 PR workflows completed successfully, zero failures. Phase5S run [46440045718](https://github.com/Iniwura/falsum/actions/runs/46440045718) completed both model-size CPU matrices and uploaded both aggregate artifacts.
-- PR #220 scorecard head `e58a947e2edbe175b30501a6bd15edbe3bbe107f`: all 7/7 PR-triggered workflows completed successfully, including Foundation, Phase5DG, Phase5DO, Telegraph diagnostic, Playwright/accessibility, Phase5DR and counterfactual checks; zero failures.
-- PR #211 master plan/ledger branch head `f4361ef2dd82bea16757a02b8e27e1d1ff0b71a4`; plan, ledger and next steps are committed. PR #211 and PR #220 remain draft/unmerged. Main remains `74d4daeb4fb32541f1078970222511702d4162df`.
+- PR #220 latest scorecard head `be235aac628ffe40075eb0435f7cc3a2bdabdec6`: all 7/7 PR-triggered workflows completed successfully, including Foundation, Phase5DG, Phase5DO, Telegraph diagnostic, Playwright/accessibility, Phase5DR and counterfactual checks; zero failures.
+- PR #211 master plan/ledger branch head `468672d2a5ddbb65e51824a0578f09b36d294299`; all 7/7 PR-triggered workflows passed. PR #211 and PR #220 remain draft/unmerged. Main remains `74d4daeb4fb32541f1078970222511702d4162df`.
 
 
 ### 2026-11-30 — owner-approved independent reviewer follow-up
@@ -359,3 +359,17 @@ The existing [issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues
 - Shared PR #219 and parser/test permalinks at exact head `001d101ab5fcffb8afc7e425669b3940fd85aa36`, plus the 28/28 exact-head workflow [46440045718](https://github.com/Iniwura/falsum/actions/runs/46440045718).
 - Requested one narrow independent critique or minimal counterexample for status inheritance across adjacent versions, neutral recommended-upgrade phrases, outside-range ambiguity and unknown/404 behavior.
 - **Status:** comment posted; reviewer response pending. This is outreach only, not independent adoption, endorsement, security clearance or human gold.
+
+
+### 2026-11-30 — current exact-head audit and Phase5DI source-identity correction
+
+- Main remains `74d4daeb4fb32541f1078970222511702d4162df`; PR #213/#214 are merged.
+- Latest exact PR-head workflows: #211 7/7; #212 13/13; #217 9/9; #219 28/28; #220 7/7; #221 9/9. These six PR heads account for 73 completed successful PR-triggered workflow runs, zero failures.
+- PR #212 exact head `9af3cc4497a8921dd0152e2408a89a0d7d355971`: 13/13 passed, including actual composite action, isolated remote consumer, pinned Hermes component and pinned OpenClaw parser component. These remain owner-run component checks, not external adoption or full agent runtimes.
+- PR #217 exact head `bf33d3c55596e087518d9cdde0e0e8e6923c865e`: 9/9 passed. Artifact [15376843712](https://github.com/Iniwura/falsum/actions/runs/46418460435/artifacts/15376843712), SHA-256 `7ce43bc8b617599a31e0d359e5446bb4f75449595f8e4ef47c31b7260849c1cb`, contains 39 source-pointer findings across 14 files; all 39 remain `UNREVIEWED`.
+- PR #221 exact head `41c09237d2fa908e452d60e86c2ff3166c0d1847`: 9/9 passed. Phase5DS replay verified 3,040 checked-in and 3,040 Foundation-derived vectors per Python 3.11/3.12/3.13 runtime, zero mismatches; release asset hashes, checksum manifest and ancestry blobs were verified.
+- PR #222 prior head `a9b1a8ff8587957ca01ca4228182a3ba029cd690`: 8/8 passed. A code review found the diagnostic recorded but did not enforce that the returned CVE ID matched the frozen query. Added a fail-closed expected-CVE identity check, comparison field and regression test. New head `7483f5abf1b88eb6683218a4f16e7fe9c832c4a0` currently has 19 GitHub check runs: 17 queued, two in progress, zero failed at inspection. Separate Vercel deployment status failed due to free-tier build-rate limiting; no deployment or paid upgrade.
+- Phase5DI remains diagnostic only. The original v1 replay is still failed closed at 0/15 raw digests authenticated, with zero VulnRank comparisons. Four current NVD responses were HTTP 200; all raw hashes differed, while the canonical full-payload hash excluding only the top-level timestamp matched. NVD `lastModified` and `vulnStatus` also changed.
+- PR #219 exact head remains 28/28 passed; PR #220 latest head remains 7/7 passed.
+- Issue #113 has seven comments; no Femtech-web response after owner-approved follow-up [#7282227530](https://github.com/Iniwura/falsum/issues/113#issuecomment-7282227530) at latest inspection.
+- Internal score remains **78/100** against the **90/100** owner gate; official score unknown. No new adoption, human gold, live paid FALSUM inference, ranking improvement, merge or official submission.
