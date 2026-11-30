@@ -27,3 +27,23 @@ A source-level audit of Phase5BO's `prerelease_cases` coverage counter found it 
 - npm: `shescape@2.0.0-rc1`, `axios@0.20.0-0`, `axios@1.7.0-beta.0`
 
 The old Phase5BO count predicate recognized hyphen prereleases, `pre` suffixes and `rc`, but missed the PEP 440 `c` alias. Phase5EC recomputes the count with `packaging.version.Version.is_prerelease` for PyPI and strict SemVer prerelease syntax for npm. This is a **coverage metadata correction only**; it does not change the 14 case labels, Phase5BO's 14/14 result, or the retrospective status of this replay.
+
+
+## Verified retrospective replay result
+
+The offline Phase5EC workflow completed successfully:
+
+- **Production core:** 14/14 against frozen Phase5BO reference labels.
+- **Historical Phase5BO improved candidate:** 14/14, preserved unchanged.
+- **Advisory snapshots:** 6/6 SHA-256 verified.
+- **Registry snapshots:** 6/6 SHA-256 verified.
+- **Production unknown outcomes:** 0.
+- **Regressions against the historical candidate:** 0.
+- **Prerelease targets:** five under ecosystem-native parsing; the Phase5BO result's metadata counter reported four because it missed the PEP 440 `c` alias in `setuptools@0.6c11`.
+
+Workflow: [46458194158](https://github.com/Iniwura/falsum/actions/runs/46458194158)  
+Artifact: [Phase5EC replay JSON](https://github.com/Iniwura/falsum/actions/runs/46458194158/artifacts/15397955025)  
+Artifact SHA-256: `f017cf87f0b70f6a7e408d347bb6cfc4999e3f256218c08961f337285de4b794`  
+Committed result: `data/phase5ec-production-core-retrospective-replay-result.json`
+
+This is a retrospective cross-implementation check, not a new independent holdout or human AppSec gold.
