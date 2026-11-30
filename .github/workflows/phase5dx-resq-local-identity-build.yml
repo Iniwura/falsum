@@ -6,9 +6,12 @@ on:
       - 'data/phase5dx-resq-local-identity-protocol.json'
       - 'scripts/phase5dx_resq_local_identity_build.py'
       - 'scripts/phase5dy_resq_programtest_runtime.py'
+      - 'scripts/phase5dz_resq_original_id_sbf_build.py'
       - 'tests/test_phase5dx_resq_local_identity_build.py'
       - 'tests/test_phase5dy_resq_programtest_runtime.py'
+      - 'tests/test_phase5dz_resq_original_id_sbf_build.py'
       - 'docs/PHASE5DY_RESQ_PROGRAMTEST_RUNTIME.md'
+      - 'docs/PHASE5DZ_ORIGINAL_ID_SBF_BUILD.md'
       - '.github/workflows/phase5dx-resq-local-identity-build.yml'
   workflow_dispatch:
 permissions:
@@ -26,9 +29,10 @@ jobs:
           persist-credentials: false
       - name: Run focused safety and classification regressions
         run: |
-          python3 -m py_compile scripts/phase5dx_resq_local_identity_build.py scripts/phase5dy_resq_programtest_runtime.py
+          python3 -m py_compile scripts/phase5dx_resq_local_identity_build.py scripts/phase5dy_resq_programtest_runtime.py scripts/phase5dz_resq_original_id_sbf_build.py
           python3 -m unittest discover -s tests -p 'test_phase5dx_resq_local_identity_build.py' -v
           python3 -m unittest discover -s tests -p 'test_phase5dy_resq_programtest_runtime.py' -v
+          python3 -m unittest discover -s tests -p 'test_phase5dz_resq_original_id_sbf_build.py' -v
       - name: Install documented native build dependencies
         shell: bash
         run: |
@@ -91,6 +95,18 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/phase5dy_resq_programtest_runtime.py --output "$RUNNER_TEMP/phase5dy-programtest.json"
+      - name: Run original declared-ID SBF build with key check bypassed
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/phase5dz_resq_original_id_sbf_build.py --output "$RUNNER_TEMP/phase5dz-original-id-sbf.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5dz-original-id-sbf-aggregate
+          path: \${{ runner.temp }}/phase5dz-original-id-sbf.json
+          if-no-files-found: warn
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -99,6 +115,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: phase5dx-local-build-aggregate
           path: ${{ runner.temp }}/phase5dx-local-build.json
