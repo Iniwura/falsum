@@ -68,6 +68,11 @@
 The companion JSON contains all 39 full finding IDs, source blob IDs, decisions, rationales and source links. It preserves the original queue digest. The original queue branch and its `UNREVIEWED` statuses are not modified.
 
 
+
+## Submission accounting
+
+The original `validate_review` accounting contract in `scripts/phase5ea_resq_review_queue.py` was run against the reconstructed original queue and this submission. It returned `complete=true`, `missing=0`, with 35 contradicted and 4 insufficient-evidence decisions. The result is `REVIEW_SUBMISSION_ACCOUNTING_ONLY`: it checks queue identity, coverage, allowed decision labels, rationale and evidence presence. It explicitly returns reviewer identity, independence, security clearance and accuracy claims as false; it does not validate semantic correctness.
+
 ## Full source-scope cross-check
 
 The frozen Phase5DC scope contains 20 tracked Rust source files across the three program `src` roots. Fourteen contain the 39 scanner anchors; the other six were also inspected:
