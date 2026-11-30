@@ -105,8 +105,8 @@ def classify_runtime(exit_code: int | None, timed_out: bool, tests: dict[str, An
         return "SBF_RUNTIME_TESTS_FAILED"
     if tests.get("expected_tests_observed") != tests.get("expected_test_count"):
         return "SBF_RUNTIME_EXPECTED_TESTS_MISSING"
-    if tests.get("failed", 0) or tests.get("passed", 0) < tests.get("expected_test_count", 31):
-        return "SBF_RUNTIME_TESTS_INCOMPLETE"
+    if not dy.expected_suite_passed(tests):
+        return "SBF_RUNTIME_EXPECTED_TESTS_NOT_PASSED"
     if not source_clean or not lock_unchanged:
         return "SBF_RUNTIME_SOURCE_OR_LOCK_MODIFIED"
     return "ORIGINAL_ID_SBF_RUNTIME_PASSED"
