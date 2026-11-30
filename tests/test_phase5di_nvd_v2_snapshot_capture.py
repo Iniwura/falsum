@@ -159,7 +159,7 @@ class Phase5DIV2CaptureTests(unittest.TestCase):
             with self.assertRaisesRegex(CaptureError, "request policy"):
                 load_protocol(path)
 
-    def test_parent_v1_protocol_and_cohort_are_verified(self):
+    def test_parent_v1_external_provider_protocol_and_cohort_are_verified(self):
         protocol = copy.deepcopy(self.protocol)
         old = {
             "sources": {
@@ -170,7 +170,7 @@ class Phase5DIV2CaptureTests(unittest.TestCase):
                 "cisa_kev": protocol["immutable_sources"]["cisa_kev"],
                 "nvd": {"api": protocol["mutable_source_snapshot"]["nvd"]["api"]},
             },
-            "provider": protocol["provider_execution"],
+            "external_provider": protocol["provider_execution"],
             "cohort": [
                 {
                     "cve_id": case["cve_id"],
