@@ -16,7 +16,7 @@ VERSION_TOKEN = re.compile(
     r"(?<![A-Za-z0-9])v?(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.-]+)?)(?![A-Za-z0-9])"
 )
 ADVISORY_ID_TOKEN = re.compile(
-    r"\b(?:CVE-\d{4}-\d{4,}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})\b",
+    r"\b(?:CVE-[a-z0-9.-]+|GHSA-[a-z0-9-]+)(?=$|[\\s,;:.)])",
     re.I,
 )
 AFFECTED_WORD = re.compile(
