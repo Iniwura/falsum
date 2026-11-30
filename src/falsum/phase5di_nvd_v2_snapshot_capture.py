@@ -159,7 +159,7 @@ def validate_source_url(url: str) -> None:
             parts.path != "/rest/json/cves/2.0"
             or len(query) != 1
             or query[0][0] != "cveId"
-            or not re.fullmatch(r"CVE-\\d{4}-\\d{4,19}", query[0][1])
+            or not re.fullmatch(r"CVE-\d{4}-\d{4,19}", query[0][1])
         ):
             raise CaptureError("NVD URL does not match the frozen single-CVE endpoint")
     else:
