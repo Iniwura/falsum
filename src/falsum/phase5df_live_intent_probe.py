@@ -241,6 +241,52 @@ def _pool_status_summary(name: str, response: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _public_token(value: Any) -> str | None:
+    """Keep public enum-like metadata bounded and free of arbitrary endpoint or secret text."""
+    if (
+        not isinstance(value, str)
+        or not value
+        or len(value) > 64
+        or not value.isascii()
+        or any(not (character.isalnum() or character in "._-") for character in value)
+    ):
+        return None
+    return value
+
+
+def _evaluation_summary(value: Any) -> dict[str, Any] | None:
+    """Expose only the public evaluator route fields; never infer a specific adapter identity."""
+    if not isinstance(value, dict):
+        return None
+    kind = _public_token(value.get("kind"))
+    via = _public_token(value.get("via"))
+    bootstrap = value.get("bootstrap_evaluator")
+    if not isinstance(bootstrap, bool):
+        bootstrap = None
+    route_state = (
+        "ADAPTER_BACKED" if via == "adapter"
+        else "GENERIC_EVALUATOR" if via == "generic"
+        else "UNCLASSIFIED"
+    )
+    return {
+        "kind": kind,
+        "via": via,
+        "bootstrap_evaluator": bootstrap,
+        "route_state": route_state,
+    }
+
+
+def _lifecycle_summary(value: Any) -> dict[str, Any] | None:
+    """Expose bounded public lifecycle metadata without copying arbitrary detail payloads."""
+    if not isinstance(value, dict):
+        return None
+    state = _public_token(value.get("state"))
+    since = value.get("since")
+    if not isinstance(since, str) or len(since) > 64 or not since.isascii():
+        since = None
+    return {"state": state, "since": since}
+
+
 def _schema_summary(name: str, response: dict[str, Any]) -> dict[str, Any]:
     body = response.get("json")
     if response.get("http_status") != 200:
@@ -271,6 +317,8 @@ def _schema_summary(name: str, response: dict[str, Any]) -> dict[str, Any]:
             "request_params": params if params_present else None,
             "response_fields": fields if fields_present else None,
             "onchain": body.get("onchain"),
+            "evaluation": _evaluation_summary(body.get("evaluation")),
+            "lifecycle": _lifecycle_summary(body.get("lifecycle")),
         }
 
     return {
@@ -281,6 +329,8 @@ def _schema_summary(name: str, response: dict[str, Any]) -> dict[str, Any]:
         "request_params": None,
         "response_fields": None,
         "onchain": None,
+        "evaluation": None,
+        "lifecycle": None,
     }
 
 
@@ -501,8 +551,6 @@ def probe_node(
                     "http_status": detail.get("http_status"),
                     "body_sha256": detail.get("body_sha256"),
                     "error": detail.get("error"),
-                    "json": detail.get("json"),
-                    "body_excerpt": detail.get("body_excerpt"),
                 },
                 "schema": schema,
                 "miners": miner_data,
@@ -567,6 +615,14 @@ def probe_node(
             "schema_complete_count": len(complete),
             "schema_complete_intents": complete,
             "catalogue_or_miner_listed_provider_intents": available,
+            "evaluator_routes": [
+                {
+                    "intent_name": item["intent_name"],
+                    "evaluation": item["schema"]["evaluation"],
+                    "lifecycle": item["schema"]["lifecycle"],
+                }
+                for item in candidates
+            ],
             "pool_status_snapshots": [
                 {
                     "intent_name": item["intent_name"],

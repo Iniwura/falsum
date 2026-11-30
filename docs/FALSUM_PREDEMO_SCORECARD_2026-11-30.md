@@ -109,3 +109,27 @@ Official deadline: **1 December 2026, 23:59 UTC**. If the score remains below 90
 3. Keep the patch in FALSUM until an authorized upstream contribution path or maintainer request exists.
 4. Monitor existing issue #118 for a maintainer fix; do not repeat outreach.
 5. Continue the separate same-Intent response corpus and actual Telegraph/Solana adoption work. Phase5DU does not close those gates.
+
+
+## Phase5DW — live evaluator route and lifecycle readback (30 November 2026)
+
+- [FALSUM PR #208](https://github.com/Iniwura/falsum/pull/208), exact source head ac2e576699ba0ce7dd86cb4b9bb8c29a3e3d2f90.
+- [Live readback workflow 46370552092](https://github.com/Iniwura/falsum/actions/runs/46370552092) completed successfully. The workflow ran 13 offline contract tests, then performed GET-only reads of the eight exact canonical mission-family Intents and uploaded [artifact 15354640629](https://github.com/Iniwura/falsum/actions/runs/46370552092/artifacts/15354640629), 13,205 bytes; ZIP SHA-256 2cccb6d2473623676379dbb32177b64f3997e4d0ed7e96e28ab8a71579b380eb.
+- Live SECURITY_REVIEW_GENERAL: evaluation.kind=judgment, evaluation.via=generic, bootstrap_evaluator=false, lifecycle active. The public detail therefore does not report an adapter-backed evaluator route for this child Intent at this read. It does not identify which generic evaluator is active.
+- Live SMART_CONTRACT_AUDIT_GENERAL: evaluation.via=adapter, but lifecycle remains registered; the node reports that both input and output schemas are absent. This is a concrete example that an adapter route alone does not make an Intent callable.
+- The other six mission Intents were also read. Seven of eight report via=generic; one (SMART_CONTRACT_AUDIT_GENERAL) reports via=adapter. Two remain registered because their response/input formats are missing. All eight report kind=judgment and bootstrap_evaluator=false.
+- The probe now stores only allow-listed evaluator fields, lifecycle state/timestamp, HTTP status, and response digests. It no longer copies the full detail JSON, raw body excerpt, or free-text lifecycle reasons into the artifact. Tests cover malformed/missing fields and ensure unreviewed fields are omitted.
+- The current SECURITY_REVIEW_GENERAL route is generic, not adapter-backed. This does not prove that no FALSUM adapter is registered at the family level, nor does it prove whether FALSUM rows are in the Ranking half or have affected miner scores. No public per-row use record is available; maintainer/validator confirmation remains necessary.
+- Owner-run evidence only. This is not an independent reproduction, accuracy result, ranking improvement, or new adoption. The live read did not change the internal score.
+
+**Score impact: none.** Preserve **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Official Evaluators scoring remains separate; no organizer score is assigned.
+
+### Next action
+
+1. Resolve the family-level SECURITY_REVIEW adapter identity and child-intent routing with an authorized maintainer or public registration record; do not infer identity from via=generic.
+2. Obtain private per-row Ranking-use confirmation for FALSUM's material or keep network use unproven.
+3. Keep the 80 PR Guard pairs excluded until permission is granted; keep the same-Intent source-disjoint response corpus gate open.
+4. Keep PR #207 unmerged while its Vercel quota/branch-protection requirement is unresolved. PR #208 may merge only after all exact-head checks pass.
+
+
+Final Phase5DW exact-head verification on 30 November: all ten GitHub Actions workflows passed on ac2e576699ba0ce7dd86cb4b9bb8c29a3e3d2f90, including the live Intent readback. Vercel preview returned a free-tier build-rate-limit failure. PR #208 remains open and unmerged pending the external preview/branch-protection gate. Score remains 78/100.
