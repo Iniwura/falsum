@@ -411,5 +411,64 @@
       "rationale": "The account context already declares `owner: Signer<'info>` and enforces `has_one = owner` on the mutable AirspaceAccount.",
       "source_evidence": "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/update_treasury.rs#L25-L30; reported handler anchor https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/update_treasury.rs#L41"
     }
-  ]
+  ],
+  "unflagged_source_scope_review": {
+    "scope": "The six Rust source files in the frozen 20-file roster that did not contain one of the 39 scanner anchors.",
+    "result": "No additional security issue identified in this limited source inspection.",
+    "files": [
+      {
+        "path": "resq-airspace/src/instructions/mod.rs",
+        "source_blob": "a684d670d30d776d27f665fcaae149478d4597bf",
+        "note": "module declarations and re-exports"
+      },
+      {
+        "path": "resq-airspace/src/lib.rs",
+        "source_blob": "c12f50a6e601adee057383a9a7f4d4852ddbf9a5",
+        "note": "Anchor entrypoint and instruction dispatch wrappers; its program ID mismatch is separately cross-referenced below"
+      },
+      {
+        "path": "resq-airspace/src/state/mod.rs",
+        "source_blob": "84e32edc864a109443cc71d1b3b9e549a55c2deb",
+        "note": "state module declarations"
+      },
+      {
+        "path": "resq-delivery/src/instructions/mod.rs",
+        "source_blob": "a0bb8ff36dc121b3a10ee04318c189bb74509a86",
+        "note": "module declaration and re-export"
+      },
+      {
+        "path": "resq-delivery/src/lib.rs",
+        "source_blob": "317aef920f0a53f307c8407273cf5ff580c6e0b9",
+        "note": "Anchor entrypoint and instruction dispatch wrapper"
+      },
+      {
+        "path": "resq-delivery/src/state/mod.rs",
+        "source_blob": "36b6a9380aca1f9db022598993f11371dd6a616b",
+        "note": "state module declaration"
+      }
+    ],
+    "limitations": [
+      "These files are primarily module exports, state-module declarations, and Anchor entrypoint dispatch wrappers; this is not a representative negative sample of complex instruction logic.",
+      "No recall, false-negative, or overall scanner-accuracy estimate can be derived from this inspection."
+    ]
+  },
+  "related_existing_configuration_evidence": {
+    "classification": "PREVIOUSLY_DOCUMENTED_CONFIGURATION_MISMATCH_CORROBORATED_NOT_NEW",
+    "scope": "Outside the 39-finding Rust source-pointer queue; Anchor.toml preflight.",
+    "source_evidence": [
+      "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/Anchor.toml#L21",
+      "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/Anchor.toml#L26",
+      "https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/lib.rs#L35"
+    ],
+    "anchor_localnet_and_devnet_id": "A1rSpAcE1111111111111111111111111111111111111",
+    "declared_airspace_id": "A1rSpAcE111111111111111111111111111111111111",
+    "anchor_id_base58_characters": 45,
+    "anchor_id_decoded_bytes": 33,
+    "declared_id_base58_characters": 44,
+    "declared_id_decoded_bytes": 32,
+    "other_program_ids": "Delivery and gating IDs match between Anchor.toml and their declare_id! declarations.",
+    "prior_falsum_record": "docs/PHASE5DC_RESQ_ANCHOR_ID_PATCH_PROPOSAL.md and docs/PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md",
+    "prior_verification": "Owner-run local patch verifier workflow 46228385962 passed; the proposal changes only the two Anchor.toml entries. No Anchor CLI build/deployment was run and no external ResQ file was changed.",
+    "note": "Manual review independently corroborated this already-recorded configuration discrepancy. It is not a new finding and is not counted among the 39 scanner findings."
+  }
 }
