@@ -1,0 +1,6 @@
+Phase5DI v2 one-time retry after correcting the parent protocol schema binding.
+Frozen protocol blob: 41bb99351b1d6a60e53ba7ded3d0997a5848faa7
+Code/test head: 9bd6fc12594afd5dcd8dc60adea9226fa39f60d2
+Previous attempt: 46467371442, failed before any NVD request because the v1 parent uses external_provider.
+No provider execution, Telegraph /ask, payment, wallet, signature, transaction, or external write.
+Do not modify this marker after the single retry.
