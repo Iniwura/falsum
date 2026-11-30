@@ -205,6 +205,9 @@ async def _read_chunked(
                     return bytes(body)
                 if trailer[:1] in (b" ", b"\t") or b":" not in trailer[:-2]:
                     raise ProbeFailure("INVALID_RESPONSE", stage="chunk_trailers", error_type="InvalidTrailer")
+                trailer_name = trailer[:-2].split(b":", 1)[0].strip()
+                if not trailer_name or not trailer_name.replace(b"-", b"").isalnum():
+                    raise ProbeFailure("INVALID_RESPONSE", stage="chunk_trailers", error_type="InvalidTrailer")
         chunk = await _readexactly(reader, size, deadline, "chunk_data", total_timeout)
         terminator = await _readexactly(reader, 2, deadline, "chunk_terminator", total_timeout)
         if terminator != b"\r\n":
@@ -332,10 +335,12 @@ async def _fetch_async(
     finally:
         if writer is not None:
             writer.close()
-            try:
-                await asyncio.wait_for(writer.wait_closed(), timeout=0.5)
-            except (asyncio.TimeoutError, OSError, ssl.SSLError):
-                pass
+            remaining = deadline - loop.time()
+            if remaining > 0:
+                try:
+                    await asyncio.wait_for(writer.wait_closed(), timeout=min(0.5, remaining))
+                except (asyncio.TimeoutError, OSError, ssl.SSLError):
+                    pass
 
 
 def fetch() -> tuple[int, bytes]:
