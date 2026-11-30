@@ -136,3 +136,12 @@ The first request timed out with no HTTP status, so no source observation was ad
 4. Do not modify the v1 expected digests or substitute current response bytes. Do not claim that the original 15-case replay passed.
 5. A separately versioned v2 may use a canonical full-payload digest that excludes only the top-level timestamp, but it must freeze a new NVD snapshot and explicitly label NVD API data as mutable. It must not claim to reproduce Phase5DG's original response bodies. One complete four-request observation now exists, but two earlier runs timed out. If a 15-case v2 capture is attempted, freeze its capture protocol first, preserve the 6.2-second pacing, and fail closed on any incomplete response. Do not execute VulnRank until all 15 current NVD snapshots are authenticated and the new replay protocol is frozen.
 6. No score increase is justified. Internal score remains **78/100**.
+
+
+## Exact CVE identity binding — 30 November 2026
+
+A code review found that the diagnostic projection recorded the returned CVE ID but did not compare it with the frozen query ID when deciding whether the retained Phase5DG fields matched. The NVD endpoint is queried with a pinned CVE ID, so the response must be bound back to that same identifier rather than relying on the request URL alone.
+
+The diagnostic now rejects a response whose single returned CVE ID differs from the frozen query ID, classifying the observation as incomplete rather than accepting a different CVE. It also includes `cve_id` in the Phase5DG stable-projection comparison and adds a regression test for a mismatched returned CVE ID.
+
+This is a conservative source-identity correction to the diagnostic only. It does not alter Phase5DI v1 hashes, reconstruct the missing original response bodies, execute VulnRank or change the score. Exact-head CI for the amended branch is pending.
