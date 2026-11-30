@@ -31,7 +31,7 @@ jobs:
           cp caller-inputs/applicable.json caller-inputs/hardlink-source.json
           ln caller-inputs/hardlink-source.json caller-inputs/hardlink.json
           ln -s caller-inputs alias-directory
-          python -c 'from pathlib import Path; Path("caller-inputs/oversize.json").write_bytes(b"x"*1000001)'
+          python -c 'from pathlib import Path; Path("caller-inputs/oversize.json").write_bytes(Path("caller-inputs/applicable.json").read_bytes().ljust(65537,b" "))'
       - id: applicable
         uses: Iniwura/falsum/.github/actions/falsum-evidence-review@de97518000188bc67bd7aafff26897bd6d4c8b8a
         with:
@@ -59,7 +59,7 @@ jobs:
         uses: Iniwura/falsum/.github/actions/falsum-evidence-review@de97518000188bc67bd7aafff26897bd6d4c8b8a
         with:
           packet-path: caller-inputs/oversize.json
-          expected-sha256: 85e4daf430380f612580d11ebf1ba489a0341266af0f6f5ed620852545a4655e
+          expected-sha256: 8639c090419f20c5542f0d0e8815a2217cc5514f9501766c870d93369b17dda0
       - name: Assert caller-visible outcomes
         shell: bash
         env:
