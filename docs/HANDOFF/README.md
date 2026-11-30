@@ -2,7 +2,7 @@
 
 **Prepared:** 30 November 2026  
 **Repository:** [Iniwura/falsum](https://github.com/Iniwura/falsum)  
-**Current main:** `e97b9bdd542ddeba2dda1452ab879299375ccc36`  
+**Current main:** `e0de8c8a9ac77a9f89ce2c93de94f359fc89fcb7`  
 **Open continuation PR:** [#204 Phase5DU](https://github.com/Iniwura/falsum/pull/204), head `dbd24f1426542cfe197b66e0b6c76f8bad5a6b63`  
 **Hackathon:** Telegraph Season II, Evaluators  
 **Official deadline:** 1 December 2026, 23:59 UTC  
@@ -24,14 +24,15 @@ FALSUM is an evidence-grounded security-review evaluation project for Telegraph'
 
 ## Current continuation point
 
-- PRs [#200](https://github.com/Iniwura/falsum/pull/200), [#201](https://github.com/Iniwura/falsum/pull/201), [#202](https://github.com/Iniwura/falsum/pull/202) and [#203](https://github.com/Iniwura/falsum/pull/203) are merged.
+- PRs [#200](https://github.com/Iniwura/falsum/pull/200), [#201](https://github.com/Iniwura/falsum/pull/201), [#202](https://github.com/Iniwura/falsum/pull/202), [#203](https://github.com/Iniwura/falsum/pull/203) and [#206](https://github.com/Iniwura/falsum/pull/206) are merged.
+- PR #206 carries a reproducible duplicate-scoring patch proposal against ReviewBench's pinned MIT scorer. Its exact-head Actions passed, but the case is a synthetic minimal counterexample; it is not a security-accuracy benchmark and was not submitted upstream because the connected ReviewBench permission is read-only.
 - [PR #204](https://github.com/Iniwura/falsum/pull/204) adds a bounded, read-only public EvalPool snapshot probe. Its exact head has 11/11 GitHub Actions workflow runs successful. Vercel reports a failed deployment status at 03:15:29 UTC due to the free-tier daily deployment limit. The connected GitHub integration returned 403 for branch-protection settings, so whether that status is required is unknown. Do not merge or bypass it until the gate is resolved.
 - The latest live public read at 03:15:41 UTC confirmed an active global `SECURITY_REVIEW_GENERAL` snapshot at epoch 83, with 11 eligible submitters against a minimum of 3. It does not prove that a FALSUM row is in the active snapshot or was used in a miner score.
 - The fixed internal score remains 78/100. See the [30 November scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-30.md).
 
 ## First action
 
-Read [NEXT_STEPS.md](NEXT_STEPS.md). Do not restart the old Phase5DI investigation, repeat completed status checks, expand RealVuln for points, or add another isolated diagnostic dimension. The immediate open-PR gate is #204; the highest-value measurement work remains a licensed, source-disjoint, same-Intent provider-response/reference cohort and independent reproduction.
+Read [NEXT_STEPS.md](NEXT_STEPS.md). Do not restart Phase5DI, repeat unchanged status checks, expand RealVuln for points, or add isolated diagnostics. PR #204 remains open with its Vercel deployment check failed by the free-tier daily quota and branch-protection requirements still unknown; do not bypass or merge it. PR #206 is merged, but its controlled synthetic scorer reproducer does not raise the score or prove upstream adoption. The highest-value work remains a licensed, source-disjoint, same-Intent provider-response/reference cohort and independent reproduction.
 
 ## Operational boundaries
 
