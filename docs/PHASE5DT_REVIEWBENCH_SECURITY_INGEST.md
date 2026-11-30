@@ -40,8 +40,9 @@ The primary reference is not exhaustive. ReviewBench explicitly says its golden 
 2. Verifies Git blob SHA-1 for the README, MIT license, methodology, test manifest, selection notes and all eight golden files.
 3. Checks each golden PR against the exact base/head identities in the test manifest.
 4. Requires eight unique source owners and repositories.
-5. Recomputes the security TP/FP and Semgrep-exclusion counts.
-6. Emits aggregate counts and source hashes only. It does not copy finding messages or source code into the artifact.
+5. Verifies the full 219-PR manifest (177 unique owners) and proves each selected owner occurs exactly once in that full corpus.
+6. Recomputes the security TP/FP and Semgrep-exclusion counts.
+7. Emits aggregate counts and source hashes only. It does not copy finding messages or source code into the artifact.
 
 The workflow fetches the public source at the pinned commit and runs the audit without API keys, model calls, wallet actions, signatures or paid services.
 
@@ -51,7 +52,7 @@ This corpus supplies real code-review findings and human-audited TP/FP labels, b
 
 ReviewBench's official semantic matcher and unmatched-finding classifier require model calls. They were not run. This phase therefore calculates **no** false-acceptance rate, false-rejection rate, coverage, abstention, precision, recall or accuracy for FALSUM or any baseline.
 
-The public test set and its golden findings are not blind. The upstream PRs and review discussions are public, so an agent with network access could leak answers. A follow-up source-identity audit pins the full [219-PR ReviewBench manifest](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/corpus/manifest.json), Git blob `c12d9f760bd4d79965e5870eb860cbcf78c07c9a`. It contains 177 unique repository owners, and each of the eight selected owners occurs exactly once. This proves source-owner disjointness within the full ReviewBench corpus, not against every prior or private FALSUM/Anjoman corpus. Private Anjoman overlap remains unknown. The audit is preserved in [the source-owner addendum](../data/phase5dt-reviewbench-source-owner-disjointness-addendum.json) and is verified by the same ingestion script.
+The public test set and its golden findings are not blind. The upstream PRs and review discussions are public, so an agent with network access could leak answers. A follow-up source-identity audit pins the full [219-PR ReviewBench manifest](https://github.com/review-bench/ReviewBench/blob/86b8fd643e7bbcf41d1cdddd54cc450a420075d1/corpus/manifest.json), Git blob `c12d9f760bd4d79965e5870eb860cbcf78c07c9a`. It contains 177 unique repository owners, and each of the eight selected owners occurs exactly once. This proves source-owner disjointness within the full ReviewBench corpus, not against every prior or private FALSUM/Anjoman corpus. Private Anjoman overlap remains unknown. The audit is preserved in [the source-owner addendum](../data/phase5dt-reviewbench-source-owner-disjointness-addendum.json) and is verified by the same ingestion script. The local protocol and addendum are themselves Git-blob pinned in the harness (`a4bdfbc0899090ff91157787ae3e7e2360d501ff` and `eedf164020b37b307000160a6cce38b4ff7dfb3c`).
 
 ## Reproduction
 
