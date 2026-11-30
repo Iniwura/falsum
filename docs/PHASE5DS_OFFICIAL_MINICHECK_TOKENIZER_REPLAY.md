@@ -1,0 +1,85 @@
+# Phase5DS — official MiniCheck tokenizer integration replay
+
+**Status: implementation committed; exact-head Actions result pending.** This is a read-only integration against the current official Telegraph adapter kit. It does not train or export an adapter.
+
+## Why this replaces the stale ModernBERT reproduction
+
+The public [bounties issue #223](https://github.com/telegraphprotocol/bounties/issues/223) and the corresponding older kit report [telegraph-wasm-baseline issue #8](https://github.com/telegraphprotocol/telegraph-wasm-baseline/issues/8) describe the ModernBERT workflow at kit commit `1ed063e2f0066cfaf0e124d66ec6a17b7a6121fd).
+
+The current kit main is pinned here to `a2f02cd52bff4e2969d5db01658806a2daa22cf5`. Its README now states that it supports MiniCheck only and that ModernBERT / `lora-v1` checkpoints are incompatible. Its current trainer pins `lytang/MiniCheck-DeBERTa-v3-Large` revision `2f2d01a54fa022a7ffadb76260e1ea8bc88c82bb` and runs an explicit token-ID conformance gate before training.
+
+This phase does not claim that historical issue #223 was closed or fixed upstream. It tests the currently documented workflow instead of duplicating a reproduction against an obsolete model path.
+
+## Frozen sources
+
+The pre-implementation protocol is [data/phase5ds-minicheck-tokenizer-protocol.json](../data/phase5ds-minicheck-tokenizer-protocol.json).
+
+- Official kit: `telegraphprotocol/telegraph-wasm-baseline@a2f02cd52bff4e2969d5db01658806a2daa22cf5`.
+- Trainer source blob: `dce5fadc86c7632d49590af3ef49d06d83312ca7`.
+- Checked-in trainer vectors blob: `aef7fd44670cb004eea7084b65ea56cabbf410dc`.
+- Official generator blob: `60a57f085b667e31ac862b4d37fb770946b39945`.
+- Model: `lytang/MiniCheck-DeBERTa-v3-Large@2f2d01a54fa022a7ffadb76260e1ea8bc88c82bb`.
+- Foundation release: `minicheck-deberta-v3-large-512-v1`.
+- Transformers: `4.56.0`; maximum sequence length: 512.
+
+The script verifies the exact commit and all frozen Git blob identities before downloading or executing anything.
+
+## What the integration executes
+
+1. Downloads only `foundation.json`, `tokenizer.json` and `SHA256SUMS` from the pinned public Foundation release. It verifies both downloaded file checksums and the manifest's `tokenizer_sha256`.
+2. Loads the pinned base-model tokenizer using `AutoTokenizer.from_pretrained`, the same API and model revision used by the official trainer.
+3. Calls the official `float_runtime.train_adapter.check_tokenizer` on the checked-in trainer vectors.
+4. Runs the official `tools/minicheck/gen_tokenizer_vectors.py` against the released Foundation `tokenizer.json` with 3,000 seeded random strings plus the generator's fixed Unicode, normalization, special-token, long-input and truncation probes.
+5. Converts only the generated vector schema to the trainer's expected `add_special_tokens=true` shape and calls the same official `check_tokenizer` function again.
+6. Records hashes, dependency versions, exact vector counts, byte-identity status and aggregate pass/fail. Raw text, tokenizer files, vectors and model weights stay in the runner's temporary directory and are not uploaded.
+
+The workflow runs on Python 3.11, 3.12 and 3.13. A mismatch or source/checksum drift fails closed.
+
+## Verification result
+
+Pending the first exact-head workflow run. Do not interpret a green run as a training or adapter-quality result.
+
+The aggregate artifact will record:
+- number of official checked-in vectors;
+- number of generated Foundation-tokenizer vectors and the 3,000 random-vector count;
+- model and Foundation tokenizer SHA-256 values and whether their bytes are identical;
+- Python, NumPy, Transformers and tokenizers versions;
+- zero/nonzero mismatch status for both calls to the official trainer gate.
+
+## Claim boundaries
+
+- Tokenizer compatibility only; no universal equivalence claim beyond the finite vectors tested.
+- No dataset gate, model training, model inference, adapter export, package build, registration, paid request, wallet action, signature or external write.
+- No security-answer accuracy, blind holdout, false-acceptance/rejection, provider ranking, Anjoman material acceptance, independent reproduction or adoption claim.
+- GitHub Actions is owner-run verification, not an independent developer reproduction.
+- No official competition score is assigned.
+
+**Internal score impact: none.** Preserve 78/100 and the fixed 19/20, 17/20, 13/20, 18/20, 11/20 rubric until independent evidence supports a change. Official Evaluators scoring remains separate.
+
+
+## Exact-head result — 30 November 2026
+
+<badge color="success">3/3 Python matrix jobs passed</badge>
+
+- PR: [#202](https://github.com/Iniwura/falsum/pull/202).
+- Exact tested head: `34569af4f3c29a591efd9776246ec4db1312f68c`.
+- [Phase5DS workflow run 46331885080](https://github.com/Iniwura/falsum/actions/runs/46331885080).
+- Python 3.11, 3.12 and 3.13 each passed the exact pinned official trainer gate.
+- Every runtime checked 3,040 checked-in trainer vectors and 3,040 generated Foundation-tokenizer vectors, with zero token-ID mismatches in both sets.
+- Each generated set contains 3,000 seeded random strings plus 40 fixed/long probes, including Unicode normalization, special tokens and truncation.
+- The Hugging Face base-model `tokenizer.json` is byte-identical to the released Foundation tokenizer: SHA-256 `8bfb874b90f3b3ea9481289bf351eef77462f0935f526ea107f53789708cc5d4`.
+- Foundation manifest SHA-256: `675c4647469e021e184631ad5bf2b68ca518fcdc192100eee439a420a757300c`.
+- Transformers `4.56.0` and tokenizers `0.22.2` were used in all three jobs. NumPy resolved to `2.4.6` on Python 3.11 and `2.5.5` on Python 3.12/3.13.
+
+Aggregate-only artifacts:
+- Python 3.11: [artifact 15338426861](https://github.com/Iniwura/falsum/actions/runs/46331885080/artifacts/15338426861), ZIP SHA-256 `351d97008409332c306dfc1548b11d166e2b49e70b48989ff77bb15831db6c79`.
+- Python 3.12: [artifact 15338905022](https://github.com/Iniwura/falsum/actions/runs/46331885080/artifacts/15338905022), ZIP SHA-256 `064156658fa010e566955be8d19563febd4216f4040651f35006eca8660cf390`.
+- Python 3.13: [artifact 15338575760](https://github.com/Iniwura/falsum/actions/runs/46331885080/artifacts/15338575760), ZIP SHA-256 `8d256086363624588fed05c95cba3c4f9300aadaa473c56f45e9972d02c25f7d`.
+
+The three artifacts were downloaded and inspected. Each contains only the aggregate JSON report; no tokenizer file, generated vectors, raw text or model weights were uploaded.
+
+**Interpretation:** the current MiniCheck trainer's checked-in conformance set and an additional 3,040-case Foundation-derived set agree with the pinned Hugging Face tokenizer on all tested inputs. The model tokenizer and Foundation release tokenizer are also byte-identical. This is a concrete toolchain compatibility result, not proof of universal equivalence or evaluator quality.
+
+No training, model inference, package export, registration, external write, Anjoman material admission, ranking change, independent reproduction or adoption occurred. The historical ModernBERT issue #223 remains distinct; this result validates the current MiniCheck path and does not claim that issue was closed upstream.
+
+**Score impact: none.** Keep the internal score at 78/100. GitHub Actions is owner-run evidence, not an independent developer reproduction.

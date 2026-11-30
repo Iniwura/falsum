@@ -1,0 +1,51 @@
+name: Phase 5DS - official MiniCheck tokenizer integration
+
+on:
+  pull_request:
+    paths:
+      - 'data/phase5ds-minicheck-tokenizer-protocol.json'
+      - 'scripts/phase5ds_replay_official_minicheck_tokenizer.sh'
+      - 'docs/PHASE5DS_OFFICIAL_MINICHECK_TOKENIZER_REPLAY.md'
+      - '.github/workflows/phase5ds-official-minicheck-tokenizer.yml'
+  push:
+    branches:
+      - main
+      - feat/phase5ds-minicheck-tokenizer-integration-20261130
+    paths:
+      - 'data/phase5ds-minicheck-tokenizer-protocol.json'
+      - 'scripts/phase5ds_replay_official_minicheck_tokenizer.sh'
+      - 'docs/PHASE5DS_OFFICIAL_MINICHECK_TOKENIZER_REPLAY.md'
+      - '.github/workflows/phase5ds-official-minicheck-tokenizer.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  official-tokenizer-gate:
+    name: Official trainer tokenizer gate / Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Replay the pinned official MiniCheck trainer gate
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: bash scripts/phase5ds_replay_official_minicheck_tokenizer.sh
+      - name: Upload aggregate-only compatibility evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5ds-minicheck-tokenizer-python-${{ matrix.python }}
+          path: ${{ runner.temp }}/phase5ds-evidence/
+          if-no-files-found: warn
+          retention-days: 30

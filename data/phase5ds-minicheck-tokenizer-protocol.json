@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5DS_OFFICIAL_MINICHECK_TOKENIZER_INTEGRATION_FROZEN_BEFORE_IMPLEMENTATION",
+  "frozen_at_utc": "2026-11-30T00:47:35Z",
+  "falsum_base": {
+    "repository": "Iniwura/falsum",
+    "branch": "main",
+    "commit": "acec64a7832c6c19711a5367e1dbd5843de3019c"
+  },
+  "official_kit": {
+    "repository": "telegraphprotocol/telegraph-wasm-baseline",
+    "commit": "a2f02cd52bff4e2969d5db01658806a2daa22cf5",
+    "default_branch": "main",
+    "source_files": [
+      {
+        "path": "README.md",
+        "git_blob_sha1": "316f1c3cc64b86f6ca45dcbf6ab035a4a07cebe9",
+        "purpose": "Current supported workflow and explicit ModernBERT/lora-v1 incompatibility"
+      },
+      {
+        "path": "requirements.txt",
+        "git_blob_sha1": "bcc4ca2b042ed28cacfa4c49afdb3336105fb6e6",
+        "purpose": "Pinned Transformers version and supported tokenizer dependency range"
+      },
+      {
+        "path": "float_runtime/train_adapter.py",
+        "git_blob_sha1": "dce5fadc86c7632d49590af3ef49d06d83312ca7",
+        "purpose": "Actual current trainer, pinned MiniCheck model revision and check_tokenizer implementation"
+      },
+      {
+        "path": "float_runtime/testdata/tokenizer_vectors.json",
+        "git_blob_sha1": "aef7fd44670cb004eea7084b65ea56cabbf410dc",
+        "purpose": "Checked-in node conformance vectors consumed by the trainer"
+      },
+      {
+        "path": "tools/minicheck/gen_tokenizer_vectors.py",
+        "git_blob_sha1": "60a57f085b667e31ac862b4d37fb770946b39945",
+        "purpose": "Official generator for fixed normalization probes and seeded random tokenizer vectors"
+      }
+    ]
+  },
+  "model": {
+    "repository": "lytang/MiniCheck-DeBERTa-v3-Large",
+    "revision": "2f2d01a54fa022a7ffadb76260e1ea8bc88c82bb",
+    "transformers_version": "4.56.0",
+    "max_length": 512
+  },
+  "foundation_release": {
+    "repository": "telegraphprotocol/telegraph-foundation",
+    "tag": "minicheck-deberta-v3-large-512-v1",
+    "files": [
+      "foundation.json",
+      "tokenizer.json",
+      "SHA256SUMS"
+    ],
+    "download_base": "https://github.com/telegraphprotocol/telegraph-foundation/releases/download/minicheck-deberta-v3-large-512-v1"
+  },
+  "procedure": {
+    "steps": [
+      "Fetch the exact official adapter-kit commit and verify every frozen Git blob identity.",
+      "Install the pinned Transformers release and its resolved tokenizer dependency without installing torch or training dependencies.",
+      "Download foundation.json, tokenizer.json and SHA256SUMS from the pinned public Foundation release; verify the release checksums and the manifest tokenizer_sha256.",
+      "Load the pinned MiniCheck tokenizer through the exact AutoTokenizer API used by the official trainer.",
+      "Execute the official check_tokenizer function against the checked-in trainer vector file.",
+      "Run the official generator with 3000 seeded random strings plus its fixed normalization, Unicode, special-token, long-input and truncation probes using the released foundation tokenizer.",
+      "Convert those generated expected IDs to the official trainer vector schema and execute the same official check_tokenizer function again.",
+      "Emit only source hashes, dependency versions, vector counts, byte-identity status and pass/fail aggregates; do not upload tokenizer JSON, vectors, raw text or model weights."
+    ],
+    "random_vectors": 3000,
+    "random_seed": 20261126,
+    "truncation_tokens": 512,
+    "generated_vectors_must_be_at_least": 3000,
+    "failure_policy": "Any source-pin drift, checksum mismatch, missing vector, token-ID mismatch or unexpected model revision fails closed."
+  },
+  "interpretation_limits": [
+    "This is an adapter-toolchain tokenizer compatibility integration, not a security-answer benchmark or model-quality result.",
+    "Passing the finite checked-in and generated vectors does not prove tokenization equivalence for every possible string.",
+    "No training, model inference, adapter export, package build, registration, paid request, wallet action, signature, external repository write, Anjoman submission or demo publication occurs.",
+    "No independent developer reproduction or adoption is claimed; GitHub Actions is owner-run verification.",
+    "The public bounties issue #223 and kit issue #8 describe the older ModernBERT workflow at kit commit 1ed063e. The current main commit pinned here explicitly migrates to MiniCheck and declares ModernBERT/lora-v1 incompatible. This integration does not claim that the historical issue was closed or fixed upstream."
+  ],
+  "score_policy": {
+    "internal_score_before": 78,
+    "internal_score_after_unless_new_independent_evidence": 78,
+    "rubric": {
+      "technical_quality": 19,
+      "evaluation_coverage_originality": 17,
+      "measured_improvement": 13,
+      "evidence_reproducibility": 18,
+      "ecosystem_impact_adoption": 11
+    },
+    "official_score_assigned": false
+  }
+}
