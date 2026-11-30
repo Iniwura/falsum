@@ -72,6 +72,16 @@ def load_release_lock(path: Path) -> tuple[dict[str, Any], str]:
     release = lock.get("foundation_release")
     if not isinstance(release, dict):
         raise ValueError("Foundation release metadata is missing")
+    repository = release.get("repository")
+    tag = release.get("tag")
+    download_base = release.get("download_base")
+    if repository != "telegraphprotocol/telegraph-foundation":
+        raise ValueError("Foundation release repository is not the pinned official repository")
+    if not isinstance(tag, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", tag):
+        raise ValueError("Foundation release tag is invalid")
+    expected_download_base = f"https://github.com/{repository}/releases/download/{tag}"
+    if download_base != expected_download_base:
+        raise ValueError("Foundation release download URL does not match its pinned repository and tag")
     expected = release.get("expected_sha256")
     if not isinstance(expected, dict) or set(expected) != _REQUIRED_FILES:
         raise ValueError("release lock must pin exactly foundation.json and tokenizer.json")
