@@ -8,6 +8,7 @@ from pathlib import Path
 from .ledger import LedgerError, export_jsonl, load_ledger
 from .scenarios import ScenarioError, read_casebook, readiness_report, export_reviewed, verify_source_snapshots
 from .osv import SourceError, audit_ledger_snapshots, verify_snapshot, version_status
+from .answer_claims import verify_version_claims
 from .sources import fetch_osv
 from .preflight import preflight_casebook, PreflightError
 
@@ -31,6 +32,15 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--package", required=True)
     check.add_argument("--version", required=True)
     check.add_argument("--expect", choices=("affected", "unaffected"))
+    claim_check = commands.add_parser(
+        "check-osv-claims",
+        help="verify explicit package-version claims in a local answer file against one pinned OSV advisory; not answer clearance",
+    )
+    claim_check.add_argument("snapshot", type=Path)
+    claim_check.add_argument("--advisory", required=True)
+    claim_check.add_argument("--ecosystem", required=True)
+    claim_check.add_argument("--package", required=True)
+    claim_check.add_argument("--text-file", type=Path, required=True)
     audit = commands.add_parser("audit-snapshots", help="verify reviewed evidence rows against archived OSV records")
     audit.add_argument("ledger", type=Path)
     audit.add_argument("--directory", type=Path, required=True)
@@ -524,6 +534,21 @@ def main(argv: list[str] | None = None) -> int:
             if status == 'unknown' or (args.expect is not None and status != args.expect):
                 return 2
             return 0
+        if args.command == "check-osv-claims":
+            import json
+            record, metadata = verify_snapshot(args.snapshot, args.advisory)
+            answer_text = args.text_file.read_text(encoding="utf-8")
+            result = verify_version_claims(
+                answer_text, record, args.ecosystem, args.package
+            )
+            result.update({
+                "advisory_id": args.advisory,
+                "ecosystem": args.ecosystem,
+                "package": args.package,
+                "source_sha256": metadata["sha256"],
+            })
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0 if result["status"] == "consistent" else 2
         ledger = load_ledger(args.ledger)
         if args.command == 'audit-snapshots':
             issues = audit_ledger_snapshots(ledger, args.directory, include_drafts=args.include_drafts)
