@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "source_repo": "resq-software/programs",
+  "source_commit": "76ac2d3765b7d5defa403c1b141e898782b4c923",
+  "scanner_commit": "98df9dda6f5c1572c0cb785b3e2048b6a1be52da",
+  "expected_rules": {
+    "integer_overflow": 30,
+    "missing_signer_check": 8,
+    "unchecked_account": 1
+  },
+  "expected_files": 20,
+  "purpose": "Generate a source-pointer-only queue for independent human review of historical scanner findings, no adjudication by generator.",
+  "decisions": [
+    "supported",
+    "contradicted",
+    "insufficient_evidence"
+  ],
+  "limits": [
+    "source-only; no raw source or provider payload upload",
+    "no inferred reviewer identity or independence",
+    "no security clearance, precision or recall claim",
+    "no external outreach, payment or deployment"
+  ]
+}
