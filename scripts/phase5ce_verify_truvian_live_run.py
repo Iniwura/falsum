@@ -22,7 +22,7 @@ from falsum.phase5ce_truvian_memo_replay import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-PROTOCOL_BLOB_SHA = "da0044f8f24ad661179443eec7558f81a81bd414"
+PROTOCOL_BLOB_SHA = "ab0d7d22a1f42d5a3794547eec07baf47656a4a0"
 
 
 def need(condition: bool, message: str) -> None:
