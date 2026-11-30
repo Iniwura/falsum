@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import sys
 import time
@@ -187,6 +188,14 @@ def fetch() -> tuple[int, bytes]:
                 # read1 returns after one underlying read; the loop checks the
                 # monotonic deadline between chunks instead of waiting for EOF.
                 chunk = response.read1(min(65_536, MAX_BYTES + 1 - len(raw)))
+            except http.client.IncompleteRead as exc:
+                expected = exc.expected if type(exc.expected) is int else None
+                raise ProbeFailure(
+                    "INCOMPLETE_RESPONSE",
+                    framing="chunked",
+                    expected_bytes=expected,
+                    received_bytes=len(raw) + len(exc.partial),
+                ) from exc
             except (TimeoutError, OSError) as exc:
                 raise ProbeFailure("NETWORK_TIMEOUT", stage="response_body", error_type=type(exc).__name__) from exc
             if not chunk:
