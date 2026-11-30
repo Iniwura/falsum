@@ -39,7 +39,13 @@
       "signed_by_this_shield": true
     },
     "network": "Telegraph devnode, paid in test USDC (Season II)",
-    "network_step": "buy: gas price on Base"
+    "network_step": "buy: gas price on Base",
+    "input": {
+      "mode": "listing",
+      "chain": "ethereum",
+      "token": "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984",
+      "issuer": "Uniswap Labs"
+    }
   },
   "replay": {
     "memo_get_url": "https://truvian.xyz/api/memo/KCuNceVo",
