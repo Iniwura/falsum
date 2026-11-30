@@ -109,3 +109,26 @@ Official deadline: **1 December 2026, 23:59 UTC**. If the score remains below 90
 3. Keep the patch in FALSUM until an authorized upstream contribution path or maintainer request exists.
 4. Monitor existing issue #118 for a maintainer fix; do not repeat outreach.
 5. Continue the separate same-Intent response corpus and actual Telegraph/Solana adoption work. Phase5DU does not close those gates.
+
+
+## Phase5DV — live EvalPool aggregate contract (30 November 2026)
+
+- Open [PR #207](https://github.com/Iniwura/falsum/pull/207); current implementation head before this documentation update: `6e62a52168301bf41e94c6615f756b5995374a48`.
+- [Exact-head public read 46362127013](https://github.com/Iniwura/falsum/actions/runs/46362127013), 2026-11-30 05:49:20 UTC: HTTP 200, current epoch 84, latest and active snapshot match, corpus `e08f9e9d3077c4f3939a7f9c6267d3fcf512078063fd111892656bcec86efb9c), 1,379 eligible rows, 44 `near_duplicate` rejections, 11 submitters.
+- Runtime `min_submitters=3`; published guide states five contributors for question material. Both values are reported; no conclusion about a protocol defect is made.
+- [Aggregate-only artifact 15350492481](https://github.com/Iniwura/falsum/actions/runs/46362127013/artifacts/15350492481), 988 bytes, ZIP SHA-256 `312d118c746b7fcfb2d2838eb32cbe669d5513110524d0333bbe1ae0ef15a453`.
+- The probe records `per_row_usage_proven=false`. A global active snapshot does not prove that any FALSUM row entered the Ranking half or affected a miner score. The public guide says per-row use records are private.
+- Two outdated code-review findings were addressed: deadline cancellation now covers asynchronous connection/header/framing reads; chunked responses require the final trailer terminator. The explicit-null fixture and malformed wire fixtures were corrected so the tests exercise the intended cases.
+- Exact-head dedicated workflow passed 27 focused tests. Foundation (Python 3.11/3.12/3.13), Windows LF, Playwright/accessibility, independent reviewer replay, Phase5DG source audit, counterfactual, Telegraph data gate and Phase5AG source-contract workflows all passed on the implementation head.
+- Vercel preview remains failed due the free-tier daily deployment limit. Branch-protection requirements could not be verified; do not bypass the status or merge until the required-check gate is resolved.
+- This is owner-run integration/reproducibility evidence. It is not independent reproduction, provider accuracy, row-level Ranking use, ranking improvement or adoption.
+
+**Score impact: none.** Preserve the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Official Evaluators scoring remains separate; no organizer score is assigned.
+
+### Next actionable handoff
+
+1. Keep PR #207 open. Recheck Vercel only after its published quota window resets; do not pay, change account settings or bypass required checks.
+2. Seek authorized maintainer/validator confirmation of FALSUM row membership in the active Ranking half and actual scoring use. Aggregate status and 20/20 historical eligibility are insufficient.
+3. Continue only with a licensed, source-disjoint same-Intent provider-response/reference corpus; PR Guard's 80 pairs remain excluded pending explicit permission in [issue #113](https://github.com/Iniwura/falsum/issues/113).
+4. Obtain a genuine independent Solana developer reproduction or qualified critique. No repeated outreach without a substantive response.
+5. Preserve the failed Phase5E dataset/model result, negative scanner result and all other no-improvement findings. No demo below 90.
