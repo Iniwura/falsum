@@ -45,7 +45,7 @@ def need(condition: bool, message: str) -> None:
 
 
 def git_blob_sha(raw: bytes) -> str:
-    header = b"blob " + str(len(raw)).encode("ascii") + b"\\0"
+    header = b"blob " + str(len(raw)).encode("ascii") + b"\0"
     return hashlib.sha1(header + raw).hexdigest()
 
 
@@ -246,7 +246,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         report = run_replay()
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     except Exception as exc:
         parser.exit(1, f"PHASE5EB PRODUCTION CORE REPLAY FAILED CLOSED: {str(exc)[:400]}\\n")
     print(f"PHASE5EB production core replay: {report['policies']['production_osv_core']['correct']}/24")
