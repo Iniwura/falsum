@@ -7,7 +7,7 @@
 
 ## 1. Resolve PR #204 without bypassing checks
 
-[PR #204 / Phase5DU](https://github.com/Iniwura/falsum/pull/204) is open at `dbd24f1426542cfe197b66e0b6c76f8bad5a6b63).
+[PR #204 / Phase5DU](https://github.com/Iniwura/falsum/pull/204) is open at `dbd24f1426542cfe197b66e0b6c76f8bad5a6b63`.
 
 - All 11 exact-head GitHub Actions workflow runs passed.
 - The live public EvalPool status read at 03:15:41 UTC returned HTTP 200 and `ACTIVE_SNAPSHOT_CONFIRMED` at epoch 83.
