@@ -127,7 +127,6 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
             {
                 "state": "active",
                 "since": "2026-11-17T06:30:39.750592Z",
-                "reasons": ["ready for ranked evaluation"],
             },
         )
         self.assertNotIn("adapter_url", __import__("json").dumps(summary))
@@ -172,7 +171,7 @@ class Phase5DFLiveIntentProbeTests(unittest.TestCase):
         )
         self.assertEqual(
             summary["lifecycle"],
-            {"state": None, "since": None, "reasons": []},
+            {"state": None, "since": None},
         )
 
     def test_empty_schema_arrays_are_not_treated_as_a_working_contract(self) -> None:
