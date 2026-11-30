@@ -1,6 +1,11 @@
+import json
+import tempfile
 import unittest
 from pathlib import Path
-from scripts.phase5dz_resq_original_id_sbf_build import classify, classify_runtime
+from unittest.mock import patch
+from scripts.phase5dz_resq_original_id_sbf_build import (
+    PROGRAMS, classify, classify_runtime, inspect_and_remove_ephemeral_keypairs,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +22,46 @@ class OriginalIdSbfBuildTests(unittest.TestCase):
             classify(0, False, AUDIT_OK, 3, 3, True, True, True),
             "ORIGINAL_DECLARED_ID_SBF_BUILD_SUCCEEDED",
         )
+
+    def test_ephemeral_keypairs_are_verified_and_removed_before_runtime(self):
+        with tempfile.TemporaryDirectory() as temp:
+            deploy = Path(temp)
+            for name in PROGRAMS:
+                (deploy / f"{name}-keypair.json").write_text(
+                    json.dumps(list(range(64))), encoding="utf-8"
+                )
+            with patch(
+                "scripts.phase5dz_resq_original_id_sbf_build._checked",
+                side_effect=lambda args, cwd, env: f"Ephemeral-{Path(args[2]).stem}",
+            ):
+                safe, records, removed = inspect_and_remove_ephemeral_keypairs(
+                    deploy, {}
+                )
+            self.assertTrue(safe)
+            self.assertEqual(len(records), 3)
+            self.assertEqual(set(removed), {f"{name}-keypair.json" for name in PROGRAMS})
+            self.assertEqual(list(deploy.glob("*-keypair.json")), [])
+
+    def test_original_declared_id_keypair_is_rejected_and_not_deleted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            deploy = Path(temp)
+            for name in PROGRAMS:
+                (deploy / f"{name}-keypair.json").write_text(
+                    json.dumps(list(range(64))), encoding="utf-8"
+                )
+            def public_key(args, cwd, env):
+                name = Path(args[2]).name.removesuffix("-keypair.json")
+                return PROGRAMS[name]
+            with patch(
+                "scripts.phase5dz_resq_original_id_sbf_build._checked",
+                side_effect=public_key,
+            ):
+                safe, records, removed = inspect_and_remove_ephemeral_keypairs(
+                    deploy, {}
+                )
+            self.assertFalse(safe)
+            self.assertEqual(removed, [])
+            self.assertEqual(len(list(deploy.glob("*-keypair.json"))), 3)
 
     def test_key_check_failure_is_not_success(self):
         self.assertEqual(
