@@ -30,9 +30,9 @@ The first exact-head replay completed successfully:
 - **Regressions:** zero.
 - **Unknown production-core outcomes:** zero.
 
-Workflow: [46453654731](https://github.com/Iniwura/falsum/actions/runs/46453654731)  
-Artifact: [phase5eb-production-core-retrospective-replay](https://github.com/Iniwura/falsum/actions/runs/46453654731/artifacts/15395290682)  
-Artifact SHA-256: `7024c6a295ed826cef2e29bc7268944201473ac3e08c0c394440ad5d31854984`  
+Workflow: [46454065486](https://github.com/Iniwura/falsum/actions/runs/46454065486)  
+Artifact: [phase5eb-production-core-retrospective-replay](https://github.com/Iniwura/falsum/actions/runs/46454065486/artifacts/15396650093)  
+Artifact SHA-256: `061f520cbe360f24958973e6c158387a5f0b2f09ad1c15d40b1c6e5f36905b6f`  
 Committed summary: `data/phase5eb-production-core-retrospective-replay-result.json`
 
 This confirms a benchmark-adapter mismatch on the historical cohort; it does not establish a new 24-case holdout or superiority over external resolvers.
