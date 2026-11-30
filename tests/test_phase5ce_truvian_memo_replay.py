@@ -110,6 +110,45 @@ class TargetBoundAssessmentTests(unittest.TestCase):
             result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
             self.assertEqual(result["decision"], "FLAG")
 
+    def test_insufficient_data_is_not_evidence_even_with_secure_zero_count(self):
+        fields = {
+            "verdict": "Secure", "vulnerability_count": 0, "issues": [],
+            "summary": f"WETH at {WETH}: Insufficient data to assess this contract.",
+        }
+        result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+        self.assertEqual(result["decision"], "REVIEW")
+        self.assertIn("PROVIDER_SAYS_NOT_EXAMINED", result["reasons"])
+
+    def test_request_only_query_phrase_in_issues_is_not_examination(self):
+        fields = {
+            "verdict": "Secure", "vulnerability_count": 0,
+            "issues": [
+                "The input is merely a token contract address query with no executable code, configuration, or data handling to assess."
+            ],
+            "summary": f"WETH at {WETH}: no issues identified.",
+        }
+        result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+        self.assertEqual(result["decision"], "REVIEW")
+        self.assertIn("PROVIDER_SAYS_NOT_EXAMINED", result["reasons"])
+
+    def test_ordinary_owner_address_language_is_not_a_no_examination_match(self):
+        fields = {
+            "verdict": "Secure", "vulnerability_count": 0, "issues": [],
+            "summary": f"WETH at {WETH}: only the owner address can pause; no issues identified.",
+        }
+        result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+        self.assertEqual(result["decision"], "CLEAN_CANDIDATE")
+        self.assertNotIn("PROVIDER_SAYS_NOT_EXAMINED", result["reasons"])
+
+    def test_blocking_verdict_is_not_downgraded_by_no_examination_text(self):
+        fields = {
+            "verdict": "Insecure", "vulnerability_count": 1, "issues": [],
+            "summary": f"WETH at {WETH}: Insufficient data.",
+        }
+        result = assess_truvian_fields(fields, {"token": WETH}, {"symbol": "WETH", "name": "Wrapped Ether"})
+        self.assertEqual(result["decision"], "FLAG")
+        self.assertIn("NEGATIVE_VERDICT", result["reasons"])
+
     def test_existing_issue_and_missing_code_still_require_review(self):
         fields = {"verdict": "Secure", "vulnerability_count": 0,
                   "issues": ["it is an upgradeable proxy, so its code can be replaced"],
