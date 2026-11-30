@@ -69,3 +69,7 @@ The hosted workflow performs the pinned checkout and verifies all four fixture G
 This is a retrospective compatibility replay of two known external cases. It is not a held-out benchmark, human gold, a false-acceptance estimate, independent reproduction, FALSUM adoption, Ranking use or proof of network scoring improvement. PR Guard's own app code and tests are a baseline, not an independent evaluator. The direct fallback's findings are not independently adjudicated by this replay. No internal score increase is claimed.
 
 No live asks, payments, wallet/signature actions or external writes occur. PR Guard has not adopted FALSUM; no maintainer confirmation or independent developer reproduction is recorded.
+
+## Reporting-label correction
+
+The first PR #240 aggregate used the field name `exact_policy_agreement`. That wording was too strong: PR Guard's raw-route disposition is `REJECT_ROUTED_ANSWER`, while FALSUM's is `REVIEW`. They are distinct decisions, even though both withhold security clearance at the raw-route stage. The corrected report uses `both_withheld_clearance_on_raw_route` and records the two dispositions separately. The later PR Guard direct fallback and final BLOCK decisions remain in the separate Node pipeline report. This is a reporting-precision correction, not a result change or accuracy claim.
