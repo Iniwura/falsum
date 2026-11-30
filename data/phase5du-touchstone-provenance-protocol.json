@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5DU_TOUCHSTONE_PROVENANCE_AUDIT_FROZEN_BEFORE_IMPLEMENTATION",
+  "frozen_at_utc": "2026-11-30T01:35:52Z",
+  "falsum_base": {
+    "repository": "Iniwura/falsum",
+    "branch": "main",
+    "commit": "4ad97ab0d5a06518ba94ca8141b9674e439867b9"
+  },
+  "external_source": {
+    "repository": "miracle352/touchstone",
+    "commit": "94dbc979fdaedf7ad44d651fa52881832840166",
+    "license_file": {
+      "path": "LICENSE",
+      "git_blob_sha1": "59e067169163da3d4ce6899ea53780176403dc07",
+      "declared_license": "MIT"
+    },
+    "audited_files": [
+      {
+        "path": "README.md",
+        "git_blob_sha1": "ee2746c5e1e0f457a158f756e833b0602e939737",
+        "purpose": "Published corpus description, claims and license boundary"
+      },
+      {
+        "path": "bench/reality.py",
+        "git_blob_sha1": "026c8adae7cbc15e607375a90d71e0d490982fc5",
+        "purpose": "Vulnerability truth-label implementation"
+      },
+      {
+        "path": "results/reality_labels.json",
+        "git_blob_sha1": "5e5956204957ab614a9200d00674d2441005e3e5",
+        "purpose": "Published aggregate labels; raw answer text is not copied into FALSUM"
+      },
+      {
+        "path": "results/reality_v1.json",
+        "git_blob_sha1": "eefe6ebdb475f13e5fa2a72e4420179f870062c6",
+        "purpose": "Published per-Intent aggregate report"
+      },
+      {
+        "path": "results/reality_answers.jsonl",
+        "git_blob_sha1": "478b24a031fd397f10f76408eead78dd88a6b73a",
+        "purpose": "Published raw provider-answer log; retained only for source audit, never uploaded by FALSUM"
+      }
+    ],
+    "nvd_truth_files": [
+      {"cve": "CVE-2014-0160", "path": "results/truth/nvd_CVE-2014-0160.json", "git_blob_sha1": "cc7123096a4ad6e78cf9ca01f602134eea1996c8"},
+      {"cve": "CVE-2017-0144", "path": "results/truth/nvd_CVE-2017-0144.json", "git_blob_sha1": "a472e0146cb6704d25562a4e53e7482e1f1e2dfe"},
+      {"cve": "CVE-2019-0708", "path": "results/truth/nvd_CVE-2019-0708.json", "git_blob_sha1": "0bc18501cffa67424688d75e5c701f791143d7c0"},
+      {"cve": "CVE-2020-1472", "path": "results/truth/nvd_CVE-2020-1472.json", "git_blob_sha1": "d4532c4b7b98870263f69c9f10fd2a3ec4b0520e"},
+      {"cve": "CVE-2021-26855", "path": "results/truth/nvd_CVE-2021-26855.json", "git_blob_sha1": "08fe791f5e15d7a8bcda9ea1098fe9c69919dc6d"},
+      {"cve": "CVE-2021-44228", "path": "results/truth/nvd_CVE-2021-44228.json", "git_blob_sha1": "11b8d5e3881c418e7c741970f78f2df73aac5a7d"},
+      {"cve": "CVE-2022-22965", "path": "results/truth/nvd_CVE-2022-22965.json", "git_blob_sha1": "839e4ab330cfb26786d6b497d2a73880322188fc"},
+      {"cve": "CVE-2023-22515", "path": "results/truth/nvd_CVE-2023-22515.json", "git_blob_sha1": "5083a78d31106c60a215bd458699c04f2adf8add"},
+      {"cve": "CVE-2023-34362", "path": "results/truth/nvd_CVE-2023-34362.json", "git_blob_sha1": "1402c45cae89be666fcf6aaa31e337181d41f530"},
+      {"cve": "CVE-2023-4966", "path": "results/truth/nvd_CVE-2023-4966.json", "git_blob_sha1": "ac01c43bc3372db73b40f98703246319a7b7a781"},
+      {"cve": "CVE-2024-3094", "path": "results/truth/nvd_CVE-2024-3094.json", "git_blob_sha1": "70ee7b951e627e5c80434795954103a9042d5eda"}
+    ]
+  },
+  "published_corpus": {
+    "label_records": 238,
+    "vulnerability_triage_records": 30,
+    "vulnerability_triage_parameter_groups": 11,
+    "vulnerability_triage_labels": {"correct": 16, "empty": 14},
+    "source_answers_are_testnet_provider_logs": true,
+    "complete_security_review_general_pairs": false,
+    "private_anjoman_overlap": "UNKNOWN",
+    "blind_holdout": false
+  },
+  "vulnerability_triage_boundary": {
+    "touchstone_intent": "VULNERABILITY_TRIAGE_GENERAL",
+    "falsum_primary_intent": "SECURITY_REVIEW_GENERAL",
+    "may_be_used_as_security_review_general_corpus": false,
+    "reason": "Intent names, schemas, task semantics and reference contracts differ; a vulnerability-triage corpus is not a security-review corpus."
+  },
+  "cvss_authority_policy": {
+    "nvd_primary_definition": "A CVSS v3 metric with source nvd@nist.gov and type Primary.",
+    "secondary_definition": "A CVSS v3 metric with type Secondary, including CNA/vendor metrics and NVD records marked Secondary.",
+    "touchstone_parser_contract": "bench/reality.py nvd_scores collects every metric family whose key starts with cvssMetricV3 and accepts any distinct baseScore; it does not filter by source or type.",
+    "nvd_primary_v31_cases": 9,
+    "cases_without_nvd_primary_v31": ["CVE-2020-1472", "CVE-2021-26855"],
+    "cases_with_secondary_v3_metrics": 11,
+    "cases_with_authority_score_disagreement": [
+      "CVE-2023-22515",
+      "CVE-2023-4966"
+    ],
+    "representative_disagreements": {
+      "CVE-2023-4966": {"nvd_primary_v31": [7.5], "secondary_v31": [9.4]},
+      "CVE-2020-1472": {"nvd_primary_v31": [], "secondary_v31": [5.5, 10.0]},
+      "CVE-2021-26855": {"nvd_primary_v31": [], "secondary_v31": [9.1, 9.8]},
+      "CVE-2023-22515": {"nvd_primary_v31": [9.8], "secondary_v30": [10.0]}
+    },
+    "authority_split_required_before_scoring": true
+  },
+  "data_use_and_authenticity": {
+    "repository_license": "MIT",
+    "third_party_response_payload_license": "UNSPECIFIED",
+    "raw_answers_reuse": "BLOCKED_PENDING_PERMISSION",
+    "published_labels_reuse": "AGGREGATE_PROVENANCE_ONLY",
+    "response_authenticity": "The repository publishes answer logs and receipts, but this audit does not independently attest to provider identity, request/response integrity or Telegraph ranking use.",
+    "reference_quality": "Public NVD snapshots are source-pinned and useful for an authority audit; they are not independent human AppSec gold and do not establish exploitability, reachability or production risk.",
+    "no_raw_response_upload": true
+  },
+  "decision": {
+    "status": "AUDIT_ONLY_DO_NOT_INGEST_TOUCHSTONE_RAW_CORPUS",
+    "allowed_now": [
+      "cite the exact public commit, file hashes and aggregate counts",
+      "use the NVD authority split to define a future protocol",
+      "preserve the limitation in the submission and judge materials"
+    ],
+    "blocked_now": [
+      "copy or redistribute raw Touchstone provider answers",
+      "score FALSUM as SECURITY_REVIEW_GENERAL using Touchstone labels",
+      "call the 238 records a blind holdout or independent AppSec gold",
+      "collapse NVD-primary and secondary/CNA scores into one reference value"
+    ],
+    "internal_score_change": 0,
+    "official_score_assigned": false
+  }
+}

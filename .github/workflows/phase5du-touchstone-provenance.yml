@@ -1,0 +1,60 @@
+name: Phase5DU Touchstone provenance audit
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/phase5du-touchstone-provenance.yml"
+      - "data/phase5du-touchstone-provenance-protocol.json"
+      - "scripts/phase5du_touchstone_provenance_audit.py"
+      - "tests/test_phase5du_touchstone_provenance.py"
+      - "docs/PHASE5DU_TOUCHSTONE_PROVENANCE_AUDIT.md"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase5du-touchstone-provenance.yml"
+      - "data/phase5du-touchstone-provenance-protocol.json"
+      - "scripts/phase5du_touchstone_provenance_audit.py"
+      - "tests/test_phase5du_touchstone_provenance.py"
+      - "docs/PHASE5DU_TOUCHSTONE_PROVENANCE_AUDIT.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch exact Touchstone source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/touchstone"
+          mkdir -p "$source_dir"
+          git -C "$source_dir" init
+          git -C "$source_dir" remote add origin https://github.com/miracle352/touchstone.git
+          git -C "$source_dir" fetch --depth 1 origin 94dbc979fdaedf7ad44d651fa52881832840166
+          git -C "$source_dir" checkout --detach FETCH_HEAD
+          test "$(git -C "$source_dir" rev-parse HEAD)" = "94dbc979fdaedf7ad44d651fa52881832840166"
+      - name: Run source-pinned Touchstone audit
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/phase5du"
+          python scripts/phase5du_touchstone_provenance_audit.py \
+            --repo "$RUNNER_TEMP/touchstone" \
+            --out "$RUNNER_TEMP/phase5du/report.json"
+      - name: Run focused protocol tests
+        run: python -m unittest discover -s tests -p 'test_phase5du_touchstone_provenance.py' -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5du-touchstone-provenance
+          path: ${{ runner.temp }}/phase5du/report.json
+          if-no-files-found: error
+          retention-days: 7
