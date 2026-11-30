@@ -1,0 +1,93 @@
+name: Phase5DX - ResQ disposable local identity build
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/phase5dx-resq-local-identity-protocol.json'
+      - 'scripts/phase5dx_resq_local_identity_build.py'
+      - 'tests/test_phase5dx_resq_local_identity_build.py'
+      - '.github/workflows/phase5dx-resq-local-identity-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phase5dx-resq-local-identity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  local-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run focused safety and classification regressions
+        run: |
+          python3 -m py_compile scripts/phase5dx_resq_local_identity_build.py
+          python3 -m unittest discover -s tests -p 'test_phase5dx_resq_local_identity_build.py' -v
+      - name: Install documented native build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            pkg-config \
+            libudev-dev \
+            libssl-dev \
+            llvm \
+            clang \
+            libclang-dev \
+            protobuf-compiler \
+            cmake
+
+      - name: Install Rust 1.100.1, Solana CLI 3.1.10, and pinned Anchor CLI RC4
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+
+          sh -c "$(curl -sSfL https://release.anza.xyz/v3.1.10/install)"
+
+          ANCHOR_SOURCE="$RUNNER_TEMP/anchor-rc4-source"
+          git clone --quiet --depth 1 --branch v1.0.0-rc.4 https://github.com/otter-sec/anchor.git "$ANCHOR_SOURCE"
+          test "$(git -C "$ANCHOR_SOURCE" rev-parse HEAD)" = "750b9338820ee5708e21034df3c2ff0864a4936c"
+
+          cargo install --path "$ANCHOR_SOURCE/cli" --locked --root "$RUNNER_TEMP/anchor-cli"
+
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/anchor-cli/bin" >> "$GITHUB_PATH"
+          echo "FALSUM_ANCHOR_CLI_SOURCE_COMMIT=750b9338820ee5708e21034df3c2ff0864a4936c" >> "$GITHUB_ENV"
+          echo "FALSUM_ANCHOR_CLI_TAG=v1.0.0-rc.4" >> "$GITHUB_ENV"
+          export PATH="$HOME/.local/share/solana/install/active_release/bin:$RUNNER_TEMP/anchor-cli/bin:$PATH"
+
+          {
+            echo "Anchor CLI tag: v1.0.0-rc.4"
+            echo "Anchor CLI source commit: 750b9338820ee5708e21034df3c2ff0864a4936c"
+            echo "Host Rust/Cargo: $(rustc --version) / $(cargo --version)"
+            echo "Solana CLI: $(solana --version)"
+            echo "Anchor CLI: $("$RUNNER_TEMP/anchor-cli/bin/anchor" --version)"
+            echo "SBF toolchain: $(cargo build-sbf --version)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify pinned Anchor key-check source identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C "$RUNNER_TEMP/anchor-rc4-source" rev-parse HEAD:cli/src/config.rs)" = 28ee6b20423310002f38c3f2c2e59289c1761552
+          test "$(git -C "$RUNNER_TEMP/anchor-rc4-source" rev-parse HEAD:cli/src/lib.rs)" = 7b8c298871e10c1e3901aa2d7fb2765b7ea8217f
+      - name: Execute local-only build with normal key checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/phase5dx_resq_local_identity_build.py --output "$RUNNER_TEMP/phase5dx-local-build.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5dx-local-build-aggregate
+          path: ${{ runner.temp }}/phase5dx-local-build.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove temporary Anchor source and CLI
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/anchor-rc4-source" "$RUNNER_TEMP/anchor-cli"
