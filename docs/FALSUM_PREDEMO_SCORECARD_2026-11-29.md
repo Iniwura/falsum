@@ -587,3 +587,12 @@ The score remains **78/100** under the fixed internal rubric (19/20 technical, 1
 ### Score decision
 
 No score change. The new 24-case holdout shows FALSUM below the external resolver; the fresh-provider set has no inapplicable negatives; the public-provider quality audit is static and not human gold; the model diagnostics remain weak; the class patch is local only; and the source/Telegraph diagnostics do not establish live paid execution, independent adoption, registered evaluator status or network ranking improvement. Preserve the failed and negative results. No demo, H2 submission, external publication, deployment, paid action, wallet/signature action or official submission is claimed.
+
+
+## Phase5DR — published adapter baseline comparison (30 November 2026)
+
+- Exact-head scorecard workflow [46441739118](https://github.com/Iniwura/falsum/actions/runs/46441739118) passed on the updated scorecard branch; the Foundation, Phase5DG, Phase5DO, Telegraph diagnostic, Playwright/accessibility and counterfactual workflows also passed (7/7 PR-triggered workflows).
+- Aggregate artifact [15387529609](https://github.com/Iniwura/falsum/actions/runs/46441739118/artifacts/15387529609), SHA-256 `f7ff47ed606f108e90f5ba4c0bf2bd1746244be711a78d4c25053a850380d36d`, was downloaded and inspected.
+- On the same eight candidate preference pairs, FALSUM source-bound decisions matched 8/8; the published external adapter matched 6/8; the observed pairwise agreement delta is +25 percentage points. Context-aware SemVer matched 7/8 with one abstention; verdict-only matched 6/8 with one abstention. FALSUM had zero false acceptances and zero false rejections on this fixed sample.
+- The comparison is bounded and not blind: eight pairs, six distinct GHSA identifiers with two repeated, author-reviewed AI-assisted preferences, no independent human AppSec gold, private Anjoman overlap unknown, and FALSUM decisions reused unchanged from Phase5CD. The published external adapter's inference was not independently reproduced; only immutable score arithmetic and row joins were reauthenticated. This is preference agreement on a package/version applicability slice, not vulnerability recall, exploitability, production safety, general accuracy, adoption or ranking impact.
+- **Score impact: none.** The observed +25pp delta is a small, non-blind preference-agreement comparison with no independent gold or reproduced baseline inference. Preserve 78/100.
