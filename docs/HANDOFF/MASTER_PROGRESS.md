@@ -133,3 +133,7 @@ Verified exact-head Actions: #209 9/9, #210 10/10, #211 prior head 7/7, #212 13/
 | Demo / submission | Scorecard and master plan preserved | **Not authorized / not ready**: internal score 78/100 vs 90/100 demo gate; official organizer score unknown; no submission or public demo |
 
 Do not merge drafts, register adapters, publish a demo, submit, deploy, pay, sign, run funded ACP commerce or send external messages without the relevant explicit owner approval. Preserve negative results and source/data limits. The deadline does not convert any blocked or unverified item into completion.
+
+### 2026-11-30 — PR #216 scorecard refresh verification
+- Updated scorecard head 49b0642443b1428f4d7f67c2e5fed24684fd89e9 passed all seven PR-triggered workflows: Phase5DO source ingestion 46409448815; Phase5DG source audit 46409448746; Phase5DR published-adapter comparison 46409448867; counterfactual evaluation 46409448848; official data diagnostic 46409448734; Foundation / Phase5CO / Phase5DP 46409448764; public Playwright/accessibility 46409448724.
+- The scorecard remains 78/100 internally; 90/100 demo gate unmet; official organizer score unknown. Passing documentation CI does not increase evaluator quality or authorize a demo/submission.
