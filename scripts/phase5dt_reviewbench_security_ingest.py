@@ -156,7 +156,8 @@ def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[str, Any]:
     require(len(rows) == protocol["selection"]["security_prs"], "security PR count changed")
     require(len(owners) == protocol["selection"]["unique_source_owners"], "source-owner count changed")
     require(len(repos) == protocol["selection"]["unique_source_repositories"], "source-repository count changed")
-    for field, value in expected.items():
+    for field in aggregate:
+        value = expected[field]
         require(aggregate[field] == value, f"frozen aggregate changed for {field}: {aggregate[field]} != {value}")
     require(all(row["all_security_tp"] > 0 for row in rows),
             "a selected security PR no longer has a security TP")
