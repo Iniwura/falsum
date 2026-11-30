@@ -88,13 +88,28 @@ def parse_test_output(log: str) -> dict:
     passed = sum(x["passed"] for x in summaries)
     failed = sum(x["failed"] for x in summaries)
     ignored = sum(x["ignored"] for x in summaries)
-    names = {x["name"] for x in tests}
+    by_name: dict[str, list[str]] = {}
+    for test in tests:
+        by_name.setdefault(test["name"], []).append(test["result"])
+    names = set(by_name)
+    expected_tests_passed = sum(by_name.get(name) == ["ok"] for name in EXPECTED_TESTS)
+    expected_tests_failed = sum("FAILED" in by_name.get(name, []) for name in EXPECTED_TESTS)
+    expected_tests_ignored = sum("ignored" in by_name.get(name, []) for name in EXPECTED_TESTS)
+    duplicate_names = sorted(name for name in EXPECTED_TESTS
+                             if len(by_name.get(name, [])) > 1)
+    not_passed = sorted(name for name in EXPECTED_TESTS
+                        if by_name.get(name) != ["ok"])
     return {
         "test_line_count": len(tests),
         "passed_test_lines": sum(x["result"] == "ok" for x in tests),
         "failed_test_lines": sum(x["result"] == "FAILED" for x in tests),
         "expected_test_count": len(EXPECTED_TESTS),
         "expected_tests_observed": len(EXPECTED_TESTS & names),
+        "expected_tests_passed": expected_tests_passed,
+        "expected_tests_failed": expected_tests_failed,
+        "expected_tests_ignored": expected_tests_ignored,
+        "expected_test_duplicate_names": duplicate_names,
+        "expected_tests_not_passed": not_passed,
         "missing_expected_tests": sorted(EXPECTED_TESTS - names),
         "unexpected_test_names": sorted(names - EXPECTED_TESTS),
         "summaries": summaries,
@@ -102,6 +117,20 @@ def parse_test_output(log: str) -> dict:
         "failed": failed,
         "ignored": ignored,
     }
+
+
+def expected_suite_passed(parsed: dict) -> bool:
+    """Require every pinned integration test exactly once as ok, with no ignored tests."""
+    return (
+        parsed.get("expected_tests_observed") == len(EXPECTED_TESTS)
+        and parsed.get("expected_tests_passed") == len(EXPECTED_TESTS)
+        and parsed.get("expected_tests_failed", 0) == 0
+        and parsed.get("expected_tests_ignored", 0) == 0
+        and not parsed.get("expected_test_duplicate_names")
+        and parsed.get("failed", 0) == 0
+        and parsed.get("ignored", 0) == 0
+        and parsed.get("passed", 0) >= len(EXPECTED_TESTS)
+    )
 
 
 def run(repo_parent: Path, output: Path) -> dict:
@@ -141,8 +170,7 @@ def run(repo_parent: Path, output: Path) -> dict:
         tracked_clean = _checked(["git", "diff", "--quiet", "HEAD", "--"], cwd=repo) == ""
         success = (
             exit_code == 0 and not timed_out and lock_before == lock_after
-            and tracked_clean and parsed["expected_tests_observed"] == len(EXPECTED_TESTS)
-            and parsed["failed"] == 0 and parsed["passed"] >= len(EXPECTED_TESTS)
+            and tracked_clean and expected_suite_passed(parsed)
         )
         # Keep only normalized, bounded error diagnostics in the public receipt.
         diagnostics = []
@@ -196,6 +224,8 @@ def main() -> int:
         "passed": report["test_results"]["passed"],
         "failed": report["test_results"]["failed"],
         "expected_tests_observed": report["test_results"]["expected_tests_observed"],
+        "expected_tests_passed": report["test_results"]["expected_tests_passed"],
+        "expected_tests_ignored": report["test_results"]["expected_tests_ignored"],
         "missing_expected_tests": report["test_results"]["missing_expected_tests"],
     }, sort_keys=True))
     return 0 if report["classification"] == "ALL_PINNED_PROGRAMTESTS_PASSED" else 1
