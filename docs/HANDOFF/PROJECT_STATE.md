@@ -115,3 +115,8 @@ The fixed internal score remains **78/100**, below the **90/100** demo gate. No 
 ### Same-Intent PR Guard response source — metadata-only finding
 
 A read-only search found ten files in `anvithagowda098/pr-guard@f9c9c3d109fb75c1e2e7fcd61a709867883666a0` under `test/fixtures/miner-responses/SECURITY_REVIEW_GENERAL/`; eight filenames are marked `200-paid` and two `500-paid`. The project docs describe paid miner answers as test fixtures. The repository has no `LICENSE` file and its GitHub API `license` field is null. Raw fixture bodies were not opened or reused. This is a potential same-Intent response source, not an independently adjudicated gold set. The separate 80 generated pairs are for `VULNERABILITY_TRIAGE_GENERAL`, not security review. Keep all PR Guard response fixtures excluded until explicit permission and independent reference provenance exist.
+
+
+### Phase5DV public EvalPool status — 30 November 2026
+
+PR #207 exact head `36e76a7305f04fb4210a14732f1ccfbc48426f3e` passed all ten GitHub Actions workflows. Its read-only public aggregate endpoint returned epoch 84, 1,379 active rows, 11 submitters and 44 near-duplicate rejections. The aggregate artifact was downloaded and inspected; `per_row_usage_proven=false`, with no row-level assignment data. Vercel preview remains failed due to free-tier daily deployment quota; branch-protection state is unknown after HTTP 403. No FALSUM row use, Ranking assignment, score impact or adoption is claimed. PR #207 remains open and unmerged.

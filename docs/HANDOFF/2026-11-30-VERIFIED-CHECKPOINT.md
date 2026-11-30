@@ -14,6 +14,7 @@ This checkpoint supersedes the earlier handoff's assumption that Phase5DI raw re
 | PR | Exact head | State | Verified disposition |
 |---|---|---|---|
 | [#209](https://github.com/Iniwura/falsum/pull/209) | \`35847c56d14e81309f2e799c21fb7073efcfabc4\` | Open, draft | Nine exact-head GitHub Actions workflows passed. Touchstone provenance hardening; no raw answer reuse. |
+| [#207](https://github.com/Iniwura/falsum/pull/207) | `36e76a7305f04fb4210a14732f1ccfbc48426f3e` | Open, not draft | Ten exact-head workflows passed; aggregate-only live EvalPool snapshot, no per-row usage proof; Vercel preview gate unresolved. |
 | [#210](https://github.com/Iniwura/falsum/pull/210) | \`c35b7211be09cec2dfcd372267a096c0643b08b7\` | Open, draft | Ten exact-head workflows passed before the Go case-sensitivity follow-up; latest head adds exact-case Go module path identity alongside PyPI normalization. |
 | [#184](https://github.com/Iniwura/falsum/pull/184) | \`9200b6c44314eb7adde17060efb81813aa9c81b4\` | Open, draft | Exact NVD raw replay failed closed; unrecoverable from retained evidence. |
 | [#200](https://github.com/Iniwura/falsum/pull/200) | \`9eb06478ca84d7c24c2b8bc2b3020b6afc072465\` | Closed, merged | Phase5DQ parsed-projection replay; compatibility evidence only. |
@@ -39,6 +40,22 @@ All three aggregate-only artifacts were downloaded and inspected:
 Each ZIP contains one JSON aggregate report, not raw test text or tokenizer/model assets. All three reports say \`PASS\`, use the same Foundation tokenizer SHA-256 \`8bfb874b90f3b3ea9481289bf351eef77462f0935f526ea107f53789708cc5d4\`, and record 3,000 seeded random plus 40 fixed/long probes in the generated set. This establishes the tested tokenizer compatibility gate only; it does not establish model quality, security-answer accuracy, universal tokenizer equivalence, adoption, ranking or independent reproduction.
 
 The separate Vercel preview failed on the free-tier daily deployment quota. It is not counted as a code-test failure. No upgrade or payment was attempted.
+
+## 2A. Phase5DV — public EvalPool snapshot readback
+
+Open PR [#207](https://github.com/Iniwura/falsum/pull/207) reads only the documented public aggregate endpoint `/api/evalpool/status?intent_id=SECURITY_REVIEW_GENERAL`. Its exact-head run [46362673384](https://github.com/Iniwura/falsum/actions/runs/46362673384) returned HTTP 200 at 2026-11-30 05:54:26 UTC; all ten GitHub Actions workflows on head `36e76a7305f04fb4210a14732f1ccfbc48426f3e` passed.
+
+The downloaded aggregate artifact [15350443073](https://github.com/Iniwura/falsum/actions/runs/46362673384/artifacts/15350443073) was inspected. ZIP SHA-256: `62967730154367b01a9744bb87893fdf2d475b6eed1ab88c6cbaa3c5e75480ec`; JSON SHA-256: `62165315ad27373ef57d706df94265ad36115d35ae67803923d4ebbe01aee867`. It contains only allow-listed aggregate state:
+
+- Epoch 84; latest snapshot equals active snapshot.
+- Corpus `e08f9e9d3077c4f3939a7f9c6267d3fcf512078063fd111892656bcec86efb9c`: 1,379 rows, 11 submitters.
+- 1,379 eligible rows; 44 rejected as `near_duplicate`; 11 eligible submitters.
+- Runtime `min_submitters=3`, while the published guide states five contributors for question material. The mismatch is reported, not called a confirmed defect.
+- `per_row_usage_proven=false`: the public endpoint cannot show whether any specific FALSUM row was assigned to the Ranking half or affected a miner score.
+
+The artifact does not include contributor addresses, row IDs, row hashes, response bodies or per-row assignments. This proves only an active global aggregate snapshot, not FALSUM row membership, use, ranking, adoption or miner-score impact.
+
+The PR remains open and not draft. Its Vercel status is failed due to the free-tier daily deployment quota; the GitHub integration returned 403 when checking branch-protection requirements. Do not bypass or merge while the required-check gate is unresolved. A compatibility comment to the existing Mission 14 discussion was prepared but not posted because the integration returned 403; no alternate account or channel was used, and no outreach should be retried.
 
 ## 3. Phase5DI — exact raw NVD replay cannot be recovered
 
