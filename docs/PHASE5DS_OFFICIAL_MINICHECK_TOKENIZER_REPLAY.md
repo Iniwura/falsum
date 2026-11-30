@@ -91,33 +91,33 @@ The original Phase5DS run above remains unchanged historical evidence. A separat
 
 ### Why the amendment exists
 
-The official [Foundation release](https://github.com/telegraphprotocol/telegraph-foundation/releases/tag/minicheck-deberta-v3-large-512-v1) contains additional release assets besides \`foundation.json\` and \`tokenizer.json\`, including the ONNX model and engine files. Its \`SHA256SUMS\` is a release-wide checksum manifest. A parser that rejects every other checksum entry would incorrectly reject a valid complete release manifest.
+The official [Foundation release](https://github.com/telegraphprotocol/telegraph-foundation/releases/tag/minicheck-deberta-v3-large-512-v1) contains additional release assets besides `foundation.json` and `tokenizer.json`, including the ONNX model and engine files. Its `SHA256SUMS` is a release-wide checksum manifest. A parser that rejects every other checksum entry would incorrectly reject a valid complete release manifest.
 
 The original frozen v2 lock was preserved byte-for-byte. A narrow v2.1 amendment was added at [data/phase5ds-minicheck-tokenizer-release-lock-v2.1.json](../data/phase5ds-minicheck-tokenizer-release-lock-v2.1.json). It allows other well-formed, distinct release-asset entries, but requires the exact independently pinned digests for the two files FALSUM consumes. It still rejects malformed lines, unsafe filenames, duplicate filenames, missing required entries, changed checksums, changed assets and a mismatched manifest tokenizer digest.
 
 The amended replay also verifies both ancestry anchors before downloading assets:
-- Original v1 protocol blob: \`b7b19c4afe6eb958101c3127841fe7562af22046\`.
-- Superseded frozen v2 lock blob: \`97fa76dd6dd9d7cf8a123b85a6f9a35e430c3c9f\`.
+- Original v1 protocol blob: `b7b19c4afe6eb958101c3127841fe7562af22046`.
+- Superseded frozen v2 lock blob: `97fa76dd6dd9d7cf8a123b85a6f9a35e430c3c9f`.
 
 The release repository, tag and canonical download URL are validated together. The replay URL is derived from the validated amendment rather than maintained as a separate unverified string.
 
 ### Prior artifact inspection
 
-The three artifacts from original run [46332082346](https://github.com/Iniwura/falsum/actions/runs/46332082346) were downloaded and inspected locally. Each ZIP contains only \`PHASE5DS-MINICHECK-TOKENIZER.json\`; no raw text, tokenizer file, generated vector file or model weights were uploaded. Locally recomputed archive SHA-256 values matched the GitHub artifact metadata:
+The three artifacts from original run [46332082346](https://github.com/Iniwura/falsum/actions/runs/46332082346) were downloaded and inspected locally. Each ZIP contains only `PHASE5DS-MINICHECK-TOKENIZER.json`; no raw text, tokenizer file, generated vector file or model weights were uploaded. Locally recomputed archive SHA-256 values matched the GitHub artifact metadata:
 
 | Runtime | Artifact | ZIP SHA-256 |
 |---|---:|---|
-| Python 3.11 | [15338810524](https://github.com/Iniwura/falsum/actions/runs/46332082346/artifacts/15338810524) | \`8340a746cf9a4e2cf7a85fca09a6441bd84da3910a68fa08e937cef6816772c1\` |
-| Python 3.12 | [15338576105](https://github.com/Iniwura/falsum/actions/runs/46332082346/artifacts/15338576105) | \`c59413f1e60c8aa37f2e73f4a95d6610b504d5f3f8e29216de23592d09a9336d\` |
-| Python 3.13 | [15338830205](https://github.com/Iniwura/falsum/actions/runs/46332082346/artifacts/15338830205) | \`788fb7d3e92a8ba1488fb44c604c42ebb4b2950a106da8f15f9fc1565fb07376\` |
+| Python 3.11 | [15338810524](https://github.com/Iniwura/falsum/actions/runs/46332082346/artifacts/15338810524) | `8340a746cf9a4e2cf7a85fca09a6441bd84da3910a68fa08e937cef6816772c1` |
+| Python 3.12 | [15338576105](https://github.com/Iniwura/falsum/actions/runs/46332082346/artifacts/15338576105) | `c59413f1e60c8aa37f2e73f4a95d6610b504d5f3f8e29216de23592d09a9336d` |
+| Python 3.13 | [15338830205](https://github.com/Iniwura/falsum/actions/runs/46332082346/artifacts/15338830205) | `788fb7d3e92a8ba1488fb44c604c42ebb4b2950a106da8f15f9fc1565fb07376` |
 
 ### Regression coverage added
 
-\`src/falsum/phase5ds_foundation_release_lock.py\` and \`tests/test_phase5ds_foundation_release_lock.py\` add ten regression tests covering:
+`src/falsum/phase5ds_foundation_release_lock.py` and `tests/test_phase5ds_foundation_release_lock.py` add ten regression tests covering:
 - valid pinned assets;
 - allowed additional release checksums;
 - changed manifest and tokenizer assets;
-- attempts to redefine locked digests through \`SHA256SUMS\`;
+- attempts to redefine locked digests through `SHA256SUMS`;
 - manifest-to-tokenizer digest consistency;
 - missing, duplicate, unsafe and malformed checksum entries;
 - exact required lock-file set;
@@ -126,4 +126,4 @@ The three artifacts from original run [46332082346](https://github.com/Iniwura/f
 
 The Phase5DS workflow now runs these tests on Python 3.11, 3.12 and 3.13 before each official tokenizer replay. It uploads only the aggregate report.
 
-**Current status:** amended implementation committed on \`fix/phase5ds-release-digest-lock-20261130\`; exact-head CI and replay result pending. The original v1 result remains 3/3 passed. The follow-up has no score impact: internal score remains **78/100** until independent evidence supports a change.
+**Current status:** amended implementation committed on `fix/phase5ds-release-digest-lock-20261130`; exact-head CI and replay result pending. The original v1 result remains 3/3 passed. The follow-up has no score impact: internal score remains **78/100** until independent evidence supports a change.
