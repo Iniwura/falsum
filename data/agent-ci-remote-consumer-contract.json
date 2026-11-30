@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "scope": "First-party hosted GitHub Actions distribution test, remote action at immutable revision, no FALSUM checkout in caller workspace",
+  "action_ref": "Iniwura/falsum/.github/actions/falsum-evidence-review@de97518000188bc67bd7aafff26897bd6d4c8b8a",
+  "runtime": "ubuntu-24.04; Python 3.12; packaging 26.4",
+  "controls": [
+    {
+      "id": "applicable",
+      "expected": "FLAG_FOR_REVIEW",
+      "digest": "6ec8bcc00f74e9c7e07b7e3077a878a926802b6e84ce5415380df1a7528e9431"
+    },
+    {
+      "id": "unknown",
+      "expected": "REVIEW_REQUIRED",
+      "digest": "092053186de17d0906f65644a2cf2d10dd5c32f2e43737200cfc0294bd7678a7"
+    },
+    {
+      "id": "hardlink",
+      "expected": "nonzero"
+    },
+    {
+      "id": "parent-symlink",
+      "expected": "nonzero"
+    },
+    {
+      "id": "oversize",
+      "expected": "nonzero"
+    }
+  ],
+  "required_output_flags": {
+    "review_required": "true",
+    "security_clearance": "false",
+    "automated_action_allowed": "false"
+  },
+  "independent_adoption": false,
+  "provider_accuracy": false,
+  "mission_completed": false
+}
