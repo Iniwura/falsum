@@ -39,7 +39,7 @@ def main() -> int:
     baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
     baseline_by_name = {item["name"]: item for item in baseline}
     report = {
-        "schema": "falsum.phase5eg.pr_guard_replay_report.v1",
+        "schema": "falsum.phase5eg.pr_guard_replay_report.v2",
         "external_repo": protocol["external_app"]["repository"],
         "external_commit": pinned,
         "official_issue": protocol["external_app"]["official_issue"],
