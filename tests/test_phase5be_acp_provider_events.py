@@ -174,7 +174,7 @@ class ProviderEventTests(unittest.TestCase):
         expired = {"jobId": "42", "chainId": 84532, "status": "expired",
                    "roles": ["provider"], "availableTools": [],
                    "entry": {"kind": "system", "onChainJobId": "42", "chainId": 84532,
-                             "event": {"type": "job.expired", "jobId": "42}}}
+                             "event": {"type": "job.expired", "jobId": "42"}}}
         plans = events.plan_events(raw_events + [submitted, completed, expired],
                                    provider_wallet=self.wallet,
                                    histories={(84532, "42"): history},
