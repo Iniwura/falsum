@@ -1,8 +1,18 @@
 # Phase5EG — PR Guard routed-response and fallback compatibility replay
 
-**Status:** full replay implementation committed; exact-head CI pending.  
+**Status:** merged and verified. PR #240 squash commit: [`bd8a4c74446136d8f23c934f1304ca8349eab6d3`](https://github.com/Iniwura/falsum/commit/bd8a4c74446136d8f23c934f1304ca8349eab6d3).  
 **External app:** [anvithagowda098/pr-guard](https://github.com/anvithagowda098/pr-guard) at commit [`f9c9c3d109fb75c1e2e7fcd61a709867883666a0`](https://github.com/anvithagowda098/pr-guard/commit/f9c9c3d109fb75c1e2e7fcd61a709867883666a0).  
 **Telegraph issue:** [bounties #187](https://github.com/telegraphprotocol/bounties/issues/187).
+
+## Exact-head verification
+
+- PR-triggered [Phase5EG workflow 46521679337](https://github.com/Iniwura/falsum/actions/runs/46521679337) passed on code head `7513adc6558a6953759a9ac6fd0640b2f1bede60`. Aggregate artifact [15427152262](https://github.com/Iniwura/falsum/actions/runs/46521679337/artifacts/15427152262), SHA-256 `1e4113ac4e06019fb0f832303c150f39667b5c1027a77f6ba9ed52179ca915f9`.
+- The push-triggered [Phase5EG workflow 46521667545](https://github.com/Iniwura/falsum/actions/runs/46521667545) passed on the same head. Aggregate artifact [15427232959](https://github.com/Iniwura/falsum/actions/runs/46521667545/artifacts/15427232959), SHA-256 `926e121e78a2b83ac3cff33db7ab0ca1ddd9f55823296133c32a464ebcd5c1b7`.
+- Both reports: 2/2 routed rejections, 2/2 direct fallback successes, 2/2 PR Guard app BLOCK decisions, FALSUM REVIEW 2/2, `held_out_accuracy=null`.
+- The full Foundation PR run [46521679403](https://github.com/Iniwura/falsum/actions/runs/46521679403) passed Python 3.11/3.12/3.13, Phase5EG, Phase5CO and Phase5DP. Other PR workflows listed in the scorecard also passed.
+- Vercel preview status was rate-limited by the free-tier build cap; no paid upgrade was attempted.
+- One attempt to post the result on official issue #187 returned HTTP 403 (Resource not accessible by integration). No comment was posted and no alternate identity or repeat attempt was used.
+
 
 ## Why this integration exists
 
