@@ -114,8 +114,14 @@ def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL, addendum_path: Pat
     selected_owners = set(addendum["frozen_security_cohort_owners"])
     require(selected_owners == {spec["owner"] for spec in protocol["selection"]["golden_files"]},
             "full-manifest addendum owner roster differs from frozen cohort")
+    require(addendum["observed"]["selected_owner_occurrences_in_full_manifest"] == 1,
+            "addendum selected-owner occurrence expectation changed")
+    require(addendum["observed"]["selected_owners_with_additional_prs_in_full_manifest"] == 0,
+            "addendum reports additional PRs for selected owners")
+    require(addendum["observed"]["source_owner_disjoint_with_full_reviewbench_manifest"] is True,
+            "addendum no longer asserts full-manifest source-owner disjointness")
     for owner in selected_owners:
-        require(full_owner_counts.get(owner) == addendum["observed"]["selected_owner_occurrences"],
+        require(full_owner_counts.get(owner) == addendum["observed"]["selected_owner_occurrences_in_full_manifest"],
                 f"selected owner is not source-disjoint in full manifest: {owner}")
     for spec in protocol["selection"]["golden_files"]:
         nwo = f"{spec['owner']}/{spec['repository']}".lower()
@@ -225,7 +231,7 @@ def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL, addendum_path: Pat
                 "git_blob_sha1": manifest_spec["git_blob_sha1"],
                 "pull_requests": len(full_manifest),
                 "unique_repository_owners": len(full_owner_counts),
-                "selected_owner_occurrences": addendum["observed"]["selected_owner_occurrences"],
+                "selected_owner_occurrences": addendum["observed"]["selected_owner_occurrences_in_full_manifest"],
                 "selected_owners_with_additional_prs": 0,
                 "source_owner_disjoint_within_full_reviewbench_manifest": True,
             },
