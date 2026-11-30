@@ -1,6 +1,6 @@
 import unittest
 from pathlib import Path
-from scripts.phase5dz_resq_original_id_sbf_build import classify
+from scripts.phase5dz_resq_original_id_sbf_build import classify, classify_runtime
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +58,27 @@ class OriginalIdSbfBuildTests(unittest.TestCase):
                                 "workspace_members_match_cargo": False},
                      3, 0, True, True),
             "WORKSPACE_MEMBERS_MISMATCH",
+        )
+
+    def test_original_id_sbf_runtime_requires_all_pinned_tests(self):
+        good = {"expected_test_count": 31, "expected_tests_observed": 31,
+                "passed": 42, "failed": 0}
+        self.assertEqual(
+            classify_runtime(0, False, good, True, True),
+            "ORIGINAL_ID_SBF_RUNTIME_PASSED",
+        )
+        self.assertEqual(
+            classify_runtime(0, False, {**good, "expected_tests_observed": 30},
+                             True, True),
+            "SBF_RUNTIME_EXPECTED_TESTS_MISSING",
+        )
+        self.assertEqual(
+            classify_runtime(1, False, {**good, "failed": 1}, True, True),
+            "SBF_RUNTIME_TESTS_FAILED",
+        )
+        self.assertEqual(
+            classify_runtime(0, False, good, False, True),
+            "SBF_RUNTIME_SOURCE_OR_LOCK_MODIFIED",
         )
 
     def test_timeout_is_not_success(self):
