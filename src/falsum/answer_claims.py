@@ -13,7 +13,7 @@ from .osv import version_status
 
 
 VERSION_TOKEN = re.compile(
-    r"(?<![A-Za-z0-9])v?(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.-]+)?)(?![A-Za-z0-9])"
+    r"(?<![A-Za-z0-9])v?(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.-]+)?)(?![A-Za-z0-9]|\.[A-Za-z0-9])"
 )
 ADVISORY_ID_TOKEN = re.compile(
     r"\b(?:CVE-[a-z0-9-]+|GHSA-[a-z0-9-]+)(?=$|[\s,;:.)])",
