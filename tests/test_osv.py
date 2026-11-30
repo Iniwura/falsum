@@ -159,6 +159,14 @@ class TestOSV(unittest.TestCase):
         self.assertEqual(version_status(record(), 'npm', 'fixture_lib', '1.0.0'), 'unknown')
         self.assertEqual(version_status(record(), 'npm', 'fixture.lib', '1.0.0'), 'unknown')
 
+    def test_go_module_path_identity_is_case_sensitive(self):
+        r = record()
+        r['affected'][0]['package'] = {'ecosystem': 'Go', 'name': 'example.com/M'}
+        r['affected'][0]['versions'] = ['v1.2.3']
+        r['affected'][0]['ranges'] = []
+        self.assertEqual(version_status(r, 'go', 'example.com/M', 'v1.2.3'), 'affected')
+        self.assertEqual(version_status(r, 'Go', 'example.com/m', 'v1.2.3'), 'unknown')
+
     def test_malformed_ecosystem_abstains(self):
         r = record()
         r['affected'][0]['package']['ecosystem'] = 123

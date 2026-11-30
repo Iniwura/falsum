@@ -180,6 +180,9 @@ def _package_identity(ecosystem: str, name: str) -> str:
     """Normalize Python distribution names only; retain other existing semantics."""
     if not isinstance(name, str) or not name:
         raise SourceError('invalid package name')
+    if ecosystem.casefold() == 'go':
+        # Go module paths preserve case; uppercase path elements are distinct.
+        return name
     if ecosystem.casefold() == 'pypi':
         if not re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?', name):
             raise SourceError('invalid PyPI distribution name')
