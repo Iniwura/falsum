@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 URL = "https://devnode.telegraphprotocol.com/api/evalpool/status?intent_id=SECURITY_REVIEW_GENERAL"
 HOST = "devnode.telegraphprotocol.com"
@@ -47,15 +47,23 @@ def snapshot_summary(value: object, label: str) -> dict | None:
     }
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def fetch() -> tuple[int, bytes]:
     request = Request(URL, headers={
         "Accept": "application/json",
         "User-Agent": "FALSUM-Phase5DU-read-only-evalpool-status/1.0",
     })
-    with urlopen(request, timeout=TIMEOUT) as response:
+    # Do not follow redirects. The only permitted request target is the pinned
+    # HTTPS host; a redirect is recorded as an HTTP failure, never fetched.
+    opener = build_opener(NoRedirect)
+    with opener.open(request, timeout=TIMEOUT) as response:
         final = urlparse(response.geturl())
         require(final.scheme == "https" and final.hostname == HOST,
-                "status endpoint redirected outside the pinned HTTPS host")
+                "response URL is outside the pinned HTTPS host")
         status = response.status
         raw = response.read(MAX_BYTES + 1)
     require(len(raw) <= MAX_BYTES, f"response exceeds {MAX_BYTES}-byte cap")
