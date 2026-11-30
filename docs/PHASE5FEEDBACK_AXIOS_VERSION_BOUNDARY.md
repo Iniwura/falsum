@@ -29,6 +29,7 @@ The source record is fetched at the pinned commit in CI and processed transientl
 - If the answer cites a GHSA/CVE, every cited identifier must match the pinned record's canonical ID or aliases. An unresolved citation remains unknown and skips version clearance.
 - An unresolved advisory lookup or OSV 404 remains an error. It is never interpreted as unaffected.
 - A consistent result means only that explicit version claims match one pinned advisory's package/version range. It is not answer-level correctness, exploitability, reachability or security clearance.
+- This command checks one supplied advisory; it does not perform a complete package advisory search. An empty search result or incomplete source set cannot establish 'unaffected' or 'no known vulnerabilities'.
 
 ## Reproduction
 
