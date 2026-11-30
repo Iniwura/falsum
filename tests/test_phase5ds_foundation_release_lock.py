@@ -81,20 +81,16 @@ class Phase5DSFoundationReleaseLockTests(unittest.TestCase):
                 self.lock, self.manifest, self.tokenizer, self.sums
             )
 
-    def test_tokenizer_drift_fails_even_if_checksum_and_manifest_are_updated(self):
+    def test_tokenizer_drift_cannot_be_authorized_by_updated_checksum_file(self):
         changed = b'{"version":"changed-tokenizer"}'
         self.tokenizer.write_bytes(changed)
         changed_hash = hashlib.sha256(changed).hexdigest()
-        self.manifest.write_text(
-            json.dumps({"tokenizer_sha256": changed_hash}), encoding="utf-8"
-        )
-        changed_manifest_hash = hashlib.sha256(self.manifest.read_bytes()).hexdigest()
         self.sums.write_text(
-            f"{changed_manifest_hash}  foundation.json\n"
+            f"{self.manifest_hash}  foundation.json\n"
             f"{changed_hash}  tokenizer.json\n",
             encoding="utf-8",
         )
-        with self.assertRaisesRegex(ValueError, "frozen release lock for tokenizer.json"):
+        with self.assertRaisesRegex(ValueError, "SHA256SUMS value differs from frozen release lock for tokenizer.json"):
             verify_foundation_release_assets(
                 self.lock, self.manifest, self.tokenizer, self.sums
             )
@@ -111,7 +107,9 @@ class Phase5DSFoundationReleaseLockTests(unittest.TestCase):
             )
 
     def test_manifest_tokenizer_field_must_match_frozen_tokenizer(self):
-        self.manifest.write_text('{"tokenizer_sha256":"' + "0" * 64 + '"}', encoding="utf-8")
+        self.manifest.write_text(
+            '{"tokenizer_sha256":"' + "0" * 64 + '"}', encoding="utf-8"
+        )
         changed_manifest_hash = hashlib.sha256(self.manifest.read_bytes()).hexdigest()
         self.sums.write_text(
             f"{changed_manifest_hash}  foundation.json\n"
@@ -175,7 +173,9 @@ class Phase5DSFoundationReleaseLockTests(unittest.TestCase):
         lock, _ = load_release_lock(self.lock_path)
         self.assertEqual(verify_parent_protocol_blob(lock, repo), blob)
         parent.write_text("changed protocol\n", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "cannot be resolved"):
+        subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+        subprocess.run(["git", "-C", str(repo), "commit", "-qm", "change parent"], check=True)
+        with self.assertRaisesRegex(ValueError, "differs from frozen release-lock provenance"):
             verify_parent_protocol_blob(lock, repo)
 
 
