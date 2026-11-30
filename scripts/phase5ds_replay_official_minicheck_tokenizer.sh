@@ -7,7 +7,7 @@ KIT="$RUNNER_TEMP/telegraph-wasm-baseline-phase5ds"
 WORK="$RUNNER_TEMP/phase5ds-work"
 EVIDENCE="$RUNNER_TEMP/phase5ds-evidence"
 PROTOCOL="$ROOT/data/phase5ds-minicheck-tokenizer-protocol.json"
-RELEASE_LOCK="$ROOT/data/phase5ds-minicheck-tokenizer-release-lock-v2.json"
+RELEASE_LOCK="$ROOT/data/phase5ds-minicheck-tokenizer-release-lock-v2.1.json"
 
 KIT_COMMIT="a2f02cd52bff4e2969d5db01658806a2daa22cf5"
 BASE_MODEL="lytang/MiniCheck-DeBERTa-v3-Large"
@@ -25,11 +25,16 @@ python -m json.tool "$RELEASE_LOCK" >/dev/null
 PYTHONPATH="$ROOT/src" python - "$RELEASE_LOCK" "$ROOT" <<'PY'
 import sys
 from pathlib import Path
-from falsum.phase5ds_foundation_release_lock import load_release_lock, verify_parent_protocol_blob
+from falsum.phase5ds_foundation_release_lock import (
+    load_release_lock,
+    verify_parent_protocol_blob,
+    verify_superseded_lock_blob,
+)
 
 lock, _ = load_release_lock(Path(sys.argv[1]))
 verify_parent_protocol_blob(lock, Path(sys.argv[2]))
-print("Phase5DS parent protocol Git blob verified")
+verify_superseded_lock_blob(lock, Path(sys.argv[2]))
+print("Phase5DS parent protocol and superseded release-lock Git blobs verified")
 PY
 
 git init -q "$KIT"
@@ -225,14 +230,18 @@ try:
             "actual_sha256": release_asset_verification["actual_sha256"],
             "sha256sums_matches_frozen_lock": release_asset_verification["sha256sums_matches_frozen_lock"],
             "manifest_tokenizer_digest_matches_frozen_lock": release_asset_verification["manifest_tokenizer_digest_matches_frozen_lock"],
+            "additional_release_checksum_entries": release_asset_verification["additional_release_checksum_entries"],
             "sha256sums_verified": True,
         },
         "release_lock": {
-            "protocol_path": "data/phase5ds-minicheck-tokenizer-release-lock-v2.json",
+            "protocol_path": "data/phase5ds-minicheck-tokenizer-release-lock-v2.1.json",
             "protocol_schema_version": 2,
+            "protocol_amendment_version": 1,
             "protocol_sha256": release_lock_sha256,
             "parent_protocol_git_blob_sha1": release_lock["parent_protocol"]["git_blob_sha1"],
             "parent_protocol_blob_verified": True,
+            "superseded_lock_git_blob_sha1": release_lock["amendment"]["supersedes"]["git_blob_sha1"],
+            "superseded_lock_blob_verified": True,
         },
         "model_tokenizer": {
             "sha256": base_tokenizer_hash,
