@@ -1,0 +1,79 @@
+{
+  "schema": "falsum.phase5eg.pr_guard_routed_fixture_protocol.v1",
+  "frozen_at": "2026-11-30T21:45:00Z",
+  "purpose": "Retrospective, read-only compatibility replay against PR Guard's published routed SECURITY_REVIEW_GENERAL fixtures. This is not a held-out benchmark or security-accuracy evaluation.",
+  "external_app": {
+    "repository": "anvithagowda098/pr-guard",
+    "commit": "f9c9c3d109fb75c1e2e7fcd61a709867883666a0",
+    "official_issue": "https://github.com/telegraphprotocol/bounties/issues/187",
+    "issue_state_at_freeze": "open",
+    "issue_label_at_freeze": "status:triage",
+    "issue_comments_at_freeze": 0,
+    "mission_context": ["Mission 10 — Model Economy", "Mission 14 — Web3 Native & DeFi"],
+    "reported_network_state": {
+      "intent": "SECURITY_REVIEW_GENERAL",
+      "miner_count": 32,
+      "evaluator_count": 0,
+      "routed_miner": "77003",
+      "routed_result_shape": "raw"
+    }
+  },
+  "fixtures": [
+    {
+      "name": "lodash-package-off-target",
+      "path": "test/fixtures/miner-responses/ROUTED/security-review-lodash-77003-off-target.json",
+      "git_blob_sha1": "0b3268f57d3e21d906e51be9aebf754347e5787d",
+      "request_intent": "SECURITY_REVIEW_GENERAL",
+      "target_kind": "npm-package-version",
+      "target_exact": "npm package lodash version 4.17.15",
+      "miner_id": "77003",
+      "result_shape": "raw",
+      "advisory_count": 100,
+      "expected_advisory_matches": {
+        "lodash": 0,
+        "4.17.15": 0
+      },
+      "expected_pr_guard_reject": "miner 77003 answered in its own format, and not about this target"
+    },
+    {
+      "name": "code-diff-off-target",
+      "path": "test/fixtures/miner-responses/ROUTED/security-review-diff-77003-off-target.json",
+      "git_blob_sha1": "90088128cb12c4b55966e72165c6a8b311fdbfb2",
+      "request_intent": "SECURITY_REVIEW_GENERAL",
+      "target_kind": "javascript-diff",
+      "target_length": 311,
+      "miner_id": "77003",
+      "result_shape": "raw",
+      "advisory_count": 100,
+      "expected_keyword_overlap_ids": [
+        "GHSA-8f79-w7h9-x6c8",
+        "GHSA-5hqf-87jh-5c5q"
+      ],
+      "expected_pr_guard_reject": "miner 77003 answered in its own format, and not about this target",
+      "interpretation": "Two returned advisories mention SQL injection/eval but concern unrelated products (SourceCodester Food Ordering System and datamodel-code-generator). Keyword overlap is not target relevance."
+    }
+  ],
+  "expected_decisions": {
+    "pr_guard": "REJECT_ROUTED_ANSWER_AND_USE_VETTED_FALLBACK",
+    "falsum": {
+      "decision": "REVIEW",
+      "reason": "NO_VALID_ANSWER",
+      "security_clearance": false
+    }
+  },
+  "replay_rules": {
+    "no_live_asks": true,
+    "no_payments": true,
+    "no_wallet_or_signature_actions": true,
+    "no_external_writes": true,
+    "use_pinned_public_fixtures_only": true,
+    "do_not_emit_raw_advisory_bodies": true
+  },
+  "claim_limits": [
+    "Retrospective fixtures first published by the external app; not previously unused or blind holdout data.",
+    "No human-adjudicated vulnerability labels or reference answers are present.",
+    "PR Guard's own published test is an app baseline, not an independent evaluator.",
+    "A fail-closed match is compatibility, not accuracy improvement, adoption, Ranking use, or network scoring improvement.",
+    "Do not change the fixed internal score from this replay alone."
+  ]
+}
