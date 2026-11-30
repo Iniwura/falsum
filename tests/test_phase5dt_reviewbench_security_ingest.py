@@ -72,7 +72,7 @@ class ReviewBenchIngestUnitTests(unittest.TestCase):
         self.assertEqual(manifest["unique_repository_owners"], 177)
         self.assertEqual(data["observed"]["selected_owner_occurrences_in_full_manifest"], 1)
         self.assertEqual(len(data["frozen_security_cohort_owners"]), 8)
-        self.assertTrue(data["observed"]["source_owner_disjoint_with_full_reviewbench_manifest"])
+        self.assertTrue(data["observed"]["source_owner_disjoint_within_full_reviewbench_manifest"])
 
     def test_local_protocol_and_addendum_blobs_are_pinned(self) -> None:
         self.assertEqual(
