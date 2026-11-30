@@ -57,7 +57,10 @@ EXPECTED_TESTS = {
     "test_truncated_precompile_does_not_panic",
     "host_processor_can_initialize_property_account",
 }
-FALSUM_PROBE_TESTS = {"outside_polygon_crossing_is_accepted_characterization"}
+FALSUM_PROBE_TESTS = {
+    "outside_polygon_crossing_is_accepted_characterization",
+    "attestation_without_route_membership_proof_is_accepted_characterization",
+}
 PHASE5DY_EXPECTED_TESTS = EXPECTED_TESTS | FALSUM_PROBE_TESTS
 TEST_LINE = re.compile(r"^test ([A-Za-z0-9_:]+) \.\.\. (ok|FAILED|ignored)$", re.MULTILINE)
 SUMMARY = re.compile(r"test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;")
@@ -141,15 +144,36 @@ def run(repo_parent: Path, output: Path) -> dict:
         work = Path(temp)
         repo = dk._clone_source(work, "programs")
         verify_source(repo)
-        fixture = ROOT / "tests/fixtures/phase5ea_resq_geofence_probe.rs"
-        probe_rel = "resq-airspace/tests/phase5ea_geofence_probe.rs"
-        probe_path = repo / probe_rel
-        if not fixture.is_file():
-            raise RuntimeError("FALSUM geofence probe fixture is missing")
-        if probe_path.exists():
-            raise RuntimeError("unexpected probe path already exists in pinned source")
-        fixture_sha256 = hashlib.sha256(fixture.read_bytes()).hexdigest()
-        shutil.copyfile(fixture, probe_path)
+        probe_fixtures = [
+            (
+                ROOT / "tests/fixtures/phase5ea_resq_geofence_probe.rs",
+                "resq-airspace/tests/phase5ea_geofence_probe.rs",
+                "outside_polygon_crossing_is_accepted_characterization",
+            ),
+            (
+                ROOT / "tests/fixtures/phase5ea_resq_route_root_probe.rs",
+                "resq-gating/tests/phase5ea_route_root_probe.rs",
+                "attestation_without_route_membership_proof_is_accepted_characterization",
+            ),
+        ]
+        probe_records = []
+        probe_rels = []
+        for fixture, probe_rel, test_name in probe_fixtures:
+            probe_path = repo / probe_rel
+            if not fixture.is_file():
+                raise RuntimeError(f"FALSUM probe fixture is missing: {fixture.name}")
+            if probe_path.exists():
+                raise RuntimeError(f"unexpected probe path already exists in pinned source: {probe_rel}")
+            fixture_sha256 = hashlib.sha256(fixture.read_bytes()).hexdigest()
+            shutil.copyfile(fixture, probe_path)
+            probe_rels.append(probe_rel)
+            probe_records.append({
+                "path": probe_rel,
+                "fixture": fixture.relative_to(ROOT).as_posix(),
+                "sha256": fixture_sha256,
+                "test_name": test_name,
+            })
+        probe_rels.sort()
         lock_before = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
         rustc = _checked(["rustc", "--version"])
         cargo = _checked(["cargo", "--version"])
@@ -183,7 +207,7 @@ def run(repo_parent: Path, output: Path) -> dict:
         untracked = _checked(
             ["git", "ls-files", "--others", "--exclude-standard"], cwd=repo
         ).splitlines()
-        probe_untracked_only = untracked == [probe_rel]
+        probe_untracked_only = sorted(untracked) == probe_rels
         success = (
             exit_code == 0 and not timed_out and lock_before == lock_after
             and tracked_clean and probe_untracked_only and expected_suite_passed(parsed, PHASE5DY_EXPECTED_TESTS)
@@ -201,11 +225,7 @@ def run(repo_parent: Path, output: Path) -> dict:
             "source_repository": "resq-software/programs",
             "source_commit": SOURCE_COMMIT,
             "test_source_blobs": EXPECTED_TEST_BLOBS,
-            "additional_falsum_probe": {
-                "path": probe_rel,
-                "sha256": fixture_sha256,
-                "test_name": "outside_polygon_crossing_is_accepted_characterization",
-            },
+            "additional_falsum_probes": probe_records,
             "probe_untracked_only": probe_untracked_only,
             "untracked_files": untracked,
             "toolchain": {"rustc": rustc, "cargo": cargo, "active": active},
