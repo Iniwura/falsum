@@ -22,7 +22,7 @@ from falsum.phase5ce_truvian_memo_replay import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-PROTOCOL_BLOB_SHA = "6acd996ec6b4ea3289a79eff00979672367467f8"
+PROTOCOL_BLOB_SHA = "da0044f8f24ad661179443eec7558f81a81bd414"
 
 
 def need(condition: bool, message: str) -> None:
@@ -95,6 +95,11 @@ def inspect_run_log(root: Path, protocol: dict[str, Any]) -> dict[str, Any]:
     output = run_step.get("result", {}).get("output")
     need(type(output) is dict, "Truvian listing run has no output object")
     need(output.get("decision") == run_spec["app_decision"], "Truvian app decision changed")
+    need(run_step.get("at") == run_spec["timestamp"], "Truvian run timestamp changed")
+    run_args = run_step.get("result", {}).get("args")
+    need(type(run_args) is dict, "Truvian listing run input is missing")
+    for key, expected in run_spec["input"].items():
+        need(run_args.get(key) == expected, f"Truvian listing input changed: {key}")
 
     network_step = _find_step(steps, run_spec["network_step"])
     network_output = network_step.get("result", {}).get("output")
@@ -188,6 +193,12 @@ def replay(protocol_path: Path, truvian_root: Path) -> dict[str, Any]:
     envelope = fetch_memo(memo_id)
     verification = verify_memo(envelope)
     memo = envelope["memo"]
+    need(memo.get("kind") == "listing-review", "fetched Truvian memo kind changed")
+    need(memo.get("decision") == protocol["run"]["app_decision"], "fetched Truvian memo decision changed")
+    memo_input = memo.get("input")
+    need(type(memo_input) is dict, "fetched Truvian memo input is missing")
+    for key, expected in protocol["run"]["input"].items():
+        need(memo_input.get(key) == expected, f"fetched Truvian memo input changed: {key}")
     need(verification.get("verified") is True, "FALSUM could not verify the existing Truvian memo signature")
     need(verification.get("sha256") == protocol["run"]["memo"]["sha256"],
          "FALSUM-computed memo digest differs from the published run log")
