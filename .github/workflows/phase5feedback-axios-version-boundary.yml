@@ -90,7 +90,7 @@ jobs:
               "1.7.2": "affected",
               "1.7.4": "unaffected",
           }
-          assert report["negative_control"] == "FAIL_CLOSED_SOURCE_ID_MISMATCH"
+          assert report["negative_control"] == "FAIL_CLOSED_SOURCE_ID_AND_UNRESOLVED_ANSWER_CITATION"
           assert report["raw_advisory_uploaded"] is False
           assert report["answer_text_uploaded"] is False
           assert report["independent_review"] is False
@@ -99,7 +99,7 @@ jobs:
               out.write("- Pinned GitHub Advisory Database commit and exact Git blob verified.\n")
               out.write("- 1.7.2: affected; 1.7.4: unaffected (fixed boundary is exclusive).\n")
               out.write("- Mixed-version prose claims are separated without treating a shared list predicate as separate clauses.\n")
-              out.write("- Unknown advisory identity fails closed.\n")
+              out.write("- Unknown advisory identity and an unresolved ID cited in answer text both remain unknown.\n")
               out.write("- One developer counterexample only; no accuracy, precision, recall, blind-holdout, adoption or ranking claim.\n")
           PY
 
