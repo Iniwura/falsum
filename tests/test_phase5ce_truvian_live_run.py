@@ -29,24 +29,24 @@ class PublishedTruvianRunTests(unittest.TestCase):
         self.assertTrue(purchase["receipt_hash_present"])
 
     def test_application_fails_closed_when_the_security_answer_did_not_examine_the_target(self) -> None:
-        self.assertEqual(self.run["app_decision"], "REVIEW")
+        self.assertEqual(self.run_summary["app_decision"], "REVIEW")
         self.assertEqual(
-            self.run["security_finding"],
+            self.run_summary["security_finding"],
             {"rule": "security.not_examined", "severity": "review"},
         )
 
     def test_signed_memo_reference_is_pinned_to_the_published_run(self) -> None:
-        self.assertEqual(self.run["memo"]["id"], "KCuNceVo")
+        self.assertEqual(self.run_summary["memo"]["id"], "KCuNceVo")
         self.assertEqual(
-            self.run["memo"]["sha256"],
+            self.run_summary["memo"]["sha256"],
             "3a0a74a51ea4885aa86e43e86cbb8879c38adde5188b7aa11607baba67b01279",
         )
-        self.assertTrue(self.run["memo"]["signature_present"])
-        self.assertTrue(self.run["memo"]["run_log_verification"])
+        self.assertTrue(self.run_summary["memo"]["signature_present"])
+        self.assertTrue(self.run_summary["memo"]["run_log_verification"])
 
     def test_session_is_explicitly_test_usdc_on_telegraph_devnode(self) -> None:
         self.assertEqual(
-            self.run["session_network"],
+            self.run_summary["session_network"],
             "Telegraph devnode, paid in test USDC (Season II)",
         )
 
