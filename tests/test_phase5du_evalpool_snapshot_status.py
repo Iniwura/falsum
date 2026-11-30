@@ -35,6 +35,12 @@ class Phase5DUEvalPoolStatusTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "active_snapshot key missing"):
             parse_response(response, b"{}", 200, "2026-11-30T00:00:00+00:00")
 
+    def test_missing_snapshot_is_not_treated_as_explicit_null(self):
+        response = payload(active_snapshot=snapshot("a" * 64))
+        del response["snapshot"]
+        with self.assertRaisesRegex(ValueError, "snapshot key missing"):
+            parse_response(response, b"{}", 200, "2026-11-30T00:00:00+00:00")
+
     def test_explicit_null_snapshots_are_valid_but_not_active(self):
         report = parse_response(
             payload(snapshot=None, active_snapshot=None),
