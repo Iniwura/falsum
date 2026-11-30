@@ -111,9 +111,9 @@ class Phase5DUEvalPoolStatusTests(unittest.TestCase):
             server, client = socket.socketpair()
             try:
                 server.sendall(
-                    b"HTTP/1.1 200 OK\\r\\nContent-Length: "
+                    b"HTTP/1.1 200 OK\r\nContent-Length: "
                     + str(declared_length).encode("ascii")
-                    + b"\\r\\n\\r\\n"
+                    + b"\r\n\r\n"
                     + body
                 )
                 server.shutdown(socket.SHUT_WR)
@@ -145,9 +145,9 @@ class Phase5DUEvalPoolStatusTests(unittest.TestCase):
         server, client = socket.socketpair()
         try:
             server.sendall(
-                b"HTTP/1.1 200 OK\\r\\nContent-Length: "
+                b"HTTP/1.1 200 OK\r\nContent-Length: "
                 + str(len(body)).encode("ascii")
-                + b"\\r\\n\\r\\n"
+                + b"\r\n\r\n"
                 + body
             )
             server.shutdown(socket.SHUT_WR)
