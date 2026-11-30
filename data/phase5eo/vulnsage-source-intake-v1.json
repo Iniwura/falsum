@@ -1,0 +1,141 @@
+{
+  "protocol_id": "FALSUM-PHASE5EO-VULNSAGE-SOURCE-INTAKE-v1",
+  "frozen_utc_date": "2026-11-30",
+  "status": "frozen_before_candidate_changes",
+  "purpose": "Reproducible intake of independently authored, source-disjoint Linux security-fix records. This is an ingestion/compatibility harness, not a provider-response benchmark.",
+  "dataset": {
+    "repository": "Erroristotle/VulnSage",
+    "commit": "d696300451ab1f70b4c83332a2e9950d3e6ead13",
+    "csv_path": "vulnerability_dataset/database/new_vulnerabilities.csv",
+    "csv_git_blob_sha": "a393e3907cab8c0c88085352f5c04ffa5d182554",
+    "readme_path": "README.md",
+    "readme_git_blob_sha": "0222404f4dc0562183c3e9a6484545e27e145776",
+    "declared_dataset_license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Arastoo Zibaeirad and Marco Vieira, VulnSage, arXiv:2503.17885; dataset license statement in the pinned README.",
+    "lfs_database": {
+      "path": "vulnerability_dataset/database/database.sqlite",
+      "pointer_git_blob_sha": "ff49d6e3c433aa1e5b7ebe7118c8aa3ca39f0233",
+      "lfs_oid": "1d560c85bec6ae7827d46695e4624471b43bfc7938cdb343b1919f36f76cae6e",
+      "size_bytes": 154038272,
+      "downloaded": false
+    }
+  },
+  "source_disjointness": {
+    "existing_falsum_cve_search": "All nine CVE IDs returned zero indexed matches in Iniwura/falsum at freeze time.",
+    "unique_cve_count": 9,
+    "unique_commit_count": 9,
+    "source_project_count": 1,
+    "source_project": "linux",
+    "blind": false,
+    "disclosure": "The upstream commit diffs were inspected during intake. The cohort is frozen before any candidate change, but this is not a blind holdout."
+  },
+  "inclusion_criteria": [
+    "Include every row, in source order, from the pinned 9-row new_vulnerabilities.csv.",
+    "Require PROJECT=linux, a valid CVE ID, a valid CWE ID, and a 40-character lowercase Git commit SHA.",
+    "Require unique CVE IDs and unique commit SHAs.",
+    "Require each mapped commit to resolve to the exact SHA in torvalds/linux, with a non-empty parent list and a non-empty patch for each expected changed file.",
+    "Do not add or remove records after candidate results are observed."
+  ],
+  "non_claims": [
+    "The 9 rows are not paired provider responses or human answer/reference pairs.",
+    "No false-accept, false-reject, accuracy, ranking, or model-improvement metric is computed.",
+    "The cohort is single-project and is not project-disjoint.",
+    "The 154 MB SQLite Git LFS object was not retrieved; only the independently pinned 9-row CSV was used.",
+    "The upstream patch references are source evidence, not independent developer reproduction of FALSUM."
+  ],
+  "records": [
+    {
+      "commit": "bcf0d815e728a3a304b50455b32a3170c16e1eaa",
+      "cve": "CVE-2025-21692",
+      "cwe": "CWE-129",
+      "project": "linux",
+      "subject": "net: sched: fix ets qdisc OOB Indexing",
+      "files": [
+        "net/sched/sch_ets.c"
+      ]
+    },
+    {
+      "commit": "81d4dd05c412ba04f9f6b85b718e6da833be290c",
+      "cve": "CVE-2025-21690",
+      "cwe": "CWE-770",
+      "project": "linux",
+      "subject": "scsi: storvsc: Ratelimit warning logs to prevent VM denial of service",
+      "files": [
+        "drivers/scsi/storvsc_drv.c"
+      ]
+    },
+    {
+      "commit": "2297890b778b0e7c8200d6818154f7e461d78e94",
+      "cve": "CVE-2024-57938",
+      "cwe": "CWE-190",
+      "project": "linux",
+      "subject": "net/sctp: Prevent autoclose integer overflow in sctp_association_init()",
+      "files": [
+        "net/sctp/associola.c"
+      ]
+    },
+    {
+      "commit": "b3ef4ae713360501182695dd47d6b4f6e1a43eb8",
+      "cve": "CVE-2024-57890",
+      "cwe": "CWE-190",
+      "project": "linux",
+      "subject": "RDMA/uverbs: Prevent integer overflow issue",
+      "files": [
+        "drivers/infiniband/core/uverbs_cmd.c"
+      ]
+    },
+    {
+      "commit": "d3a24d923333f75aaece9acb051d676edc0afb75",
+      "cve": "CVE-2025-21695",
+      "cwe": "CWE-476",
+      "project": "linux",
+      "subject": "platform/x86: dell-uart-backlight: fix serdev race",
+      "files": [
+        "drivers/platform/x86/dell/dell-uart-backlight.c"
+      ]
+    },
+    {
+      "commit": "6377838560c03b36e1153a42ef727533def9b68f",
+      "cve": "CVE-2025-21689",
+      "cwe": "CWE-476",
+      "project": "linux",
+      "subject": "USB: serial: quatech2: fix null-ptr-deref in qt2_process_read_urb()",
+      "files": [
+        "drivers/usb/serial/quatech2.c"
+      ]
+    },
+    {
+      "commit": "9793206fbf5293534c3a79d78f196e2cbb48c22d",
+      "cve": "CVE-2025-21688",
+      "cwe": "CWE-476",
+      "project": "linux",
+      "subject": "drm/v3d: Assign job pointer to NULL before signaling the fence",
+      "files": [
+        "drivers/gpu/drm/v3d/v3d_irq.c"
+      ]
+    },
+    {
+      "commit": "59616a91e5e74833b2008b56c66879857c616006",
+      "cve": "CVE-2025-21685",
+      "cwe": "CWE-476",
+      "project": "linux",
+      "subject": "platform/x86: lenovo-yoga-tab2-pro-1380-fastcharger: fix serdev race",
+      "files": [
+        "drivers/platform/x86/lenovo-yoga-tab2-pro-1380-fastcharger.c"
+      ]
+    },
+    {
+      "commit": "f0aa6a37a3dbb40b272df5fc6db93c114688adcd",
+      "cve": "CVE-2025-21682",
+      "cwe": "CWE-476",
+      "project": "linux",
+      "subject": "eth: bnxt: always recalculate features after XDP clearing, fix null-deref",
+      "files": [
+        "drivers/net/ethernet/broadcom/bnxt/bnxt.c",
+        "drivers/net/ethernet/broadcom/bnxt/bnxt.h",
+        "drivers/net/ethernet/broadcom/bnxt/bnxt_xdp.c"
+      ]
+    }
+  ]
+}
