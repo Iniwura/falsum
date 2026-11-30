@@ -45,7 +45,7 @@ class Phase5EOfficialDocsClassContractTests(unittest.TestCase):
     def test_adapter_guide_requires_parent_child_and_node_class_rules(self) -> None:
         source = (
             "Every intent has the same class as its parent family, so the "
-            "class shown by GET /engine/v1/intents/<intent> is the class your "
+            "class shown by `GET /engine/v1/intents/<intent>` is the class your "
             "adapter is tested by. Register on the family, not on a child."
         )
         result = verify_family_inheritance(source)
