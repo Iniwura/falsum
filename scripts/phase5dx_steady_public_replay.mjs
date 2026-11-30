@@ -4,14 +4,116 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const LEDGER_URL = "https://steady.jdollar.site/ledger";
+const PROOF_PAGE_URL = "https://steady.jdollar.site/proof";
+const MAX_HTML_BYTES = 5 * 1024 * 1024;
+const MAX_SCRIPT_COUNT = 40;
+const MAX_SCRIPT_BYTES = 4 * 1024 * 1024;
+const MAX_TOTAL_SCRIPT_BYTES = 20 * 1024 * 1024;
+const MAX_LEDGER_BYTES = 10 * 1024 * 1024;
+const EXCLUDED_API_HOSTS = new Set(["steady-miner-production.up.railway.app", "steady-bot-production.up.railway.app"]);
 const SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com";
 const TX_SIGNATURE = "2Nkmhw9Hsn3yvEtJnKC4uPKg9UGh42XhgVdmSA3UCZ6W9PpARTYHjFx1ZoXq2CQjvfMWiTJEUeZNHtWLqbg3yhH3";
 const EXPECTED_SLOT = 475692597;
 const MAX_LEDGER_BYTES = 10 * 1024 * 1024;
 
-class ReplayError extends Error {
+export class ReplayError extends Error {
   constructor(code) { super(code); this.code = code; }
+
+}
+
+export function extractScriptUrls(html, pageUrl = PROOF_PAGE_URL) {
+  const base = new URL(pageUrl);
+  const urls = new Set();
+  const tags = html.matchAll(/<script\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1[^>]*>/gis);
+  for (const match of tags) {
+    const raw = match[2].replace(/&amp;/g, "&").trim();
+    if (!raw) continue;
+    let url;
+    try { url = new URL(raw, base); } catch { continue; }
+    if (url.protocol !== "https:" || url.origin !== base.origin ||
+        !url.pathname.startsWith("/_next/static/") || !url.pathname.endsWith(".js")) continue;
+    url.hash = "";
+    urls.add(url.href);
+  }
+  if (urls.size === 0) throw new ReplayError("STEADY_STATIC_SCRIPT_ASSETS_NOT_FOUND");
+  if (urls.size > MAX_SCRIPT_COUNT) throw new ReplayError("STEADY_STATIC_SCRIPT_ASSET_LIMIT");
+  return [...urls].sort();
+}
+
+export function hasLedgerRoute(scriptTexts) {
+  return scriptTexts.some((source) => source.includes("/ledger"));
+}
+
+export function selectSteadyApiHost(scriptTexts) {
+  const candidates = new Set();
+  for (const source of scriptTexts) {
+    const normalized = source.replaceAll("\\/", "/");
+    const matches = normalized.matchAll(/https?:\/\/([a-z0-9.-]*steady[a-z0-9.-]*\.up\.railway\.app)(?=[:/?#"' \s)]|$)/gi);
+    for (const match of matches) {
+      const host = match[1].toLowerCase();
+      if (!EXCLUDED_API_HOSTS.has(host)) candidates.add(host);
+    }
+  }
+  if (candidates.size === 0) throw new ReplayError("STEADY_API_HOST_NOT_FOUND");
+  if (candidates.size !== 1) throw new ReplayError("STEADY_API_HOST_AMBIGUOUS");
+  return [...candidates][0];
+}
+
+async function readBytes(url, options, maxBytes, code) {
+  let response;
+  try {
+    response = await fetch(url, { redirect: "error", ...options, signal: AbortSignal.timeout(30_000) });
+  } catch {
+    throw new ReplayError(code + "_NETWORK");
+  }
+  if (!response.ok) throw new ReplayError(code + "_HTTP_" + response.status);
+  const length = Number(response.headers.get("content-length") ?? 0);
+  if (Number.isFinite(length) && length > maxBytes) throw new ReplayError(code + "_TOO_LARGE");
+  let bytes;
+  try { bytes = Buffer.from(await response.arrayBuffer()); } catch {
+    throw new ReplayError(code + "_READ");
+  }
+  if (bytes.length > maxBytes) throw new ReplayError(code + "_TOO_LARGE");
+  return bytes;
+}
+
+async function readText(url, options, maxBytes, code) {
+  const bytes = await readBytes(url, options, maxBytes, code);
+  let text;
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch {
+    throw new ReplayError(code + "_INVALID_UTF8");
+  }
+  return { text, bytes: bytes.length };
+}
+
+async function discoverLedgerEndpoint() {
+  const page = await readText(PROOF_PAGE_URL, {
+    method: "GET",
+    headers: { accept: "text/html" },
+  }, MAX_HTML_BYTES, "STEADY_PROOF_PAGE");
+  const scriptUrls = extractScriptUrls(page.text, PROOF_PAGE_URL);
+  const scriptTexts = [];
+  let totalScriptBytes = 0;
+  for (const url of scriptUrls) {
+    const script = await readText(url, {
+      method: "GET",
+      headers: { accept: "application/javascript,text/javascript,*/*;q=0.1" },
+    }, MAX_SCRIPT_BYTES, "STEADY_STATIC_SCRIPT");
+    totalScriptBytes += script.bytes;
+    if (totalScriptBytes > MAX_TOTAL_SCRIPT_BYTES) {
+      throw new ReplayError("STEADY_STATIC_SCRIPT_TOTAL_LIMIT");
+    }
+    scriptTexts.push(script.text);
+  }
+  if (!hasLedgerRoute(scriptTexts)) throw new ReplayError("STEADY_LEDGER_ROUTE_NOT_FOUND");
+  const host = selectSteadyApiHost(scriptTexts);
+  return {
+    url: "https://" + host + "/ledger",
+    host,
+    script_count: scriptUrls.length,
+    script_bytes_total: totalScriptBytes,
+    ledger_route_found: true,
+  };
 }
 
 function canonical(value) {
@@ -37,7 +139,7 @@ async function loadViem() {
 async function readJson(url, options, maxBytes, code) {
   let response;
   try {
-    response = await fetch(url, { ...options, signal: AbortSignal.timeout(30_000) });
+    response = await fetch(url, { redirect: "error", ...options, signal: AbortSignal.timeout(30_000) });
   } catch {
     throw new ReplayError(`${code}_NETWORK`);
   }
@@ -218,7 +320,8 @@ async function main() {
   const { verifyMessage } = await loadViem();
   if (typeof verifyMessage !== "function") throw new ReplayError("VIEM_VERIFY_UNAVAILABLE");
 
-  const fetched = await readJson(LEDGER_URL, {
+  const discovery = await discoverLedgerEndpoint();
+  const fetched = await readJson(discovery.url, {
     method: "GET",
     headers: { accept: "application/json" },
   }, MAX_LEDGER_BYTES, "STEADY_LEDGER");
@@ -230,9 +333,17 @@ async function main() {
     phase: "Phase5DX",
     status: "PASS",
     observed_at_utc: new Date().toISOString(),
+    endpoint_discovery: {
+      proof_page: PROOF_PAGE_URL,
+      api_host: discovery.host,
+      ledger_path: "/ledger",
+      script_count: discovery.script_count,
+      script_bytes_total: discovery.script_bytes_total,
+      ledger_route_found: discovery.ledger_route_found,
+    },
     sources: {
       steady_repository: "https://github.com/jenzylove/steady/tree/d79cab14eda6dbfa0f68313e837a228211f0b2d5",
-      steady_public_ledger: LEDGER_URL,
+      steady_api_host: discovery.host,
       steady_public_ledger_sha256: fetched.sha256,
       mission14_fixture: "https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-7273098533",
       solana_rpc: SOLANA_RPC_URL,
@@ -247,6 +358,8 @@ async function main() {
       telegraph: "The public Mission 14 comment reports a separate CRYPTO_TRANSFER_VERIFY_GENERAL answer; this replay independently checks the underlying Solana transaction, not that private miner response.",
     },
     privacy: {
+      raw_html_persisted: false,
+      raw_javascript_persisted: false,
       raw_ledger_persisted: false,
       raw_memos_persisted: false,
       wallet_addresses_or_claim_text_logged: false,
@@ -259,8 +372,10 @@ async function main() {
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 }
 
-main().catch((error) => {
-  const code = error instanceof ReplayError ? error.code : "UNEXPECTED_FAILURE";
-  process.stderr.write(`PHASE5DX_FAILED ${code}\n`);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((error) => {
+    const code = error instanceof ReplayError ? error.code : "UNEXPECTED_FAILURE";
+    process.stderr.write(`PHASE5DX_FAILED ${code}\n`);
+    process.exitCode = 1;
+  });
+}
