@@ -141,6 +141,19 @@ class AnswerClaimTests(unittest.TestCase):
         )
         self.assertEqual(result["claims"][0]["source_status"], "not_checked")
 
+    def test_malformed_advisory_token_is_not_ignored(self):
+        result = verify_version_claims(
+            "axios 1.7.4 is fixed under GHSA-not-a-valid-id",
+            RECORD,
+            "npm",
+            "axios",
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertEqual(
+            result["unresolved_advisory_ids"],
+            ["GHSA-NOT-A-VALID-ID"],
+        )
+
     def test_osv_404_fails_closed_instead_of_producing_a_clean_status(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(SourceError, "OSV fetch failed"):
