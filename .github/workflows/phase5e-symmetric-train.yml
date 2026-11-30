@@ -1,0 +1,32 @@
+name: Phase5E symmetric development contrasts
+on:
+  push:
+    branches: [feat/phase5e-multicluster-holdout-20261129]
+    paths:
+      - 'data/phase5e-symmetric-train-protocol.json'
+      - 'scripts/phase5e_symmetric_train.py'
+      - '.github/workflows/phase5e-symmetric-train.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  develop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify constructed controls
+        run: python scripts/phase5e_symmetric_train.py --self-test
+      - name: Compare matched historical training rows only
+        run: python scripts/phase5e_symmetric_train.py --output "$RUNNER_TEMP/phase5e-symmetric-train.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5e-symmetric-train-aggregate
+          path: ${{ runner.temp }}/phase5e-symmetric-train.json
+          if-no-files-found: error
+          retention-days: 30
