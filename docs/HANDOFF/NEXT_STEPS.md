@@ -75,3 +75,7 @@ Do not open a new benchmark phase until its question, source-disjoint cohort, in
 - If an external API is rate-limited or inaccessible, record the exact error and continue with non-dependent tasks.
 - If the task requires a wallet signature, upload, payment, purchase, transaction, signer change or official submission, stop for owner approval.
 - If no evidence justifies moving 78 to 90, report that the gate is not met. Never manufacture points to meet the target.
+
+## PyPI package-identity correction (30 November)
+
+A focused branch from main `37affe9362a5030a8a38c61d89d606ec6ffc0d5a` implements PEP 503 distribution-name normalization for the OSV resolver and fails closed on malformed relevant package identity fields. Regression tests use fictional packages and version boundaries, not the Phase5CV or any other held-out provider answers. This is separate from PR #167's version-comparator expansion; preserve its negative result and do not reuse its response corpus. Recheck exact-head CI before considering the correction. No score change, benchmark improvement, or external adoption is claimed.

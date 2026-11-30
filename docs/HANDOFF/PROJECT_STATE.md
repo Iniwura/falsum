@@ -96,3 +96,7 @@ The exact open-PR list can change. Re-fetch it before acting.
 - The current scorecard reset the fixed internal gate to 78/100.
 - The owner requires at least 90/100 before demo.
 - Do not increase the score simply because a phase, PR or CI run is green.
+
+### PyPI package-identity correction
+
+The focused PyPI identity branch corrects distribution separator normalization (PEP 503) and malformed package identity handling in the main OSV resolver, with synthetic regression cases only. It does not alter frozen benchmark data, comparators or thresholds. Non-PyPI name matching semantics remain as before; further ecosystem-specific identity rules require separate evidence. Internal score stays 78/100. Exact-head CI is required before merge consideration.

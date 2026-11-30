@@ -176,6 +176,20 @@ def parse_osv(raw: bytes, advisory_id: str) -> dict:
     return record
 
 
+def _package_identity(ecosystem: str, name: str) -> str:
+    """Apply documented PyPI and Go package-identity semantics."""
+    if not isinstance(name, str) or not name:
+        raise SourceError('invalid package name')
+    if ecosystem.casefold() == 'go':
+        # Go module paths preserve case; uppercase path elements are distinct.
+        return name
+    if ecosystem.casefold() == 'pypi':
+        if not re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?', name):
+            raise SourceError('invalid PyPI distribution name')
+        return re.sub(r'[-_.]+', '-', name).lower()
+    return name.casefold()
+
+
 def version_status(record: dict, ecosystem: str, package: str, version: str) -> str:
     """Return affected/unaffected/unknown for one advisory, never for the deployment.
 
@@ -188,6 +202,10 @@ def version_status(record: dict, ecosystem: str, package: str, version: str) -> 
         raise SourceError('ecosystem/package/version required')
     if not isinstance(record, dict) or not isinstance(record.get('affected'), list):
         return 'unknown'
+    try:
+        package_identity = _package_identity(ecosystem, package)
+    except SourceError:
+        return 'unknown'
     found, undecidable, complete, affected_positive = False, False, False, False
     for affected in record.get('affected', []):
         if not isinstance(affected, dict):
@@ -195,7 +213,16 @@ def version_status(record: dict, ecosystem: str, package: str, version: str) -> 
         pkg = affected.get('package') or {}
         if not isinstance(pkg, dict):
             return 'unknown'
-        if pkg.get('ecosystem', '').casefold() != ecosystem.casefold() or pkg.get('name', '').casefold() != package.casefold():
+        source_ecosystem = pkg.get('ecosystem')
+        if not isinstance(source_ecosystem, str) or not source_ecosystem:
+            return 'unknown'
+        if source_ecosystem.casefold() != ecosystem.casefold():
+            continue
+        try:
+            source_identity = _package_identity(ecosystem, pkg.get('name'))
+        except SourceError:
+            return 'unknown'
+        if source_identity != package_identity:
             continue
         found = True
         versions = affected.get('versions', [])
