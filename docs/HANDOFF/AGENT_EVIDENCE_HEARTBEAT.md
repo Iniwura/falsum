@@ -62,3 +62,43 @@ The original OpenClaw shared-parser workflow [46393946464](https://github.com/In
 The CI consumer contract was frozen at `abcb5f9477face09a21dfe1051680e0f2678cfba`. A Linux caller can now invoke the composite action at `.github/actions/falsum-evidence-review` using a reviewed immutable FALSUM commit, Python 3.12 and packaging 26.4. Use a trusted checkout and caller-controlled path plus independently trusted exact-byte SHA-256; do not run untrusted PR code in a privileged workflow. The action uses isolated Python, bounded regular-file reads, no-follow directory traversal, rejects symlinks/hardlinks and does not echo input contents. Only fixed decision and safety fields are written to the Actions output channel. Invalid input returns nonzero; absent output, failure, or any result requires review/hold. Never condition a merge, deployment, transaction, remediation or security clearance on this action. The action itself makes no network call; installing dependencies and obtaining the action checkout are separate caller operations.
 
 First-party workflow `.github/workflows/agent-ci-consumer.yml` invokes the actual composite action and consumes its outputs for two constructed controls and three rejection controls. This is a usable integration interface, not third-party adoption, independent accuracy, an official evaluator registration or a commercial mission completion. No external caller has executed it yet. Exact-head CI is pending. ACP remains suspended; score remains 78/100.
+
+## Remote distribution and external developer quickstart
+
+First-party composite-action execution [46395160109](https://github.com/Iniwura/falsum/actions/runs/46395160109) passed on `de97518000188bc67bd7aafff26897bd6d4c8b8a`; aggregate artifact [15366180154](https://github.com/Iniwura/falsum/actions/runs/46395160109/artifacts/15366180154) was generated. This remains author-run evidence.
+
+The separate remote-distribution protocol `2425f50e105354477d8332b5bfb597bf6dcf4567` invokes the immutable action through GitHub's repository-based action resolution, without checking out FALSUM into the caller workspace. The test requires both expected review outcomes and rejects a hardlink, a symlinked parent directory and an oversized file (with the correct digest). It publishes only bounded aggregate evidence. The remote workflow remains pending verification; no third-party developer adoption is claimed.
+
+Example for an independently controlled, Linux-based workflow (operator-owned packet file must already exist in the caller workspace; digest must come from trusted configuration):
+
+```yaml
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'packaging==26.4'
+      - id: evidence
+        uses: Iniwura/falsum/.github/actions/falsum-evidence-review@de97518000188bc67bd7aafff26897bd6d4c8b8a
+        with:
+          packet-path: approved-evidence.json
+          expected-sha256: ${{ vars.APPROVED_EVIDENCE_SHA256 }}
+      - name: Report bounded review result
+        if: always()
+        env:
+          DECISION: ${{ steps.evidence.outputs.decision }}
+        run: |
+          case "$DECISION" in
+            FLAG_FOR_REVIEW|REVIEW_REQUIRED) printf '%s\n' "$DECISION" ;;
+            *) printf '%s\n' 'HOLD: invalid or unavailable decision'; exit 2 ;;
+          esac
+```
+
+The example is not an authorization gate. All outcomes must remain held for human review. Do not run privileged workflows against untrusted code or grant write permissions; no automatic merge, remediation, deployment, signing, purchase or payment is supported. Use a reviewed immutable action commit; do not pin a mutable branch. The example is documented, not itself an independently executed third-party workflow.
