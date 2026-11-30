@@ -1,7 +1,7 @@
 name: Phase5DI v2 - canonical NVD source snapshot capture
 
-# One automatic capture is allowed when this workflow is first configured.
-# Subsequent live NVD captures are manual-only; do not run on PR synchronization.
+# One-time 15-case capture after transport hardening. This file update intentionally triggers it.
+# Do not edit this workflow again to repeat capture; later runs require manual workflow_dispatch.
 on:
   push:
     branches:
