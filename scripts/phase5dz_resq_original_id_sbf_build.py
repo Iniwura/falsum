@@ -18,6 +18,7 @@ from scripts import phase5dk_resq_anchor_build as dk
 from scripts import phase5dl_resq_anchor_workspace_build as dl
 from scripts import phase5dm_resq_anchor_rust100_build as dm
 from scripts import phase5dn_resq_anchor_rc4_build as dn
+from scripts import phase5dy_resq_programtest_runtime as dy
 
 PROGRAMS = {
     "resq_airspace": "A1rSpAcE1111111111111111111111111111111111111",
@@ -25,6 +26,7 @@ PROGRAMS = {
     "resq_gating": "GaT1ngA1rSpAcE111111111111111111111111111111",
 }
 TIMEOUT_SECONDS = 3600
+SBF_RUNTIME_TIMEOUT_SECONDS = 5400
 
 
 def _checked(args: list[str], cwd: Path, env: dict[str, str], timeout: int = 120) -> str:
@@ -54,6 +56,21 @@ def classify(exit_code: int | None, timed_out: bool, audit: dict[str, Any],
     if not tracked_clean or not lock_unchanged:
         return "SOURCE_OR_LOCK_MODIFIED"
     return "ORIGINAL_DECLARED_ID_SBF_BUILD_SUCCEEDED"
+
+
+def classify_runtime(exit_code: int | None, timed_out: bool, tests: dict[str, Any],
+                     source_clean: bool, lock_unchanged: bool) -> str:
+    if timed_out:
+        return "SBF_RUNTIME_TIMEOUT"
+    if exit_code != 0:
+        return "SBF_RUNTIME_TESTS_FAILED"
+    if tests.get("expected_tests_observed") != tests.get("expected_test_count"):
+        return "SBF_RUNTIME_EXPECTED_TESTS_MISSING"
+    if tests.get("failed", 0) or tests.get("passed", 0) < tests.get("expected_test_count", 31):
+        return "SBF_RUNTIME_TESTS_INCOMPLETE"
+    if not source_clean or not lock_unchanged:
+        return "SBF_RUNTIME_SOURCE_OR_LOCK_MODIFIED"
+    return "ORIGINAL_ID_SBF_RUNTIME_PASSED"
 
 
 def run(output: Path) -> dict[str, Any]:
@@ -126,11 +143,89 @@ def run(output: Path) -> dict[str, Any]:
             and audit_after.get("program_ids_match_source")
             and audit_after.get("workspace_members_match_cargo")
         )
-        classification = classify(exit_code, timed_out, audit, len(binaries),
-                                  len(keypairs), tracked_clean, lock_before == lock_after)
+        build_classification = classify(exit_code, timed_out, audit, len(binaries),
+                                         len(keypairs), tracked_clean, lock_before == lock_after)
+        sbf_runtime = {
+            "classification": "NOT_RUN_BUILD_PREREQUISITE_FAILED",
+            "exit_code": None,
+            "timed_out": False,
+            "test_results": None,
+            "source_unchanged_after_tests": None,
+            "cargo_lock_unchanged_after_tests": None,
+            "bpf_out_dir": str(deploy),
+            "program_test_version": "3.1.10",
+            "program_test_source_ref": "anza-xyz/agave:v3.1.10",
+            "program_test_source_blob": "d5d13977d5ef7faa844ed60e36da1edbc541f5e3",
+            "bpf_preferred_by_program_test": True,
+            "native_processor_fallback_allowed": False,
+        }
+        if build_classification == "ORIGINAL_DECLARED_ID_SBF_BUILD_SUCCEEDED":
+            runtime_env = env.copy()
+            runtime_env["BPF_OUT_DIR"] = str(deploy.resolve())
+            runtime_command = ["cargo", "test", "--workspace", "--tests", "--locked",
+                               "--", "--test-threads=1"]
+            try:
+                runtime_result = subprocess.run(
+                    runtime_command, cwd=repo, env=runtime_env,
+                    capture_output=True, text=True, encoding="utf-8",
+                    errors="replace", check=False,
+                    timeout=SBF_RUNTIME_TIMEOUT_SECONDS,
+                )
+                runtime_exit: int | None = runtime_result.returncode
+                runtime_timed_out = False
+                runtime_log = (runtime_result.stdout or "") + "\n" + (runtime_result.stderr or "")
+            except subprocess.TimeoutExpired as exc:
+                runtime_exit = None
+                runtime_timed_out = True
+                def decode_runtime(value):
+                    return value.decode("utf-8", "replace") if isinstance(value, bytes) else (value or "")
+                runtime_log = decode_runtime(exc.stdout) + "\n" + decode_runtime(exc.stderr)
+            runtime_tests = dy.parse_test_output(runtime_log)
+            lock_after_runtime = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
+            inputs_after_runtime = {
+                name: hashlib.sha256((repo / name).read_bytes()).hexdigest()
+                for name in tracked_inputs
+            }
+            diff_paths_after_runtime = _checked(
+                ["git", "diff", "--name-only", "HEAD"], repo, runtime_env
+            ).splitlines()
+            audit_after_runtime = dl._audit_config(repo)
+            source_clean_after_runtime = (
+                inputs_before == inputs_after_runtime
+                and diff_paths_after_runtime == ["Anchor.toml"]
+                and audit_after_runtime.get("program_ids_match_source")
+                and audit_after_runtime.get("workspace_members_match_cargo")
+            )
+            runtime_classification = classify_runtime(
+                runtime_exit, runtime_timed_out, runtime_tests,
+                source_clean_after_runtime, lock_after_runtime == lock_before,
+            )
+            sbf_runtime = {
+                **sbf_runtime,
+                "classification": runtime_classification,
+                "command": runtime_command,
+                "exit_code": runtime_exit,
+                "timed_out": runtime_timed_out,
+                "test_results": runtime_tests,
+                "source_unchanged_after_tests": source_clean_after_runtime,
+                "cargo_lock_unchanged_after_tests": lock_after_runtime == lock_before,
+                "actual_tracked_diff_paths": diff_paths_after_runtime,
+                "source_config_audit_after_tests": audit_after_runtime,
+                "diagnostics": dm._diagnostics(runtime_log, work)[-8:],
+            }
+        classification = (
+            "ORIGINAL_DECLARED_ID_SBF_BUILD_AND_RUNTIME_PASSED"
+            if build_classification == "ORIGINAL_DECLARED_ID_SBF_BUILD_SUCCEEDED"
+            and sbf_runtime["classification"] == "ORIGINAL_ID_SBF_RUNTIME_PASSED"
+            else "ORIGINAL_DECLARED_ID_SBF_BUILD_SUCCEEDED_RUNTIME_NOT_PASSED"
+            if build_classification == "ORIGINAL_DECLARED_ID_SBF_BUILD_SUCCEEDED"
+            else build_classification
+        )
         report = {
             "status": "PHASE5DZ_ORIGINAL_DECLARED_ID_SBF_BUILD_COMPLETED",
             "classification": classification,
+            "build_classification": build_classification,
+            "sbf_runtime": sbf_runtime,
             "source_repository": "resq-software/programs",
             "source_commit": dk.SOURCE_COMMIT,
             "toolchain": toolchain,
@@ -185,11 +280,15 @@ def main() -> int:
     print(json.dumps({
         "classification": report["classification"],
         "exit_code": report["exit_code"],
+        "build_classification": report["build_classification"],
+        "runtime_classification": report["sbf_runtime"]["classification"],
+        "runtime_passed": (report["sbf_runtime"]["test_results"] or {}).get("passed"),
+        "runtime_failed": (report["sbf_runtime"]["test_results"] or {}).get("failed"),
         "verified_elf_count": report["verified_elf_count"],
         "keypair_file_count": report["keypair_file_count"],
         "tracked_source_unchanged": report["tracked_source_unchanged"],
     }, sort_keys=True))
-    return 0 if report["classification"] == "ORIGINAL_DECLARED_ID_SBF_BUILD_SUCCEEDED" else 1
+    return 0 if report["classification"] == "ORIGINAL_DECLARED_ID_SBF_BUILD_AND_RUNTIME_PASSED" else 1
 
 
 if __name__ == "__main__":
