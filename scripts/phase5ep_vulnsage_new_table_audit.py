@@ -80,7 +80,14 @@ def inspect(database: Path, protocol: dict, source_protocol_path: Path) -> dict[
     if actual_hash != dataset["lfs_oid_sha256"] or actual_size != int(dataset["size_bytes"]):
         raise AuditError("pinned LFS object hash or size mismatch")
 
-    source_protocol = json.loads(source_protocol_path.read_text(encoding="utf-8"))
+    source_bytes = source_protocol_path.read_bytes()
+    expected_blob = protocol["frozen_source_cohort"]["protocol_git_blob_sha"]
+    actual_blob = hashlib.sha1(
+        b"blob " + str(len(source_bytes)).encode("ascii") + b"\0" + source_bytes
+    ).hexdigest()
+    if actual_blob != expected_blob:
+        raise AuditError("frozen Phase5EO source protocol blob SHA-1 mismatch")
+    source_protocol = json.loads(source_bytes)
     expected_records = source_protocol.get("records", [])
     if len(expected_records) != int(protocol["frozen_source_cohort"]["expected_record_count"]):
         raise AuditError("frozen Phase5EO source cohort count changed")
@@ -234,12 +241,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--protocol", type=Path, default=DEFAULT_PROTOCOL)
-    parser.add_argument("--source-protocol", type=Path, default=ROOT / "data/phase5eo/vulnsage-source-intake-v1.json")
+    parser.add_argument("--source-protocol", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
         protocol = json.loads(args.protocol.read_text(encoding="utf-8"))
-        result = inspect(args.database, protocol, args.source_protocol)
+        source_path = args.source_protocol or (ROOT / protocol["frozen_source_cohort"]["protocol_path"])
+        result = inspect(args.database, protocol, source_path)
     except (OSError, json.JSONDecodeError, sqlite3.Error, AuditError, KeyError, TypeError) as exc:
         print(f"PHASE5EP V2 AUDIT FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
