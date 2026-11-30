@@ -41,6 +41,18 @@ class ReviewBenchIngestUnitTests(unittest.TestCase):
                     "git_blob_sha1": "0" * 40,
                 })
 
+    def test_path_traversal_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "checkout"
+            root.mkdir()
+            outside = Path(directory) / "outside.txt"
+            outside.write_text("must not be read\n", encoding="utf-8")
+            with self.assertRaises(ingest.IngestError):
+                ingest.read_pinned(root, {
+                    "path": "../outside.txt",
+                    "git_blob_sha1": ingest.git_blob_sha1(outside.read_bytes()),
+                })
+
     def test_protocol_freezes_eight_repositories_and_semgrep_exclusion(self) -> None:
         protocol = ingest.DEFAULT_PROTOCOL
         data = __import__("json").loads(protocol.read_text(encoding="utf-8"))
