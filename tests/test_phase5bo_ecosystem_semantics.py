@@ -167,6 +167,15 @@ class EcosystemSemanticsTests(unittest.TestCase):
         with patch.object(m, "_reference_status", side_effect=AssertionError("reference used by candidate")):
             self.assertEqual(m._candidate_status(advisory, "PyPI", "demo", "0.5"), m.APPLICABLE)
 
+    def test_prerelease_coverage_counts_pep440_c_and_pre_aliases(self):
+        self.assertTrue(m._is_prerelease_target({"ecosystem": "PyPI", "version": "0.6c11"}))
+        self.assertTrue(m._is_prerelease_target({"ecosystem": "PyPI", "version": "0.1pre"}))
+        self.assertTrue(m._is_prerelease_target({"ecosystem": "npm", "version": "2.0.0-rc1"}))
+        self.assertTrue(m._is_prerelease_target({"ecosystem": "npm", "version": "0.20.0-0"}))
+        self.assertTrue(m._is_prerelease_target({"ecosystem": "npm", "version": "1.7.0-beta.0"}))
+        self.assertFalse(m._is_prerelease_target({"ecosystem": "PyPI", "version": "0.7.2"}))
+        self.assertFalse(m._is_prerelease_target({"ecosystem": "npm", "version": "1.2.3"}))
+
     def test_snapshot_manifest_has_hashes_for_every_registry_and_advisory(self):
         self.assertEqual(len(self.protocol["registries"]), 6)
         self.assertEqual(len(self.protocol["advisories"]), 6)
