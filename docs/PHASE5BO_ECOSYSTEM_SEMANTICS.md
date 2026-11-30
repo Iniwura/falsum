@@ -30,8 +30,10 @@ ecosystems:
 
 - 2 Phase5BN regression cases: `pymongo@0.1pre` and `setuptools@0.6c11`;
 - 12 additional unseen cases across Axios, Jinja2, Shescape and PrismJS;
-- 4 real prerelease cases;
+- 5 real prerelease cases under ecosystem-native parsing (two PyPI PEP 440 aliases and three npm SemVer prereleases);
 - Axios cases spanning two disjoint affected intervals.
+
+The prerelease counter now uses `packaging.version.Version.is_prerelease` for PyPI and strict SemVer prerelease parsing for npm. This recognizes the PEP 440 `c` alias in `setuptools@0.6c11`; the original result metadata's count of four is corrected to five without changing any case decision or the 14/14 score.
 
 The raw PyPI/npm registry responses are committed under
 `data/phase5bo-registry-snapshots/`. Each snapshot has a sidecar URL, byte
