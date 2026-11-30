@@ -10,8 +10,11 @@ import tempfile
 
 from falsum.phase5di_nvd_v2_snapshot_capture import (
     CaptureError,
+    NoRedirects,
+    fetch_bytes,
     fetch_nvd_case,
     git_blob_sha1,
+    json_object,
     load_protocol,
     run_capture,
     verify_cisa_kev,
@@ -55,12 +58,80 @@ def sample_nvd(cve_id="CVE-2026-136716", timestamp="2026-11-30T14:00:00.000Z"):
     }
 
 
+class FakeResponse:
+    def __init__(self, raw, url, headers=None, status=200):
+        self.raw = raw
+        self.url = url
+        self.headers = headers or {}
+        self.status = status
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return None
+
+    def geturl(self):
+        return self.url
+
+    def read(self, limit):
+        return self.raw[:limit]
+
+
+class FakeOpener:
+    def __init__(self, response):
+        self.response = response
+        self.calls = []
+
+    def open(self, request, timeout):
+        self.calls.append((request.full_url, timeout))
+        return self.response
+
+
 class Phase5DIV2CaptureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.protocol = load_protocol(
             Path("data/phase5di-nvd-v2-capture-protocol.json")
         )
+
+    def test_json_object_rejects_duplicate_keys_and_nonstandard_numbers(self):
+        with self.assertRaisesRegex(CaptureError, "duplicate key"):
+            json_object(b'{"cve":{"id":"CVE-2026-1","id":"CVE-2026-2"}}', "fixture")
+        with self.assertRaisesRegex(CaptureError, "non-standard numeric"):
+            json_object(b'{"score":NaN}', "fixture")
+
+    def test_fetch_bytes_rejects_unapproved_hosts_and_http(self):
+        for url in (
+            "http://raw.githubusercontent.com/CVEProject/cvelistV5/" + "1" * 40 + "/record.json",
+            "https://evil.example/CVEProject/cvelistV5/" + "1" * 40 + "/record.json",
+        ):
+            with self.subTest(url=url):
+                with self.assertRaisesRegex(CaptureError, "HTTPS host allow-list"):
+                    fetch_bytes(url, user_agent="test", timeout=1, opener=FakeOpener(FakeResponse(b"{}", url)))
+
+    def test_fetch_bytes_rejects_redirected_final_url(self):
+        url = "https://raw.githubusercontent.com/CVEProject/cvelistV5/" + "1" * 40 + "/record.json"
+        response = FakeResponse(b"{}", "https://evil.example/record.json", {"content-length": "2"})
+        with self.assertRaisesRegex(CaptureError, "redirected"):
+            fetch_bytes(url, user_agent="test", timeout=1, opener=FakeOpener(response))
+
+    def test_redirect_handler_refuses_redirects(self):
+        url = "https://raw.githubusercontent.com/CVEProject/cvelistV5/" + "1" * 40 + "/record.json"
+        handler = NoRedirects()
+        with self.assertRaisesRegex(CaptureError, "redirect rejected"):
+            handler.redirect_request(
+                Request(url), None, 302, "Found", {}, "https://evil.example/record.json"
+            )
+
+    def test_fetch_bytes_requires_complete_identity_encoded_body(self):
+        url = "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-136716"
+        short = FakeResponse(b"{}", url, {"content-length": "3"})
+        with self.assertRaisesRegex(CaptureError, "Content-Length"):
+            fetch_bytes(url, user_agent="test", timeout=1, opener=FakeOpener(short))
+        compressed = FakeResponse(b"{}", url, {"content-encoding": "gzip"})
+        with self.assertRaisesRegex(CaptureError, "compressed"):
+            fetch_bytes(url, user_agent="test", timeout=1, opener=FakeOpener(compressed))
 
     def test_frozen_protocol_has_exact_15_case_cohort(self):
         self.assertEqual(len(self.protocol["cohort"]["cases"]), 15)
