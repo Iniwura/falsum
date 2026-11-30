@@ -1,0 +1,68 @@
+name: Phase5DT ReviewBench security corpus ingest
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/phase5dt-reviewbench-security-ingest.yml"
+      - "data/phase5dt-reviewbench-security-corpus-protocol.json"
+      - "scripts/phase5dt_reviewbench_security_ingest.py"
+      - "tests/test_phase5dt_reviewbench_security_ingest.py"
+      - "docs/PHASE5DT_REVIEWBENCH_SECURITY_INGEST.md"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase5dt-reviewbench-security-ingest.yml"
+      - "data/phase5dt-reviewbench-security-corpus-protocol.json"
+      - "scripts/phase5dt_reviewbench_security_ingest.py"
+      - "tests/test_phase5dt_reviewbench_security_ingest.py"
+      - "docs/PHASE5DT_REVIEWBENCH_SECURITY_INGEST.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch exact ReviewBench source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/ReviewBench"
+          mkdir -p "$source_dir"
+          git -C "$source_dir" init
+          git -C "$source_dir" remote add origin https://github.com/review-bench/ReviewBench.git
+          git -C "$source_dir" fetch --depth 1 origin 86b8fd643e7bbcf41d1cdddd54cc450a420075d1
+          git -C "$source_dir" checkout --detach FETCH_HEAD
+          test "$(git -C "$source_dir" rev-parse HEAD)" = "86b8fd643e7bbcf41d1cdddd54cc450a420075d1"
+
+      - name: Run source-pinned corpus ingestion
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/phase5dt_reviewbench_security_ingest.py \
+            --repo "$RUNNER_TEMP/ReviewBench" \
+            --out "$RUNNER_TEMP/phase5dt-reviewbench/report.json"
+
+      - name: Run parser and provenance unit tests
+        run: python -m unittest tests.test_phase5dt_reviewbench_security_ingest -v
+
+      - name: Upload aggregate-only evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5dt-reviewbench-security-ingest
+          path: ${{ runner.temp }}/phase5dt-reviewbench/report.json
+          if-no-files-found: error
+          retention-days: 7
