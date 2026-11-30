@@ -465,7 +465,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.output.is_symlink() or args.output.exists():
         parser.error("output exists; refusing to overwrite previous evidence")
+    protocol_file_sha256 = None
+    protocol_file_git_blob_sha1 = None
     try:
+        protocol_raw = args.protocol.read_bytes()
+        protocol_file_sha256 = sha256_bytes(protocol_raw)
+        protocol_file_git_blob_sha1 = git_blob_sha1(protocol_raw)
         protocol = load_protocol(args.protocol)
         report = run_capture(protocol)
     except (CaptureError, OSError, ValueError, TypeError, KeyError) as exc:
@@ -483,6 +488,11 @@ def main(argv: list[str] | None = None) -> int:
             "wallet_or_signature_action": False,
             "external_write": False,
         }
+    report["capture_protocol_identity"] = {
+        "path": str(args.protocol),
+        "sha256": protocol_file_sha256,
+        "git_blob_sha1": protocol_file_git_blob_sha1,
+    }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n",
