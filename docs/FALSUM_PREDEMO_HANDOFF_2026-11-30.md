@@ -1,7 +1,7 @@
 # FALSUM — current pre-demo handoff
 
-**Updated:** 30 November 2026, 21:35 UTC  
-**Main:** [`7517cda4b3de62aca3baf55c476e530982d38274`](https://github.com/Iniwura/falsum/commit/7517cda4b3de62aca3baf55c476e530982d38274)  
+**Updated:** 30 November 2026, 21:58 UTC  
+**Main:** [`bd8a4c74446136d8f23c934f1304ca8349eab6d3`](https://github.com/Iniwura/falsum/commit/bd8a4c74446136d8f23c934f1304ca8349eab6d3)  
 **Competition deadline:** 1 December 2026, 23:59 UTC
 
 ## Decision
@@ -24,6 +24,7 @@ Official Evaluators scoring is separate. The published general competition floor
 - [PR #236](https://github.com/Iniwura/falsum/pull/236) merged as [`de338d5`](https://github.com/Iniwura/falsum/commit/de338d5e92d8ff4ea06c8461d16d624252351ebf). Official docs, node-derived catalogue and fresh live node GET classify `SECURITY_REVIEW_GENERAL=judgment`; the pinned offline adapter kit resolves the same family as `hybrid`. [Dedicated audit run 46515083804](https://github.com/Iniwura/falsum/actions/runs/46515083804); 12/12 PR workflows passed on its exact head. **Do not build/register until Telegraph reconciles the mismatch.**
 - [PR #237](https://github.com/Iniwura/falsum/pull/237) merged as [`7517cda`](https://github.com/Iniwura/falsum/commit/7517cda4b3de62aca3baf55c476e530982d38274). It adds a pinned, read-only replay of one independently authored Truvian app run. [Exact-head run 46517348807](https://github.com/Iniwura/falsum/actions/runs/46517348807) passed 10/10; [aggregate artifact 15426067261](https://github.com/Iniwura/falsum/actions/runs/46517348807/artifacts/15426067261). FALSUM and Truvian both returned REVIEW on one negative no-examination case (1/1). The response contract was invalid/incomplete; target basis was null. The existing memo signature was verified. This is not human gold, general accuracy, adoption, independent reproduction or Ranking use.
 - [PR #234](https://github.com/Iniwura/falsum/pull/234) merged as [`60f243b`](https://github.com/Iniwura/falsum/commit/60f243b27fb693d35043ab84ccf1d5575ad24aaf). Pinned ResQ Solana source produced 3/3 SBF builds, 45 host tests and 42/42 original-ID SBF runtime tests. Three probes found one README/implementation geofencing mismatch and two contract/design questions. [ResQ issue #105](https://github.com/resq-software/programs/issues/105) has the evidence; no maintainer confirmation or independent replay.
+- [PR #240](https://github.com/Iniwura/falsum/pull/240) merged as [`bd8a4c7`](https://github.com/Iniwura/falsum/commit/bd8a4c74446136d8f23c934f1304ca8349eab6d3). It adds a pinned, read-only replay against [PR Guard](https://github.com/anvithagowda098/pr-guard) at `f9c9c3d109fb75c1e2e7fcd61a709867883666a0`. Two routed 77003 raw responses were rejected; the pinned app `runCheck` then used captured 77010 and 5530 fallbacks. The app policy returned BLOCK on both (six HIGH package advisories; two CRITICAL code findings after local-rule corroboration). FALSUM's gate on the raw routed arrays returned REVIEW / `NO_VALID_ANSWER` 2/2, with no security clearance. [Exact-head PR workflow 46521679337](https://github.com/Iniwura/falsum/actions/runs/46521679337) and [Foundation suite 46521679403](https://github.com/Iniwura/falsum/actions/runs/46521679403) passed; aggregate artifact [15427152262](https://github.com/Iniwura/falsum/actions/runs/46521679337/artifacts/15427152262), SHA-256 `1e4113ac4e06019fb0f832303c150f39667b5c1027a77f6ba9ed52179ca915f9`. This is retrospective compatibility, not human gold, accuracy, adoption, independent reproduction or Ranking use.
 - [PR #219](https://github.com/Iniwura/falsum/pull/219) merged a source-bound Axios version-claim correction. Its 28/28 checks verify one genuine outside counterexample; they are not broad accuracy or adoption.
 - [PR #233](https://github.com/Iniwura/falsum/pull/233) merged a nine-record source-disjoint VulnSage availability audit. All nine records had zero model-output coverage and no human reference answers.
 - RealVuln's maintainer merged the deterministic maximum-matching correction after [issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues/68) and [upstream PR #70](https://github.com/kolega-ai/Real-Vuln-Benchmark/pull/70). This is genuine external benchmark impact, not Telegraph ranking improvement.
@@ -33,6 +34,7 @@ Official Evaluators scoring is separate. The published general competition floor
 - RealVuln: 26 human-authored Python targets, 51 actual reports, 1,016 normalized findings, four original order-sensitive matrices, zero candidate improvement. The candidate ties original published F3 on all 51 and beats sorted greedy in exactly one case. One missing report was excluded. Do not expand this unrelated corpus solely for points.
 - Truvian: one external app negative case, exact REVIEW agreement 1/1, invalid/incomplete response schema, no target basis, no security clearance.
 - ResQ: owner-run compatibility only. No independent developer reproduction or maintainer acceptance.
+- PR Guard: two retrospective app fixtures only. The pinned app's own fallback pipeline works on these captures; no human reference answers or independent adjudication exist. One attempt to report the result on [official issue #187](https://github.com/telegraphprotocol/bounties/issues/187) was denied with HTTP 403 (Resource not accessible by integration); no comment was posted and no alternate identity or repeat attempt was used.
 - Telegraph material: global pool counts and eligible rows do not prove FALSUM row-level Ranking use. Official docs describe Testing/Ranking separation and no public per-row use-record endpoint.
 - Internal data preflight: six candidate training pairs, one reused rejected answer (16.7%, above the local 2% cap), and a local minimum of 50 pairs. Official gate did not run; model training was not authorized.
 - NVD Phase5DI v1: exact raw-response replay failed all 15 digests; zero provider comparisons ran. v2 is separate and still needs an authorized manual Actions dispatch. Do not relax v1 hashes.
@@ -44,6 +46,7 @@ Official Evaluators scoring is separate. The published general competition floor
 3. Licensed, independently authored, source-disjoint `SECURITY_REVIEW_GENERAL` responses with human reference answers. The current six-pair packet is insufficient.
 4. Authoritative Telegraph reconciliation of the Judgment/Hybrid class conflict. No package build or registration beforehand.
 5. Organizer/validator confirmation of actual Ranking-material use. Public aggregate endpoints do not expose row-level use.
+6. External feedback on PR Guard issue #187 is permission-blocked: the connected GitHub integration returned HTTP 403 on the one permitted comment attempt. Do not retry through another identity or bypass permissions.
 
 ## Next execution order
 
