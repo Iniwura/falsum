@@ -83,11 +83,11 @@ def inspect_and_remove_ephemeral_keypairs(
                 safe = False
                 break
             public_key = _checked(["solana-keygen", "pubkey", str(path)], deploy, env)
-            if not public_key or public_key == declared_id:
+            if not public_key or public_key in set(PROGRAMS.values()):
                 safe = False
                 break
             records.append({"file": path.name, "public_key": public_key,
-                            "matches_original_declared_id": "false"})
+                            "matches_any_original_declared_id": "false"})
     removed: list[str] = []
     if safe:
         for path in paths:
