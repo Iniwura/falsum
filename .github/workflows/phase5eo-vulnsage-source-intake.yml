@@ -1,0 +1,29 @@
+name: Phase5EO VulnSage source intake
+on:
+  pull_request:
+    paths:
+      - "data/phase5eo/**"
+      - "scripts/phase5eo_vulnsage_source_intake.py"
+      - "docs/PHASE5EO_VULNSAGE_SOURCE_INTAKE.md"
+      - ".github/workflows/phase5eo-vulnsage-source-intake.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify pinned licensed source list and upstream Linux commits
+        run: |
+          python scripts/phase5eo_vulnsage_source_intake.py \
+            --output artifacts/phase5eo-vulnsage-source-intake.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5eo-vulnsage-source-intake
+          path: artifacts/phase5eo-vulnsage-source-intake.json
+          if-no-files-found: error
