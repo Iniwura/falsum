@@ -27,7 +27,12 @@ UNAFFECTED_WORD = re.compile(
     r"\b(?:unaffected|fixed|patched|safe|resolved|resolves|upgrade(?:d)?\s+to)\b",
     re.I,
 )
-NEGATION_WORD = re.compile(r"\b(?:not|never|no\s+longer)\b", re.I)
+NEGATION_WORD = re.compile(
+    r"\b(?:not|never|no\s+longer|isn['’]t|aren['’]t|wasn['’]t|weren['’]t|"
+    r"doesn['’]t|don['’]t|didn['’]t|can['’]t|cannot|won['’]t|shouldn['’]t|"
+    r"wouldn['’]t|couldn['’]t)\b",
+    re.I,
+)
 RANGE_WORD = re.compile(
     r"(?:<=|>=|<|>)|\b(?:before|after|below|above|earlier|later|prior|through|between|since|until|outside|range)\b",
     re.I,
