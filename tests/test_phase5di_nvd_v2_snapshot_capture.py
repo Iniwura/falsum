@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
+import tempfile
 
 from falsum.phase5di_nvd_v2_snapshot_capture import (
     CaptureError,
@@ -76,6 +77,50 @@ class Phase5DIV2CaptureTests(unittest.TestCase):
         raw = b"hello\n"
         expected = hashlib.sha1(b"blob 6\0" + raw).hexdigest()
         self.assertEqual(git_blob_sha1(raw), expected)
+
+    def test_v2_protocol_rejects_changed_query_parameter(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "protocol.json"
+            protocol = copy.deepcopy(self.protocol)
+            protocol["mutable_source_snapshot"]["nvd"]["query_parameter"] = "cveIds"
+            path.write_text(json.dumps(protocol), encoding="utf-8")
+            with self.assertRaisesRegex(CaptureError, "request policy"):
+                load_protocol(path)
+
+    def test_parent_v1_protocol_and_cohort_are_verified(self):
+        protocol = copy.deepcopy(self.protocol)
+        old = {
+            "sources": {
+                "cve_list": {
+                    "repository": protocol["immutable_sources"]["cve_list"]["repository"],
+                    "commit": protocol["immutable_sources"]["cve_list"]["commit"],
+                },
+                "cisa_kev": protocol["immutable_sources"]["cisa_kev"],
+                "nvd": {"api": protocol["mutable_source_snapshot"]["nvd"]["api"]},
+            },
+            "provider": protocol["capture_provider"],
+            "cohort": [
+                {
+                    "cve_id": case["cve_id"],
+                    "cve_path": case["cve_path"],
+                    "cve_blob": case["cve_blob_sha1"],
+                    "kev": case["kev_member"],
+                    "nvd_sha256": case["legacy_v1_nvd_raw_sha256"],
+                }
+                for case in protocol["cohort"]["cases"]
+            ],
+        }
+        raw = json.dumps(old, sort_keys=True).encode("utf-8")
+        protocol["parent_protocol"]["git_blob_sha1"] = git_blob_sha1(raw)
+        with patch(
+            "falsum.phase5di_nvd_v2_snapshot_capture.fetch_bytes",
+            return_value=(raw, 200, {}),
+        ):
+            result = verify_parent_v1(
+                protocol, user_agent="test-agent", timeout=1
+            )
+        self.assertEqual(result["cohort_cases_verified"], 15)
+        self.assertEqual(result["git_blob_sha1"], git_blob_sha1(raw))
 
     def test_cve_record_verifies_blob_and_extracts_only_safe_metadata(self):
         record = {
