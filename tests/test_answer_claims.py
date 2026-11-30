@@ -128,7 +128,7 @@ class AnswerClaimTests(unittest.TestCase):
 
     def test_known_alias_is_accepted_as_the_same_advisory(self):
         result = verify_version_claims(
-            "axios 1.7.4 is fixed under CVE-2024-39338.",
+            "axios 1.7.4 is fixed; see https://osv.dev/vulnerability/CVE-2024-39338/related.",
             RECORD,
             "npm",
             "axios",
