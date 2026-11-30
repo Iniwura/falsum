@@ -20,7 +20,7 @@ The existing Phase5DF workflow now captures allow-listed evaluator/lifecycle met
 Re-run from the repository root:
 
     PYTHONPATH=src python -m unittest discover -s tests -p 'test_phase5df_live_intent_probe.py' -v
-    PYTHONPATH=src python -m falsum.phase5df_live_intent_probe --timeout 20 --max-intents 24 --packet data/phase5bq-anjoman-pair-candidate-packet-v2.jsonl --jsonl data/phase5bq-anjoman-upload-preview-v2.jsonl --output /tmp/phase5dw-live-intent-readback.json
+    PYTHONPATH=src python -m falsum.phase5df_live_intent_probe --timeout 20 --max-intents 24 --packet data/phase5bq-anjoman-pair-candidate-packet-v2.json --jsonl data/phase5bq-anjoman-upload-preview-v2.jsonl --output /tmp/phase5dw-live-intent-readback.json
 
 ## Observed live evaluator routes
 
