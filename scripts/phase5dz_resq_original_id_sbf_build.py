@@ -69,6 +69,16 @@ def run(output: Path) -> dict[str, Any]:
         if not audit.get("program_ids_match_source") or not audit.get("workspace_members_match_cargo"):
             raise RuntimeError("original source/config ID or workspace audit failed")
         lock_before = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
+        tracked_inputs = [
+            "Anchor.toml", "Cargo.lock",
+            "resq-airspace/src/lib.rs",
+            "resq-delivery/src/lib.rs",
+            "resq-gating/src/lib.rs",
+        ]
+        inputs_before = {
+            name: hashlib.sha256((repo / name).read_bytes()).hexdigest()
+            for name in tracked_inputs
+        }
         env = os.environ.copy()
         env["CARGO_TERM_COLOR"] = "never"
         env["RUST_BACKTRACE"] = "0"
@@ -104,11 +114,18 @@ def run(output: Path) -> dict[str, Any]:
                     }
         keypairs = sorted(deploy.glob("*-keypair.json")) if deploy.exists() else []
         lock_after = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
-        diff = subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=repo,
-                              env=env, capture_output=True, check=False)
-        if diff.returncode not in (0, 1):
-            raise RuntimeError("tracked source diff check failed")
-        tracked_clean = diff.returncode == 0
+        inputs_after = {
+            name: hashlib.sha256((repo / name).read_bytes()).hexdigest()
+            for name in tracked_inputs
+        }
+        diff_paths = _checked(["git", "diff", "--name-only", "HEAD"], repo, env).splitlines()
+        audit_after = dl._audit_config(repo)
+        tracked_clean = (
+            inputs_before == inputs_after
+            and diff_paths == ["Anchor.toml"]
+            and audit_after.get("program_ids_match_source")
+            and audit_after.get("workspace_members_match_cargo")
+        )
         classification = classify(exit_code, timed_out, audit, len(binaries),
                                   len(keypairs), tracked_clean, lock_before == lock_after)
         report = {
@@ -124,6 +141,9 @@ def run(output: Path) -> dict[str, Any]:
             "idl_generation_disabled": True,
             "original_declared_program_ids": PROGRAMS,
             "source_config_audit": audit,
+            "source_config_audit_after_build": audit_after,
+            "expected_tracked_diff_paths": ["Anchor.toml"],
+            "actual_tracked_diff_paths": diff_paths,
             "verified_elf_count": len(binaries),
             "expected_elf_count": len(PROGRAMS),
             "binaries": binaries,
