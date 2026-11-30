@@ -18,16 +18,18 @@ The Phase5DG artifact was downloaded and verified. It contains only an aggregate
 
 [Diagnostic PR #222](https://github.com/Iniwura/falsum/pull/222) compares the capture methods and records a bounded observation of the first CVE:
 - [Run 46433843024](https://github.com/Iniwura/falsum/actions/runs/46433843024) obtained three HTTP 200 responses out of four requests. Their raw body hashes differed, while the canonical full-payload hash after removing only the top-level NVD timestamp was identical. The top-level timestamp changed on each response.
+- A second run, [46433901771](https://github.com/Iniwura/falsum/actions/runs/46433901771), timed out on its first request.
+- A third run, [46434986490](https://github.com/Iniwura/falsum/actions/runs/46434986490), completed all four requests with HTTP 200. All four raw body hashes differed; all four top-level timestamps differed; the canonical full-payload hash excluding only that timestamp was identical across all four and both User-Agent profiles.
 - The current NVD projection had `lastModified=2026-11-30T13:13:17.500` and `vulnStatus=Analyzed`, versus Phase5DG's `2026-11-28T05:17:40.107` and `Modified`. The inspected CVSS v3.1 secondary score, source and vector remained unchanged; NVD-primary count remained zero.
-- The fourth request timed out. A second run, [46433901771](https://github.com/Iniwura/falsum/actions/runs/46433901771), timed out on its first request. Both reports are aggregate-only and the 10 offline diagnostic tests passed.
-- This supports volatile response-envelope bytes and later NVD metadata drift. It does not recover the original Phase5DG body or establish the cause of every byte difference.
+- All reports are aggregate-only, and the 10 offline diagnostic tests passed. The completed run's ZIP hash was independently recomputed and matched GitHub metadata.
+- This confirms volatile response-envelope bytes and later NVD metadata drift. It does not recover the original Phase5DG body or prove the exact composition of the old raw digest.
 
 ### Decision for Phase5DI
 
 1. Preserve PR #184 v1 exactly. Do not alter its frozen hashes, substitute current NVD bodies, or report the 15-case provider comparison as complete.
 2. Do not execute VulnRank until a new source snapshot is authenticated.
 3. If NVD access becomes reliable, prepare a separately versioned v2 protocol. It must preserve v1's failed result, distinguish immutable CVE List records from mutable NVD API snapshots, and freeze a new 15-case cohort snapshot before candidate execution. A canonical full-payload digest may exclude only the volatile top-level timestamp; it must not be described as replaying the original raw bytes.
-4. If NVD continues timing out, stop the dependent source capture and move to the negative PR reviews below. Do not keep retrying or weaken source gates.
+4. The NVD API has been intermittent, but one complete four-request diagnostic succeeded. If continuing Phase5DI, first freeze a separately versioned 15-case v2 capture protocol using the canonical full-payload hash that excludes only the top-level timestamp. Attempt one paced capture; if any case times out or fails identity checks, preserve the partial result and stop. Do not execute VulnRank until all 15 snapshots are authenticated and the new replay protocol is frozen.
 5. No score increase is claimed. Internal score remains 78/100.
 
 ## Completed since the previous handoff
