@@ -143,11 +143,11 @@ The compatibility report contains only counts, row numbers and rule failures. It
 
 The Phase5DW extension captures the public Intent detail fields evaluation.kind, evaluation.via, evaluation.bootstrap_evaluator, and bounded lifecycle state. It removes the raw detail JSON and body excerpt from the artifact; only the response digest, status, and allow-listed summaries remain.
 
-- [FALSUM PR #208](https://github.com/Iniwura/falsum/pull/208), source head 1bf5f2b0667ec7bbffd230e670145279306c379b.
-- [Exact live read 46369887516](https://github.com/Iniwura/falsum/actions/runs/46369887516): 13 offline contract tests passed, followed by a fresh GET-only read of eight exact canonical mission Intents.
-- [Artifact 15353468943](https://github.com/Iniwura/falsum/actions/runs/46369887516/artifacts/15353468943), 13,327 bytes, ZIP SHA-256 afe1222d631a46e2d051475ab50a6bf2a212d86f28792fa1317e575c5c71fe4c.
+- [FALSUM PR #208](https://github.com/Iniwura/falsum/pull/208), source head ac2e576699ba0ce7dd86cb4b9bb8c29a3e3d2f90.
+- [Exact live read 46370552092](https://github.com/Iniwura/falsum/actions/runs/46370552092): 13 offline contract tests passed, followed by a fresh GET-only read of eight exact canonical mission Intents.
+- [Artifact 15354640629](https://github.com/Iniwura/falsum/actions/runs/46370552092/artifacts/15354640629), 13,205 bytes, ZIP SHA-256 2cccb6d2473623676379dbb32177b64f3997e4d0ed7e96e28ab8a71579b380eb.
 
-Observed evaluator routing at 2026-11-30 06:56 UTC:
+Observed evaluator routing at 2026-11-30 07:02 UTC:
 
 | Exact Intent | evaluation.via | lifecycle.state |
 |---|---|---|
@@ -165,3 +165,6 @@ All eight report kind=judgment and bootstrap_evaluator=false. SECURITY_REVIEW_GE
 This is a current public-node snapshot only. It does not identify the generic evaluator, prove whether a family-level FALSUM adapter is registered elsewhere, establish FALSUM row membership in the active Ranking half, or prove a miner score used FALSUM material. Per-row use remains unproven and requires an authorized private use record or maintainer/validator confirmation.
 
 The Phase5DW implementation and limitations are documented in [PHASE5DW_EVALUATOR_ROUTE_READBACK.md](PHASE5DW_EVALUATOR_ROUTE_READBACK.md). The fixed internal score remains 78/100; this readback earns no points.
+
+
+Final exact-head verification: [workflow 46370552092](https://github.com/Iniwura/falsum/actions/runs/46370552092) completed the live GET read and 13 tests on source head ac2e576699ba0ce7dd86cb4b9bb8c29a3e3d2f90. All ten GitHub Actions workflows passed. Vercel returned its free-tier build-rate-limit failure; PR #208 remains unmerged until the preview/branch-protection requirement is resolved.
