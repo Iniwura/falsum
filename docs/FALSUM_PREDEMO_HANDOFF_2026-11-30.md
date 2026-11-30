@@ -126,3 +126,9 @@ The scoped retrospective branch `feat/phase5eb-ec-historical-count-fix-20261130`
 
 This closes the Phase5BO CI defect only. PR #231 remains draft and unmerged; no internal score change is justified.
 
+### Phase5DI v2 live-capture gate
+
+PR #223 contains a pinned 15-record NVD snapshot-capture harness and an immutable retry marker, but the live capture artifact is still absent. The workflow is `workflow_dispatch` plus a push trigger on the retry marker; the workflow file itself exists only on the draft PR branch, not on default `main`. The connected GitHub integration exposes no workflow-dispatch action, and the execution container has no outbound network. The marker is frozen and will not be edited or duplicated to force another request.
+
+The precise remaining dependency is a manual Actions dispatch by an authorized repository maintainer after reviewing the pinned protocol. Until that one-time read-only capture produces all 15 authenticated NVD records, this remains an ingestion harness rather than a validated live snapshot or paired same-Intent benchmark. No provider, Telegraph /ask, paid call, wallet, signature or transaction was run.
+
