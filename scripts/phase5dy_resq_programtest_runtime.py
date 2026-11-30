@@ -132,7 +132,7 @@ def expected_suite_passed(parsed: dict, expected_tests: set[str] = EXPECTED_TEST
         and not parsed.get("expected_test_duplicate_names")
         and parsed.get("failed", 0) == 0
         and parsed.get("ignored", 0) == 0
-        and parsed.get("passed", 0) >= len(EXPECTED_TESTS)
+        and parsed.get("passed", 0) >= len(expected_tests)
     )
 
 
