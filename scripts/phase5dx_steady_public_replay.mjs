@@ -95,16 +95,23 @@ async function verifyLedger(ledger, verifyMessage) {
   const signers = new Set();
 
   for (const entry of ledger.entries) {
-    if (!entry || !entry.prediction || !entry.memo || !entry.firstMemo) {
+    if (!entry || !entry.prediction || typeof entry.prediction !== "object" ||
+        Array.isArray(entry.prediction) || !entry.memo || !entry.firstMemo ||
+        !entry.memo.body || typeof entry.memo.body !== "object" ||
+        Array.isArray(entry.memo.body)) {
       throw new ReplayError("LEDGER_ENTRY_SHAPE");
     }
-    if (entry.memo.signer) signers.add(String(entry.memo.signer).toLowerCase());
+    for (const memo of [entry.memo, entry.firstMemo, entry.settlement]) {
+      if (memo?.signer) signers.add(String(memo.signer).toLowerCase());
+    }
     if (await verifyMemo(entry.memo, verifyMessage)) currentValid++;
     if (await verifyMemo(entry.firstMemo, verifyMessage)) firstValid++;
 
     const predictionBody = { ...entry.prediction };
     delete predictionBody.outcome;
-    if (entry.prediction.id !== entry.memo.body.id ||
+    if (typeof entry.prediction.id !== "string" ||
+        typeof entry.memo.body.id !== "string" ||
+        entry.prediction.id !== entry.memo.body.id ||
         canonical(predictionBody) !== canonical(entry.memo.body)) {
       linkageFailures++;
     }
@@ -115,7 +122,9 @@ async function verifyLedger(ledger, verifyMessage) {
       const body = entry.settlement.body;
       const linked = body?.predictionId === entry.prediction.id &&
         body?.predictionDigest === entry.memo.digest &&
-        canonical(body?.outcome) === canonical(entry.prediction.outcome);
+        body?.outcome !== undefined &&
+        entry.prediction.outcome !== undefined &&
+        canonical(body.outcome) === canonical(entry.prediction.outcome);
       if (linked) settlementLinksValid++;
       else linkageFailures++;
 
@@ -125,10 +134,13 @@ async function verifyLedger(ledger, verifyMessage) {
         if (steadyHit) steadyHits++;
       } else linkageFailures++;
 
-      const frontierHit = body?.score?.frontier?.hit;
-      if (typeof frontierHit === "boolean") {
-        frontierScored++;
-        if (frontierHit) frontierHits++;
+      const frontier = body?.score?.frontier;
+      if (frontier !== undefined) {
+        if (typeof frontier.hit !== "boolean") linkageFailures++;
+        else {
+          frontierScored++;
+          if (frontier.hit) frontierHits++;
+        }
       }
     } else {
       open++;
