@@ -5,7 +5,9 @@ on:
     paths:
       - "data/phase5dx-steady-solana-public-replay-protocol.json"
       - "data/phase5dx-steady-api-discovery-protocol-v2.json"
+      - "data/phase5dx-steady-api-discovery-protocol-v2.json"
       - "scripts/phase5dx_steady_public_replay.mjs"
+      - "tests/phase5dx_steady_api_discovery.test.mjs"
       - "tests/phase5dx_steady_api_discovery.test.mjs"
       - "tests/test_phase5dx_steady_public_replay.py"
       - ".github/workflows/phase5dx-steady-public-replay.yml"

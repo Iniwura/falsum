@@ -14,7 +14,6 @@ const EXCLUDED_API_HOSTS = new Set(["steady-miner-production.up.railway.app", "s
 const SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com";
 const TX_SIGNATURE = "2Nkmhw9Hsn3yvEtJnKC4uPKg9UGh42XhgVdmSA3UCZ6W9PpARTYHjFx1ZoXq2CQjvfMWiTJEUeZNHtWLqbg3yhH3";
 const EXPECTED_SLOT = 475692597;
-const MAX_LEDGER_BYTES = 10 * 1024 * 1024;
 
 export class ReplayError extends Error {
   constructor(code) { super(code); this.code = code; }
@@ -69,14 +68,28 @@ async function readBytes(url, options, maxBytes, code) {
   if (!response.ok) throw new ReplayError(code + "_HTTP_" + response.status);
   const length = Number(response.headers.get("content-length") ?? 0);
   if (Number.isFinite(length) && length > maxBytes) throw new ReplayError(code + "_TOO_LARGE");
-  let bytes;
-  try { bytes = Buffer.from(await response.arrayBuffer()); } catch {
+  const reader = response.body?.getReader();
+  if (!reader) throw new ReplayError(code + "_BODY_MISSING");
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const item = await reader.read();
+      if (item.done) break;
+      const chunk = Buffer.from(item.value);
+      total += chunk.length;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new ReplayError(code + "_TOO_LARGE");
+      }
+      chunks.push(chunk);
+    }
+  } catch (error) {
+    if (error instanceof ReplayError) throw error;
     throw new ReplayError(code + "_READ");
   }
-  if (bytes.length > maxBytes) throw new ReplayError(code + "_TOO_LARGE");
-  return bytes;
+  return Buffer.concat(chunks, total);
 }
-
 async function readText(url, options, maxBytes, code) {
   const bytes = await readBytes(url, options, maxBytes, code);
   let text;
@@ -137,27 +150,17 @@ async function loadViem() {
 }
 
 async function readJson(url, options, maxBytes, code) {
-  let response;
-  try {
-    response = await fetch(url, { redirect: "error", ...options, signal: AbortSignal.timeout(30_000) });
-  } catch {
-    throw new ReplayError(`${code}_NETWORK`);
-  }
-  if (!response.ok) throw new ReplayError(`${code}_HTTP_${response.status}`);
-  const length = Number(response.headers.get("content-length") ?? 0);
-  if (length > maxBytes) throw new ReplayError(`${code}_TOO_LARGE`);
-  let bytes;
-  try { bytes = Buffer.from(await response.arrayBuffer()); } catch {
-    throw new ReplayError(`${code}_READ`);
-  }
-  if (bytes.length > maxBytes) throw new ReplayError(`${code}_TOO_LARGE`);
+  const requestOptions = {
+    ...options,
+    headers: { accept: "application/json", ...(options?.headers ?? {}) },
+  };
+  const bytes = await readBytes(url, requestOptions, maxBytes, code);
   let value;
   try { value = JSON.parse(bytes.toString("utf8")); } catch {
-    throw new ReplayError(`${code}_INVALID_JSON`);
+    throw new ReplayError(code + "_INVALID_JSON");
   }
   return { value, sha256: createHash("sha256").update(bytes).digest("hex") };
 }
-
 async function verifyMemo(memo, verifyMessage) {
   if (!memo || typeof memo !== "object" || !memo.body || typeof memo.body !== "object") return false;
   if (typeof memo.digest !== "string" || !/^[a-f0-9]{64}$/.test(memo.digest)) return false;
