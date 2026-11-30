@@ -190,9 +190,14 @@ def fetch() -> tuple[int, bytes]:
                 chunk = response.read1(min(65_536, MAX_BYTES + 1 - len(raw)))
             except http.client.IncompleteRead as exc:
                 expected = exc.expected if type(exc.expected) is int else None
+                framing = (
+                    "chunked" if getattr(response, "chunked", False)
+                    else "content_length" if declared_size is not None
+                    else "unknown"
+                )
                 raise ProbeFailure(
                     "INCOMPLETE_RESPONSE",
-                    framing="chunked",
+                    framing=framing,
                     expected_bytes=expected,
                     received_bytes=len(raw) + len(exc.partial),
                 ) from exc
