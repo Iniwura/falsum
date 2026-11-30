@@ -20,6 +20,8 @@ The selection and source identities were committed before the ingestion implemen
 - Eight selected PRs, eight distinct repository owners, eight distinct repositories.
 - Every selected golden record is checked against the test manifest's exact repository, PR number, base commit and head commit.
 
+**Cohort lineage correction:** this is not a new eight-repository cohort. The exact same eight PR identities, base/head SHAs and golden records were already ingested in Phase5CM, with the partial pre-roster source-history audit in Phase5CN. Phase5DT replays those same 52 security labels, adds a pre-candidate Semgrep exclusion for the derived 42-row primary reference, and verifies selected-owner uniqueness against the full 219-PR manifest. It adds **zero new source identities** and is not an independent held-out set.
+
 The primary reference excludes findings whose producer is `deterministic_tool:semgrep`. This avoids scoring Semgrep against findings contributed by the same Semgrep run. The exclusion is fixed before candidate analysis.
 
 | Security reference | All published records | Primary reference |
