@@ -70,7 +70,7 @@ class ReviewBenchIngestUnitTests(unittest.TestCase):
         manifest = data["external_source"]["manifest"]
         self.assertEqual(manifest["pull_requests"], 219)
         self.assertEqual(manifest["unique_repository_owners"], 177)
-        self.assertEqual(data["observed"]["selected_owner_occurrences"], 1)
+        self.assertEqual(data["observed"]["selected_owner_occurrences_in_full_manifest"], 1)
         self.assertEqual(len(data["frozen_security_cohort_owners"]), 8)
         self.assertTrue(data["observed"]["source_owner_disjoint_with_full_reviewbench_manifest"])
 
