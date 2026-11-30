@@ -47,11 +47,11 @@ class Phase5ECProductionCoreReplayTests(unittest.TestCase):
         self.assertTrue(any("retrospective" in x for x in protocol["limits"]))
 
     def test_prerelease_metadata_uses_the_same_strict_semver_parser(self):
-        for version in ("1.2.3-rc.1", "1.2.3-0"):
+        for version in ("1.2.3-rc.1", "1.2.3-0", "1.2.3-notvalid"):
             target = {"ecosystem": "npm", "version": version}
             self.assertTrue(_is_prerelease_target(target))
             self.assertEqual(_is_prerelease_target(target), phase5bo_is_prerelease_target(target))
-        for version in ("1.2.3+build.1", "1.2.3", "not-a-semver", "1.2.3-notvalid"):
+        for version in ("1.2.3+build.1", "1.2.3", "not-a-semver", "1.2.3-01"):
             target = {"ecosystem": "npm", "version": version}
             self.assertFalse(_is_prerelease_target(target))
             self.assertEqual(_is_prerelease_target(target), phase5bo_is_prerelease_target(target))
