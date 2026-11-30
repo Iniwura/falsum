@@ -1,5 +1,7 @@
 # Exact continuation point
 
+**Superseding checkpoint:** [30 November verified checkpoint](2026-11-30-VERIFIED-CHECKPOINT.md). Read it before following the older steps below; Phase5DI raw replay is now confirmed irreproducible because original NVD response bodies were never retained.
+
 **Snapshot:** 29 November 2026  
 **Current main after handoff merge:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d`  
 **Underlying project code/evidence snapshot:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
@@ -7,37 +9,15 @@
 **Internal score:** 78/100  
 **Required before demo:** 90/100
 
-## Start here: open PR #184, Phase5DI
+## Phase5DI — exact raw replay investigation completed; preserve the failure
 
-[PR #184](https://github.com/Iniwura/falsum/pull/184) is the most immediate unfinished source-bound investigation.
+[PR #184](https://github.com/Iniwura/falsum/pull/184) remains open/draft at head `9200b6c44314eb7adde17060efb81813aa9c81b4`. Exact-head workflow [46250796401](https://github.com/Iniwura/falsum/actions/runs/46250796401) failed closed on its first NVD case: expected raw-body SHA-256 `ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3`, observed `3e2a6729af62e992bd1e40c76a57f11bc1b2eba5860f2e7e4c94d70e6a5cddf3`; zero of 15 responses matched and zero provider comparisons ran.
 
-It attempts to execute the pinned VulnRank parser/selector/Telegraph adapter against 15 NVD responses previously authenticated by Phase5DG. The exact-head run failed closed before comparing provider code:
+The investigation is complete. Phase5DG's runner reads the NVD HTTP body, parses it, and records its SHA-256, but it does not persist the raw response bytes. The authenticated Phase5DG artifact [15302544801](https://github.com/Iniwura/falsum/actions/runs/46243692539/artifacts/15302544801) contains an aggregate JSON report with response digests and parsed metric provenance, not original NVD response bodies. Therefore the exact historical bytes cannot be replayed, and the mismatch cannot be classified as serialization/envelope variation versus changed source content. Do not weaken the digest, substitute a current response, or claim exact replay.
 
-- Expected raw response digest for the first CVE: `ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3`.
-- Re-fetched digest: `3e2a6729af62e992bd1e40c76a57f11bc1b2eba5860f2e7e4c94d70e6a5cddf3`.
-- Zero of 15 raw NVD responses matched the frozen digests.
-- Zero provider comparisons completed.
-- The protocol tests passed, but the external comparison did not run.
-- No score increase is claimed.
+[PR #200 / Phase5DQ](https://github.com/Iniwura/falsum/pull/200) is merged and provides the separately versioned parsed-projection replay. Its final exact-head workflow [46317448220](https://github.com/Iniwura/falsum/actions/runs/46317448220) passed. It confirms 5/5 NVD-primary cases, 10/10 no-primary cases where the adapter emits a secondary/CNA value in the manifest-declared primary field, and 15/15 numeric permutation invariance; one case remains source/type ambiguous because original metric ordering was not retained. This is parsed-projection compatibility evidence, not exact raw replay or accuracy.
 
-### Exact next action for Phase5DI
-
-1. Check out PR #184 and read its protocol, runner, tests and report:
-   - `data/phase5di-vulnrank-nvd-response-protocol.json`
-   - `src/falsum/phase5di_vulnrank_nvd_replay.py`
-   - `tests/test_phase5di_vulnrank_nvd_replay.py`
-   - `docs/PHASE5DI_VULNRANK_NVD_RESPONSE_REPLAY.md`
-2. Inspect Phase5DG's frozen capture method and exactly what its SHA-256 represents. Determine whether the old digest was over the full HTTP response envelope, a canonicalized body, or a parsed/extracted representation. Do not guess.
-3. Fetch one CVE response independently and compare the old capture metadata to the current NVD response. Identify whether the mismatch is:
-   - genuine source/content drift,
-   - serialization/envelope variation,
-   - response ordering or volatile metadata,
-   - or a bug in the capture/digest protocol.
-4. If the original raw response bytes were not retained, record that the exact replay is not reproducible from the saved artifact. Do not relax the hash, substitute today's response, or claim the 15-case replay passed.
-5. Only if a defensible method exists, prepare a **new separately versioned protocol** that preserves the old failed run and clearly distinguishes immutable CVE List records from mutable NVD API response snapshots. Re-freeze new bytes before executing VulnRank. Keep the cohort retrospective, not blind.
-6. Re-run the pinned VulnRank code only after the source-authentication gate is valid. Report exact NVD-primary vs secondary/CNA field provenance. A secondary score in a field declared NVD-primary is a field-contract mismatch, not proof that the numeric CNA score is wrong.
-7. Ask for an independent developer reproduction only through a permitted, transparent channel. The previous VulnRank issue attempt returned HTTP 403; no issue was posted. Do not use another identity to bypass permissions.
-8. Re-score only if a new result materially improves the fixed rubric and survives a strict judge audit. No automatic points for CI.
+**Disposition:** retain PR #184's failed source-replay record unchanged. Do not spend further time re-fetching the same mutable NVD API responses. Reopen this line only if the original response bodies are recovered from an authenticated capture archive; none are currently retained.
 
 ## Then triage the two completed negative PRs
 
