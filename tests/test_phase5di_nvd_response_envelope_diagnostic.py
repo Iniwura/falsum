@@ -97,6 +97,12 @@ class Phase5DINvdEnvelopeDiagnosticTests(unittest.TestCase):
         self.assertEqual(len(projection["other_cvss_v31"]), 1)
         self.assertEqual(len(projection["all_cvss_v31"]), 2)
 
+    def test_projection_rejects_a_different_cve_than_the_frozen_query(self):
+        current = payload()
+        current["vulnerabilities"][0]["cve"]["id"] = "CVE-2099-0001"
+        with self.assertRaisesRegex(DiagnosticError, "does not match frozen query"):
+            stable_cve_projection(current, expected_cve_id="CVE-2026-136716")
+
     def test_projection_rejects_wrong_cardinality(self):
         current = payload()
         current["vulnerabilities"].append(copy.deepcopy(current["vulnerabilities"][0]))
@@ -106,6 +112,7 @@ class Phase5DINvdEnvelopeDiagnosticTests(unittest.TestCase):
     def test_phase5dg_metadata_comparison_matches_saved_first_case(self):
         projection = stable_cve_projection(payload())
         expected = {
+            "cve_id": "CVE-2026-136716",
             "published": "2026-11-26T01:17:10.517",
             "last_modified": "2026-11-28T05:17:40.107",
             "vuln_status": "Modified",
@@ -127,6 +134,7 @@ class Phase5DINvdEnvelopeDiagnosticTests(unittest.TestCase):
     def test_phase5dg_metadata_comparison_detects_metric_drift(self):
         projection = stable_cve_projection(payload(score=7.5))
         expected = {
+            "cve_id": "CVE-2026-136716",
             "published": "2026-11-26T01:17:10.517",
             "last_modified": "2026-11-28T05:17:40.107",
             "vuln_status": "Modified",
