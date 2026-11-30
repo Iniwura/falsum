@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5EB_PRODUCTION_CORE_RETROSPECTIVE_REPLAY_PROTOCOL_FROZEN",
+  "intent": "Replay the already-frozen Phase5BN 24-case cohort through FALSUM's production osv.version_status resolver to diagnose the two historical prerelease abstentions.",
+  "scope": {
+    "source_holdout": "Phase5BN corrected independent-label holdout",
+    "cases": 24,
+    "advisories": 12,
+    "ecosystems": [
+      "PyPI",
+      "npm"
+    ],
+    "target_policy": "src/falsum/osv.py::version_status",
+    "historical_candidate": "src/falsum/phase5bm_independent_balanced_holdout.py::falsum_status, imported by Phase5BN"
+  },
+  "pinned_inputs": {
+    "phase5bn_protocol_git_blob_sha1": "7473089995aafcbe41c3ffbf351202f6302bb648",
+    "phase5bn_result_git_blob_sha1": "1a693a7449e083e654b4dec7f0764e09166ad777",
+    "production_osv_module_git_blob_sha1": "b5bde26f2e38d97941d3f238e795dbfe4aec003b",
+    "historical_candidate_module_git_blob_sha1": "10f02391da3cb945cd63285bfdd88b634cebc090",
+    "phase5bn_module_git_blob_sha1": "33069a49c7d9aea5b40a62ad89af63564c2de0ad",
+    "advisory_commit": "76955defc62d048f8f7cc68bc39a2f6dd1899ebe"
+  },
+  "evaluation_contract": {
+    "reference_labels": "Read only from the frozen Phase5BN result; do not recompute or alter them.",
+    "source_integrity": "Fetch all 12 advisory JSON files from the pinned Git commit and verify SHA-256 against the frozen protocol.",
+    "candidate": "Call the production osv.version_status implementation directly.",
+    "historical_comparison": "Report the old Phase5BN 22/24 result unchanged and compare case-by-case.",
+    "no_outcome_based_reselection": true
+  },
+  "limits": [
+    "Same 24 cases as Phase5BN; retrospective diagnostic only, not a new independent holdout.",
+    "External resolver labels are version-applicability references, not human AppSec gold.",
+    "No exploitability, deployment safety, customer adoption, ranking improvement or security clearance claim.",
+    "Do not overwrite Phase5BN protocol, result, source labels or historical candidate code."
+  ]
+}
