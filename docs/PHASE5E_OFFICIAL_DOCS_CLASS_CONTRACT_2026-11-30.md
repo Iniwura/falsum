@@ -1,6 +1,6 @@
 # Phase5E official docs / node / offline-kit class contract — 30 November 2026
 
-**Status: source conflict reproduced from pinned inputs; fresh exact-head live-node workflow pending. Do not build or register the SECURITY_REVIEW adapter until the class conflict is reconciled.**
+**Status: exact-head audit passed; live source conflict confirmed. Do not build or register the SECURITY_REVIEW adapter until the class conflict is reconciled.**
 
 ## Why this audit was added
 
@@ -53,3 +53,23 @@ A recent search-indexed [Explore Intent catalogue result](https://anjoman.ai/das
 - No independent AppSec adjudication, independent Solana reproduction, FALSUM Ranking use or adoption is established.
 
 **Internal score impact: none.** Preserve 78/100 under the fixed rubric. Official Evaluators score remains unassigned/unknown. No demo below 90/100.
+
+
+## Exact-head verification result
+
+[Workflow run 46512778746](https://github.com/Iniwura/falsum/actions/runs/46512778746) passed all 12 workflows on FALSUM head `0eb3ef5f2f1f670b03b5330b12f0c5871a964666`.
+
+The new [aggregate artifact 15422198909](https://github.com/Iniwura/falsum/actions/runs/46512778746/artifacts/15422198909) has SHA-256 `f81f9655808c1eea626d1be715d2c50b7d6aa7a8d744fc99ba7ec627647f60f1` and records:
+
+| Source | `SECURITY_REVIEW_GENERAL` class |
+|---|---|
+| Official docs prefix contract | judgment |
+| Node-derived family catalogue | judgment |
+| Node-derived child catalogue | judgment |
+| Fresh public node GET | judgment |
+| Pinned offline adapter kit family | hybrid |
+| Pinned offline adapter kit child resolution | hybrid |
+
+The live node response was HTTP 200, `onchain.ready=true`, 56,672 bytes, SHA-256 `6d58dc4ecaf9d75e15069c54edcab3497007505c79b3075e9a4465c9ff52ee22`. The workflow is owner-run read-only evidence. It intentionally exits successfully while reporting `BLOCKED_OFFICIAL_CLASS_MISMATCH`; green CI is not a registration approval.
+
+No adapter package was built, uploaded, registered, evaluated or promoted. The existing model-quality gate remains 1/8. No score change.
