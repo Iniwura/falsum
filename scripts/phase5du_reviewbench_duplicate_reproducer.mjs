@@ -35,7 +35,8 @@ const promptSource = readFileSync(join(root, "scripts/classifier/prompts.ts"), "
 const evalSource = readFileSync(join(root, "scripts/eval/eval.ts"), "utf8");
 if (mode === "baseline") {
   assert.ok(promptSource.includes("Deduplication is handled separately at scoring time."));
-  assert.ok(evalSource.replace(/\s+/g, " ").includes("duplicate matches that lose scoring credit are classified alongside truly novel findings."));
+  assert.ok(evalSource.includes("duplicate matches that lose"));
+  assert.ok(evalSource.includes("scoring credit are classified alongside truly novel findings."));
 }
 
 const matchModule = await import(pathToFileURL(join(root, "scripts/lib/match-types.ts")).href);
