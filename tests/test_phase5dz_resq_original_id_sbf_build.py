@@ -4,11 +4,18 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from scripts.phase5dz_resq_original_id_sbf_build import (
-    PROGRAMS, classify, classify_runtime, inspect_and_remove_ephemeral_keypairs,
+    PROGRAM_NAMES, classify, classify_runtime, inspect_and_remove_ephemeral_keypairs,
 )
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+SOURCE_IDS = {
+    "resq_airspace": "A1rSpAcE111111111111111111111111111111111111",
+    "resq_delivery": "DeL1v3ry111111111111111111111111111111111111",
+    "resq_gating": "GaT1ngA1rSpAcE111111111111111111111111111111",
+}
+
 
 AUDIT_OK = {
     "program_ids_match_source": True,
@@ -26,7 +33,7 @@ class OriginalIdSbfBuildTests(unittest.TestCase):
     def test_ephemeral_keypairs_are_verified_and_removed_before_runtime(self):
         with tempfile.TemporaryDirectory() as temp:
             deploy = Path(temp)
-            for name in PROGRAMS:
+            for name in PROGRAM_NAMES:
                 (deploy / f"{name}-keypair.json").write_text(
                     json.dumps(list(range(64))), encoding="utf-8"
                 )
@@ -35,29 +42,68 @@ class OriginalIdSbfBuildTests(unittest.TestCase):
                 side_effect=lambda args, cwd, env: f"Ephemeral-{Path(args[2]).stem}",
             ):
                 safe, records, removed = inspect_and_remove_ephemeral_keypairs(
-                    deploy, {}
+                    deploy, {}, SOURCE_IDS
                 )
             self.assertTrue(safe)
             self.assertEqual(len(records), 3)
-            self.assertEqual(set(removed), {f"{name}-keypair.json" for name in PROGRAMS})
+            self.assertEqual(set(removed), {f"{name}-keypair.json" for name in PROGRAM_NAMES})
             self.assertEqual(list(deploy.glob("*-keypair.json")), [])
+
+    def test_every_pinned_source_id_is_rejected_as_an_ephemeral_keypair(self):
+        for matched_name in PROGRAM_NAMES:
+            with self.subTest(program=matched_name), tempfile.TemporaryDirectory() as temp:
+                deploy = Path(temp)
+                for name in PROGRAM_NAMES:
+                    (deploy / f"{name}-keypair.json").write_text(
+                        json.dumps(list(range(64))), encoding="utf-8"
+                    )
+
+                def public_key(args, cwd, env):
+                    name = Path(args[2]).name.removesuffix("-keypair.json")
+                    return SOURCE_IDS[matched_name] if name == matched_name else f"Ephemeral-{name}"
+
+                with patch(
+                    "scripts.phase5dz_resq_original_id_sbf_build._checked",
+                    side_effect=public_key,
+                ):
+                    safe, records, removed = inspect_and_remove_ephemeral_keypairs(
+                        deploy, {}, SOURCE_IDS
+                    )
+                self.assertFalse(safe)
+                self.assertEqual(removed, [])
+                self.assertEqual(len(list(deploy.glob("*-keypair.json"))), 3)
+
+    def test_incomplete_source_id_map_fails_closed_without_deleting_keys(self):
+        with tempfile.TemporaryDirectory() as temp:
+            deploy = Path(temp)
+            for name in PROGRAM_NAMES:
+                (deploy / f"{name}-keypair.json").write_text(
+                    json.dumps(list(range(64))), encoding="utf-8"
+                )
+            safe, records, removed = inspect_and_remove_ephemeral_keypairs(
+                deploy, {}, {"resq_airspace": SOURCE_IDS["resq_airspace"]}
+            )
+            self.assertFalse(safe)
+            self.assertEqual(records, [])
+            self.assertEqual(removed, [])
+            self.assertEqual(len(list(deploy.glob("*-keypair.json"))), 3)
 
     def test_original_declared_id_keypair_is_rejected_and_not_deleted(self):
         with tempfile.TemporaryDirectory() as temp:
             deploy = Path(temp)
-            for name in PROGRAMS:
+            for name in PROGRAM_NAMES:
                 (deploy / f"{name}-keypair.json").write_text(
                     json.dumps(list(range(64))), encoding="utf-8"
                 )
             def public_key(args, cwd, env):
                 name = Path(args[2]).name.removesuffix("-keypair.json")
-                return PROGRAMS[name]
+                return SOURCE_IDS[name]
             with patch(
                 "scripts.phase5dz_resq_original_id_sbf_build._checked",
                 side_effect=public_key,
             ):
                 safe, records, removed = inspect_and_remove_ephemeral_keypairs(
-                    deploy, {}
+                    deploy, {}, SOURCE_IDS
                 )
             self.assertFalse(safe)
             self.assertEqual(removed, [])

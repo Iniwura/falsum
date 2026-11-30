@@ -20,11 +20,11 @@ from scripts import phase5dm_resq_anchor_rust100_build as dm
 from scripts import phase5dn_resq_anchor_rc4_build as dn
 from scripts import phase5dy_resq_programtest_runtime as dy
 
-PROGRAMS = {
-    "resq_airspace": "A1rSpAcE1111111111111111111111111111111111111",
-    "resq_delivery": "DeL1v3ry111111111111111111111111111111111111",
-    "resq_gating": "GaT1ngA1rSpAcE111111111111111111111111111111",
-}
+PROGRAM_NAMES = (
+    "resq_airspace",
+    "resq_delivery",
+    "resq_gating",
+)
 TIMEOUT_SECONDS = 3600
 SBF_RUNTIME_TIMEOUT_SECONDS = 5400
 
@@ -49,9 +49,9 @@ def classify(exit_code: int | None, timed_out: bool, audit: dict[str, Any],
         return "WORKSPACE_MEMBERS_MISMATCH"
     if exit_code != 0:
         return "ANCHOR_BUILD_FAILED"
-    if keypair_count != len(PROGRAMS) or not ephemeral_keypairs_safe:
+    if keypair_count != len(PROGRAM_NAMES) or not ephemeral_keypairs_safe:
         return "UNEXPECTED_OR_UNSAFE_KEYPAIR_GENERATED"
-    if binary_count != len(PROGRAMS):
+    if binary_count != len(PROGRAM_NAMES):
         return "EXPECTED_SBF_OUTPUT_MISSING"
     if not tracked_clean or not lock_unchanged:
         return "SOURCE_OR_LOCK_MODIFIED"
@@ -59,15 +59,22 @@ def classify(exit_code: int | None, timed_out: bool, audit: dict[str, Any],
 
 
 def inspect_and_remove_ephemeral_keypairs(
-    deploy: Path, env: dict[str, str]
+    deploy: Path, env: dict[str, str], declared_ids: dict[str, str]
 ) -> tuple[bool, list[dict[str, str]], list[str]]:
     paths = sorted(deploy.glob("*-keypair.json")) if deploy.exists() else []
-    expected_names = {f"{name}-keypair.json" for name in PROGRAMS}
+    if not isinstance(declared_ids, dict) or set(declared_ids) != set(PROGRAM_NAMES):
+        return False, [], []
+    source_ids = [declared_ids[name] for name in PROGRAM_NAMES]
+    if (any(not isinstance(value, str) or not value for value in source_ids)
+            or len(set(source_ids)) != len(PROGRAM_NAMES)):
+        return False, [], []
+    original_ids = set(source_ids)
+    expected_names = {f"{name}-keypair.json" for name in PROGRAM_NAMES}
     actual_names = {path.name for path in paths}
     records: list[dict[str, str]] = []
-    safe = actual_names == expected_names and len(paths) == len(PROGRAMS)
+    safe = actual_names == expected_names and len(paths) == len(PROGRAM_NAMES)
     if safe:
-        for name, declared_id in PROGRAMS.items():
+        for name in PROGRAM_NAMES:
             path = deploy / f"{name}-keypair.json"
             if path.is_symlink() or not path.is_file():
                 safe = False
@@ -83,7 +90,7 @@ def inspect_and_remove_ephemeral_keypairs(
                 safe = False
                 break
             public_key = _checked(["solana-keygen", "pubkey", str(path)], deploy, env)
-            if not public_key or public_key in set(PROGRAMS.values()):
+            if not public_key or public_key in original_ids:
                 safe = False
                 break
             records.append({"file": path.name, "public_key": public_key,
@@ -158,7 +165,7 @@ def run(output: Path) -> dict[str, Any]:
             log = decode(exc.stdout) + "\n" + decode(exc.stderr)
         deploy = repo / "target" / "deploy"
         binaries = {}
-        for name in PROGRAMS:
+        for name in PROGRAM_NAMES:
             path = deploy / f"{name}.so"
             if path.is_file() and not path.is_symlink():
                 with path.open("rb") as stream:
@@ -170,7 +177,7 @@ def run(output: Path) -> dict[str, Any]:
                     }
         keypairs = sorted(deploy.glob("*-keypair.json")) if deploy.exists() else []
         ephemeral_keypairs_safe, keypair_records, removed_keypairs = (
-            inspect_and_remove_ephemeral_keypairs(deploy, env)
+            inspect_and_remove_ephemeral_keypairs(deploy, env, audit["source_program_ids"])
         )
         lock_after = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
         inputs_after = {
@@ -278,13 +285,13 @@ def run(output: Path) -> dict[str, Any]:
             "timed_out": timed_out,
             "anchor_key_mismatch_check_bypassed": True,
             "idl_generation_disabled": True,
-            "original_declared_program_ids": PROGRAMS,
+            "original_declared_program_ids": audit["source_program_ids"],
             "source_config_audit": audit,
             "source_config_audit_after_build": audit_after,
             "expected_tracked_diff_paths": ["Anchor.toml"],
             "actual_tracked_diff_paths": diff_paths,
             "verified_elf_count": len(binaries),
-            "expected_elf_count": len(PROGRAMS),
+            "expected_elf_count": len(PROGRAM_NAMES),
             "binaries": binaries,
             "keypair_file_count": len(keypairs),
             "keypair_files_generated": bool(keypairs),
