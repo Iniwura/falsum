@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run authenticated ResQ ProgramTest integration suites on the original source IDs."""
+"""Run pinned ResQ ProgramTest suites plus a FALSUM-owned geofence probe."""
 from __future__ import annotations
 
 import argparse
@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -56,6 +57,12 @@ EXPECTED_TESTS = {
     "test_truncated_precompile_does_not_panic",
     "host_processor_can_initialize_property_account",
 }
+FALSUM_PROBE_TESTS = {
+    "outside_polygon_crossing_is_accepted_characterization",
+    "attestation_without_route_membership_proof_is_accepted_characterization",
+    "delivery_record_accepted_outside_airspace_policy_characterization",
+}
+PHASE5DY_EXPECTED_TESTS = EXPECTED_TESTS | FALSUM_PROBE_TESTS
 TEST_LINE = re.compile(r"^test ([A-Za-z0-9_:]+) \.\.\. (ok|FAILED|ignored)$", re.MULTILINE)
 SUMMARY = re.compile(r"test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;")
 TIMEOUT_SECONDS = 5400
@@ -79,7 +86,7 @@ def verify_source(repo: Path) -> None:
         raise RuntimeError("ResQ source commit mismatch")
 
 
-def parse_test_output(log: str) -> dict:
+def parse_test_output(log: str, expected_tests: set[str] = EXPECTED_TESTS) -> dict:
     tests = [{"name": name, "result": result}
              for name, result in TEST_LINE.findall(log)]
     summaries = [{"result": result, "passed": int(passed),
@@ -92,26 +99,26 @@ def parse_test_output(log: str) -> dict:
     for test in tests:
         by_name.setdefault(test["name"], []).append(test["result"])
     names = set(by_name)
-    expected_tests_passed = sum(by_name.get(name) == ["ok"] for name in EXPECTED_TESTS)
-    expected_tests_failed = sum("FAILED" in by_name.get(name, []) for name in EXPECTED_TESTS)
-    expected_tests_ignored = sum("ignored" in by_name.get(name, []) for name in EXPECTED_TESTS)
-    duplicate_names = sorted(name for name in EXPECTED_TESTS
+    expected_tests_passed = sum(by_name.get(name) == ["ok"] for name in expected_tests)
+    expected_tests_failed = sum("FAILED" in by_name.get(name, []) for name in expected_tests)
+    expected_tests_ignored = sum("ignored" in by_name.get(name, []) for name in expected_tests)
+    duplicate_names = sorted(name for name in expected_tests
                              if len(by_name.get(name, [])) > 1)
-    not_passed = sorted(name for name in EXPECTED_TESTS
+    not_passed = sorted(name for name in expected_tests
                         if by_name.get(name) != ["ok"])
     return {
         "test_line_count": len(tests),
         "passed_test_lines": sum(x["result"] == "ok" for x in tests),
         "failed_test_lines": sum(x["result"] == "FAILED" for x in tests),
-        "expected_test_count": len(EXPECTED_TESTS),
-        "expected_tests_observed": len(EXPECTED_TESTS & names),
+        "expected_test_count": len(expected_tests),
+        "expected_tests_observed": len(expected_tests & names),
         "expected_tests_passed": expected_tests_passed,
         "expected_tests_failed": expected_tests_failed,
         "expected_tests_ignored": expected_tests_ignored,
         "expected_test_duplicate_names": duplicate_names,
         "expected_tests_not_passed": not_passed,
-        "missing_expected_tests": sorted(EXPECTED_TESTS - names),
-        "unexpected_test_names": sorted(names - EXPECTED_TESTS),
+        "missing_expected_tests": sorted(expected_tests - names),
+        "unexpected_test_names": sorted(names - expected_tests),
         "summaries": summaries,
         "passed": passed,
         "failed": failed,
@@ -119,17 +126,17 @@ def parse_test_output(log: str) -> dict:
     }
 
 
-def expected_suite_passed(parsed: dict) -> bool:
-    """Require every pinned integration test exactly once as ok, with no ignored tests."""
+def expected_suite_passed(parsed: dict, expected_tests: set[str] = EXPECTED_TESTS) -> bool:
+    """Require the selected expected test set exactly once as ok, with no ignored tests."""
     return (
-        parsed.get("expected_tests_observed") == len(EXPECTED_TESTS)
-        and parsed.get("expected_tests_passed") == len(EXPECTED_TESTS)
+        parsed.get("expected_tests_observed") == len(expected_tests)
+        and parsed.get("expected_tests_passed") == len(expected_tests)
         and parsed.get("expected_tests_failed", 0) == 0
         and parsed.get("expected_tests_ignored", 0) == 0
         and not parsed.get("expected_test_duplicate_names")
         and parsed.get("failed", 0) == 0
         and parsed.get("ignored", 0) == 0
-        and parsed.get("passed", 0) >= len(EXPECTED_TESTS)
+        and parsed.get("passed", 0) >= len(expected_tests)
     )
 
 
@@ -138,6 +145,41 @@ def run(repo_parent: Path, output: Path) -> dict:
         work = Path(temp)
         repo = dk._clone_source(work, "programs")
         verify_source(repo)
+        probe_fixtures = [
+            (
+                ROOT / "tests/fixtures/phase5ea_resq_geofence_probe.rs",
+                "resq-airspace/tests/phase5ea_geofence_probe.rs",
+                "outside_polygon_crossing_is_accepted_characterization",
+            ),
+            (
+                ROOT / "tests/fixtures/phase5ea_resq_route_root_probe.rs",
+                "resq-gating/tests/phase5ea_route_root_probe.rs",
+                "attestation_without_route_membership_proof_is_accepted_characterization",
+            ),
+            (
+                ROOT / "tests/fixtures/phase5ea_resq_delivery_policy_probe.rs",
+                "resq-delivery/tests/phase5ea_delivery_policy_probe.rs",
+                "delivery_record_accepted_outside_airspace_policy_characterization",
+            ),
+        ]
+        probe_records = []
+        probe_rels = []
+        for fixture, probe_rel, test_name in probe_fixtures:
+            probe_path = repo / probe_rel
+            if not fixture.is_file():
+                raise RuntimeError(f"FALSUM probe fixture is missing: {fixture.name}")
+            if probe_path.exists():
+                raise RuntimeError(f"unexpected probe path already exists in pinned source: {probe_rel}")
+            fixture_sha256 = hashlib.sha256(fixture.read_bytes()).hexdigest()
+            shutil.copyfile(fixture, probe_path)
+            probe_rels.append(probe_rel)
+            probe_records.append({
+                "path": probe_rel,
+                "fixture": fixture.relative_to(ROOT).as_posix(),
+                "sha256": fixture_sha256,
+                "test_name": test_name,
+            })
+        probe_rels.sort()
         lock_before = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
         rustc = _checked(["rustc", "--version"])
         cargo = _checked(["cargo", "--version"])
@@ -165,12 +207,16 @@ def run(repo_parent: Path, output: Path) -> dict:
             stdout = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
             stderr = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
             log = stdout + "\n" + stderr
-        parsed = parse_test_output(log)
+        parsed = parse_test_output(log, expected_tests=PHASE5DY_EXPECTED_TESTS)
         lock_after = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
         tracked_clean = _checked(["git", "diff", "--quiet", "HEAD", "--"], cwd=repo) == ""
+        untracked = _checked(
+            ["git", "ls-files", "--others", "--exclude-standard"], cwd=repo
+        ).splitlines()
+        probe_untracked_only = sorted(untracked) == probe_rels
         success = (
             exit_code == 0 and not timed_out and lock_before == lock_after
-            and tracked_clean and expected_suite_passed(parsed)
+            and tracked_clean and probe_untracked_only and expected_suite_passed(parsed, PHASE5DY_EXPECTED_TESTS)
         )
         # Keep only normalized, bounded error diagnostics in the public receipt.
         diagnostics = []
@@ -180,11 +226,14 @@ def run(repo_parent: Path, output: Path) -> dict:
                 diagnostics.append(dk._normalise_error_line(line, work)[:240])
         report = {
             "status": "RESQ_PROGRAMTEST_RUNTIME_COMPLETED",
-            "classification": "ALL_PINNED_PROGRAMTESTS_PASSED" if success else
+            "classification": "ALL_PINNED_AND_FALSUM_PROBES_PASSED" if success else
                               ("TIMEOUT" if timed_out else "TEST_FAILURE_OR_INCOMPLETE"),
             "source_repository": "resq-software/programs",
             "source_commit": SOURCE_COMMIT,
             "test_source_blobs": EXPECTED_TEST_BLOBS,
+            "additional_falsum_probes": probe_records,
+            "probe_untracked_only": probe_untracked_only,
+            "untracked_files": untracked,
             "toolchain": {"rustc": rustc, "cargo": cargo, "active": active},
             "command": command,
             "exit_code": exit_code,
@@ -228,7 +277,7 @@ def main() -> int:
         "expected_tests_ignored": report["test_results"]["expected_tests_ignored"],
         "missing_expected_tests": report["test_results"]["missing_expected_tests"],
     }, sort_keys=True))
-    return 0 if report["classification"] == "ALL_PINNED_PROGRAMTESTS_PASSED" else 1
+    return 0 if report["classification"] == "ALL_PINNED_AND_FALSUM_PROBES_PASSED" else 1
 
 
 if __name__ == "__main__":
