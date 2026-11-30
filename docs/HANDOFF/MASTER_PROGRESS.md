@@ -146,3 +146,8 @@ Do not merge drafts, register adapters, publish a demo, submit, deploy, pay, sig
 ### 2026-11-30 — evaluator class-conflict wording corrected
 - Updated PR #192 description to mark its initial kit-only `hybrid` resolver result as superseded by the later 29 November read-only node snapshot (`judgment`) while the pinned offline kit still returns `hybrid`. The current status is explicitly an unresolved versioned source conflict; no `hybrid` package export or registration is claimed.
 - This was a documentation-only correction. It does not resolve the Telegraph source discrepancy, pass the model-quality gate, authorize registration, or change the internal 78/100 score.
+
+### 2026-11-30 — latest corrected Solana run progressed through Phase5DX
+- Superseded run 46409053083 (head b5fc727b57fc5c602b25fe50190d9190b2a80bc1) was cancelled after the next PR update; it is not a test failure and is not the active result.
+- Exact-head run 46410001676 on PR #213 head b5ff7036fdb28f7691a159cf5c9052e4b517b9f2 passed the focused regression, native dependency, pinned Rust/Solana/Anchor installation, Anchor source-identity, and Phase5DX disposable-local-identity SBF build steps. Phase5DY original-source host ProgramTest is currently in progress. Phase5DZ original-declared-ID SBF build/runtime has not started in this attempt.
+- Phase5DX success is a 3-program local SBF build under disposable identities; it is not original-ID SBF runtime or deployment. The first Phase5DZ attempt still failed its generated-keypair safety gate; the corrected Phase5DZ step remains unverified until the latest run's aggregate artifact is inspected.
