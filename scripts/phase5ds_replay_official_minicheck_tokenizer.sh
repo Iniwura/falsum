@@ -12,8 +12,6 @@ RELEASE_LOCK="$ROOT/data/phase5ds-minicheck-tokenizer-release-lock-v2.1.json"
 KIT_COMMIT="a2f02cd52bff4e2969d5db01658806a2daa22cf5"
 BASE_MODEL="lytang/MiniCheck-DeBERTa-v3-Large"
 BASE_REVISION="2f2d01a54fa022a7ffadb76260e1ea8bc88c82bb"
-RELEASE_TAG="minicheck-deberta-v3-large-512-v1"
-RELEASE_BASE="https://github.com/telegraphprotocol/telegraph-foundation/releases/download/$RELEASE_TAG"
 
 rm -rf "$KIT" "$WORK" "$EVIDENCE"
 mkdir -p "$WORK" "$EVIDENCE"
@@ -36,6 +34,14 @@ verify_parent_protocol_blob(lock, Path(sys.argv[2]))
 verify_superseded_lock_blob(lock, Path(sys.argv[2]))
 print("Phase5DS parent protocol and superseded release-lock Git blobs verified")
 PY
+
+RELEASE_BASE="$(python - "$RELEASE_LOCK" <<'PY'
+import json
+import sys
+with open(sys.argv[1], encoding="utf-8") as stream:
+    print(json.load(stream)["foundation_release"]["download_base"])
+PY
+)"
 
 git init -q "$KIT"
 git -C "$KIT" remote add origin https://github.com/telegraphprotocol/telegraph-wasm-baseline.git
@@ -223,7 +229,7 @@ try:
             "max_length": 512,
         },
         "foundation_release": {
-            "tag": "minicheck-deberta-v3-large-512-v1",
+            "tag": release_lock["foundation_release"]["tag"],
             "foundation_manifest_sha256": release_asset_verification["actual_sha256"]["foundation.json"],
             "tokenizer_sha256": foundation_tokenizer_hash,
             "expected_sha256": release_asset_verification["expected_sha256"],
