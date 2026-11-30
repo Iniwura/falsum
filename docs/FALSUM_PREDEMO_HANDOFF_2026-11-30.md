@@ -79,3 +79,27 @@ The remaining high-value work is externally gated, not another batch of first-pa
 - Keep PR #207 and this documentation PR unmerged while Vercel/branch-protection requirements remain unresolved. The current docs PR has 7/7 GitHub Actions success on its recorded head but a Vercel build-rate-limit failure; no paid bypass.
 
 **Deadline:** 1 December 2026, 23:59 UTC. If the fixed internal score is still below 90/100 then, stop hackathon-specific work and report the shortfall. No demo, official submission, deployment, wallet/signature action or external publication is authorized below the gate.
+
+## 30 November follow-up: exact-head replay repair and external corpus gate
+
+### Phase5BO historical-result assertion repair
+
+- The exact-head run [46500871491](https://github.com/Iniwura/falsum/actions/runs/46500871491) exposed a test-import error in the first repair attempt. The earlier failure [46464966358](https://github.com/Iniwura/falsum/actions/runs/46464966358) was the byte-for-byte comparison of the frozen historical result (4 prerelease cases) against a recomputed report (5, with explicit metadata correction).
+- The scoped PR #231 branch now tests the real offline audit against the frozen result, verifies the historical Git blob, preserves all 14 case decisions and policy scores, and normalizes only the documented prerelease-count correction before exact comparison.
+- Current code head: [`bd76bfe6b6b88b5c489c177432c32eb1d6e6053b`](https://github.com/Iniwura/falsum/commit/bd76bfe6b6b88b5c489c177432c32eb1d6e6053b). Exact-head run [46501294518](https://github.com/Iniwura/falsum/actions/runs/46501294518) is queued. Do not call this fix verified until the Phase5BO matrix passes on this head. The previous test-import failure is not evidence of a product defect and receives no score credit.
+
+### ReviewBench candidate-duplicate issue
+
+- The upstream issue [review-bench/ReviewBench#118](https://github.com/review-bench/ReviewBench/issues/118) remains open with one maintainer acknowledgement and no confirmed fix.
+- Current upstream main at [`86b8fd643e7bbcf41d1cdddd54cc450a420075d1`](https://github.com/review-bench/ReviewBench/commit/86b8fd643e7bbcf41d1cdddd54cc450a420075d1) still appears to classify one-to-one duplicate matches as unmatched candidates and count every unmatched classifier TP. The new golden-corpus deduplication is a different path; it does not establish candidate-scoring deduplication.
+- A commit-pinned clarification was prepared, but the connected GitHub integration returned HTTP 403 for adding another issue comment. No alternative account or channel was used. Treat upstream confirmation/adoption as externally blocked.
+
+### Corpus decision
+
+- No new same-Intent, independently authored paired corpus with reusable human reference answers was secured this run.
+- Do not import datasets whose task intent differs or whose data-level license/provenance is unclear. The existing NVD snapshot path remains a source-ingestion harness, not a paired response benchmark. Its live retry has not been independently verified.
+
+### Score
+
+Internal score remains **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). No points for owner-run CI, source-level review, or unconfirmed adoption. No demo below 90.
+
