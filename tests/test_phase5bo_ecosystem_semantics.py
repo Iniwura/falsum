@@ -1,6 +1,8 @@
 """Adversarial tests for Phase5BO ecosystem-native semantics."""
 from __future__ import annotations
 
+import copy
+import hashlib
 import json
 from pathlib import Path
 from unittest.mock import patch
