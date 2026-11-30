@@ -56,7 +56,7 @@ Owner-approved request sent to Femtech-web in [issue #113 comment #7282227530](h
 ## Latest exact-head audit — 30 November 2026
 
 - PR #211 7/7, #212 13/13, #217 9/9, #219 28/28, #220 7/7 and #221 9/9 PR-triggered workflows passed on their latest inspected heads.
-- PR #222's CVE-identity guard/test/docs update is at head `7483f5abf1b88eb6683218a4f16e7fe9c832c4a0`; 19 GitHub check runs were queued/in progress (17 queued, two in progress, zero failures) at latest inspection. Vercel separately rate-limited the preview; do not pay to bypass without approval.
+- PR #222's CVE-identity guard/test/docs update is at head `7483f5abf1b88eb6683218a4f16e7fe9c832c4a0`; its Python 3.11/3.12/3.13 tests passed 3/3. Latest broader check snapshot: 21 checks (13 success, two in progress, four queued, two skipped, zero failures). Vercel separately rate-limited the preview; do not pay to bypass without approval.
 - Phase5EA's 39 ResQ findings remain unreviewed; no independent human adjudication.
 - Phase5DS tokenizer/release checks remain zero-mismatch across three Python versions; this is compatibility evidence, not model quality.
 - Phase5DI's original 15-case replay remains failed closed. The latest code correction ensures the returned NVD CVE ID must match the frozen query ID; wait for exact-head CI.
