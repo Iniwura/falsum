@@ -10,6 +10,7 @@ on:
       - 'scripts/phase5feedback_axios_version_boundary.py'
       - 'tests/test_answer_claims.py'
       - 'tests/test_answer_claims_cli.py'
+      - 'docs/PHASE5FEEDBACK_AXIOS_VERSION_BOUNDARY.md'
       - '.github/workflows/phase5feedback-axios-version-boundary.yml'
   pull_request:
     branches: [main]
@@ -20,6 +21,7 @@ on:
       - 'scripts/phase5feedback_axios_version_boundary.py'
       - 'tests/test_answer_claims.py'
       - 'tests/test_answer_claims_cli.py'
+      - 'docs/PHASE5FEEDBACK_AXIOS_VERSION_BOUNDARY.md'
       - '.github/workflows/phase5feedback-axios-version-boundary.yml'
   workflow_dispatch:
 
