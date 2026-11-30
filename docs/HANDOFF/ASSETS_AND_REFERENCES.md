@@ -34,7 +34,7 @@ The [repository manifest](REPOSITORY_MANIFEST.json) records all **1,002 Git tree
 - Evidence format: [docs/EVIDENCE.md](../EVIDENCE.md).
 - Draft corpus limitations: [docs/CORPUS.md](../CORPUS.md).
 - Historical full development log: [docs/DEVELOPMENT_HISTORY.md](../DEVELOPMENT_HISTORY.md). It was archived on 12 November and is not the latest status.
-- Current scorecard: [29 November scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-29.md).
+- Current scorecard: [30 November scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-30.md).
 
 ## Most useful recent evidence and phase reports
 
@@ -44,6 +44,12 @@ The [repository manifest](REPOSITORY_MANIFEST.json) records all **1,002 Git tree
 - [Phase5BQ Anjoman packet preparation](../PHASE5BQ_ANJOMAN_PAIR_PREPARATION.md) and [upload checklist](../PHASE5BQ_ANJOMAN_UPLOAD_CHECKLIST.md): 14 generated/unverified candidates, not submitted.
 - [Phase5CY SolSec Telegraph adapter](../PHASE5CY_SOLSEC_TELEGRAPH_ADAPTER.md): safe response mapping; unadjudicated scanner results never become Secure/Insecure.
 - [Phase5DF live Intent readback](../PHASE5DF_LIVE_INTENT_READBACK.md): exact live schemas and provider roster observations.
+- [Phase5DT ReviewBench ingestion](../PHASE5DT_REVIEWBENCH_SECURITY_INGEST.md): MIT-licensed human-audited source findings; same eight PR identities as Phase5CM, not a new holdout or provider-response corpus.
+- [Phase5DS MiniCheck tokenizer replay](../PHASE5DS_OFFICIAL_MINICHECK_TOKENIZER_REPLAY.md): finite tokenizer compatibility across Python 3.11–3.13; no model-quality claim.
+- [Phase5DR published adapter comparison](../PHASE5DR_PUBLISHED_ADAPTER_BASELINE.md): eight preference pairs; bounded result only, not independent AppSec gold.
+- [Phase5DU public EvalPool status](../PHASE5DU_EVALPOOL_SNAPSHOT_STATUS.md): global active snapshot plus fail-closed transport handling; no per-row miner-use proof.
+- [Phase5DQ VulnRank CVSS projection replay](../PHASE5DQ_VULNRANK_PROJECTION_REPLAY.md): reused 15-case projection cohort; field provenance finding, not a new holdout.
+- [Phase5DP Telegraph kit class patch proposal](../PHASE5DP_TELEGRAPH_KIT_CLASS_PATCH.md): source-pinned proposal, not upstream accepted or deployed.
 - [Phase5DG contributor row readback](../PHASE5DG_CONTRIBUTOR_ROW_READBACK.md): per-contributor state/provenance readback; historical result only.
 - [Phase5CX ResQ full lockfile scan](../PHASE5CX_RESQ_FULL_LOCKFILE_SCAN.md): 160 non-calibration pairs; SemVer decided more cases than FALSUM.
 - [Phase5DC ResQ source replay](../PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md), [Phase5DD Anchor ID audit](../PHASE5DD_ANCHOR_PROGRAM_ID_AUDIT.md), [Phase5DL workspace build](../PHASE5DL_RESQ_ANCHOR_WORKSPACE_BUILD.md), [Phase5DN RC4 build](../PHASE5DN_RESQ_ANCHOR_RC4_BUILD.md): preserve all inconclusive outcomes.

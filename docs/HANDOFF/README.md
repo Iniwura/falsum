@@ -1,10 +1,10 @@
 # FALSUM — complete account-transfer handoff
 
-**Prepared:** 29 November 2026  
+**Prepared:** 30 November 2026  
 **Repository:** [Iniwura/falsum](https://github.com/Iniwura/falsum)  
 **Default branch at handoff:** `main`  
-**Project code/evidence snapshot inspected:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
-**Handoff merge commit now on main:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d` (documentation only; the project code snapshot is unchanged)  
+**Main head inspected:** `e97b9bdd542ddeba2dda1452ab879299375ccc36` (PR #203 / Phase5DT merged)  
+**Current Phase5DU implementation:** [PR #204](https://github.com/Iniwura/falsum/pull/204); always re-fetch its live head and Actions before acting  
 **Hackathon:** Telegraph Season II, Evaluators  
 **Official deadline:** 1 December 2026, 23:59 UTC  
 **Latest internal score:** 78/100  
@@ -30,7 +30,7 @@ FALSUM is an evidence-grounded security-review evaluation project for Telegraph'
 - Clone this public repository and open it in the coding workspace.
 - Read the four handoff files above before prompting an agent.
 - Confirm GitHub write access. Public visibility allows cloning, not pushing. The repository owner must grant collaborator access or the new account must work in a fork and submit PRs.
-- Inspect the current `main` head and open PRs. The exact continuation point is documented in [NEXT_STEPS.md](NEXT_STEPS.md).
+- Inspect the current `main` head and open PRs. The immediate continuation point is PR #204, Phase5DU, followed by the external corpus and per-row-use blockers in [NEXT_STEPS.md](NEXT_STEPS.md).
 - Keep all work in a branch and PR. Do not merge, sign, upload or submit without the owner's explicit approval.
 
 ## Current score and truth boundary
@@ -46,9 +46,9 @@ The current fixed internal score is **78/100**:
 | Ecosystem impact / adoption | 11/20 |
 | **Total** | **78/100** |
 
-This is an internal project score, not an organizer score. The official Evaluators rubric is separately documented as 40/15/10/10/5/20, with a 28/40 technical minimum and 70/100 published overall threshold. No official score has been assigned. The owner's 90/100 gate is stricter and independent.
+This is an internal project score, not an organizer score. The official Evaluators rubric is separately verified in [H2_EVALUATORS_RUBRIC_2026-11-27.md](../H2_EVALUATORS_RUBRIC_2026-11-27.md): 40/15/10/10/5/20, 28/40 measurement-validity minimum and 70/100 published overall floor. No official score has been assigned. The owner's 90/100 gate is stricter and independent.
 
-The latest scorecard is [FALSUM_PREDEMO_SCORECARD_2026-11-29.md](../FALSUM_PREDEMO_SCORECARD_2026-11-29.md). Do not reuse the historical 96/100 or judge-style 84/100 as the current score.
+The latest scorecard is [FALSUM_PREDEMO_SCORECARD_2026-11-30.md](../FALSUM_PREDEMO_SCORECARD_2026-11-30.md). Do not reuse the historical 96/100 or judge-style 84/100 as the current score.
 
 ## Important operational boundaries
 

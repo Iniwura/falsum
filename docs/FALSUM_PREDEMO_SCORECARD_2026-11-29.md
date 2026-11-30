@@ -439,3 +439,10 @@ This validates the current official tokenizer path over the finite checked-in an
 **Score impact: none.** Preserve the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Official Evaluators scoring remains separate; no organizer score is assigned.
 
 **Next handoff:** stop expanding tokenizer diagnostics. Return to the higher-value gates: obtain a licensed, source-disjoint, same-Intent provider-response/reference cohort; establish real Telegraph evaluation-material admission and actual scoring use; and pursue safe independent Solana application reproduction. The PR Guard 80-pair corpus remains excluded pending permission in [issue #113](https://github.com/Iniwura/falsum/issues/113); do not repeat outreach. Preserve all negative model and benchmark results.
+
+
+### Phase5DU review follow-up — 30 November 2026
+
+The public EvalPool probe received an additional transport-integrity review. A real HTTPResponse reproduction showed that a body shorter than its declared Content-Length can reach EOF without an exception. The probe now fails closed with INCOMPLETE_RESPONSE and records only declared/received byte counts. Tests use a real socket-pair-backed HTTPResponse for the truncated-body case and controls for exact-length and absent-length responses. The change is on PR #204; exact-head hosted CI is pending. This is a correctness hardening result, not additional pool usage, benchmark accuracy, ranking improvement, or adoption.
+
+**Score impact: none.** Preserve the fixed internal score at 78/100 (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption).

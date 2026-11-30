@@ -49,6 +49,14 @@ Sources: [Season II rules](https://hackathon.telegraphprotocol.com/rules), [offi
 
 This is a real, independently maintained, human-audited code-review reference corpus. **Cohort-lineage correction:** the exact same eight PR identities and 52 golden records were already ingested in Phase5CM; Phase5DT adds a Semgrep-excluded derived primary reference and a full-manifest owner-uniqueness check, but adds zero new source identities and is not a new held-out cohort. Its findings are not wholly human-authored or independent AppSec expert gold. The public test set is not blind. It does not provide complete provider response objects paired to the same Anjoman task. The official semantic matcher requires model calls and was not run. Phase5DT therefore calculates **no** FALSUM accuracy, false-acceptance, false-rejection, coverage or abstention metrics. It does not establish provider-response parity or Telegraph network impact. A follow-up audit of the full 219-PR ReviewBench manifest (177 owners) confirms each selected owner occurs exactly once; see the [source-owner addendum](../data/phase5dt-reviewbench-source-owner-disjointness-addendum.json). This proves source-owner disjointness within ReviewBench's full corpus, not against every prior/private FALSUM corpus; private Anjoman overlap remains unknown.
 
+### Phase5DU — live public EvalPool snapshot state
+
+- [FALSUM PR #204](https://github.com/Iniwura/falsum/pull/204).
+- [Exact-head live read run 46338250883](https://github.com/Iniwura/falsum/actions/runs/46338250883); [aggregate artifact 15340768021](https://github.com/Iniwura/falsum/actions/runs/46338250883/artifacts/15340768021).
+- Read at 2026-11-30 02:01:02 UTC; HTTP 200; current epoch 83.
+- The latest and active snapshots match: corpus version `e08f9e9d3077c4f3939a7f9c6267d3fcf512078063fd111892656bcec86efb9c`, 1,379 rows, 11 submitters, activation epoch 11. The endpoint reports 1,379 eligible rows and 44 rejected as near-duplicates; 11 eligible submitters exceed the minimum of 3.
+- This confirms a global active `SECURITY_REVIEW_GENERAL` snapshot. It does **not** prove that FALSUM's 20 previously reported eligible rows are members of that snapshot or were used in a miner score. The public endpoint has no per-row use record. No score points are awarded for global pool activity alone.
+
 ### Phase5DS — current official MiniCheck tokenizer path
 
 - [FALSUM PR #202](https://github.com/Iniwura/falsum/pull/202).
@@ -66,7 +74,7 @@ This is a real, independently maintained, human-audited code-review reference co
 ## External impact and unresolved gates
 
 - **RealVuln:** maintainer merged [PR #70](https://github.com/kolega-ai/Real-Vuln-Benchmark/pull/70) after the FALSUM reproduction in [issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues/68). This is genuine upstream benchmark impact already represented in the existing ecosystem score; it is not a Telegraph ranking result.
-- **Telegraph material:** the last captured readback (28 November) records 20/20 eligible rows for the operator-reported address and an aggregate pool of 1,379 rows / 11 submitters at epoch 72. The current [Anjoman contribution docs](https://anjoman.ai/docs/scoring/contribute-evaluation-data) specify that `/api/evalpool/submissions/mine` returns row hashes, case IDs and states, while `/api/evalpool/status` returns `snapshot` and `active_snapshot` aggregates. The docs explicitly say there is no public endpoint for the per-row use record; the node records use internally when a miner is scored. `eligible` means a row is in a frozen snapshot, but it may still be waiting for the next active epoch. Thus 20/20 eligible is evidence of an accepted individual contribution, not proof each row was active or actually used for ranking. Maintainer/validator confirmation is still needed for use. A fresh live endpoint read could not be completed because `devnode.telegraphprotocol.com` did not resolve in this run. Maintainer acceptance and canonical live adapter registration remain unverified.
+- **Telegraph material:** the 28 November operator-reported readback records 20/20 eligible rows for the submitter; that address is not reproduced here. The fresh [Phase5DU live status check](https://github.com/Iniwura/falsum/actions/runs/46338250883) confirms that the global `SECURITY_REVIEW_GENERAL` pool is active at epoch 83: the latest and active snapshots match at 1,379 rows / 11 submitters, with 11 eligible submitters against a minimum of 3. The endpoint reports 44 rejected rows as `near_duplicate`. The [aggregate artifact](https://github.com/Iniwura/falsum/actions/runs/46338250883/artifacts/15340768021) is pinned by response SHA-256 in the Phase5DU report. The public API does not expose per-row miner use, and this global read does not prove the 20 FALSUM rows were included in the active snapshot or affected a miner score. The previous eligibility result is evidence of accepted material, not proven scoring impact. Maintainer/validator confirmation and canonical live adapter registration remain unverified.
 - **PR Guard 80-pair corpus:** excluded pending explicit permission. The one request in [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113) has no permission grant. Do not repeat outreach or copy the data.
 - **Official adapter kit:** current main is MiniCheck. The old ModernBERT tokenizer issue and [PR #9](https://github.com/telegraphprotocol/telegraph-wasm-baseline/pull/9) are based on the retired kit commit; do not treat them as current unresolved defects. The connected Telegraph repositories are read-only, so no upstream patch/adoption is claimed.
 - **Solana app utility:** the existing ResQ and SolSec work remains owner-run compatibility/static evidence, not independent AppSec adjudication. No new independent Solana developer reproduction or confirmed external application adoption was obtained in this run.
@@ -89,3 +97,40 @@ This is a real, independently maintained, human-audited code-review reference co
 - Paid calls, wallet/signature actions: none.
 
 Official deadline: **1 December 2026, 23:59 UTC**. If the score remains below 90 at that deadline, hackathon-specific work stops unless the user grants new permission. No demo below 90.
+
+
+### Phase5DU transport-integrity review follow-up — 30 November 2026
+
+A code review found that a valid-looking body shorter than its declared Content-Length could be accepted by HTTPResponse.read1() at EOF. The probe now rejects mismatches as INCOMPLETE_RESPONSE before JSON parsing and retains only declared/received byte counts. Three real HTTPResponse transport cases are covered: truncated body rejected, exact declared length accepted, and absent Content-Length accepted.
+
+- [Exact-head Phase5DU workflow 46343807778](https://github.com/Iniwura/falsum/actions/runs/46343807778): live read succeeded and all 8 focused tests passed.
+- [Foundation matrix 46343807804](https://github.com/Iniwura/falsum/actions/runs/46343807804): Python 3.11, 3.12 and 3.13 passed.
+- At last check, 12/13 PR workflow runs completed successfully; the unrelated Phase5DG source audit remained in progress. Vercel preview was blocked by the free-tier daily deployment cap.
+
+This hardens transport evidence only. It does not prove FALSUM row membership, miner use, provider accuracy, ranking improvement or independent adoption.
+
+**Score impact: none.** Keep the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption).
+
+
+### Phase5DU chunked-response integrity follow-up — 30 November 2026
+
+Automated review found that an HTTP chunked response missing its terminal zero chunk raises http.client.IncompleteRead and could bypass the sanitized report path. The probe now converts this into INCOMPLETE_RESPONSE with framing and byte counts only. Real socket-pair-backed HTTPResponse tests cover truncated and complete chunked bodies, in addition to the Content-Length controls.
+
+- [Exact-head Phase5DU run 46344727440](https://github.com/Iniwura/falsum/actions/runs/46344727440): all 10 focused tests passed; fresh aggregate read returned HTTP 200 / ACTIVE_SNAPSHOT_CONFIRMED at epoch 83.
+- [Aggregate artifact 15343013353](https://github.com/Iniwura/falsum/actions/runs/46344727440/artifacts/15343013353).
+- At the last check, broad Foundation, Phase5DR, Phase5DG, Windows and Playwright workflows were still in progress. Vercel status was failed due to the free-tier daily deployment quota.
+
+This hardens failure handling only. It does not establish FALSUM row inclusion, miner use, provider accuracy, ranking improvement or independent adoption.
+
+**Score impact: none.** Internal score remains **78/100** under the unchanged five-category rubric.
+
+
+### Phase5DU full transport review closure — 30 November 2026
+
+Seven automated review findings were addressed and all seven inline threads were answered/resolved. The final 16-test Phase5DU suite passed inside the complete Foundation test matrix on Python 3.11, 3.12 and 3.13: [run 46345520525](https://github.com/Iniwura/falsum/actions/runs/46345520525). Each version passed the full 1,782-test repository suite and all 16 Phase5DU regressions.
+
+The additional cases cover redirects, slow-trickle timeout, malformed endpoint, oversized Content-Length, Content-Length truncation, incomplete chunked framing, overlong chunk-size lines and malformed HTTP status lines. All failure reports remain body-free and bounded.
+
+The live aggregate status is still only global state. The public endpoint does not prove per-row inclusion or miner use. The Vercel status is failed due to the free-tier daily deployment quota; branch-protection policy could not be read through the connected GitHub integration (403). PR #204 remains open pending final check/review policy.
+
+**Score impact: none.** Preserve the fixed internal score at **78/100**. No measured improvement, new held-out corpus, external reproduction or Telegraph ranking impact was established by this transport work.
