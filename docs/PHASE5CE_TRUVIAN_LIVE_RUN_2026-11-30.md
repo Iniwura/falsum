@@ -1,6 +1,6 @@
 # Phase5CE — Truvian live Security Review run replay (30 November 2026)
 
-**Status: implementation and exact-head replay pending.** This is a new published application run, not one of the seven historical Phase5CE memo-roster fixtures.
+**Status: exact-head replay passed; one negative-case compatibility result.** This is a new published application run, not one of the seven historical Phase5CE memo-roster fixtures.
 
 ## External application evidence
 
@@ -59,7 +59,26 @@ PYTHONPATH=src python scripts/phase5ce_verify_truvian_live_run.py \
 
 The command performs one GET of the existing memo and one free, non-mutating signature-verification POST. It does not call `/api/preflight`, `/engine/ask`, any miner, or a payment endpoint. It creates no memo and performs no wallet or signing action. The uploaded artifact contains aggregate dispositions and integrity metadata only; it omits the raw memo and response text.
 
-Hosted verification: [workflow `phase5ce-truvian-live-run`](../.github/workflows/phase5ce-truvian-live-run.yml). Exact-head result pending.
+Hosted verification: [workflow `phase5ce-truvian-live-run`](../.github/workflows/phase5ce-truvian-live-run.yml).
+
+### Exact-head result
+
+The pinned run replay passed on PR #237 head `83372eb8212348cff0d4ca98657e73b0a128613c`:
+
+- [Exact-head workflow 46517105762](https://github.com/Iniwura/falsum/actions/runs/46517105762)
+- [Aggregate-only artifact 15425451795](https://github.com/Iniwura/falsum/actions/runs/46517105762/artifacts/15425451795)
+- Artifact ZIP SHA-256: `8bba2764a6da391a642ab848db7f096ebecd7529df0388cd31d1fa3d0a32b602`
+- Extracted JSON SHA-256: `18cad8c51d8b0789da5b091eb99644b42d2f1d78baf928ba8d892a27a3020026`
+
+The report records one exact disposition agreement:
+
+- FALSUM: **REVIEW**, reasons `VERDICT_NEEDS_CHANGES` and `PROVIDER_SAYS_NOT_EXAMINED`
+- Truvian: **REVIEW**, finding `security.not_examined`
+- Exact agreement: **1/1**
+- Existing memo signature: verified; digest and signer match the pinned run log
+- Telegraph response contract: **invalid and incomplete**; target basis is null
+
+This is a successful replay of a negative, unexamined-response case. It is not evidence of a valid completed security review, a clean result, or security clearance. The adapter correctly holds for review. The separate PR #238 carries the source-parity correction for the `Needs changes` verdict and its independent blocking exceptions; it remains subject to its own exact-head checks.
 
 ## Interpretation and limits
 
