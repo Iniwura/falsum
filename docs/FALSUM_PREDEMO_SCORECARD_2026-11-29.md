@@ -637,3 +637,35 @@ No score change. The new 24-case holdout shows FALSUM below the external resolve
 ### Score impact
 
 **No score change. Internal score remains 78/100; owner gate remains 90/100; official score remains unknown.** These additions improve traceability and resolve a benchmark-harness mismatch, but do not satisfy independent human adjudication, independent external adoption, real Telegraph acceptance/ranking, or the remaining same-intent provider-evaluation requirements. Do not promote the demo to competition-ready on this evidence alone.
+
+
+## 30 November 2026 — production resolver replay and source-ingestion hardening
+
+### Phase5EB — production resolver retrospective
+
+- [PR #225](https://github.com/Iniwura/falsum/pull/225) merged as [commit 2741ba0](https://github.com/Iniwura/falsum/commit/2741ba06e12753814a101daac0d1ff274e7a4859).
+- The original Phase5BN candidate result remains **22/24**. Its candidate was the historical numeric-only Phase5BM adapter.
+- The actual production `osv.version_status` resolver replayed the same 24 frozen cases at **24/24**, resolving the two PEP 440 prerelease abstentions. All 12 pinned advisory hashes matched; zero regressions and zero unknown outcomes.
+- Evidence: [exact replay workflow 46454065486](https://github.com/Iniwura/falsum/actions/runs/46454065486), [artifact 15396650093](https://github.com/Iniwura/falsum/actions/runs/46454065486/artifacts/15396650093), artifact SHA-256 `061f520cbe360f24958973e6c158387a5f0b2f09ad1c15d40b1c6e5f36905b6f`.
+- This is a retrospective replay on the same cohort, not a new holdout, not human AppSec gold, and not evidence of superiority over an external security reviewer.
+
+### Phase5DI v2 — reproducible NVD source capture
+
+- Draft [PR #223](https://github.com/Iniwura/falsum/pull/223), exact head `76e05f2c61d354f41be324aa9b591b92b2dd77bb).
+- Code review found default redirect-following and permissive duplicate-key JSON parsing. The new transport allow-lists HTTPS source hosts/endpoints, rejects redirects and final-URL changes, checks identity encoding and Content-Length, and rejects duplicate JSON keys and non-standard numeric constants.
+- All seven exact-head PR workflows passed: [Foundation 46456230388](https://github.com/Iniwura/falsum/actions/runs/46456230388), [Windows LF 46456230472](https://github.com/Iniwura/falsum/actions/runs/46456230472), [public-source replay 46456230569](https://github.com/Iniwura/falsum/actions/runs/46456230569), [Playwright/accessibility 46456230262](https://github.com/Iniwura/falsum/actions/runs/46456230262), [Phase 5AG 46456230226](https://github.com/Iniwura/falsum/actions/runs/46456230226), [counterfactual evaluation 46456230383](https://github.com/Iniwura/falsum/actions/runs/46456230383), and [official-data diagnostic 46456230229](https://github.com/Iniwura/falsum/actions/runs/46456230229).
+- The 15-case live NVD capture has **not** run. The v2 protocol deliberately stores canonical full-payload hashes and safe projections, not raw NVD bodies; it is not a byte-for-byte raw-body archive. No provider comparison or accuracy result follows from this ingestion work.
+
+### Independent evaluation-material blocker
+
+- The current same-Intent draft still has six training pairs and zero independent reviews; no verified row-level active-snapshot usage or ranking impact.
+- PR Guard's public vulnerability-triage material is for a different Intent (`VULNERABILITY_TRIAGE_GENERAL`), not the FALSUM security-review task. The repository and evaluation directory still expose no LICENSE file. Do not copy or ingest its generated rows without permission/licensing.
+- The required next evidence remains licensed, independently authored same-Intent responses and reference decisions, with source-disjoint held-out identities and contributor/active-snapshot provenance. No synthetic gold or retrospective-as-held-out claim.
+
+### Official rules recheck
+
+The current [official rules](https://hackathon.telegraphprotocol.com/rules) were re-read on 30 November. Section 7 says Evaluators delivery selection prioritizes distinct missions, improved H2 app workflows, independently verified missing mission-critical Intent needs, then technical quality; the Evaluators excellence tie-break is proven measurement improvement or valuable new coverage, then validity. The public page extraction still defaults to Apps & Agents, so no new Evaluators-specific numeric category allocation is claimed. Official scoring remains separate from the fixed internal rubric.
+
+### Score impact
+
+**No score change. Internal score remains 78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). The Phase5EB result corrects a benchmark-adapter mismatch on an old cohort; Phase5DI v2 improves source-ingestion safety but has no live capture artifact yet. Neither establishes independent human evaluation, Telegraph material use, ranking uplift or external adoption. The 90/100 pre-demo gate remains unmet.
