@@ -60,6 +60,7 @@ EXPECTED_TESTS = {
 FALSUM_PROBE_TESTS = {
     "outside_polygon_crossing_is_accepted_characterization",
     "attestation_without_route_membership_proof_is_accepted_characterization",
+    "delivery_record_accepted_outside_airspace_policy_characterization",
 }
 PHASE5DY_EXPECTED_TESTS = EXPECTED_TESTS | FALSUM_PROBE_TESTS
 TEST_LINE = re.compile(r"^test ([A-Za-z0-9_:]+) \.\.\. (ok|FAILED|ignored)$", re.MULTILINE)
@@ -154,6 +155,11 @@ def run(repo_parent: Path, output: Path) -> dict:
                 ROOT / "tests/fixtures/phase5ea_resq_route_root_probe.rs",
                 "resq-gating/tests/phase5ea_route_root_probe.rs",
                 "attestation_without_route_membership_proof_is_accepted_characterization",
+            ),
+            (
+                ROOT / "tests/fixtures/phase5ea_resq_delivery_policy_probe.rs",
+                "resq-delivery/tests/phase5ea_delivery_policy_probe.rs",
+                "delivery_record_accepted_outside_airspace_policy_characterization",
             ),
         ]
         probe_records = []
