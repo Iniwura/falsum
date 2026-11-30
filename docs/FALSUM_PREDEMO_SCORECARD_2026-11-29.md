@@ -422,3 +422,20 @@ This is a versioned compatibility conflict, not a maintainer-confirmed bug. It s
 
 **Next handoff:** seek a larger licensed, same-intent, source-disjoint response/reference corpus and independent reproduction. The 80-pair PR Guard material remains excluded pending permission in [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113); do not repeat outreach. Keep the Phase5E dataset/model failures and all negative results visible. No demo below 90.
 
+
+
+## Phase5DS — official MiniCheck tokenizer integration (30 November 2026)
+
+- [FALSUM PR #202](https://github.com/Iniwura/falsum/pull/202), exact tested implementation head `34569af4f3c29a591efd9776246ec4db1312f68c); [reproduction report](PHASE5DS_OFFICIAL_MINICHECK_TOKENIZER_REPLAY.md); [frozen protocol](../data/phase5ds-minicheck-tokenizer-protocol.json).
+- Pinned current official adapter kit `telegraphprotocol/telegraph-wasm-baseline@a2f02cd52bff4e2969d5db01658806a2daa22cf5`, trainer blob `dce5fadc86c7632d49590af3ef49d06d83312ca7`, checked-in vector blob `aef7fd44670cb004eea7084b65ea56cabbf410dc`, and official generator blob `60a57f085b667e31ac862b4d37fb770946b39945`.
+- [Exact-head workflow 46331885080](https://github.com/Iniwura/falsum/actions/runs/46331885080): Python 3.11, 3.12 and 3.13 all passed.
+- Each runtime passed the official trainer `check_tokenizer` on 3,040 checked-in vectors and 3,040 generated Foundation-tokenizer vectors, with zero mismatches. The generated set is 3,000 seeded random strings plus 40 fixed/long normalization, Unicode, special-token and truncation probes.
+- The pinned Hugging Face model tokenizer and released Foundation tokenizer are byte-identical: SHA-256 `8bfb874b90f3b3ea9481289bf351eef77462f0935f526ea107f53789708cc5d4`. The release checksum file and `foundation.json` tokenizer digest also verified.
+- Aggregate artifacts: [Python 3.11](https://github.com/Iniwura/falsum/actions/runs/46331885080/artifacts/15338426861), [Python 3.12](https://github.com/Iniwura/falsum/actions/runs/46331885080/artifacts/15338905022), [Python 3.13](https://github.com/Iniwura/falsum/actions/runs/46331885080/artifacts/15338575760). Each artifact contains only the aggregate report.
+- The historical ModernBERT issue [bounties #223](https://github.com/telegraphprotocol/bounties/issues/223) targets kit commit `1ed063e`; current kit main explicitly migrates to MiniCheck and marks ModernBERT/`lora-v1` incompatible. This is a current-path compatibility result, not a claim that the historical issue was closed or fixed upstream.
+
+This validates the current official tokenizer path over the finite checked-in and generated vectors. It does not prove universal tokenization equivalence, security-answer quality, blind-holdout accuracy, material admission, ranking improvement, independent reproduction or adoption. The CI is owner-run. No training, inference, package export, registration, paid call, wallet/signature action, external write or official submission occurred.
+
+**Score impact: none.** Preserve the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Official Evaluators scoring remains separate; no organizer score is assigned.
+
+**Next handoff:** stop expanding tokenizer diagnostics. Return to the higher-value gates: obtain a licensed, source-disjoint, same-Intent provider-response/reference cohort; establish real Telegraph evaluation-material admission and actual scoring use; and pursue safe independent Solana application reproduction. The PR Guard 80-pair corpus remains excluded pending permission in [issue #113](https://github.com/Iniwura/falsum/issues/113); do not repeat outreach. Preserve all negative model and benchmark results.
