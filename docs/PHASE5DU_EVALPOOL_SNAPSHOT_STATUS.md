@@ -48,3 +48,19 @@ The read-only workflow reached the documented endpoint successfully:
 - Both report `1,379` rows, `11` submitters, activation epoch `11`.
 
 **Interpretation:** the public endpoint confirms that a global `SECURITY_REVIEW_GENERAL` snapshot is active in epoch 83 and that the latest snapshot is the active one. It does **not** expose row-level membership or miner-use records. This run does not prove that any of FALSUM's previously reported 20 eligible rows were included in that snapshot or used in a miner score. The internal score remains unchanged.
+
+
+## Follow-up review finding — 30 November 2026
+
+A subsequent code review reproduced a transport-integrity edge case with a real http.client.HTTPResponse: when a server declared a Content-Length larger than the bytes it actually sent, read1() returned the short body at EOF without raising. A valid-looking JSON body could therefore have reached the aggregate parser despite being incomplete.
+
+The probe now compares the received byte count with the declared Content-Length after EOF. A mismatch produces INCOMPLETE_RESPONSE with only the declared and received byte counts; the body is not parsed or treated as snapshot evidence. Responses without a Content-Length header remain supported.
+
+Regression coverage uses a socket-pair-backed real HTTPResponse/addinfourl, not a fabricated response object:
+- a valid JSON body with a declared length 100 bytes too large must fail closed as INCOMPLETE_RESPONSE;
+- a complete body with an exact declared length remains accepted by the fetch layer;
+- a complete body without Content-Length remains supported.
+
+Implementation commits: 89a53a140908a5235ebc5fabfbe800656361fb23 and a1ecbe89f5660aed0f73271228d15fcc87037e9f. Regression-test commits: 8d57f36b7cb7cf5a7c9acdb743721c69ca6726b9 and b92626b6c45388d7be1b6139a0a9d0fbf2b524bf.
+
+The updated PR head is b92626b6c45388d7be1b6139a0a9d0fbf2b524bf. Exact-head CI has not yet been observed for this update, so the correction is implemented but not yet verified by hosted tests. Do not merge until the exact head passes the focused workflow and the remaining PR checks are reviewed.
