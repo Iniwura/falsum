@@ -348,6 +348,6 @@ The existing [issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues
 
 ### 2026-11-30 — latest workflow status refresh
 
-- PR #219 head `001d101ab5fcffb8afc7e425669b3940fd85aa36`: 27/28 PR workflows completed successfully, zero failures; the only remaining run is Phase5S's larger Qwen CPU pass [46440045718](https://github.com/Iniwura/falsum/actions/runs/46440045718). The small-model artifact is already available and recorded; no larger-model result is claimed until the job completes.
+- PR #219 head `001d101ab5fcffb8afc7e425669b3940fd85aa36`: all 28/28 PR workflows completed successfully, zero failures. Phase5S run [46440045718](https://github.com/Iniwura/falsum/actions/runs/46440045718) completed both model-size CPU matrices and uploaded both aggregate artifacts.
 - PR #220 scorecard head `e58a947e2edbe175b30501a6bd15edbe3bbe107f`: all 7/7 PR-triggered workflows completed successfully, including Foundation, Phase5DG, Phase5DO, Telegraph diagnostic, Playwright/accessibility, Phase5DR and counterfactual checks; zero failures.
 - PR #211 master plan/ledger branch head `f4361ef2dd82bea16757a02b8e27e1d1ff0b71a4`; plan, ledger and next steps are committed. PR #211 and PR #220 remain draft/unmerged. Main remains `74d4daeb4fb32541f1078970222511702d4162df`.
