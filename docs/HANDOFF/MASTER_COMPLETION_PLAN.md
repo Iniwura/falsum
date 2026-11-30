@@ -10,10 +10,10 @@ Retain original advisory and Rust regression evidence (5AU/5AV), RustSec lockfil
 
 ## 3. Mission portfolio (preserve each)
 - Discord #08 Virtuals as above.
-- Official Model Economy issue #198: GitHub supply-chain / answer-quality workflow; existing repeatable tests, reusable CI distribution verified; require real external application consumption, cost and measurable outcome.
-- Official Web3 Native & DeFi issue #202: authorized Solana security workflow, actual source/runtime proof and genuine Telegraph evidence; distinguish responsible triage from a live payout.
+- Official Mission 10 — Model Economy (`telegraphprotocol/bounties#198`; distinct from the similarly numbered FALSUM PR #198): the mission requires a real customer workflow such as cost per verified correct answer, procurement/routing comparison or specialist model supply. Existing FALSUM security-review and answer-quality tests are supporting evaluator/CI components only; require an external application consuming intelligence, measured useful outcomes, cost and receipts before claiming mission completion.
+- Official Mission 14 — Web3 Native & DeFi (`telegraphprotocol/bounties#202`; distinct from the similarly numbered FALSUM PR #202): the mission routes include token-risk preflight, conditional escrow and responsible vulnerability triage. The ResQ/Solana source and local SBF runtime evidence supports the responsible-triage route, but does not by itself complete the mission; require an authorized target, genuine Telegraph request/payment evidence, checked result, useful outcome and reproducible failure case. No live payout is implied.
 - Continuous Agent Intelligence candidate: Hermes and OpenClaw component tests plus remote CI consumer are verified; require actual discovery, runtime invocation/recurrence and external use. Do not assert organizer acceptance.
-- Exchange: bounty #96 identifies SECURITY_REVIEW relevance; establish legitimate security workflow and actual need before asserting coverage. Not a previously completed mission.
+- Mission 01 — Exchange (`telegraphprotocol/bounties#189`); related `SECURITY_REVIEW` evaluation bounty is `telegraphprotocol/bounties#96`, which lists Exchange, Model Economy and Web3 Native & DeFi as served missions. The evaluator bounty is not the Exchange mission itself. Establish a legitimate customer workflow and actual need before asserting coverage; this is not a previously completed mission.
 For each: real application requirement -> Telegraph intelligence -> FALSUM decision -> application outcome -> measurable result / verifiable receipt. Maintain independent evidence and avoid claiming a distinct mission merely from shared tests.
 
 ## 4. Evaluator quality / competitive assessment
