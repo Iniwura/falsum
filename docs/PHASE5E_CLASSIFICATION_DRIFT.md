@@ -98,3 +98,10 @@ The official [Intents guide](https://github.com/telegraphprotocol/telegraph-docs
 This corroborates the node-derived catalogue and the owner-run 29 November node read (`SECURITY_REVIEW_GENERAL=judgment`). The pinned offline kit still resolves `SECURITY_REVIEW` as hybrid and strips `_GENERAL` before resolving the child. The correct current decision remains **blocked**: do not export or register a hybrid package until Telegraph reconciles the class map. The fresh exact-head audit adds a bounded public GET and verifies the three pinned repositories; it does not establish independent reproduction or model quality.
 
 A recent search-indexed public Explore Intent result showed 91 `SECURITY_REVIEW_GENERAL` requests in the preceding 30 days and $0.91 estimated earnings. Its crawl was roughly three days before this 30 November run, so this is not a live snapshot. The dashboard defines earnings as an estimate, not verified buyer-funded revenue. Treat it as stale demand context only, not current network metrics, FALSUM adoption or Ranking impact. Internal score remains 78/100.
+
+
+### Exact-head result — 30 November
+
+[Workflow 46512778746](https://github.com/Iniwura/falsum/actions/runs/46512778746) passed 12/12 workflows on `0eb3ef5f2f1f670b03b5330b12f0c5871a964666`. Its [aggregate artifact](https://github.com/Iniwura/falsum/actions/runs/46512778746/artifacts/15422198909) confirms official docs, node catalogue and a fresh read-only node GET all return `judgment`, while the pinned offline kit returns `hybrid`. The live response was 56,672 bytes, `onchain.ready=true`, SHA-256 `6d58dc4ecaf9d75e15069c54edcab3497007505c79b3075e9a4465c9ff52ee22`.
+
+This is a confirmed compatibility blocker. No package was built or registered. The audit's successful CI status means the mismatch was reproduced, not that it was resolved.
