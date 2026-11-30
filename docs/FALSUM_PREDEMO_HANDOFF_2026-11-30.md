@@ -115,3 +115,14 @@ The read-only diagnostic on [exact-head run 46501294517](https://github.com/Iniw
 
 The workflow deliberately expects this data-quality failure and confirms that no training or Telegraph submission occurred. Removing or paraphrasing the repeated answer would not solve the 6-versus-50 shortage and would not create independent references. No synthetic rows or labels were added. This is a hard evidence/eligibility blocker, not a reason to lower the internal threshold.
 
+### Phase5EB/EC + Phase5BO exact-head replay completed
+
+The scoped retrospective branch `feat/phase5eb-ec-historical-count-fix-20261130` at [`bd76bfe6b6b88b5c489c177432c32eb1d6e6053b`](https://github.com/Iniwura/falsum/commit/bd76bfe6b6b88b5c489c177432c32eb1d6e6053b) now has **16/16 PR-triggered workflows passing**.
+
+- Phase5BO passed on Python 3.11, 3.12 and 3.13. Each job ran 17 tests and replayed 14 frozen cases from committed snapshots only.
+- The candidate and structured claim/action checks remain 14/14. The corrected prerelease count is 5; the historical result remains 4. The exact historical blob and all historical case decisions/policy scores are preserved.
+- Phase5EB and Phase5EC retrospective replays passed. These replays verify reproducibility on existing records; they are not new held-out examples or independent human labels.
+- The Telegraph data-gate workflow passed as a diagnostic while correctly reporting the draft ineligible, as recorded above.
+
+This closes the Phase5BO CI defect only. PR #231 remains draft and unmerged; no internal score change is justified.
+
