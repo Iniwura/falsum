@@ -470,5 +470,19 @@
     "prior_falsum_record": "docs/PHASE5DC_RESQ_ANCHOR_ID_PATCH_PROPOSAL.md and docs/PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md",
     "prior_verification": "Owner-run local patch verifier workflow 46228385962 passed; the proposal changes only the two Anchor.toml entries. No Anchor CLI build/deployment was run and no external ResQ file was changed.",
     "note": "Manual review independently corroborated this already-recorded configuration discrepancy. It is not a new finding and is not counted among the 39 scanner findings."
+  },
+  "validator_accounting": {
+    "classification": "REVIEW_SUBMISSION_ACCOUNTING_ONLY",
+    "counts": {
+      "contradicted": 35,
+      "insufficient_evidence": 4
+    },
+    "missing": 0,
+    "complete": true,
+    "reviewer_identity_verified": false,
+    "reviewer_independence_verified": false,
+    "security_clearance": false,
+    "accuracy_claimed": false,
+    "note": "Result from the exact validate_review accounting contract in scripts/phase5ea_resq_review_queue.py, run against the reconstructed original queue and this submission. It verifies queue identity, coverage, allowed decisions, rationales and evidence presence only; it does not verify reviewer qualifications, independence or semantic correctness."
   }
 }
