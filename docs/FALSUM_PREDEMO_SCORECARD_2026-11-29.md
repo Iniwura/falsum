@@ -398,3 +398,32 @@ This is a versioned compatibility conflict, not a maintainer-confirmed bug. It s
 
 **Next handoff:** continue the licensed, source-disjoint same-Intent provider-response gate. The 80-pair PR Guard corpus remains excluded pending explicit permission; the one request is in [issue #113](https://github.com/Iniwura/falsum/issues/113#issuecomment-7259780929), with no response as of this update. Do not repeat outreach. No independent Solana developer reproduction has arrived through [issue #113](https://github.com/Iniwura/falsum/issues/113). The upstream class patch remains blocked by read-only Telegraph repository permissions; do not use another identity. Preserve the Phase5E dataset/model failures and all negative benchmark results. No demo below 90.
 
+
+
+## 30 November 2026 evidence addendum
+
+### Real Solana application compatibility
+
+[PR #214](https://github.com/Iniwura/falsum/pull/214) merged at [main commit f95d6112](https://github.com/Iniwura/falsum/commit/f95d6112a71b9d38b3b1ba7ec2bce5ef465d63d7). Its [exact-head run 46404377625](https://github.com/Iniwura/falsum/actions/runs/46404377625) passed all nine PR workflows. The read-only Steady replay checked 115 current memo signatures, 115 first-version memo signatures, 84 settlement signatures and 84 settlement links, with zero signature/linkage failures. The published Solana transaction finalized at slot 475692597 and `meta.err === null`.
+
+Limits: owner-run replay; one self-reported signer not independently anchored; does not prove the private miner response, repayment amount, health/debt change, FALSUM adoption, material admission or ranking use. **No score increase.**
+
+### ResQ original-ID SBF runtime and acceptance-gate correction
+
+Draft [PR #213](https://github.com/Iniwura/falsum/pull/213) contains the three build/runtime paths. Historical [run 46410001676](https://github.com/Iniwura/falsum/actions/runs/46410001676) passed 3/3 original-ID SBF ELF builds and 42 host / 42 SBF ProgramTest cases; all 31 expected upstream integration-test names were observed. [Phase5DZ artifact 15375452485](https://github.com/Iniwura/falsum/actions/runs/46410001676/artifacts/15375452485), ZIP SHA-256 `6d9bdf64f044637b49a71b6953060b3b89e0d519ea671e687569377ce2af02af`.
+
+A subsequent code review found the acceptance parser counted expected names as observed without requiring each to be `ok`; extra unit tests could mask an ignored expected test. The parser now requires each of the 31 pinned tests exactly once as `ok`, no duplicates, and no ignored/failed tests. Regression cases cover ignored and duplicate expected tests. The same predicate gates Phase5DZ. [New exact-head run 46414246027](https://github.com/Iniwura/falsum/actions/runs/46414246027) on `0817128d2ad74b60ddec55710e861b244eb2d092` is **in progress**; focused tests passed, toolchain installation pending. The historical run is not the final strict-gate claim.
+
+Independent source confirmation: [Agave v3.1.10 ProgramTest source](https://github.com/anza-xyz/agave/blob/v3.1.10/program-test/src/lib.rs), blob `d5d13977d5ef7faa844ed60e36da1edbc541f5e3`, sets BPF preference when `BPF_OUT_DIR` exists and selects the matching .so over a supplied native processor. Pinned ResQ test files use the same three program names as the compiled ELFs. Still no public-cluster deployment, original private-key proof, independent developer reproduction, maintainer adoption or security certification.
+
+### AdversarialEval full-corpus scope audit
+
+At upstream MIT-licensed commit `09f9fa4a584b513720b215731baf54187039ac10`, the public test has 40 AI-assisted, author-reviewed preference pairs and 40 raw adapter score rows. Dataset blob `e5b57e2b56c8a99026740d31d34087895718ccdf`; raw scores blob `d2d162855e3a3b188aca4cd8f8e9b702e06965e3`.
+
+Only eight rows match FALSUM's frozen GHSA/package-advisory source-bound scope; the other 32 cover code-level or other security-review scenarios outside that narrow policy. The eight rows contain six distinct GHSAs, two repeated. The published adapter is 31/40 on its full corpus and 6/8 on the in-scope subset. The frozen matched comparison remains FALSUM source-bound 8/8, context-aware SemVer 7/8, verdict-only 6/8, published adapter 6/8. Do not inflate FALSUM's sample to 40. The FALSUM candidate model artifact was not retained; its separate model gate remains 1/8. No new inference was run. Private Anjoman overlap is unknown.
+
+### Score and next action
+
+The fixed internal score remains **78/100** (19 technical, 17 evaluation coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). No point for owner-run compatibility, CI, or the scope audit. Official Evaluators scoring remains separate; the 27 November client-bundle extraction records 40/15/10/10/5/20 and a 28/40 measurement-validity minimum, with the common 70/100 overall floor. No organizer score is assigned.
+
+Next: verify strict-gate run 46414246027; then add only a factual update to the existing [issue #113](https://github.com/Iniwura/falsum/issues/113), without repeating the existing requests. Independent Solana reproduction and a licensed, source-disjoint same-intent response/reference cohort remain the blockers. No demo below 90. Deadline: **1 December 2026, 23:59 UTC**.
