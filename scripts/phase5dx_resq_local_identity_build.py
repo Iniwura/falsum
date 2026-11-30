@@ -64,6 +64,16 @@ def rebind(repo, env):
         check(result.returncode == 0 and key.is_file() and not key.is_symlink(),
               "ephemeral key generation failed")
         key.chmod(0o600)
+        try:
+            key_bytes = json.loads(key.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            raise RuntimeError("ephemeral keypair file is not valid JSON") from None
+        check(
+            isinstance(key_bytes, list) and len(key_bytes) == 64
+            and all(type(value) is int and 0 <= value <= 255 for value in key_bytes),
+            "ephemeral keypair file does not contain a valid 64-byte Solana keypair",
+        )
+        del key_bytes
         result = call(["solana-keygen", "pubkey", str(key)], repo, env)
         new = result.stdout.strip()
         check(result.returncode == 0 and BASE58.fullmatch(new) and new != old
