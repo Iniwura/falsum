@@ -37,3 +37,38 @@ After gate and approval: authentic 2–5 minute demo or approved equivalent, hig
 
 ## Execution policy
 Priority: ACP authorization/environment + Solana runtime -> evaluator improvement and independent review -> Telegraph adapter/material -> mission and agent runtime/consumption -> combined release checks -> assessment/demo/submission. Work on unblocked tasks while external dependencies remain tracked. Each entry in MASTER_PROGRESS.md must state actual result, evidence, state, remaining action and approval gate. Do not substitute new compatibility-only tasks for critical-path work. Do not promise work in the background. Deadline pressure does not alter evidence standards.
+
+
+## 10. Mission-specific acceptance criteria and naming boundaries
+
+### 10.1 Virtuals Discord showcase use case #08 — Independent Agent Commerce Evaluation
+This is the Discord showcase use-case number, not Telegraph Mission 08 (Commodities). It requires a real Virtuals ACP buyer/provider commerce evaluation, a distinct authorized collaborating builder/buyer, authentic job execution and receipts, and verified Telegraph intelligence binding. A provider registration, local state-machine tests, or prepared-only event handling is not a live commerce completion. No live job or payment without explicit owner authorization and a verified sandbox/buyer.
+
+### 10.2 Telegraph Mission 10 — Model Economy (official issue #198)
+The official mission is customer-outcome driven, not a feature/registration count. FALSUM's proposed application route is a **verified security-review procurement gate**:
+1. Receive one realistic authorized code/PR/dependency target.
+2. Purchase a supported Telegraph intelligence request through a documented inference/settlement path.
+3. Validate the returned security claims against source evidence, advisory/version status and provenance; distinguish unknown from incorrect.
+4. Take a useful action (e.g. ACCEPT / REVIEW / HOLD for a test PR) with the source and uncertainty visible.
+5. Record authentic request/receipt, total paid cost, latency, verification outcome and one failure case.
+6. Report cost per independently verified correct outcome; compare at least one credible alternative on the same fixed disclosed evaluation design where feasible.
+
+The official issue's first milestone is one realistic input -> paid Telegraph request -> checked result -> useful action -> receipt and total cost. A 402 challenge, direct diagnostic request, local mock, testnet-only call or static dashboard is not proof of a settled paid request or production revenue. The mission's growth requirements include three meaningful original progress updates on separate dates, a useful walkthrough, and genuine independent developer feedback; no fake engagement or manufactured adoption.
+
+Published catalogue snapshot telegraphprotocol/bounties/docs/INTENTS.md identifies:
+- SECURITY_REVIEW_GENERAL: asks target; answers verdict, vulnerability_count, issues, summary.
+- VULNERABILITY_TRIAGE_GENERAL: asks cve_id; answers cvss_base_score.
+- LLM_OUTPUT_EVALUATION_GENERAL: asks task, output; answers rating, score, strengths, errors.
+- CODE_PATCH_VERIFY_GENERAL: asks patch; answers conclusion, passed, commit, pipeline.
+- REGRESSION_VERIFY_GENERAL: asks change; answers regression_found, verdict, failing_tests, summary.
+
+These are published catalogue fields, not permission to guess a live request. Recheck the live canonical node Intent and exact request.params/response schema immediately before any call. Do not invent family names or _GENERAL schemas. The published catalogue snapshot and node/adapter-kit conflict are tracked separately.
+
+### 10.3 Telegraph Mission 14 — Web3 Native & DeFi (official issue #202)
+The closest FALSUM route is **responsible vulnerability triage** on a deliberately vulnerable test contract or an explicitly authorized target. The product flow must purchase security evidence, independently bind the result to source evidence, triage findings and show a simulated decision/reward path. Include unknown-token/target, conflicting audit results and unresolved evidence cases. No unauthorized exploitation, real-money trading or unsafe target scanning. Token-risk preflight and conditional escrow are alternative mission routes, not existing completed features.
+
+### 10.4 SECURITY_REVIEW evaluator contribution — official issue #96
+Keep evaluation material and evaluator adapter as two independent deliverables. The 14 generated candidate pairs require honest provenance and independent human adjudication; they are not human-authored. Existing eligible rows do not establish active ranking use. The live node snapshot on 2026-11-29 classified SECURITY_REVIEW_GENERAL as judgment, while the pinned offline adapter kit classified its family package as hybrid. This source-version discrepancy and failed adapter-quality/data gates remain unresolved. Do not export or register a package until the official classification is reconciled and the model-quality gate passes. Do not call a local replay an accepted adapter.
+
+### 10.5 Owner authorization boundary
+Real Telegraph paid inference/settlement, ACP commerce funding, wallet or signer actions, testnet/mainnet transactions, external messages, registrations, uploads, merges and submissions require the relevant explicit owner approval. Build and test the local application, fixtures and dry-run path in advance, but do not claim live mission completion until authentic receipts and externally verifiable outcomes exist.
