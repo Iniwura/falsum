@@ -96,6 +96,12 @@ class Phase5EBProductionCoreReplayTests(unittest.TestCase):
         self.assertFalse(result["interpretation"]["falsum_beats_external_resolver"])
         self.assertFalse(result["interpretation"]["independent_human_appsec_gold"])
 
+    def test_all_frozen_input_git_blob_pins_match(self):
+        from falsum.phase5eb_production_core_replay import _load_inputs
+        protocol, historical = _load_inputs()
+        self.assertEqual(len(protocol["records"]), 12)
+        self.assertEqual(len(historical["cases"]), 24)
+
     def test_verified_replay_result_reports_production_24_of_24_without_rewriting_history(self):
         path = ROOT / "data/phase5eb-production-core-retrospective-replay-result.json"
         result = json.loads(path.read_text(encoding="utf-8"))
