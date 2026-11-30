@@ -1,77 +1,51 @@
-# Exact continuation point
+# Exact continuation point — 30 November 2026
 
-**Snapshot:** 29 November 2026  
-**Current main after handoff merge:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d`  
-**Underlying project code/evidence snapshot:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
-**Deadline:** 1 December 2026, 23:59 UTC  
+**Main:** `e97b9bdd542ddeba2dda1452ab879299375ccc36`  
 **Internal score:** 78/100  
-**Required before demo:** 90/100
+**Pre-demo gate:** 90/100  
+**Deadline:** 1 December 2026, 23:59 UTC
 
-## Start here: open PR #184, Phase5DI
+## 1. Resolve PR #204 without bypassing checks
 
-[PR #184](https://github.com/Iniwura/falsum/pull/184) is the most immediate unfinished source-bound investigation.
+[PR #204 / Phase5DU](https://github.com/Iniwura/falsum/pull/204) is open at `dbd24f1426542cfe197b66e0b6c76f8bad5a6b63).
 
-It attempts to execute the pinned VulnRank parser/selector/Telegraph adapter against 15 NVD responses previously authenticated by Phase5DG. The exact-head run failed closed before comparing provider code:
+- All 11 exact-head GitHub Actions workflow runs passed.
+- The live public EvalPool status read at 03:15:41 UTC returned HTTP 200 and `ACTIVE_SNAPSHOT_CONFIRMED` at epoch 83.
+- Seven automated review findings were addressed; the latest automated review found no major issue.
+- Vercel reports failure for the current head due to the free-tier daily deployment limit. Branch-protection settings returned 403 through the connected GitHub integration, so whether Vercel is a required check is unknown.
 
-- Expected raw response digest for the first CVE: `ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3`.
-- Re-fetched digest: `3e2a6729af62e992bd1e40c76a57f11bc1b2eba5860f2e7e4c94d70e6a5cddf3`.
-- Zero of 15 raw NVD responses matched the frozen digests.
-- Zero provider comparisons completed.
-- The protocol tests passed, but the external comparison did not run.
-- No score increase is claimed.
+Do not merge, disable the check, change deployment settings or pay to bypass this. Re-check only after the deployment quota naturally resets or the required-status policy can be read through permitted access. The previous 11/11 Actions result is already verified; do not rerun unchanged workflows just to count them again.
 
-### Exact next action for Phase5DI
+## 2. Highest-value measurement work
 
-1. Check out PR #184 and read its protocol, runner, tests and report:
-   - `data/phase5di-vulnrank-nvd-response-protocol.json`
-   - `src/falsum/phase5di_vulnrank_nvd_replay.py`
-   - `tests/test_phase5di_vulnrank_nvd_replay.py`
-   - `docs/PHASE5DI_VULNRANK_NVD_RESPONSE_REPLAY.md`
-2. Inspect Phase5DG's frozen capture method and exactly what its SHA-256 represents. Determine whether the old digest was over the full HTTP response envelope, a canonicalized body, or a parsed/extracted representation. Do not guess.
-3. Fetch one CVE response independently and compare the old capture metadata to the current NVD response. Identify whether the mismatch is:
-   - genuine source/content drift,
-   - serialization/envelope variation,
-   - response ordering or volatile metadata,
-   - or a bug in the capture/digest protocol.
-4. If the original raw response bytes were not retained, record that the exact replay is not reproducible from the saved artifact. Do not relax the hash, substitute today's response, or claim the 15-case replay passed.
-5. Only if a defensible method exists, prepare a **new separately versioned protocol** that preserves the old failed run and clearly distinguishes immutable CVE List records from mutable NVD API response snapshots. Re-freeze new bytes before executing VulnRank. Keep the cohort retrospective, not blind.
-6. Re-run the pinned VulnRank code only after the source-authentication gate is valid. Report exact NVD-primary vs secondary/CNA field provenance. A secondary score in a field declared NVD-primary is a field-contract mismatch, not proof that the numeric CNA score is wrong.
-7. Ask for an independent developer reproduction only through a permitted, transparent channel. The previous VulnRank issue attempt returned HTTP 403; no issue was posted. Do not use another identity to bypass permissions.
-8. Re-score only if a new result materially improves the fixed rubric and survives a strict judge audit. No automatic points for CI.
+The requested same-Intent paired benchmark is still blocked by the lack of a licensed, independently authored, source-disjoint provider-response/reference corpus.
 
-## Then triage the two completed negative PRs
+- The 80 PR Guard preference pairs remain excluded pending explicit permission in [issue #113](https://github.com/Iniwura/falsum/issues/113). No permission grant is recorded. Do not copy or execute those rows and do not repeat outreach.
+- Phase5DR's eight pairs are public, small, preference-labeled and not blind. Do not expand or retune on them.
+- Phase5DT's eight ReviewBench PR identities were already used in Phase5CM. It adds zero new source identities and does not provide same-Intent provider responses. Do not present it as a holdout.
+- Do not expand RealVuln scanner-ranking data solely for points; preserve the earlier zero-candidate result and the accepted upstream deterministic-matching patch.
 
-### PR #167 — Phase5CV
+Next useful corpus must be licensed for reuse, frozen before candidate analysis, source-disjoint from all enumerated prior FALSUM cases, and contain complete same-intent inputs plus independently authored provider responses/reference decisions. Compare verdict-only, a credible context-aware evidence checker and FALSUM on identical inputs. Report exact false accepts, false rejects, coverage, abstentions and sample sizes. If no such corpus is accessible, record the blocker and do not manufacture accuracy.
 
-[PR #167](https://github.com/Iniwura/falsum/pull/167) has a completed 18-case, 1,440-row replay. The stronger context-aware Verified Ask baseline dominates FALSUM on this cohort. The report is valuable because it shows a real limitation. Do not tune thresholds against this cohort or turn the result into a win. Review whether tests, report and claim boundaries are complete, then decide with the owner whether to merge the negative result.
+## 3. Telegraph material use
 
-### PR #160 — Phase5CQ
+Official [Anjoman documentation](https://anjoman.ai/docs/scoring/contribute-evaluation-data) says the pool is split into a hidden testing half and a ranking half. Per-row use is recorded internally when a miner is scored, but there is no public endpoint for that record.
 
-[PR #160](https://github.com/Iniwura/falsum/pull/160) has a completed IronBee panel-relative transfer test. The category-only baseline is substantially stronger than FALSUM. The labels are an LLM panel, not independent human AppSec gold, and the model config was selected on the broader benchmark. Preserve the negative result. Do not present it as model improvement. Review and recommend merge/close without changing the cohort.
+The historical 20/20 eligible-row readback plus the live global active-snapshot result does not prove FALSUM row membership or use. Do not infer use from the global 1,379-row snapshot or from eligibility. A maintainer/validator confirmation or a new documented per-row usage interface is required; do not repeatedly contact maintainers.
 
-### PR #29 — demo capture
+## 4. Solana utility and independent reproduction
 
-[PR #29](https://github.com/Iniwura/falsum/pull/29) contains an actual Chromium 1920×1080 capture workflow for the older static evidence experience. It was left open pending footage review and subtitle/audio editing. It is not a finished demo. Do not spend time polishing video before the 90/100 gate is met and the current product story is fixed.
+- Preserve the ResQ negative result: on 160 non-calibration package/advisory pairs, FALSUM decided 152 while SemVer decided 155; there were zero positive cargo-audit findings in that slice.
+- Preserve the SolSec secure-fixture mismatch and the safe Needs changes mapping.
+- The existing [issue #113](https://github.com/Iniwura/falsum/issues/113) is the single legitimate request for an independent ResQ/SolSec reproduction or qualified critique. No independent response is recorded. Do not send another request.
+- Keep the Steady static observation private. Its disclosure policy requires a private security report; the connected repository integration does not provide that write path. Do not publish a public issue or vulnerability details.
 
-## High-value work after Phase5DI
+## 5. Scoring and demo gate
 
-Prioritize these in order:
+Keep the fixed internal rubric at 19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility and 11/20 ecosystem impact/adoption: **78/100**. No points for author-run CI, ingestion-only work, static findings, packaging or unconfirmed adoption.
 
-1. **Independent human review.** Get a qualified security reviewer to adjudicate a small, source-disjoint, pre-registered cohort. Use a clear review protocol and publish disagreement/abstention. No self-review or LLM-only panel may be labelled human gold.
-2. **Independent developer reproduction.** Obtain a forked workflow run or an independently executed reproduction from a developer outside the project. Capture the exact public evidence URL and commit. An author-run workflow is not independent.
-3. **Actual integration proof.** Find a real app/provider integration path that can consume the narrow output without implying security clearance. Prove a concrete input → FALSUM evidence decision → safe output workflow, with an external developer confirming it.
-4. **Measurement validity.** Use a genuinely source-disjoint cohort, frozen before execution, and compare against strong, competent baselines on identical inputs. Report false accepts, false rejects, coverage, abstentions and selective accuracy. If FALSUM loses, preserve it and fix the underlying policy before another fresh holdout.
-5. **Mission-specific usefulness.** Check current live Intent schemas before proposing a contribution. Do not relabel existing rows to fit a new mission.
-6. **Developer activation.** Prefer actual outside runs, review contributions, repeat integrations and accepted fixes over more social posts, star counts or author-controlled CI.
-7. **Re-audit.** Re-score all six official criteria independently. No score increases without evidence that directly satisfies a criterion.
+Official Evaluators scoring remains separate; the official organizer score is unknown. See [the current scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-30.md).
 
-Do not open a new benchmark phase until its question, source-disjoint cohort, independent label source, strong baselines, success/failure criteria and score relevance are stated first.
+No demo below 90. At 90 or higher, record a truthful 2–5 minute walkthrough only if recording capability is actually available. Otherwise provide a runnable demo plan and disclose the limitation. Do not submit officially or publish externally without authorization.
 
-## Stop conditions
-
-- If source data cannot be re-authenticated, stop and report the limitation.
-- If a strong baseline dominates, preserve the negative result and do not tune on the holdout.
-- If independent human reviewers are unavailable, do not call labels gold.
-- If an external API is rate-limited or inaccessible, record the exact error and continue with non-dependent tasks.
-- If the task requires a wallet signature, upload, payment, purchase, transaction, signer change or official submission, stop for owner approval.
-- If no evidence justifies moving 78 to 90, report that the gate is not met. Never manufacture points to meet the target.
+If the score remains below 90 at **1 December 2026, 23:59 UTC**, stop hackathon-specific work unless the owner grants new permission.
