@@ -117,6 +117,14 @@ class ProviderEventTests(unittest.TestCase):
                                    advisory_bytes=self.raw)
         self.assertTrue(plans[0]["reason"].startswith("INVALID_JOB_PARTICIPANT:"))
 
+        raw_events, history, trusted = self.bundle()
+        raw_events[0]["entry"]["event"]["evaluator"] = "not-an-address"
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertTrue(plans[0]["reason"].startswith("INVALID_JOB_PARTICIPANT:"))
+
     def test_budget_and_funding_amounts_must_match(self):
         raw_events, history, trusted = self.bundle()
         raw_events[2]["entry"]["event"]["amount"] = 0.02
@@ -125,6 +133,14 @@ class ProviderEventTests(unittest.TestCase):
                                    custodies={(84532, "42"): trusted},
                                    advisory_bytes=self.raw)
         self.assertEqual(plans[3]["reason"], "FUNDED_AMOUNT_MISMATCH")
+
+        raw_events, history, trusted = self.bundle()
+        raw_events[3]["entry"]["event"]["client"] = "0x" + "8" * 40
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[3]["reason"], "FUNDED_BUYER_MISMATCH")
 
         raw_events, history, trusted = self.bundle()
         raw_events[2]["entry"]["event"]["amount"] = 0
