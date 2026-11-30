@@ -25,4 +25,4 @@ IDL generation is disabled so the compile path does not need to derive or publis
 
 A successful result establishes that the original source `declare_id!` values can be compiled into SBF binaries under the pinned toolchain while the keypair mismatch check is explicitly bypassed. It does **not** establish possession of the original program private keys, ability to deploy, deployed bytecode identity, runtime correctness, security, independent reproduction or maintainer adoption. The host-side ProgramTest result remains separate.
 
-**Status: implementation and unit tests committed; hosted exact-head execution pending.**
+**Status: implementation and unit tests committed; hosted exact-head build plus SBF runtime execution pending.**
