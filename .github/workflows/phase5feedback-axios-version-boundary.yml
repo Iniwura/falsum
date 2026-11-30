@@ -1,0 +1,116 @@
+name: Phase5Feedback - exact axios version-boundary reproduction
+
+on:
+  push:
+    branches: ['fix/phase5feedback-axios-version-boundary-*']
+    paths:
+      - 'data/phase5feedback-axios-version-boundary-protocol.json'
+      - 'src/falsum/answer_claims.py'
+      - 'src/falsum/cli.py'
+      - 'scripts/phase5feedback_axios_version_boundary.py'
+      - 'tests/test_answer_claims.py'
+      - 'tests/test_answer_claims_cli.py'
+      - 'docs/PHASE5FEEDBACK_AXIOS_VERSION_BOUNDARY.md'
+      - '.github/workflows/phase5feedback-axios-version-boundary.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/phase5feedback-axios-version-boundary-protocol.json'
+      - 'src/falsum/answer_claims.py'
+      - 'src/falsum/cli.py'
+      - 'scripts/phase5feedback_axios_version_boundary.py'
+      - 'tests/test_answer_claims.py'
+      - 'tests/test_answer_claims_cli.py'
+      - 'docs/PHASE5FEEDBACK_AXIOS_VERSION_BOUNDARY.md'
+      - '.github/workflows/phase5feedback-axios-version-boundary.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase5feedback-axios-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-pinned-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Fetch one exact advisory blob without cloning the large upstream repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://raw.githubusercontent.com/github/advisory-database/dc024b3843e6864e571cf0f9646f51f38412128c/advisories/github-reviewed/2024/08/GHSA-8hc4-vh64-cxmj/GHSA-8hc4-vh64-cxmj.json"
+          status="$(curl --silent --show-error --max-time 30 --output "$RUNNER_TEMP/axios-advisory.json" --write-out '%{http_code}' "$url")"
+          test "$status" = "200"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run parser and CLI regression tests
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          python -m pip install -e .
+          python -m py_compile src/falsum/answer_claims.py src/falsum/osv.py src/falsum/cli.py scripts/phase5feedback_axios_version_boundary.py
+          python -m unittest discover -s tests -p 'test_answer_claims.py' -v
+          python -m unittest discover -s tests -p 'test_answer_claims_cli.py' -v
+
+      - name: Replay outside developer counterexample against original advisory bytes
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          python scripts/phase5feedback_axios_version_boundary.py \
+            --source-file "$RUNNER_TEMP/axios-advisory.json" \
+            --source-commit dc024b3843e6864e571cf0f9646f51f38412128c \
+            --out "$RUNNER_TEMP/phase5feedback-axios.json"
+
+      - name: Validate aggregate-only result and publish summary
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          report = json.loads(Path(os.environ["RUNNER_TEMP"] + "/phase5feedback-axios.json").read_text())
+          assert report["status"] == "PHASE5FEEDBACK_AXIOS_VERSION_BOUNDARY_REPRODUCED"
+          assert report["source"]["commit"] == "dc024b3843e6864e571cf0f9646f51f38412128c"
+          assert report["source"]["git_blob_sha1"] == "d21434ab3b4a28a3bd6a76c0dcd0f5b6440d2291"
+          assert report["claim_check"] == "consistent"
+          assert report["explicit_claim_count"] == 2
+          assert report["claims"] and report["claims"][0]["result"] == "consistent"
+          assert report["unresolved_advisory_ids"] == []
+          assert report["claims"][0]["version"] == "1.7.2"
+          assert {row["version"]: row["source_status"] for row in report["claims"]} == {
+              "1.7.2": "affected",
+              "1.7.4": "unaffected",
+          }
+          assert report["negative_control"] == "FAIL_CLOSED_SOURCE_ID_AND_UNRESOLVED_ANSWER_CITATION"
+          assert report["raw_advisory_uploaded"] is False
+          assert report["answer_text_uploaded"] is False
+          assert report["independent_review"] is False
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("## Phase5Feedback: axios fixed-version boundary\n\n")
+              out.write("- Pinned GitHub Advisory Database commit and exact Git blob verified.\n")
+              out.write("- 1.7.2: affected; 1.7.4: unaffected (fixed boundary is exclusive).\n")
+              out.write("- Mixed-version prose claims are separated without treating a shared list predicate as separate clauses.\n")
+              out.write("- Unknown advisory identity and an unresolved ID cited in answer text both remain unknown.\n")
+              out.write("- One developer counterexample only; no accuracy, precision, recall, blind-holdout, adoption or ranking claim.\n")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5feedback-axios-aggregate
+          path: ${{ runner.temp }}/phase5feedback-axios.json
+          retention-days: 30
+          if-no-files-found: error

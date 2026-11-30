@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5FEEDBACK_AXIOS_VERSION_BOUNDARY_FROZEN_BEFORE_IMPLEMENTATION",
+  "freeze_time_utc": "2026-11-30T12:52:00Z",
+  "purpose": "Reproduce a public same-Intent developer counterexample for exact npm package-version boundaries using one pinned, GitHub-reviewed OSV advisory. This is a source-contract regression, not a provider benchmark, human AppSec gold set, or blind holdout.",
+  "external_feedback": {
+    "repository": "Iniwura/falsum",
+    "issue": 113,
+    "comment_url": "https://github.com/Iniwura/falsum/issues/113#issuecomment-7278465789",
+    "contributor": "Femtech-web",
+    "scope": "one public axios version-boundary counterexample and a fail-closed unknown-advisory requirement"
+  },
+  "source": {
+    "repository": "github/advisory-database",
+    "commit": "dc024b3843e6864e571cf0f9646f51f38412128c",
+    "commit_date": "2024-12-03T05:16:46Z",
+    "commit_signature": "unsigned; pin is an immutable Git commit plus exact Git blob identity, not a signed provenance claim",
+    "path": "advisories/github-reviewed/2024/08/GHSA-8hc4-vh64-cxmj/GHSA-8hc4-vh64-cxmj.json",
+    "git_blob_sha1": "d21434ab3b4a28a3bd6a76c0dcd0f5b6440d2291",
+    "advisory_id": "GHSA-8hc4-vh64-cxmj",
+    "alias": "CVE-2024-39338",
+    "package": {
+      "ecosystem": "npm",
+      "name": "axios"
+    },
+    "expected_versions": {
+      "1.7.2": "affected",
+      "1.7.4": "unaffected"
+    }
+  },
+  "negative_control": {
+    "requested_advisory_id": "GHSA-9x7m-2c5q-f3w8",
+    "expected": "unresolved; source identity mismatch or HTTP 404 must remain an error/unknown, never unaffected"
+  },
+  "method": {
+    "claim_parser": "Extract explicit status-qualified version mentions, separating independent clauses only when each side contains its own version and status. Version lists sharing one predicate remain one clause. Negation, range language, mixed statuses in one clause, unsupported versions and conflicting duplicate claims remain ambiguous/unknown.",
+    "source_check": "Use the existing OSV version_status implementation against the exact pinned advisory record for every extracted version.",
+    "decision": "consistent only when every explicit claim is individually decidable and matches the pinned source; contradicted when a decidable claim conflicts; unknown for no explicit claim, ambiguity or unsupported source semantics."
+  },
+  "reporting": {
+    "persist_raw_advisory": false,
+    "persist_answer_text": false,
+    "upload_raw_source": false,
+    "upload_only_aggregate_statuses_and_source_hashes": true,
+    "accuracy_or_ranking_claim": false,
+    "independent_review_claim": false,
+    "adoption_claim": false
+  },
+  "prohibited": [
+    "No paid calls, wallet actions, signatures, transactions, deployment, registration, official submission or external writes",
+    "No raw provider responses, miner identities, receipts, addresses or payment data",
+    "No claim that this single counterexample estimates accuracy, precision, recall or network ranking"
+  ]
+}
