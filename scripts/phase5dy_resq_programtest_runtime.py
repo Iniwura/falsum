@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run authenticated ResQ ProgramTest integration suites on the original source IDs."""
+"""Run pinned ResQ ProgramTest suites plus a FALSUM-owned geofence probe."""
 from __future__ import annotations
 
 import argparse
@@ -122,7 +122,7 @@ def parse_test_output(log: str) -> dict:
 
 
 def expected_suite_passed(parsed: dict) -> bool:
-    """Require every pinned integration test exactly once as ok, with no ignored tests."""
+    """Require every pinned test and FALSUM probe exactly once as ok, with no ignored tests."""
     return (
         parsed.get("expected_tests_observed") == len(EXPECTED_TESTS)
         and parsed.get("expected_tests_passed") == len(EXPECTED_TESTS)
