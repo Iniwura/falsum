@@ -1,3 +1,5 @@
+> **Live-state supersession — 30 November 2026, 20:05 UTC:** The current main head is `60f243b27fb693d35043ab84ccf1d5575ad24aaf`. The current score and external gates are in the [pre-demo handoff](../FALSUM_PREDEMO_HANDOFF_2026-11-30.md) and [scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-29.md). This 29 November project-state snapshot is retained as historical context, not as the current continuation point.
+
 # FALSUM project state
 
 **Snapshot date:** 29 November 2026  
