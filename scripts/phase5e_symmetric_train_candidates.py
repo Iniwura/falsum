@@ -64,8 +64,8 @@ def normalize_category(value: Any) -> str:
     return text
 
 
-def infer_source_anchor(source: str) -> dict[str, Any] | None:
-    """Infer one category and one sink line using source text only."""
+def infer_source_anchor_detail(source: str) -> tuple[dict[str, Any] | None, str | None]:
+    """Infer one category and one sink line using source text only; explain abstentions."""
     lines = source.splitlines()
     hits: list[tuple[str, list[int], str]] = []
     for category, pattern, evidence in SINKS:
@@ -75,12 +75,18 @@ def infer_source_anchor(source: str) -> dict[str, Any] | None:
         ]
         if line_numbers:
             hits.append((category, line_numbers, evidence))
+    if not hits:
+        return None, "no_sink_pattern"
     if len(hits) != 1:
-        return None
+        return None, "multiple_sink_categories"
     category, line_numbers, evidence = hits[0]
     if len(line_numbers) != 1:
-        return None
-    return {"category": category, "line": line_numbers[0], "evidence": evidence}
+        return None, "multiple_sink_lines"
+    return {"category": category, "line": line_numbers[0], "evidence": evidence}, None
+
+
+def infer_source_anchor(source: str) -> dict[str, Any] | None:
+    return infer_source_anchor_detail(source)[0]
 
 
 def render_candidate(
@@ -341,6 +347,8 @@ def run_experiment(output: Path) -> dict[str, Any]:
 
     candidate_rows: list[dict[str, Any]] = []
     excluded = Counter()
+    manual_category_counts: dict[str, Counter[str]] = defaultdict(Counter)
+    excluded_by_manual_category: dict[str, Counter[str]] = defaultdict(Counter)
     finding_maps = {
         repo_id: {
             str(item.get("id")): item for item in truth.get("findings", [])
@@ -374,19 +382,33 @@ def run_experiment(output: Path) -> dict[str, Any]:
             raise RuntimeError("historical source file was not fetched by the frozen builder")
         source = raw_source.decode("utf-8", "strict")
 
-        inferred = infer_source_anchor(source)
+        manual_category = normalize_category(finding.get("vulnerability_class"))
+        status = finding.get("is_vulnerable")
+        status_key = "issue" if status is True else "no_issue" if status is False else "non_boolean"
+        if manual_category:
+            manual_category_counts[manual_category][status_key] += 1
+
+        inferred, abstention_reason = infer_source_anchor_detail(source)
         if inferred is None:
-            excluded["absent_or_ambiguous_sink"] += 1
+            reason = str(abstention_reason or "unknown_abstention")
+            excluded[reason] += 1
+            if manual_category:
+                excluded_by_manual_category[manual_category][reason] += 1
             continue
-        if type(finding.get("is_vulnerable")) is not bool:
+        if type(status) is not bool:
             excluded["non_boolean_status"] += 1
+            if manual_category:
+                excluded_by_manual_category[manual_category]["non_boolean_status"] += 1
+            continue
+        if manual_category != str(inferred["category"]):
+            excluded["manual_category_mismatch"] += 1
+            excluded_by_manual_category[manual_category]["manual_category_mismatch"] += 1
             continue
         pair = build_candidate_pair(
             finding, repo_id, file_name, source, inferred
         )
         if pair is None:
-            excluded["manual_category_mismatch"] += 1
-            continue
+            raise RuntimeError("eligible source finding unexpectedly failed candidate construction")
         pair["source_owner"] = str(provenance["source_owner"])
         pair["source_commit"] = str(provenance["source_commit"])
         candidate_rows.append(pair)
@@ -432,6 +454,12 @@ def run_experiment(output: Path) -> dict[str, Any]:
             "jsonl_sha256": balanced_hash,
         },
         "excluded": dict(excluded),
+        "manual_category_counts_before_source_inference": {
+            category: dict(counts) for category, counts in sorted(manual_category_counts.items())
+        },
+        "excluded_by_manual_category": {
+            category: dict(counts) for category, counts in sorted(excluded_by_manual_category.items())
+        },
         "validation_or_holdout_sources_fetched": False,
         "official_gate_rerun": False,
         "model_training": False,
