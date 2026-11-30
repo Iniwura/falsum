@@ -96,3 +96,14 @@ The exact open-PR list can change. Re-fetch it before acting.
 - The current scorecard reset the fixed internal gate to 78/100.
 - The owner requires at least 90/100 before demo.
 - Do not increase the score simply because a phase, PR or CI run is green.
+
+
+## 30 November 2026 — verified continuation state
+
+- Main after Phase5EB merge: `2741ba06e12753814a101daac0d1ff274e7a4859`.
+- Merged: [PR #213](https://github.com/Iniwura/falsum/pull/213) ResQ SBF/runtime compatibility; [PR #219](https://github.com/Iniwura/falsum/pull/219) source-bound version-claim utility; [PR #225](https://github.com/Iniwura/falsum/pull/225) production OSV resolver retrospective replay.
+- Draft: [PR #223](https://github.com/Iniwura/falsum/pull/223) Phase5DI v2 canonical NVD source capture (seven PR workflows passed; live 15-case capture not run); [PR #224](https://github.com/Iniwura/falsum/pull/224) owner-side ResQ triage (not independent adjudication); [PR #222](https://github.com/Iniwura/falsum/pull/222) NVD envelope diagnostic; [PR #217](https://github.com/Iniwura/falsum/pull/217) unadjudicated ResQ source-review queue.
+- Phase5EB exact evidence: [workflow 46454065486](https://github.com/Iniwura/falsum/actions/runs/46454065486), 24/24 production resolver outcomes on the same 24 historical cases; Phase5BN's 22/24 result remains preserved.
+- Phase5DI v2 exact-head CI: [Foundation 46456230388](https://github.com/Iniwura/falsum/actions/runs/46456230388) plus six other PR workflows; all seven passed. No live 15-case NVD capture artifact exists yet.
+- No licensed, independently authored same-Intent provider-response/reference corpus, independent Solana adjudication, verified active-snapshot row membership, or ranking improvement has been established.
+- Fixed internal score: **78/100**. Pre-demo threshold: **90/100**. No demo, official submission, external publication, paid calls, wallet actions or signatures.
