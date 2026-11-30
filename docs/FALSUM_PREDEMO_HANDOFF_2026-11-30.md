@@ -1,26 +1,81 @@
-# FALSUM pre-demo handoff — 30 November 2026
+# FALSUM pre-demo handoff — 30 November 2026, 20:05 UTC
 
-## Current decision
+## Decision
 
-**Internal score: 78/100. Pre-demo threshold: 90/100. No demo.** The fixed internal rubric remains technical 19/20, evaluation coverage/originality 17/20, measured improvement 13/20, evidence/reproducibility 18/20, ecosystem impact/adoption 11/20. Official Evaluators scoring is separate; no official score is known.
+**Internal score: 78/100. Pre-demo gate: 90/100. No demo.** Keep the user's fixed rubric unchanged:
 
-## Verified this run
+| Criterion | Score |
+|---|---:|
+| Technical quality | 19/20 |
+| Evaluation coverage / originality | 17/20 |
+| Measured improvement | 13/20 |
+| Evidence / reproducibility | 18/20 |
+| Ecosystem impact / adoption | 11/20 |
+| **Total** | **78/100** |
 
-- [PR #233](https://github.com/Iniwura/falsum/pull/233) merged as df193d758f6facbf68e5ce7a41b8eece44f0b9cd. All 9 exact-head workflows passed. The nine-record VulnSage auxiliary cohort is source-ID-disjoint from the 593-row base table but has 0/9 model-output coverage and no human references or same-intent Telegraph responses. This is the precise paired-corpus blocker, not a FALSUM accuracy result.
-- [PR #234](https://github.com/Iniwura/falsum/pull/234) adds three pinned ResQ ProgramTest behavior probes. Exact current PR head: 5bee71d3781725c4933b3ed80625e9d4178945a4. Eight of nine PR workflows passed on the latest check; Phase5DX run [46475902523](https://github.com/Iniwura/falsum/actions/runs/46475902523) remained in progress installing the pinned Anchor CLI at the last observation. Prior head [run 46465682937](https://github.com/Iniwura/falsum/actions/runs/46465682937) passed 34/34 expected tests, 45 total, zero failures/ignored.
-- ResQ source is pinned to 76ac2d3765b7d5defa403c1b141e898782b4c923. The Open-policy outside-polygon crossing is accepted although the README describes on-chain geofencing. The unused route_root and delivery-record policy behavior are recorded as contract questions, not confirmed vulnerabilities.
-- [ResQ issue #105](https://github.com/resq-software/programs/issues/105) received one evidence update. No maintainer reply or independent reproduction yet.
+Official Evaluators scoring is separate and remains unknown. The official general competition floor is 70/100; it does not replace the user's 90/100 gate.
+
+## Current main and verified merges
+
+Current main: [`60f243b27fb693d35043ab84ccf1d5575ad24aaf`](https://github.com/Iniwura/falsum/commit/60f243b27fb693d35043ab84ccf1d5575ad24aaf).
+
+- [PR #219](https://github.com/Iniwura/falsum/pull/219) merged as `7cdb42558ac6c684a6f27e2ec8a0e2cc9f9a1c10`. Its exact code head `7c52b3ac71e937acba7901639addbec90ed5e382` passed 28/28 PR workflows. It freezes and verifies the outside developer's Axios 1.7.2/1.7.4 boundary counterexample, with unknown advisory IDs failing closed. This is one genuine counterexample and a merged fix, not a broad accuracy benchmark.
+- [PR #220](https://github.com/Iniwura/falsum/pull/220) merged as `f6f18bedd43bfa6478fc69d82f5c3ab4409f7d8c`; it records the fixed internal score and official Evaluators evidence separately.
+- [PR #233](https://github.com/Iniwura/falsum/pull/233) merged as `df193d758f6facbf68e5ce7a41b8eece44f0b9cd`; all 9 exact-head workflows passed. Its nine source-disjoint VulnSage CVE/commit records have 0/9 model-output coverage and no human reference answers or same-Intent provider responses. This is a paired-corpus availability blocker, not an accuracy result.
+- [PR #234](https://github.com/Iniwura/falsum/pull/234) merged as `60f243b27fb693d35043ab84ccf1d5575ad24aaf` from exact head `5bee71d3781725c4933b3ed80625e9d4178945a4`. All 9 PR-triggered GitHub Actions workflows passed on that exact head, including [Phase5DX run 46475902523](https://github.com/Iniwura/falsum/actions/runs/46475902523).
+
+### ResQ exact-head result
+
+The pinned upstream source is [ResQ commit `76ac2d3765b7d5defa403c1b141e898782b4c923`](https://github.com/resq-software/programs/tree/76ac2d3765b7d5defa403c1b141e898782b4c923).
+
+The final Phase5DX log reports 3/3 verified SBF builds and 3/3 disposable-identity checks. Phase5DY reports 45 tests passed, including all 34 expected integration tests individually observed and passed, with zero failures or ignored tests. Phase5DZ reports 3/3 original-declared-ID SBF builds and 42/42 local SBF runtime tests passed; tracked source remained unchanged. The aggregate artifacts are linked from [run 46475902523](https://github.com/Iniwura/falsum/actions/runs/46475902523).
+
+The three behavior probes establish:
+1. An Open-policy crossing outside the stored polygon is accepted, although the README says geofencing is enforced on-chain. This is a reproducible README/implementation mismatch.
+2. A correctly signed route attestation is accepted without checking the stored `route_root`. This remains a contract question without a confirmed route-proof requirement.
+3. A delivery record outside the polygon/altitude band is accepted. The README describes delivery as a separately coordinated immutable record, so this remains a design-boundary question, not a confirmed bypass.
+
+[ResQ issue #105](https://github.com/resq-software/programs/issues/105) received one factual evidence update. No maintainer reply or independent reproduction is recorded. The connected ResQ repository permission is pull-only; no upstream source or account was changed.
+
+**CI caveat:** the PR-head Vercel status was a free-tier build-rate-limit failure; all nine GitHub Actions workflows passed. The merged commit's Vercel status is success. The connected integration cannot read branch-protection settings (403), so whether Vercel was a required check could not be independently established. No paid retry or upgrade was attempted. Do not conceal this limitation.
+
+## Official Evaluators and evaluation-material status
+
+The official client-bundle extraction recorded in the scorecard gives the Evaluators categories as 40/15/10/10/5/20 (measurement validity; integrity/robustness; reproducibility/protocol compatibility; useful coverage/improvement; documentation/integration; organic growth/developer activation). The organizer has not assigned FALSUM an official score.
+
+The current [Anjoman evaluation-pool guide](https://anjoman.ai/docs/scoring/contribute-evaluation-data) clarifies:
+- Question material needs at least five contributors before it is used.
+- The pool is split into a hidden Testing half and a Ranking half. Only Ranking material is asked of miners for epoch ranking.
+- A use record is created only after a miner answer to a Ranking question is scored and the resulting ranking is applied.
+- **There is no public endpoint for that use record.**
+- `GET /api/evalpool/submissions/mine` exposes row status/reason and identities, not content or actual Ranking use.
+
+The last recorded aggregate read, [run 46362673384](https://github.com/Iniwura/falsum/actions/runs/46362673384), observed epoch 84, 1,379 eligible rows and 11 eligible submitters, with latest and active snapshots matching. That global aggregate and the historical 20/20 eligible FALSUM rows do not prove FALSUM row membership in the active snapshot or Ranking use. The public docs' five-contributor question-material minimum and the endpoint's reported `min_submitters=3` are both recorded; no defect is inferred without authoritative clarification.
+
+The [official adapter guide](https://anjoman.ai/docs/scoring/build-a-scoring-module) says the adapter class must match the live prefix kind and the registration check scores up to 30 questions (15 public pairs), requiring at least 70% correct ordering. The hidden competition split is not sent to the endpoint. The offline kit/live-node class conflict remains unresolved; the separate model-quality gate remains 1/8 and the dataset surface probe remains failed at 66.7% against a 65% maximum. No package export or registration is justified.
+
+## Independent evidence already obtained
+
+- Femtech-web supplied one same-Intent Axios version-boundary counterexample; PR #219 contains the source-bound fix. The follow-up has no further reply.
+- Truvian's maintainer confirmed two stored memo fixtures field-for-field; this validates those records only, not general adoption or AppSec gold.
+- Swiftbot Labs reconciled specific public ledger counts.
+- RealVuln's maintainer merged and deployed the deterministic maximum-matching correction after FALSUM's reproduction ([upstream PR #70](https://github.com/kolega-ai/Real-Vuln-Benchmark/pull/70), v4.0.0). This is genuine upstream benchmark impact, not Telegraph ranking improvement.
+- PR Guard and Truvian public fixtures are already represented in existing Phase5Q/5AR/5CE/5X work. Do not duplicate those fixtures or present them as a new holdout.
+
+## Open external gates
+
+1. A qualified independent AppSec reviewer must adjudicate the frozen 14-pair candidate packet and/or the 39 ResQ source-pointer findings. The worksheet requires source-only Stage 1 before answer review, disclosure of prior exposure, dissent and abstentions. The 14-pair packet is retrospective and is not a blind holdout.
+2. An independent Solana developer must replay the pinned ResQ SBF workflow and assess the source findings. Owner-run CI is not independent reproduction.
+3. A licensed, source-disjoint same-Intent cohort with independent human reference answers is still missing. The nine VulnSage auxiliary records have no paired model outputs; the external 80-pair VULNERABILITY_TRIAGE material is a different Intent and has no permission for reuse.
+4. Actual FALSUM row-level Ranking use requires a private use record or organizer/validator confirmation; public docs explicitly say no public endpoint exposes it.
+5. The official adapter class conflict needs authoritative live-node clarification, but even resolving it would not cure the failed dataset/model gates.
 
 ## Next action
 
-1. Finish exact-head Phase5DX/ResQ CI for PR #234. Do not merge if any required test fails.
-2. If all required checks pass, review current main/base and merge with the exact verified head SHA.
-3. Record the final result in the scorecard. Keep 78/100 unless genuinely new independent evidence supports a category increase.
-4. Keep the primary effort on licensed same-intent provider responses with human references, independent source-disjoint holdouts, and verified active Telegraph snapshot use. Do not treat VulnSage model outputs or ResQ owner-run CI as those things.
+The remaining high-value work is externally gated, not another batch of first-party tests:
 
-## Non-claims and controls
+- Owner: arrange the qualified reviewer and independent Solana replay; request authorized row-use evidence from the node operator/organizer; secure licensed same-Intent reference material.
+- Assistant: do not send repeated nudges, impersonate a reviewer, query a wallet address from repository history, upload/sign/pay, or manufacture labels. Preserve negative results and update the score only when new evidence directly changes a rubric category.
+- Keep PR #207 and this documentation PR unmerged while Vercel/branch-protection requirements remain unresolved. The current docs PR has 7/7 GitHub Actions success on its recorded head but a Vercel build-rate-limit failure; no paid bypass.
 
-No independent AppSec gold, human reproduction, maintainer acceptance, active Telegraph row usage, provider ranking gain, official submission, deployment, paid call, wallet/signature action or public demo is claimed. No external source repository was modified. No demo before 90/100. Deadline: 1 December 2026, 23:59 UTC.
-## Additional public consumer fixture lead
-
-[Jr-kenny/telegraph-preflight](https://github.com/Jr-kenny/telegraph-preflight) is a public MIT-licensed Mission 14 app with two published SECURITY_REVIEW_GENERAL result records: [USDC run](https://github.com/Jr-kenny/telegraph-preflight/blob/main/results/preflight-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48.json), blob bf3142b18cac24b3162d93e9aa6c724384c134df; and [HNP run](https://github.com/Jr-kenny/telegraph-preflight/blob/main/results/preflight-0x52a7ed336eec9580bb9cc87e5bb8d5a35b844029.json), blob d13efa3356a4af154cc583cfc5518ca8a5263d82. The targets and signal hashes differ, but the response payloads are identical (Secure, null vulnerability_count, null issues, one line scanned). The app downgraded both to REVIEW. This is a real source-sensitivity negative control, not a human reference or same-input pair. The published signal_verified flags have not been independently re-fetched in this run. The GitHub connector is read-only for that repo and the Telegraph mission thread; no permission request or alternate identity was used. Do not use these third-party miner payloads as training/gold data without explicit data-use permission and independent references.
+**Deadline:** 1 December 2026, 23:59 UTC. If the fixed internal score is still below 90/100 then, stop hackathon-specific work and report the shortfall. No demo, official submission, deployment, wallet/signature action or external publication is authorized below the gate.
