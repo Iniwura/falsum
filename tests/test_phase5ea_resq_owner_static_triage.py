@@ -66,6 +66,16 @@ class ResQOwnerStaticTriageTests(unittest.TestCase):
         self.assertFalse(self.data["security_clearance"])
         self.assertFalse(self.data["accuracy_claimed"])
 
+    def test_submission_accounting_is_complete_but_not_independent(self):
+        result = self.data["validator_accounting"]
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["missing"], 0)
+        self.assertEqual(result["counts"], {"contradicted": 35, "insufficient_evidence": 4})
+        self.assertFalse(result["reviewer_identity_verified"])
+        self.assertFalse(result["reviewer_independence_verified"])
+        self.assertFalse(result["security_clearance"])
+        self.assertFalse(result["accuracy_claimed"])
+
     def test_unflagged_source_scope_and_existing_config_cross_reference_are_preserved(self):
         scope = self.data["unflagged_source_scope_review"]
         self.assertEqual(len(scope["files"]), 6)
