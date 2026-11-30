@@ -482,23 +482,67 @@ The current FALSUM draft gate remains negative: six training pairs, zero indepen
 
 **Internal score impact: none.** Keep the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). These real app integrations are useful compatibility evidence, but they do not measure evaluator accuracy or establish adoption. Official scoring remains separate; no organizer score is assigned.
 
-**Next handoff:** finish the current exact-head ResQ run, update its branch to the merged main head if required, and merge only after the new Phase5DZ result and all required checks are verified. The score gap is still 12 points. The highest-value unresolved gate remains a licensed, independently authored, same-intent corpus with at least five contributors and enough disjoint pairs for a 30-pair official round, plus genuine outside reproduction. Do not create synthetic labels to fill the gap. No demo below 90. Official deadline remains 1 December 2026, 23:59 UTC.
+**Next handoff:** PR #213 is merged at `74d4daeb4fb32541f1078970222511702d4162df`; its corrected original-ID SBF build and 42-test ProgramTest run passed on exact head `a1a5b2691d4757df424bdb0b877816464b63d0c1`. The new source-pinned answer-claim utility is in draft PR #219 and awaits exact-head CI. A single ResQ compatibility report is open at [resq-software/programs#105](https://github.com/resq-software/programs/issues/105); no maintainer response or adoption yet. The score gap remains 12 points. Highest-value unresolved gates remain a licensed, independently authored, same-Intent corpus with at least five contributors and at least 10 usable pairs for a 30-pair official round, verified active-snapshot membership, and independent outside reproduction. Do not create synthetic labels to fill the gap. No demo below 90. Official deadline remains 1 December 2026, 23:59 UTC.
 
-## 30 November 2026 — ResQ SBF safety audit and official-rule clarification
+## 30 November 2026 — ResQ SBF runtime result, outside critique, and official-rule recheck
 
-### Phase5DZ source-ID safety correction
+### Phase5DZ source-ID safety correction and merge
 
-A final diff review of [PR #213](https://github.com/Iniwura/falsum/pull/213) found that the Phase5DZ runner duplicated the ResQ Airspace program ID with one extra trailing `1`. The pinned upstream source at `resq-software/programs@76ac2d3765b7d5defa403c1b141e898782b4c923` declares `A1rSpAcE111111111111111111111111111111111111`. The earlier helper compared generated keypairs against the mistyped constant rather than the IDs parsed from the pinned source. This did not change the SBF build or the 42-test runtime output, but it made the three-keypair non-match safety claim incomplete for Airspace.
+The final diff review of [PR #213](https://github.com/Iniwura/falsum/pull/213) found and corrected an extra trailing `1` in the Airspace program-ID safety constant. The corrected runner now passes the three original IDs parsed from the pinned ResQ source directly into keypair validation, rejects incomplete/duplicate mappings, and records the audited IDs. This corrected exact head is `a1a5b2691d4757df424bdb0b877816464b63d0c1`.
 
-The fix on PR #213 head `a1a5b2691d4757df424bdb0b877816464b63d0c1` removes the duplicate ID constants. It passes `_audit_config(repo)["source_program_ids"]` directly into the keypair validator, fails closed on an incomplete or duplicate map, and records the audited source IDs in the receipt. Regression tests exercise all three actual source IDs and the incomplete-map path. Focused tests passed in the exact-head run; the full SBF workflow [46418403208](https://github.com/Iniwura/falsum/actions/runs/46418403208) was still running at this checkpoint. Do not rely on the earlier 46414246027 keypair-safety claim until the new exact-head run completes. Preserve its 42/0/0 runtime output as historical, but qualify the incomplete keypair identity check.
+[Exact-head run 46418403208](https://github.com/Iniwura/falsum/actions/runs/46418403208) passed all 24 GitHub Actions check runs. PR #213 is merged as [74d4daeb4fb32541f1078970222511702d4162df](https://github.com/Iniwura/falsum/commit/74d4daeb4fb32541f1078970222511702d4162df).
 
-### Official Evaluators rules, checked 30 November
+- Phase5DX normal-key Anchor build: 3/3 disposable-identity SBF ELF outputs.
+  - [Artifact 15379871461](https://github.com/Iniwura/falsum/actions/runs/46418403208/artifacts/15379871461), SHA-256 `4b48ebe578f1d1af17a30fb51cfce08369ad237e64306baeea47b9ce8b5f220b`.
+- Phase5DY host ProgramTest: 42 passed, 0 failed, 0 ignored; all 31 expected upstream integration test names passed exactly once.
+  - [Artifact 15379691548](https://github.com/Iniwura/falsum/actions/runs/46418403208/artifacts/15379691548), SHA-256 `cd2d6762c712852cbba9824e377e9c21de0c30e72581d8903e4fbadebea73046`.
+- Phase5DZ original-declared-ID SBF build and BPF-backed ProgramTest: 3/3 SBF ELF outputs and the same 42/0/0 runtime result, including all 31 expected integration tests exactly once. Three generated disposable keypairs were checked against all audited original IDs, deleted, and absence rechecked before runtime. Rust source and Cargo.lock remained unchanged.
+  - [Artifact 15380011125](https://github.com/Iniwura/falsum/actions/runs/46418403208/artifacts/15380011125), SHA-256 `7e74af3e504e2e4dea39fb1d6e699d0e3204d13465fc36abb77ff994506acd4e`.
 
-The current [Season II rules](https://hackathon.telegraphprotocol.com/rules) state a general 70/100 minimum. For Evaluators delivery awards, the published selection order is distinct commercial missions, distinct H2 app workflows enabled/unblocked/improved, independently verified missing mission-critical Intent needs, then combined technical quality. Evaluators tie-breaks favor proven measurement improvement or valuable new coverage, then validity. Mission impact needs a reviewer rerun, accepted integration test, or repeatable mission-specific test.
+The separate Vercel preview status failed because the account hit its build-rate limit. This is not a failing source/test check; no paid upgrade or retry was attempted. No deployment, public-cluster transaction, wallet action or signature occurred. This remains an owner-run local compatibility result, not independent reproduction, deployment proof, security certification or ResQ adoption.
 
-The public rules text available in this check does not expose a verifiable Evaluators-specific numeric category breakdown or technical minimum. The earlier 40/15/10/10/5/20 and 28/40 figures must not be represented as confirmed Evaluators scoring. No organizer score is assigned. The fixed internal 78/100 rubric remains separate.
+### External compatibility report
 
-The [official adapter guide](https://anjoman.ai/docs/scoring/build-a-scoring-module#stage-2-for-model-adapters-competition-on-the-hidden-evaluation-pool) specifies 30 same-input hidden pairs per round, at least 70% win rate and a 2-percentage-point margin over the incumbent, with at least 10 usable pairs. The [evaluation-material guide](https://anjoman.ai/docs/scoring/contribute-evaluation-data) requires at least five contributors before judgment questions are used; only frozen eligible rows are used. FALSUM still has six training pairs, zero independent reviews, no verified active-snapshot row membership, and no registered candidate. No official material admission or ranking improvement is claimed.
+One concise reproducibility report was posted to [resq-software/programs#105](https://github.com/resq-software/programs/issues/105), because the upstream README describes runtime tests as a separate harness. It records the pinned source/toolchain, original-ID SBF build and local ProgramTest result. No maintainer response has arrived. This is a report, not adoption or an independent rerun; no repeat outreach is planned.
 
-**Score impact: none.** Keep 78/100: technical 19/20, coverage/originality 17/20, measured improvement 13/20, evidence/reproducibility 18/20, ecosystem impact/adoption 11/20. The source-ID correction is necessary engineering hygiene, not new accuracy or adoption evidence.
+### Phase5Feedback — outside version-boundary critique
 
+[Femtech-web's public comment on FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113#issuecomment-7278465789) supplied one same-Intent axios boundary case: 1.7.2 affected, 1.7.4 first fixed, with unresolved advisory IDs required to fail closed. We replied once with [draft PR #219](https://github.com/Iniwura/falsum/pull/219), based on the post-ResQ main head.
+
+PR #219 adds a conservative clause-scoped version-claim parser, a local `check-osv-claims` command, unknown/malformed advisory citation checks, 404 fail-closed tests, and a pinned replay against GitHub Advisory Database commit `dc024b3843e6864e571cf0f9646f51f38412128c` and exact blob `d21434ab3b4a28a3bd6a76c0dcd0f5b6440d2291`. Exact-head CI is pending. The superseded divergent draft PR #218 is closed.
+
+This is one developer-supplied counterexample, not an independent expert gold set, blind holdout, provider benchmark, accuracy estimate, material admission or ranking improvement. The contributor has not reviewed the new implementation. No score change is assigned.
+
+### Official Evaluators requirements — separate from internal score
+
+The live [Season II rules](https://hackathon.telegraphprotocol.com/rules) confirm the general 70/100 competition floor and the Evaluators delivery order: distinct commercial missions, distinct H2 app workflows enabled/unblocked/improved, independently verified missing mission-critical Intent needs, then combined technical quality. Evaluators ties favor proven measurement improvement or valuable new coverage, then validity. Mission impact requires an independent rerun, accepted integration test or repeatable mission-specific test.
+
+The Evaluators-specific numeric rubric is preserved in the [pinned official client-bundle extraction](H2_EVALUATORS_RUBRIC_2026-11-27.md): 40 technical quality (minimum 28/40), 15 commercial viability, 10 independent adoption and retention, 10 Telegraph integration/usage quality, 5 reproducibility/demo/proof, and 20 organic growth/education/developer activation. Its source bundle URL, byte length and SHA-256 are recorded in that file. The live rules page text fetched on 30 November renders the Apps & Agents tab by default; it does not independently re-render the Evaluators tab in this reader. Treat the 40/15/10/10/5/20 breakdown as the pinned 27 November official bundle extraction, not a newly fetched bundle. No organizer score is assigned.
+
+The current [Evaluator Adapter guide](https://anjoman.ai/docs/scoring/build-a-scoring-module#stage-2-for-model-adapters-competition-on-the-hidden-evaluation-pool), updated 28 November, says candidate and incumbent are scored on the same 30 hidden pairs; a replacement needs at least 70% and a 2-percentage-point margin over the incumbent, with at least 10 scored pairs. Family adapters also need at least 60% on each child with at least 10 scored pairs. If there is no incumbent, 70% is the first-canonical floor. The [evaluation-material guide](https://anjoman.ai/docs/scoring/contribute-evaluation-data) requires material from at least five contributors before judgment questions are used; only eligible rows in a frozen active snapshot are used.
+
+FALSUM still has six training pairs, zero independent reviews, no verified active-snapshot row membership, and no registered candidate. No official material admission, adapter registration or ranking improvement is claimed.
+
+### Internal score and next action
+
+**Internal score remains 78/100** under the unchanged user rubric:
+
+| Criterion | Score |
+|---|---:|
+| Technical quality | 19/20 |
+| Evaluation coverage / originality | 17/20 |
+| Measured improvement | 13/20 |
+| Evidence / reproducibility | 18/20 |
+| Ecosystem impact / adoption | 11/20 |
+| **Total** | **78/100** |
+
+No points are awarded for owner-run SBF/CI, a single external critique, or an unadopted compatibility report. Official criteria are not substituted for the internal rubric; the official 70-point floor is not the user's 90-point pre-demo target.
+
+**Next actionable handoff:**
+1. Finish exact-head CI for [PR #219](https://github.com/Iniwura/falsum/pull/219). If it passes, review the exact diff and merge only that verified head; do not present the one-case replay as accuracy.
+2. Wait for the single invited critique on issue #113 and the single ResQ report #105. Do not repeat outreach.
+3. Prioritize licensed, source-disjoint same-Intent provider responses with independent references and at least five contributors; verify actual eligible/active snapshot membership before claiming material impact.
+4. Seek independent Solana developer reproduction and actual Telegraph mission/evaluation use. The ResQ local harness is not adoption.
+5. Keep all negative benchmark results visible. No demo below 90. No official submission, public demo publication, paid calls, wallet/signature actions or external account-setting changes.
+
+The official deadline remains **1 December 2026, 23:59 UTC**. If the internal score remains below 90 then, stop hackathon-specific work unless new permission is given.
