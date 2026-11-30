@@ -103,6 +103,15 @@ def load_protocol(path: Path) -> dict[str, Any]:
         raise CaptureError("v2 canonical identity must retain every field except the top-level timestamp")
     if protocol.get("snapshot_output", {}).get("path") != "phase5di-nvd-v2-source-snapshot.json":
         raise CaptureError("v2 snapshot output path differs from the frozen protocol")
+    parent = protocol.get("parent_protocol", {})
+    if not isinstance(parent, dict) or not GIT_BLOB_RE.fullmatch(str(parent.get("git_blob_sha1", ""))):
+        raise CaptureError("v2 parent Phase5DI protocol identity is invalid")
+    if not isinstance(protocol.get("immutable_sources", {}).get("cve_list"), dict):
+        raise CaptureError("v2 immutable CVE List source is missing")
+    if not isinstance(protocol.get("immutable_sources", {}).get("cisa_kev"), dict):
+        raise CaptureError("v2 immutable CISA KEV source is missing")
+    if protocol.get("capture_provider", {}).get("executed_during_capture") is not False:
+        raise CaptureError("provider execution must remain disabled during source capture")
     return protocol
 
 
@@ -148,6 +157,29 @@ def verify_parent_v1(protocol: dict[str, Any], *, user_agent: str, timeout: floa
     if blob != parent["git_blob_sha1"]:
         raise CaptureError("Phase5DI v1 parent protocol blob differs from the frozen identity")
     old = json_object(raw, "Phase5DI v1 parent protocol")
+    old_sources = old.get("sources") or {}
+    new_sources = protocol["immutable_sources"]
+    old_cve = old_sources.get("cve_list") or {}
+    new_cve = new_sources["cve_list"]
+    if (
+        old_cve.get("repository") != new_cve.get("repository")
+        or old_cve.get("commit") != new_cve.get("commit")
+    ):
+        raise CaptureError("v2 CVE List source differs from the immutable v1 source")
+    old_kev = old_sources.get("cisa_kev") or {}
+    new_kev = new_sources["cisa_kev"]
+    for field in ("repository", "commit", "path", "git_blob_sha1", "catalog_version", "date_released", "declared_count"):
+        if old_kev.get(field) != new_kev.get(field):
+            raise CaptureError(f"v2 CISA KEV source differs from immutable v1 field {field}")
+    old_nvd = old_sources.get("nvd") or {}
+    new_nvd = protocol["mutable_source_snapshot"]["nvd"]
+    if old_nvd.get("api") != new_nvd.get("api"):
+        raise CaptureError("v2 NVD API endpoint differs from the immutable v1 source")
+    old_provider = old.get("provider") or {}
+    new_provider = protocol.get("capture_provider") or {}
+    for field in ("repository", "commit", "intent"):
+        if old_provider.get(field) != new_provider.get(field):
+            raise CaptureError(f"v2 provider pin differs from immutable v1 field {field}")
     old_cases = old.get("cohort")
     new_cases = protocol["cohort"]["cases"]
     if not isinstance(old_cases, list) or len(old_cases) != 15:
