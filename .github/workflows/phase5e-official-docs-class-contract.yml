@@ -1,0 +1,136 @@
+name: Phase5E official docs, node and offline-kit class contract
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/phase5e-official-docs-class-contract-protocol.json"
+      - "scripts/phase5e_verify_official_docs_class_contract.py"
+      - "tests/test_phase5e_official_docs_class_contract.py"
+      - "docs/PHASE5E_CLASSIFICATION_DRIFT.md"
+      - "docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md"
+      - ".github/workflows/phase5e-official-docs-class-contract.yml"
+  push:
+    branches:
+      - main
+      - fix/phase5e-official-docs-class-contract-20261130
+    paths:
+      - "data/phase5e-official-docs-class-contract-protocol.json"
+      - "scripts/phase5e_verify_official_docs_class_contract.py"
+      - "tests/test_phase5e_official_docs_class_contract.py"
+      - "docs/PHASE5E_CLASSIFICATION_DRIFT.md"
+      - "docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md"
+      - ".github/workflows/phase5e-official-docs-class-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read exact source pins
+        id: pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          p = json.loads(Path("data/phase5e-official-docs-class-contract-protocol.json").read_text())
+          print("docs_commit=" + p["official_docs"]["commit"])
+          print("catalog_commit=" + p["node_catalog"]["commit"])
+          print("kit_commit=" + p["offline_kit"]["commit"])
+          PY
+
+      - name: Checkout official Telegraph documentation
+        shell: bash
+        env:
+          COMMIT: ${{ steps.pins.outputs.docs_commit }}
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/telegraph-docs"
+          git init "$ROOT"
+          git -C "$ROOT" remote add origin https://github.com/telegraphprotocol/telegraph-docs.git
+          git -C "$ROOT" fetch --depth=1 origin "$COMMIT"
+          git -C "$ROOT" checkout --detach FETCH_HEAD
+          test "$(git -C "$ROOT" rev-parse HEAD)" = "$COMMIT"
+          echo "DOCS_ROOT=$ROOT" >> "$GITHUB_ENV"
+
+      - name: Checkout node-derived intent catalogue
+        shell: bash
+        env:
+          COMMIT: ${{ steps.pins.outputs.catalog_commit }}
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/telegraph-bounties"
+          git init "$ROOT"
+          git -C "$ROOT" remote add origin https://github.com/telegraphprotocol/bounties.git
+          git -C "$ROOT" fetch --depth=1 origin "$COMMIT"
+          git -C "$ROOT" checkout --detach FETCH_HEAD
+          test "$(git -C "$ROOT" rev-parse HEAD)" = "$COMMIT"
+          echo "CATALOG_ROOT=$ROOT" >> "$GITHUB_ENV"
+
+      - name: Checkout pinned offline adapter kit
+        shell: bash
+        env:
+          COMMIT: ${{ steps.pins.outputs.kit_commit }}
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/telegraph-wasm-baseline"
+          git init "$ROOT"
+          git -C "$ROOT" remote add origin https://github.com/telegraphprotocol/telegraph-wasm-baseline.git
+          git -C "$ROOT" fetch --depth=1 origin "$COMMIT"
+          git -C "$ROOT" checkout --detach FETCH_HEAD
+          test "$(git -C "$ROOT" rev-parse HEAD)" = "$COMMIT"
+          echo "KIT_ROOT=$ROOT" >> "$GITHUB_ENV"
+
+      - name: Read current public node intent class (GET only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          NODE_RESPONSE="$RUNNER_TEMP/security-review-general.json"
+          curl --fail --silent --show-error \
+            --max-time 20 --max-filesize 1048576 --max-redirs 0 \
+            --proto '=https' --proto-redir '=https' \
+            "https://devnode.telegraphprotocol.com/engine/v1/intents/SECURITY_REVIEW_GENERAL" \
+            --output "$NODE_RESPONSE" \
+            --write-out 'HTTP %{http_code}\nURL %{url_effective}\n' \
+            > "$RUNNER_TEMP/node-meta.txt"
+          cat "$RUNNER_TEMP/node-meta.txt"
+          echo "NODE_RESPONSE=$NODE_RESPONSE" >> "$GITHUB_ENV"
+
+      - name: Test the source-contract parser
+        run: python -m unittest discover -s tests -p "test_phase5e_official_docs_class_contract.py" -v
+
+      - name: Verify pinned docs, catalogue, kit and live node response
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/phase5e_verify_official_docs_class_contract.py \
+            --protocol data/phase5e-official-docs-class-contract-protocol.json \
+            --docs-root "$DOCS_ROOT" \
+            --catalog-root "$CATALOG_ROOT" \
+            --kit-root "$KIT_ROOT" \
+            --node-response "$NODE_RESPONSE" \
+            --out "$RUNNER_TEMP/phase5e-official-docs-class-contract.json" \
+            --summary "$GITHUB_STEP_SUMMARY"
+          git diff --check
+
+      - name: Upload aggregate class-contract evidence only
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5e-official-docs-class-contract
+          path: ${{ runner.temp }}/phase5e-official-docs-class-contract.json
+          if-no-files-found: error
+          retention-days: 90
