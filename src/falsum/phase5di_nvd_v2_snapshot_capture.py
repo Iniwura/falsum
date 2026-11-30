@@ -86,10 +86,16 @@ def load_protocol(path: Path) -> dict[str, Any]:
 
     nvd = protocol.get("mutable_source_snapshot", {}).get("nvd", {})
     if (
-        nvd.get("method") != "GET"
+        nvd.get("api") != "https://services.nvd.nist.gov/rest/json/cves/2.0"
+        or nvd.get("method") != "GET"
+        or nvd.get("query_parameter") != "cveId"
+        or nvd.get("accept") != "application/json"
+        or nvd.get("user_agent") != "FALSUM-Phase5DI/2.0 (+https://github.com/Iniwura/falsum)"
         or nvd.get("api_key_used") is not False
         or nvd.get("request_count") != 15
         or nvd.get("unauthenticated_pacing_seconds") != 6.2
+        or nvd.get("timeout_seconds") != 60
+        or nvd.get("max_response_bytes") != MAX_RESPONSE_BYTES
         or nvd.get("attempts_per_cve") != 1
     ):
         raise CaptureError("v2 NVD request policy differs from the frozen protocol")
@@ -229,15 +235,38 @@ def verify_cve_record(
         or metadata.get("state") != "PUBLISHED"
     ):
         raise CaptureError(f"CVE List record identity/state mismatch for {case['cve_id']}")
-    cna = (record.get("containers") or {}).get("cna") or {}
-    provider = cna.get("providerMetadata") or {}
+    if not isinstance(metadata.get("datePublished"), str) or not isinstance(metadata.get("dateUpdated"), str):
+        raise CaptureError(f"CVE List record is missing published/updated dates for {case['cve_id']}")
+    containers = record.get("containers") or {}
+    cna = containers.get("cna") or {}
+    cve_metrics = []
+    for container_type, container in [("CNA", cna)] + [
+        (f"ADP-{index + 1}", item)
+        for index, item in enumerate(containers.get("adp") or [])
+        if isinstance(item, dict)
+    ]:
+        provider = (container.get("providerMetadata") or {}).get("shortName")
+        for metric in container.get("metrics") or []:
+            if not isinstance(metric, dict) or not isinstance(metric.get("cvssV3_1"), dict):
+                continue
+            cvss = metric["cvssV3_1"]
+            cve_metrics.append({
+                "source": provider,
+                "container_type": container_type,
+                "version": cvss.get("version"),
+                "base_score": cvss.get("baseScore"),
+                "vector": cvss.get("vectorString"),
+                "severity": cvss.get("baseSeverity"),
+            })
+    cve_metrics.sort(key=lambda row: (str(row.get("source")), str(row.get("container_type")), str(row.get("base_score")), str(row.get("vector"))))
     return {
         "http_status": status,
         "git_blob_sha1": blob,
         "cve_id": metadata["cveId"],
-        "date_published": metadata.get("datePublished"),
-        "date_updated": metadata.get("dateUpdated"),
-        "assigner_short_name": provider.get("shortName"),
+        "date_published": metadata["datePublished"],
+        "date_updated": metadata["dateUpdated"],
+        "assigner_short_name": metadata.get("assignerShortName"),
+        "cvss_v31_metrics": cve_metrics,
     }
 
 
@@ -266,6 +295,8 @@ def fetch_nvd_case(
     cve = wrapper["cve"]
     if cve.get("id") != case["cve_id"]:
         raise CaptureError(f"NVD response identity mismatch for {case['cve_id']}")
+    if payload.get("version") != "2.0" or not isinstance(payload.get("timestamp"), str) or not payload["timestamp"]:
+        raise CaptureError(f"NVD API envelope version/timestamp invalid for {case['cve_id']}")
     for field in ("published", "lastModified", "vulnStatus"):
         if not isinstance(cve.get(field), str) or not cve[field]:
             raise CaptureError(f"NVD response is missing {field} for {case['cve_id']}")
@@ -295,10 +326,13 @@ def run_capture(protocol: dict[str, Any]) -> dict[str, Any]:
     source = protocol["mutable_source_snapshot"]["nvd"]
     timeout = float(source["timeout_seconds"])
     user_agent = source["user_agent"]
+    parent = None
+    cisa = None
+    cve_records: list[dict[str, Any]] = []
+    observations: list[dict[str, Any]] = []
     try:
         parent = verify_parent_v1(protocol, user_agent=user_agent, timeout=timeout)
         cisa, kev_ids = verify_cisa_kev(protocol, user_agent=user_agent, timeout=timeout)
-        cve_records = []
         for case in protocol["cohort"]["cases"]:
             cve_records.append(
                 verify_cve_record(protocol, case, user_agent=user_agent, timeout=timeout)
@@ -306,7 +340,6 @@ def run_capture(protocol: dict[str, Any]) -> dict[str, Any]:
             if (case["cve_id"] in kev_ids) != case["kev_member"]:
                 raise CaptureError(f"verified CISA KEV membership changed for {case['cve_id']}")
 
-        observations = []
         last_nvd_request: float | None = None
         for ordinal, case in enumerate(protocol["cohort"]["cases"], start=1):
             if last_nvd_request is not None:
@@ -375,8 +408,14 @@ def run_capture(protocol: dict[str, Any]) -> dict[str, Any]:
             "observed_utc": datetime.now(timezone.utc).isoformat(),
             "error_type": type(exc).__name__,
             "error": str(exc)[:320],
-            "nvd_responses_completed": len(locals().get("observations", [])),
-            "cve_records_verified": len(locals().get("cve_records", [])),
+            "parent_v1_protocol": parent,
+            "immutable_sources": {
+                "cisa_kev": cisa,
+                "cve_list_records_verified": len(cve_records),
+                "cve_list_records": cve_records,
+            },
+            "nvd_responses_completed": len(observations),
+            "partial_nvd_responses": observations,
             "raw_nvd_responses_persisted": False,
             "vulnrank_executed": False,
             "provider_endpoint_called": False,
