@@ -68,7 +68,7 @@ def parse_go_string_set(source: str, variable: str) -> set[str]:
 
 
 def _normalise_markdown(text: str) -> str:
-    return re.sub(r"\s+", " ", text.replace("`", "")).strip()
+    return re.sub(r"\s+", " ", text.replace("`", "").replace("**", "")).strip()
 
 
 def parse_prefix_class(intents_markdown: str, family: str) -> tuple[str, dict[str, set[str]]]:
