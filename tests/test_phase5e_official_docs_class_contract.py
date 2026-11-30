@@ -46,7 +46,7 @@ class Phase5EOfficialDocsClassContractTests(unittest.TestCase):
         source = (
             "Every intent has the same class as its parent family, so the "
             "class shown by `GET /engine/v1/intents/<intent>` is the class your "
-            "adapter is tested by. Register on the family, not on a child."
+            "adapter is tested by. Register on the **family**, not on a child."
         )
         result = verify_family_inheritance(source)
         self.assertEqual(
