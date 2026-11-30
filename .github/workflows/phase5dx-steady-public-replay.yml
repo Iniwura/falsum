@@ -1,0 +1,60 @@
+name: Phase5DX Steady Solana public replay
+
+on:
+  pull_request:
+    paths:
+      - "data/phase5dx-steady-solana-public-replay-protocol.json"
+      - "data/phase5dx-steady-api-discovery-protocol-v2.json"
+      - "scripts/phase5dx_steady_public_replay.mjs"
+      - "tests/phase5dx_steady_api_discovery.test.mjs"
+      - "tests/test_phase5dx_steady_public_replay.py"
+      - "docs/PHASE5DX_STEADY_SOLANA_PUBLIC_REPLAY.md"
+      - ".github/workflows/phase5dx-steady-public-replay.yml"
+  push:
+    branches: [main]
+    paths:
+      - "data/phase5dx-steady-solana-public-replay-protocol.json"
+      - "data/phase5dx-steady-api-discovery-protocol-v2.json"
+      - "scripts/phase5dx_steady_public_replay.mjs"
+      - "tests/phase5dx_steady_api_discovery.test.mjs"
+      - "docs/PHASE5DX_STEADY_SOLANA_PUBLIC_REPLAY.md"
+      - ".github/workflows/phase5dx-steady-public-replay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase5dx-steady-public-replay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test bounded API discovery parser
+        run: node --test tests/phase5dx_steady_api_discovery.test.mjs
+      - name: Install pinned EIP-191 verifier
+        run: |
+          mkdir -p "$RUNNER_TEMP/phase5dx-node"
+          printf '{"private":true}\n' > "$RUNNER_TEMP/phase5dx-node/package.json"
+          npm install --prefix "$RUNNER_TEMP/phase5dx-node" \
+            --no-save --package-lock=false --ignore-scripts --no-audit --no-fund \
+            viem@2.58.6
+      - name: Verify the public Steady ledger and published Solana rescue
+        env:
+          PHASE5DX_VIEM_ROOT: ${{ runner.temp }}/phase5dx-node
+          PHASE5DX_REPORT_PATH: ${{ runner.temp }}/phase5dx-node/phase5dx-steady-public-replay.json
+        run: node scripts/phase5dx_steady_public_replay.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5dx-steady-public-replay
+          path: ${{ runner.temp }}/phase5dx-node/phase5dx-steady-public-replay.json
+          if-no-files-found: ignore
+          retention-days: 30
