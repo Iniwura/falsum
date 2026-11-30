@@ -4,6 +4,7 @@ on:
     paths:
       - "data/phase5ep/**"
       - "scripts/phase5ep_vulnsage_lfs_inspect.py"
+      - "scripts/phase5ep_vulnsage_new_table_audit.py"
       - "docs/PHASE5EP_VULNSAGE_LFS_INSPECTION.md"
       - ".github/workflows/phase5ep-vulnsage-lfs-inspection.yml"
   workflow_dispatch:
@@ -29,14 +30,17 @@ jobs:
             --connect-timeout 20 --max-time 600 --max-filesize 200000000 \
             --output "$RUNNER_TEMP/vulnsage.sqlite" "$url"
           test "$(stat -c %s "$RUNNER_TEMP/vulnsage.sqlite")" = "154038272"
-      - name: Verify object and inspect SQLite metadata only
+      - name: Verify v1 metadata and v2 auxiliary-table coverage
         run: |
           set -euo pipefail
           python scripts/phase5ep_vulnsage_lfs_inspect.py \
             --database "$RUNNER_TEMP/vulnsage.sqlite" \
-            --output artifacts/phase5ep-vulnsage-lfs-metadata.json
+            --output artifacts/phase5ep-vulnsage-lfs-metadata-v1.json
+          python scripts/phase5ep_vulnsage_new_table_audit.py \
+            --database "$RUNNER_TEMP/vulnsage.sqlite" \
+            --output artifacts/phase5ep-vulnsage-new-table-audit-v2.json
       - uses: actions/upload-artifact@v4
         with:
-          name: phase5ep-vulnsage-lfs-metadata
-          path: artifacts/phase5ep-vulnsage-lfs-metadata.json
+          name: phase5ep-vulnsage-v1-v2-metadata
+          path: artifacts/phase5ep-vulnsage-*-v*.json
           if-no-files-found: error

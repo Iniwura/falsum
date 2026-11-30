@@ -1,0 +1,88 @@
+{
+  "protocol_id": "FALSUM-PHASE5EP-VULNSAGE-NEW-TABLE-AUDIT-v2",
+  "frozen_utc_date": "2026-11-30",
+  "status": "frozen_before_auxiliary_table_content_query",
+  "disclosure": "The table name new_vulnerabilities was visible in the v1 SQLite schema listing. No row count, column metadata, identifiers, or contents from that table were queried before this v2 protocol was frozen.",
+  "dataset": {
+    "repository": "Erroristotle/VulnSage",
+    "commit": "d696300451ab1f70b4c83332a2e9950d3e6ead13",
+    "path": "vulnerability_dataset/database/database.sqlite",
+    "lfs_oid_sha256": "1d560c85bec6ae7827d46695e4624471b43bfc7938cdb343b1919f36f76cae6e",
+    "size_bytes": 154038272,
+    "declared_license": "CC-BY-4.0",
+    "attribution": "Arastoo Zibaeirad and Marco Vieira, VulnSage, arXiv:2503.17885"
+  },
+  "tables": {
+    "auxiliary": "new_vulnerabilities",
+    "base": "vulnerabilities",
+    "model_prefix": "vulnerabilities_"
+  },
+  "frozen_source_cohort": {
+    "protocol_path": "data/phase5eo/vulnsage-source-intake-v1.json",
+    "expected_record_count": 9,
+    "identifiers_used_for_aggregate_intersection_only": [
+      "CVE",
+      "commit SHA"
+    ],
+    "do_not_emit_identifiers": true,
+    "protocol_git_blob_sha": "5d7fcd5a20992fbc1037add14fc3285b1dd10b74"
+  },
+  "field_candidates": {
+    "commit": [
+      "COMMIT_HASH",
+      "commit_hash",
+      "commit",
+      "git_commit",
+      "sha"
+    ],
+    "cve": [
+      "VULNERABILITY_CVE",
+      "CVE",
+      "CVE_ID",
+      "cve_id"
+    ],
+    "cwe": [
+      "VULNERABILITY_CWE",
+      "CWE",
+      "CWE_ID",
+      "cwe_id"
+    ],
+    "project": [
+      "PROJECT",
+      "project"
+    ],
+    "vulnerable_code": [
+      "VULNERABLE_CODE_BLOCK",
+      "vulnerable_code_block"
+    ],
+    "patched_code": [
+      "PATCHED_CODE_BLOCK",
+      "patched_code_block"
+    ]
+  },
+  "allowed_output": [
+    "table and column names",
+    "row and distinct-identifier counts",
+    "aggregate project/CWE counts",
+    "overlap counts against the base 593-row table",
+    "overlap counts against the frozen nine-record Phase5EO cohort",
+    "model-table commit coverage counts",
+    "whether paired model outputs exist for the auxiliary rows"
+  ],
+  "forbidden_output": [
+    "raw CVE IDs or commit SHAs",
+    "raw code or patch content",
+    "prompts, answers or reasoning text",
+    "row-level records",
+    "private or credential material"
+  ],
+  "evaluation_boundary": {
+    "source_disjoint_inputs_may_be_identified": true,
+    "paired_model_outputs_may_be_absent": true,
+    "same_intent_provider_response_pairs": false,
+    "human_answer_reference_pairs": false,
+    "telegraph_accuracy_or_ranking_claim": false,
+    "candidate_scoring_permitted": false,
+    "reason": "This audit determines whether the auxiliary source table is disjoint from the historical model-output table and whether the model tables cover it. It does not create provider responses or human answer/reference labels."
+  }
+}
