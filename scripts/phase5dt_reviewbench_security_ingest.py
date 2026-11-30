@@ -17,6 +17,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PROTOCOL = ROOT / "data" / "phase5dt-reviewbench-security-corpus-protocol.json"
+DEFAULT_ADDENDUM = ROOT / "data" / "phase5dt-reviewbench-source-owner-disjointness-addendum.json"
 
 
 class IngestError(RuntimeError):
@@ -56,8 +57,9 @@ def owner_from_repo_url(url: str) -> str:
     return parts[0]
 
 
-def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[str, Any]:
+def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL, addendum_path: Path = DEFAULT_ADDENDUM) -> dict[str, Any]:
     protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+    addendum = json.loads(addendum_path.read_text(encoding="utf-8"))
     external = protocol["external_source"]
     expected_commit = external["commit"]
     actual_commit = subprocess.run(
@@ -66,7 +68,9 @@ def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[str, Any]:
     ).stdout.strip()
     require(actual_commit == expected_commit, f"ReviewBench commit mismatch: {actual_commit}")
 
-    source_specs = list(external["files"]) + list(protocol["selection"]["golden_files"])
+    manifest_spec = addendum["external_source"]["manifest"]
+    require(addendum["external_source"]["commit"] == expected_commit, "full-manifest addendum commit mismatch")
+    source_specs = list(external["files"]) + list(protocol["selection"]["golden_files"]) + [manifest_spec]
     source_hashes = []
     contents: dict[str, bytes] = {}
     for spec in source_specs:
@@ -85,6 +89,30 @@ def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[str, Any]:
         for row in manifest
     }
     require(len(by_key) == len(manifest), "duplicate repository/PR key in test manifest")
+
+    full_manifest = json.loads(contents[manifest_spec["path"]])
+    require(type(full_manifest) is list, "full corpus manifest is not a JSON array")
+    expected_full = addendum["external_source"]["manifest"]
+    require(len(full_manifest) == expected_full["pull_requests"], "full manifest PR count changed")
+    full_owner_counts: dict[str, int] = {}
+    full_pr_keys = set()
+    for row in full_manifest:
+        nwo = str(row["nwo"])
+        owner = nwo.split("/", 1)[0]
+        full_owner_counts[owner] = full_owner_counts.get(owner, 0) + 1
+        full_pr_keys.add((nwo.lower(), int(row["pr_number"])))
+    require(len(full_owner_counts) == expected_full["unique_repository_owners"],
+            "full manifest unique-owner count changed")
+    selected_owners = set(addendum["frozen_security_cohort_owners"])
+    require(selected_owners == {spec["owner"] for spec in protocol["selection"]["golden_files"]},
+            "full-manifest addendum owner roster differs from frozen cohort")
+    for owner in selected_owners:
+        require(full_owner_counts.get(owner) == addendum["observed"]["selected_owner_occurrences"],
+                f"selected owner is not source-disjoint in full manifest: {owner}")
+    for spec in protocol["selection"]["golden_files"]:
+        nwo = f"{spec['owner']}/{spec['repository']}".lower()
+        require((nwo, int(spec["pr_number"])) in full_pr_keys,
+                f"selected PR missing from full corpus manifest: {nwo}#{spec['pr_number']}")
 
     expected = protocol["selection"]["reference_filter"]
     aggregate = {
@@ -181,6 +209,14 @@ def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[str, Any]:
             "license": external["license"],
             "source_file_count": len(source_hashes),
             "source_files": source_hashes,
+            "full_manifest": {
+                "git_blob_sha1": manifest_spec["git_blob_sha1"],
+                "pull_requests": len(full_manifest),
+                "unique_repository_owners": len(full_owner_counts),
+                "selected_owner_occurrences": addendum["observed"]["selected_owner_occurrences"],
+                "selected_owners_with_additional_prs": 0,
+                "source_owner_disjoint_within_full_reviewbench_manifest": True,
+            },
         },
         "cohort": {
             "test_set_total_prs": len(manifest),
@@ -188,6 +224,7 @@ def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL) -> dict[str, Any]:
             "unique_source_repositories": len(repos),
             "unique_source_owners": len(owners),
             "source_owner_disjoint_within_cohort": True,
+            "source_owner_disjoint_within_full_reviewbench_manifest": True,
             "blind_holdout": False,
             "private_anjoman_overlap": "UNKNOWN",
             "rows": rows,
