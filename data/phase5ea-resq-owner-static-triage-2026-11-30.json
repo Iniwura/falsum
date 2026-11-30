@@ -484,5 +484,19 @@
     "reviewer_identity_verified": false,
     "reviewer_independence_verified": false,
     "security_clearance": false
+  },
+  "clock_sysvar_runtime_context": {
+    "pinned_dependency_versions": {
+      "solana_program": "4.1.0",
+      "solana_runtime": "3.1.10"
+    },
+    "official_documentation": "https://edge.docs.solanalabs.com/ar/runtime/sysvars",
+    "observations": [
+      "Clock::get() reads the runtime-provided Clock sysvar without a caller-supplied account.",
+      "Solana documentation states sysvar accounts are readonly.",
+      "The documented unix_timestamp is validator-estimated from vote timestamps and bounded by expected elapsed time since epoch start; the documented tolerance is 25%."
+    ],
+    "conclusion": "This weakens a caller-controlled-input theory but does not establish a universal absolute i64 bound for every possible genesis/runtime configuration. Keep the four timestamp arithmetic cases as insufficient_evidence; checked_add/checked_sub remains recommended defense in depth.",
+    "not_claimed": "No runtime exploit, arbitrary timestamp injection, or absolute i64 range proof has been demonstrated."
   }
 }
