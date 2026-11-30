@@ -22,7 +22,7 @@ from falsum.phase5ce_truvian_memo_replay import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-PROTOCOL_BLOB_SHA = "PENDING_PROTOCOL_BLOB_SHA"
+PROTOCOL_BLOB_SHA = "6acd996ec6b4ea3289a79eff00979672367467f8"
 
 
 def need(condition: bool, message: str) -> None:
@@ -142,6 +142,8 @@ def inspect_run_log(root: Path, protocol: dict[str, Any]) -> dict[str, Any]:
     need(type(verification) is dict, "Truvian verification result is missing")
     need(verification.get("signedByThisShield") is True,
          "Truvian run log did not verify its memo signature")
+    need(verify_output.get("decision") == run_spec["app_decision"],
+         "Truvian verification step and application decision disagree")
     need(verification.get("sha256") == expected_memo["sha256"],
          "Truvian run-log verification digest changed")
     need(verification.get("recoveredSigner", "").lower() == expected_memo["signer"].lower(),
@@ -231,6 +233,8 @@ def replay(protocol_path: Path, truvian_root: Path) -> dict[str, Any]:
 
     result = replay_one(memo_id, fetcher=cached_fetcher, verifier=cached_verifier)
     need(result.get("signature_verified") is True, "FALSUM replay did not retain verified signature status")
+    need(result.get("memo_decision") == protocol["run"]["app_decision"],
+         "signed memo decision differs from the external application run")
     need(result.get("memo_sha256") == expected_memo_sha(protocol), "FALSUM replay memo digest changed")
     need(result.get("truvian_security_decision") == protocol["replay"]["expected_truvian_decision"],
          "Truvian memo security decision changed")
