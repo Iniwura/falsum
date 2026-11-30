@@ -47,6 +47,36 @@ class AnswerClaimTests(unittest.TestCase):
             ],
         )
 
+    def test_recommended_upgrade_version_is_not_inferred_to_be_affected(self):
+        text = (
+            "axios 1.7.2 is affected, and 1.7.4 is the recommended upgrade."
+        )
+        self.assertEqual(
+            [claim.__dict__ for claim in extract_version_claims(text)],
+            [{"version": "1.7.2", "status": "affected"}],
+        )
+
+    def test_recommended_upgrade_before_affected_claim_is_not_shared(self):
+        text = (
+            "axios 1.7.4 is the recommended upgrade, and 1.7.2 is affected."
+        )
+        self.assertEqual(
+            [claim.__dict__ for claim in extract_version_claims(text)],
+            [{"version": "1.7.2", "status": "affected"}],
+        )
+
+    def test_version_outside_affected_range_remains_ambiguous(self):
+        text = (
+            "axios 1.7.2 is affected; 1.7.4 is outside the affected range."
+        )
+        self.assertEqual(
+            [claim.__dict__ for claim in extract_version_claims(text)],
+            [
+                {"version": "1.7.2", "status": "affected"},
+                {"version": "1.7.4", "status": "ambiguous"},
+            ],
+        )
+
     def test_unsupported_dotted_suffix_is_not_truncated_to_a_clean_version(self):
         self.assertEqual(
             extract_version_claims("package 1.2.3.post1 is affected"),
