@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5DT_REVIEWBENCH_SECURITY_CORPUS_FROZEN_BEFORE_INGEST_IMPLEMENTATION",
+  "frozen_at_utc": "2026-11-30T01:14:44Z",
+  "falsum_base": {
+    "repository": "Iniwura/falsum",
+    "branch": "main",
+    "commit": "4ad97ab0d5a06518ba94ca8141b9674e439867b9"
+  },
+  "external_source": {
+    "repository": "review-bench/ReviewBench",
+    "commit": "86b8fd643e7bbcf41d1cdddd54cc450a420075d1",
+    "license": "MIT",
+    "files": [
+      {
+        "path": "README.md",
+        "git_blob_sha1": "09c21d9351c71a36da420ba2298608e9402ec344",
+        "purpose": "Dataset description, 25-task test set and license notice"
+      },
+      {
+        "path": "LICENSE",
+        "git_blob_sha1": "53be16002bd0976419b159a7b34bde80d9eaf6ec",
+        "purpose": "MIT license"
+      },
+      {
+        "path": "docs/METHODOLOGY.md",
+        "git_blob_sha1": "9ddbe6752ed19588b02b43f4214bf1b5748a65a2",
+        "purpose": "Corpus construction, human audit, label and matcher methodology"
+      },
+      {
+        "path": "corpus/test/picks.md",
+        "git_blob_sha1": "ea313893664db3ecc10742aeb100b08f5a91277c",
+        "purpose": "Selection rationale and security-TP test-set roster"
+      },
+      {
+        "path": "corpus/test/test.json",
+        "git_blob_sha1": "c2db3dcc84ff29ed0be540fea87fcad791b2c58f",
+        "purpose": "Exact test PR URLs, base and head commits"
+      }
+    ]
+  },
+  "selection": {
+    "rule": "Select the eight entries in corpus/test/picks.md explicitly identified as having at least one security true-positive; require each exact golden file to agree with corpus/test/test.json on repository, PR number, base and head.",
+    "test_set_total_prs": 25,
+    "security_prs": 8,
+    "unique_source_repositories": 8,
+    "unique_source_owners": 8,
+    "golden_files": [
+      {
+        "path": "golden/PierreJanineh_TechDebtMCP_135-16a54f0f.json",
+        "git_blob_sha1": "a6f6cb6f96d7cefa641e1fc64233e02854b89e49",
+        "owner": "PierreJanineh",
+        "repository": "TechDebtMCP",
+        "pr_number": 135,
+        "base": "ea0385c7349bbaee04456c57bf0ec3f217d63532",
+        "head": "16a54f0f85a9091f220418850eac6b4122782be5"
+      },
+      {
+        "path": "golden/simnaut_emdash_2-41d75006.json",
+        "git_blob_sha1": "729ea2ff9d830a453479e4bf3ae59bed05feb12b",
+        "owner": "simnaut",
+        "repository": "emdash",
+        "pr_number": 2,
+        "base": "5beb0ddc334deb862ba90cedbf03f052b58e4974",
+        "head": "41d750067fc7a39eb29f6a530cf0d4ae0f8bdb41"
+      },
+      {
+        "path": "golden/cmik_apilix_12-0c34439a.json",
+        "git_blob_sha1": "571759e4d369916df60453bbe574ab0297e10e98",
+        "owner": "cmik",
+        "repository": "apilix",
+        "pr_number": 12,
+        "base": "4fe23e22e3937c38cb859a3b9c00b193bb309aa1",
+        "head": "0c34439aeebedc646d76d90db6b79a5c54b4cb8f"
+      },
+      {
+        "path": "golden/DisciplinedSoftware_Codebase-Conversion_1-4b46d68c.json",
+        "git_blob_sha1": "255d3191f2f9c62029f154955946e0ae3308b570",
+        "owner": "DisciplinedSoftware",
+        "repository": "Codebase-Conversion",
+        "pr_number": 1,
+        "base": "ed10728c91f7858a0bd95a97c754f4bd6c0487ec",
+        "head": "4b46d68c215dd2448a62f751e81218a0da789165"
+      },
+      {
+        "path": "golden/vanyastaff_nebula_224-d5ba86dd.json",
+        "git_blob_sha1": "efae1cc1372d7fb22eecf1b1a95d2cb1ba2c4f82",
+        "owner": "vanyastaff",
+        "repository": "nebula",
+        "pr_number": 224,
+        "base": "c4879eb1c460e45c11ce28e3e8a305194023b64e",
+        "head": "d5ba86dd1014b79e263d93a1e324eeec0d0b306c"
+      },
+      {
+        "path": "golden/mheuss_chronicle_14-04ac4c02.json",
+        "git_blob_sha1": "2c565fd620ef9f0a093f05e5cb9566234f57ab4e",
+        "owner": "mheuss",
+        "repository": "chronicle",
+        "pr_number": 14,
+        "base": "17e33ca1ebf643d47201a8f94b8ab3e88848cf23",
+        "head": "04ac4c02d48083676c14dd3fa70d26ca102bd50e"
+      },
+      {
+        "path": "golden/scottlz0310_Mcp-Docker_29-e7705d26.json",
+        "git_blob_sha1": "32c89f620437df7384845942d627fef3c467144c",
+        "owner": "scottlz0310",
+        "repository": "Mcp-Docker",
+        "pr_number": 29,
+        "base": "63baf3dbbc10d271710706f56150dd8425dd4b4a",
+        "head": "e7705d269ea374d49e7999bdb8bc42e9480a6b37"
+      },
+      {
+        "path": "golden/Marvell-Consulting_statswales-frontend_626-30ba27a5.json",
+        "git_blob_sha1": "57af1377408cc99faedf19967691e958b002d4a0",
+        "owner": "Marvell-Consulting",
+        "repository": "statswales-frontend",
+        "pr_number": 626,
+        "base": "c1707c79a5a947cf7c6912af3ad00848c42a28e0",
+        "head": "30ba27a5f20318f12fe74f26059d8b62d62874e9"
+      }
+    ],
+    "reference_filter": {
+      "include": "category == security and tp_fp in {tp, fp}",
+      "exclude_from_primary_reference": "producer == deterministic_tool:semgrep",
+      "reason": "Avoid evaluating the same deterministic producer against golden findings contributed by that producer.",
+      "all_security_findings": 52,
+      "all_security_tp": 27,
+      "all_security_fp": 25,
+      "excluded_semgrep_findings": 10,
+      "excluded_semgrep_tp": 1,
+      "excluded_semgrep_fp": 9,
+      "primary_reference_findings": 42,
+      "primary_reference_tp": 26,
+      "primary_reference_fp": 16
+    },
+    "source_independence": {
+      "source_owner_disjoint_within_cohort": true,
+      "prior_falsum_source_inventory_overlap": "Not fully enumerated in this phase; do not claim global source-disjointness against every prior/private corpus.",
+      "private_anjoman_overlap": "UNKNOWN",
+      "blind_holdout": false
+    }
+  },
+  "label_provenance": {
+    "human_reviewed": true,
+    "human_authored_all_findings": false,
+    "independent_appsec_expert_gold": false,
+    "methodology": "Initially classifier-labeled, then human-audited and corrected; ReviewBench reports 96.6% TP/FP agreement with disagreements hand-audited and 47 findings corrected from false TP labels.",
+    "producers_include": [
+      "LLM review agents",
+      "CCR",
+      "human review comments",
+      "deterministic tools"
+    ],
+    "primary_reference_excludes_semgrep_producer": true
+  },
+  "benchmark_limits": {
+    "complete_provider_response_pairs_available": false,
+    "official_reviewbench_matcher_reproduced": false,
+    "official_matcher_requires_model_calls": true,
+    "paid_calls_performed": false,
+    "model_training_or_inference_performed": false,
+    "provider_accuracy_claim": false,
+    "telegraph_material_acceptance_claim": false,
+    "telegraph_ranking_use_claim": false,
+    "independent_developer_reproduction_claim": false,
+    "external_adoption_claim": false
+  },
+  "score_policy": {
+    "internal_score_before": 78,
+    "internal_score_after_unless_new_independent_evidence": 78,
+    "rubric": {
+      "technical_quality": 19,
+      "evaluation_coverage_originality": 17,
+      "measured_improvement": 13,
+      "evidence_reproducibility": 18,
+      "ecosystem_impact_adoption": 11
+    },
+    "official_score_assigned": false
+  }
+}
