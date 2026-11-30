@@ -87,3 +87,14 @@ The connected GitHub integration has read-only permission on both Telegraph repo
 Next external dependency: a Telegraph maintainer must confirm the authoritative class/version and update either the node-derived catalogue or the offline kit's compiled classification. Then rerun this exact audit against the newly pinned sources before any package build.
 
 **Score impact: none.** Preserve the fixed internal score at 78/100 (19 technical, 17 coverage/originality, 13 measured improvement, 18 evidence/reproducibility, 11 ecosystem impact/adoption). This audit prevents a potentially invalid package path; it does not demonstrate improved measurement or external adoption.
+
+
+## Official docs cross-check — 30 November 2026
+
+The follow-up [official docs / node / offline-kit class contract report](PHASE5E_OFFICIAL_DOCS_CLASS_CONTRACT_2026-11-30.md) pins the current public docs repository at `telegraphprotocol/telegraph-docs@521aed4c701aa6e54683249cc33a4ecb27e1ca5c`.
+
+The official [Intents guide](https://github.com/telegraphprotocol/telegraph-docs/blob/521aed4c701aa6e54683249cc33a4ecb27e1ca5c/using/intents.md) lists `SECURITY_REVIEW` in the Judgment (3) prefix table and says each child has the same class as its family. The official [Build an Evaluator Adapter guide](https://github.com/telegraphprotocol/telegraph-docs/blob/521aed4c701aa6e54683249cc33a4ecb27e1ca5c/scoring/build-a-scoring-module.md) says the class returned by `GET /engine/v1/intents/<intent>` is the class used to test the adapter and that registration belongs on the parent family.
+
+This corroborates the node-derived catalogue and the owner-run 29 November node read (`SECURITY_REVIEW_GENERAL=judgment`). The pinned offline kit still resolves `SECURITY_REVIEW` as hybrid and strips `_GENERAL` before resolving the child. The correct current decision remains **blocked**: do not export or register a hybrid package until Telegraph reconciles the class map. The fresh exact-head audit adds a bounded public GET and verifies the three pinned repositories; it does not establish independent reproduction or model quality.
+
+The public Explore Intent catalogue showed 91 `SECURITY_REVIEW_GENERAL` requests in the preceding 30 days on 30 November. Its $0.91 earnings figure is explicitly an estimate, not verified buyer-funded revenue. This is demand context only, not FALSUM adoption or Ranking impact. Internal score remains 78/100.
