@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "base_head": "675ebeb74299ff932d760a2acd8fdc9fb5fbe35b",
+  "original_builder_blob": "a78b0b71bdd63cd08ffcecf9e0fd86af92e29b9a",
+  "original_cohort_blob": "d8468eb2720e76104bfe2f5f8a85031ef45856f7",
+  "scope": "historical 103 training rows only; no validation or holdout fetch",
+  "design": [
+    "exclude every member of exact duplicate prompt groups",
+    "infer a single category and line anchor from source sink patterns without reference fields; abstain on absent or ambiguous category",
+    "construct both supported and unestablished hypotheses using same category, anchor, review recommendation and answer structure; no padding",
+    "retain only when manual-review category matches inferred category and status is explicitly boolean; reference determines preference, not candidate content",
+    "report full retained set and deterministic per-category status-balanced subset, without replacing existing data",
+    "report status-only, longer/shorter, category-specificity and padding probes; ties count half; no official gate or semantic performance claim"
+  ],
+  "provenance": "synthetic development-only contrasts, single external manual-review publisher, not human-authored answers or independent gold",
+  "prohibited": [
+    "model training",
+    "holdout tuning",
+    "package export",
+    "registration",
+    "raw source or answer artifact upload"
+  ]
+}
