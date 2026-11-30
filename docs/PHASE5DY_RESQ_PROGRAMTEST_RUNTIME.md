@@ -33,4 +33,4 @@ Toolchain is pinned to host Rust/Cargo 1.100.1. The runner executes in a fresh t
 - Phase5DX's SBF compilation result remains separate and is not inferred from a host test result.
 - A failing or missing test remains a negative/incomplete result; thresholds are not weakened.
 
-**Status: implemented; exact-head CI execution pending.**
+**Status: exact-head CI passed.** Run [46402046100](https://github.com/Iniwura/falsum/actions/runs/46402046100) produced 42 passing host-side tests, 0 failures, 0 ignored; all 31 source-pinned expected integration tests were observed. Aggregate artifact 15370168188 (SHA-256 `05cd9e145e3e8a6d87dda086eb7144f3b6d11c54231fe7e7aec047f5b1050607`). Cargo.lock and tracked source remained unchanged. The 11 additional tests include package unit tests and are retained in the aggregate report. This remains local ProgramTest simulation, not deployed SBF runtime.
