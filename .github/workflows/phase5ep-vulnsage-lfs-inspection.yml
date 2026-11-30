@@ -1,0 +1,42 @@
+name: Phase5EP VulnSage LFS metadata inspection
+on:
+  pull_request:
+    paths:
+      - "data/phase5ep/**"
+      - "scripts/phase5ep_vulnsage_lfs_inspect.py"
+      - "docs/PHASE5EP_VULNSAGE_LFS_INSPECTION.md"
+      - ".github/workflows/phase5ep-vulnsage-lfs-inspection.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download the pinned public LFS object
+        env:
+          DATASET_COMMIT: d696300451ab1f70b4c83332a2e9950d3e6ead13
+          DATASET_PATH: vulnerability_dataset/database/database.sqlite
+        run: |
+          set -euo pipefail
+          url="https://media.githubusercontent.com/media/Erroristotle/VulnSage/\${DATASET_COMMIT}/\${DATASET_PATH}"
+          curl --fail --location --retry 2 --retry-all-errors \
+            --connect-timeout 20 --max-time 600 --max-filesize 200000000 \
+            --output "$RUNNER_TEMP/vulnsage.sqlite" "$url"
+          test "$(stat -c %s "$RUNNER_TEMP/vulnsage.sqlite")" = "154038272"
+      - name: Verify object and inspect SQLite metadata only
+        run: |
+          set -euo pipefail
+          python scripts/phase5ep_vulnsage_lfs_inspect.py \
+            --database "$RUNNER_TEMP/vulnsage.sqlite" \
+            --output artifacts/phase5ep-vulnsage-lfs-metadata.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5ep-vulnsage-lfs-metadata
+          path: artifacts/phase5ep-vulnsage-lfs-metadata.json
+          if-no-files-found: error
