@@ -8,19 +8,20 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import http.client
 import json
-import socket
-import ssl
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 HOST = "devnode.telegraphprotocol.com"
-PATH = "/api/evalpool/status?intent_id=SECURITY_REVIEW_GENERAL"
-URL = f"https://{HOST}{PATH}"
-CONNECT_TIMEOUT = 10
+PATH = "/api/evalpool/status"
+QUERY = "intent_id=SECURITY_REVIEW_GENERAL"
+URL = f"https://{HOST}{PATH}?{QUERY}"
+IO_TIMEOUT = 2
 TOTAL_TIMEOUT = 25
 MAX_BYTES = 1_000_000
 
@@ -30,6 +31,11 @@ class ProbeFailure(Exception):
         super().__init__(status)
         self.status = status
         self.details = details
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 def require(ok: bool, message: str) -> None:
@@ -126,40 +132,44 @@ def parse_response(payload: object, raw: bytes, http_status: int, retrieved_at: 
 
 
 def fetch() -> tuple[int, bytes]:
-    """One pinned HTTPS GET, no redirects, a byte cap and a total elapsed-time budget."""
+    """One pinned HTTPS GET, no redirects, byte cap and elapsed-time budget."""
+    request = Request(URL, headers={
+        "Accept": "application/json",
+        "Accept-Encoding": "identity",
+        "User-Agent": "FALSUM-Phase5DU-read-only-evalpool-status/1.0",
+    })
+    opener = build_opener(NoRedirect)
     deadline = time.monotonic() + TOTAL_TIMEOUT
-    connection = http.client.HTTPSConnection(
-        HOST,
-        port=443,
-        timeout=CONNECT_TIMEOUT,
-        context=ssl.create_default_context(),
-    )
     try:
-        connection.connect()
-        if connection.sock is None:
-            raise ProbeFailure("NETWORK_UNAVAILABLE", error_type="missing_socket")
+        response = opener.open(request, timeout=IO_TIMEOUT)
+    except HTTPError as exc:
+        if 300 <= exc.code < 400:
+            raise ProbeFailure("REDIRECT_BLOCKED", http_status=exc.code) from exc
+        raise ProbeFailure("HTTP_UNAVAILABLE", http_status=exc.code) from exc
+    except (TimeoutError, OSError) as exc:
+        raise ProbeFailure("NETWORK_UNAVAILABLE", error_type=type(exc).__name__) from exc
+    except URLError as exc:
+        reason = getattr(exc, "reason", None)
+        if isinstance(reason, (TimeoutError, OSError)):
+            state = "NETWORK_TIMEOUT" if isinstance(reason, TimeoutError) else "NETWORK_UNAVAILABLE"
+            raise ProbeFailure(state, error_type=type(reason).__name__) from exc
+        raise ProbeFailure("NETWORK_UNAVAILABLE", error_type=type(reason).__name__ if reason else "URLError") from exc
 
-        def set_remaining_timeout(stage: str) -> None:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise ProbeFailure("NETWORK_TIMEOUT", stage=stage, total_timeout_seconds=TOTAL_TIMEOUT)
-            connection.sock.settimeout(remaining)
+    with response:
+        final = urlparse(response.geturl())
+        require(
+            final.scheme == "https"
+            and final.hostname == HOST
+            and final.port in (None, 443)
+            and final.path == PATH
+            and final.query == QUERY,
+            "response URL is outside the exact pinned HTTPS endpoint",
+        )
+        http_status = response.getcode()
+        if http_status != 200:
+            raise ProbeFailure("HTTP_UNAVAILABLE", http_status=http_status)
 
-        set_remaining_timeout("request")
-        connection.request("GET", PATH, headers={
-            "Accept": "application/json",
-            "Accept-Encoding": "identity",
-            "User-Agent": "FALSUM-Phase5DU-read-only-evalpool-status/1.0",
-            "Connection": "close",
-        })
-        set_remaining_timeout("response_headers")
-        response = connection.getresponse()
-        if 300 <= response.status < 400:
-            raise ProbeFailure("REDIRECT_BLOCKED", http_status=response.status)
-        if response.status != 200:
-            raise ProbeFailure("HTTP_UNAVAILABLE", http_status=response.status)
-
-        declared = response.getheader("Content-Length")
+        declared = response.headers.get("Content-Length")
         if declared is not None:
             try:
                 declared_size = int(declared)
@@ -170,22 +180,22 @@ def fetch() -> tuple[int, bytes]:
 
         raw = bytearray()
         while True:
-            set_remaining_timeout("response_body")
-            chunk = response.read1(min(65_536, MAX_BYTES + 1 - len(raw)))
+            if time.monotonic() >= deadline:
+                raise ProbeFailure("NETWORK_TIMEOUT", stage="response_body", total_timeout_seconds=TOTAL_TIMEOUT)
+            try:
+                # read1 returns after one underlying read; the loop checks the
+                # monotonic deadline between chunks instead of waiting for EOF.
+                chunk = response.read1(min(65_536, MAX_BYTES + 1 - len(raw)))
+            except (TimeoutError, OSError) as exc:
+                raise ProbeFailure("NETWORK_TIMEOUT", stage="response_body", error_type=type(exc).__name__) from exc
             if not chunk:
                 break
             raw.extend(chunk)
             if len(raw) > MAX_BYTES:
                 raise ProbeFailure("RESPONSE_TOO_LARGE", max_bytes=MAX_BYTES)
-        return response.status, bytes(raw)
-    except ProbeFailure:
-        raise
-    except (socket.timeout, TimeoutError) as exc:
-        raise ProbeFailure("NETWORK_TIMEOUT", error_type=type(exc).__name__) from exc
-    except (OSError, http.client.HTTPException, ssl.SSLError) as exc:
-        raise ProbeFailure("NETWORK_UNAVAILABLE", error_type=type(exc).__name__) from exc
-    finally:
-        connection.close()
+        if time.monotonic() > deadline:
+            raise ProbeFailure("NETWORK_TIMEOUT", stage="response_body", total_timeout_seconds=TOTAL_TIMEOUT)
+        return http_status, bytes(raw)
 
 
 def build_report() -> dict:
@@ -200,6 +210,14 @@ def build_report() -> dict:
             "per_row_usage_proven": False,
             "limitation": "The probe did not obtain a valid aggregate status response. No fallback or guessed values are used.",
             **exc.details,
+        }
+    except ValueError as exc:
+        return {
+            "status": "INVALID_RESPONSE",
+            "retrieved_at_utc": now,
+            "source_url": URL,
+            "error": str(exc)[:300],
+            "per_row_usage_proven": False,
         }
 
     try:
