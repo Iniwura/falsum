@@ -8,18 +8,28 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
+import socket
+import ssl
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
-from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-URL = "https://devnode.telegraphprotocol.com/api/evalpool/status?intent_id=SECURITY_REVIEW_GENERAL"
 HOST = "devnode.telegraphprotocol.com"
+PATH = "/api/evalpool/status?intent_id=SECURITY_REVIEW_GENERAL"
+URL = f"https://{HOST}{PATH}"
+CONNECT_TIMEOUT = 10
+TOTAL_TIMEOUT = 25
 MAX_BYTES = 1_000_000
-TIMEOUT = 20
+
+
+class ProbeFailure(Exception):
+    def __init__(self, status: str, **details):
+        super().__init__(status)
+        self.status = status
+        self.details = details
 
 
 def require(ok: bool, message: str) -> None:
@@ -30,7 +40,7 @@ def require(ok: bool, message: str) -> None:
 def snapshot_summary(value: object, label: str) -> dict | None:
     if value is None:
         return None
-    require(isinstance(value, dict), f"{label} must be an object or null")
+    require(isinstance(value, dict), f"{label} must be an object or explicit null")
     corpus = value.get("corpus_version")
     rows = value.get("rows")
     submitters = value.get("submitters")
@@ -47,117 +57,154 @@ def snapshot_summary(value: object, label: str) -> dict | None:
     }
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
+def parse_response(payload: object, raw: bytes, http_status: int, retrieved_at: str) -> dict:
+    require(isinstance(payload, dict), "response root must be an object")
+    require(payload.get("intent_id") == "SECURITY_REVIEW_GENERAL", "unexpected intent_id")
+    # Missing and explicitly-null snapshots are different. Both keys must exist.
+    require("snapshot" in payload, "snapshot key missing")
+    require("active_snapshot" in payload, "active_snapshot key missing")
+    current_epoch = payload.get("current_epoch")
+    submitters = payload.get("submitters")
+    eligible_submitters = payload.get("eligible_submitters")
+    min_submitters = payload.get("min_submitters")
+    counts = payload.get("counts")
+    require(type(current_epoch) is int and current_epoch >= 0, "current_epoch invalid")
+    require(type(submitters) is int and submitters >= 0, "submitters invalid")
+    require(type(eligible_submitters) is int and eligible_submitters >= 0,
+            "eligible_submitters invalid")
+    require(type(min_submitters) is int and min_submitters >= 0, "min_submitters invalid")
+    require(isinstance(counts, list), "counts must be an array")
+    safe_counts = []
+    for row in counts:
+        require(isinstance(row, dict), "count row must be an object")
+        state = row.get("status")
+        count = row.get("count")
+        reason = row.get("reason")
+        require(isinstance(state, str) and state, "count status missing")
+        require(type(count) is int and count >= 0, "count value invalid")
+        require(reason is None or isinstance(reason, str), "count reason invalid")
+        safe_counts.append({
+            "status": state,
+            "reason": reason[:64] if reason else None,
+            "count": count,
+        })
+    snapshot = snapshot_summary(payload["snapshot"], "snapshot")
+    active = snapshot_summary(payload["active_snapshot"], "active_snapshot")
+    minimum_met = eligible_submitters >= min_submitters
+    active_now = active is not None and active["activation_epoch"] <= current_epoch
+    latest_active = (
+        snapshot is not None and active is not None
+        and snapshot["corpus_version"] == active["corpus_version"]
+    )
+    if active is None:
+        state = "NO_ACTIVE_SNAPSHOT"
+    elif not active_now:
+        state = "ACTIVE_SNAPSHOT_NOT_YET_EFFECTIVE"
+    elif snapshot is not None and not latest_active:
+        state = "OLDER_SNAPSHOT_ACTIVE_LATEST_WAITING"
+    else:
+        state = "ACTIVE_SNAPSHOT_CONFIRMED"
+    return {
+        "status": state,
+        "retrieved_at_utc": retrieved_at,
+        "source_url": URL,
+        "http_status": http_status,
+        "raw_response_sha256": hashlib.sha256(raw).hexdigest(),
+        "intent_id": "SECURITY_REVIEW_GENERAL",
+        "current_epoch": current_epoch,
+        "submitters": submitters,
+        "eligible_submitters": eligible_submitters,
+        "min_submitters": min_submitters,
+        "eligible_submitter_minimum_met": minimum_met,
+        "counts": safe_counts,
+        "snapshot": snapshot,
+        "active_snapshot": active,
+        "latest_snapshot_is_active": latest_active,
+        "per_row_usage_proven": False,
+        "limitation": "The documented public status endpoint exposes aggregate snapshots only. It cannot prove that any specific submitted row was used in a miner's score.",
+    }
 
 
 def fetch() -> tuple[int, bytes]:
-    request = Request(URL, headers={
-        "Accept": "application/json",
-        "User-Agent": "FALSUM-Phase5DU-read-only-evalpool-status/1.0",
-    })
-    # Do not follow redirects. The only permitted request target is the pinned
-    # HTTPS host; a redirect is recorded as an HTTP failure, never fetched.
-    opener = build_opener(NoRedirect)
-    with opener.open(request, timeout=TIMEOUT) as response:
-        final = urlparse(response.geturl())
-        require(final.scheme == "https" and final.hostname == HOST,
-                "response URL is outside the pinned HTTPS host")
-        status = response.status
-        raw = response.read(MAX_BYTES + 1)
-    require(len(raw) <= MAX_BYTES, f"response exceeds {MAX_BYTES}-byte cap")
-    return status, raw
+    """One pinned HTTPS GET, no redirects, a byte cap and a total elapsed-time budget."""
+    deadline = time.monotonic() + TOTAL_TIMEOUT
+    connection = http.client.HTTPSConnection(
+        HOST,
+        port=443,
+        timeout=CONNECT_TIMEOUT,
+        context=ssl.create_default_context(),
+    )
+    try:
+        connection.connect()
+        if connection.sock is None:
+            raise ProbeFailure("NETWORK_UNAVAILABLE", error_type="missing_socket")
+
+        def set_remaining_timeout(stage: str) -> None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise ProbeFailure("NETWORK_TIMEOUT", stage=stage, total_timeout_seconds=TOTAL_TIMEOUT)
+            connection.sock.settimeout(remaining)
+
+        set_remaining_timeout("request")
+        connection.request("GET", PATH, headers={
+            "Accept": "application/json",
+            "Accept-Encoding": "identity",
+            "User-Agent": "FALSUM-Phase5DU-read-only-evalpool-status/1.0",
+            "Connection": "close",
+        })
+        set_remaining_timeout("response_headers")
+        response = connection.getresponse()
+        if 300 <= response.status < 400:
+            raise ProbeFailure("REDIRECT_BLOCKED", http_status=response.status)
+        if response.status != 200:
+            raise ProbeFailure("HTTP_UNAVAILABLE", http_status=response.status)
+
+        declared = response.getheader("Content-Length")
+        if declared is not None:
+            try:
+                declared_size = int(declared)
+            except ValueError as exc:
+                raise ProbeFailure("INVALID_RESPONSE", error="invalid Content-Length") from exc
+            if declared_size < 0 or declared_size > MAX_BYTES:
+                raise ProbeFailure("RESPONSE_TOO_LARGE", declared_bytes=declared_size, max_bytes=MAX_BYTES)
+
+        raw = bytearray()
+        while True:
+            set_remaining_timeout("response_body")
+            chunk = response.read1(min(65_536, MAX_BYTES + 1 - len(raw)))
+            if not chunk:
+                break
+            raw.extend(chunk)
+            if len(raw) > MAX_BYTES:
+                raise ProbeFailure("RESPONSE_TOO_LARGE", max_bytes=MAX_BYTES)
+        return response.status, bytes(raw)
+    except ProbeFailure:
+        raise
+    except (socket.timeout, TimeoutError) as exc:
+        raise ProbeFailure("NETWORK_TIMEOUT", error_type=type(exc).__name__) from exc
+    except (OSError, http.client.HTTPException, ssl.SSLError) as exc:
+        raise ProbeFailure("NETWORK_UNAVAILABLE", error_type=type(exc).__name__) from exc
+    finally:
+        connection.close()
 
 
 def build_report() -> dict:
     now = datetime.now(timezone.utc).isoformat()
     try:
         http_status, raw = fetch()
-    except HTTPError as exc:
+    except ProbeFailure as exc:
         return {
-            "status": "HTTP_UNAVAILABLE",
+            "status": exc.status,
             "retrieved_at_utc": now,
             "source_url": URL,
-            "http_status": exc.code,
             "per_row_usage_proven": False,
-            "limitation": "This public endpoint exposes aggregate snapshots only; it does not expose per-row miner-use records.",
-        }
-    except URLError as exc:
-        reason = getattr(exc, "reason", None)
-        return {
-            "status": "NETWORK_UNAVAILABLE",
-            "retrieved_at_utc": now,
-            "source_url": URL,
-            "network_error_type": type(reason).__name__ if reason is not None else type(exc).__name__,
-            "per_row_usage_proven": False,
-            "limitation": "Could not reach the public status endpoint from this runner. No fallback or guessed values are used.",
+            "limitation": "The probe did not obtain a valid aggregate status response. No fallback or guessed values are used.",
+            **exc.details,
         }
 
     try:
         payload = json.loads(raw.decode("utf-8", "strict"))
-        require(isinstance(payload, dict), "response root must be an object")
-        require(payload.get("intent_id") == "SECURITY_REVIEW_GENERAL", "unexpected intent_id")
-        current_epoch = payload.get("current_epoch")
-        submitters = payload.get("submitters")
-        eligible_submitters = payload.get("eligible_submitters")
-        min_submitters = payload.get("min_submitters")
-        counts = payload.get("counts")
-        require(type(current_epoch) is int and current_epoch >= 0, "current_epoch invalid")
-        require(type(submitters) is int and submitters >= 0, "submitters invalid")
-        require(type(eligible_submitters) is int and eligible_submitters >= 0,
-                "eligible_submitters invalid")
-        require(type(min_submitters) is int and min_submitters >= 0, "min_submitters invalid")
-        require(isinstance(counts, list), "counts must be an array")
-        safe_counts = []
-        for row in counts:
-            require(isinstance(row, dict), "count row must be an object")
-            state = row.get("status")
-            count = row.get("count")
-            reason = row.get("reason")
-            require(isinstance(state, str) and state, "count status missing")
-            require(type(count) is int and count >= 0, "count value invalid")
-            require(reason is None or isinstance(reason, str), "count reason invalid")
-            safe_counts.append({
-                "status": state,
-                "reason": reason[:64] if reason else None,
-                "count": count,
-            })
-        snapshot = snapshot_summary(payload.get("snapshot"), "snapshot")
-        active = snapshot_summary(payload.get("active_snapshot"), "active_snapshot")
-        minimum_met = eligible_submitters >= min_submitters
-        active_now = active is not None and active["activation_epoch"] <= current_epoch
-        latest_active = (
-            snapshot is not None and active is not None
-            and snapshot["corpus_version"] == active["corpus_version"]
-        )
-        if active is None:
-            state = "NO_ACTIVE_SNAPSHOT"
-        elif not active_now:
-            state = "ACTIVE_SNAPSHOT_NOT_YET_EFFECTIVE"
-        elif snapshot is not None and not latest_active:
-            state = "OLDER_SNAPSHOT_ACTIVE_LATEST_WAITING"
-        else:
-            state = "ACTIVE_SNAPSHOT_CONFIRMED"
-        return {
-            "status": state,
-            "retrieved_at_utc": now,
-            "source_url": URL,
-            "http_status": http_status,
-            "raw_response_sha256": hashlib.sha256(raw).hexdigest(),
-            "intent_id": "SECURITY_REVIEW_GENERAL",
-            "current_epoch": current_epoch,
-            "submitters": submitters,
-            "eligible_submitters": eligible_submitters,
-            "min_submitters": min_submitters,
-            "eligible_submitter_minimum_met": minimum_met,
-            "counts": safe_counts,
-            "snapshot": snapshot,
-            "active_snapshot": active,
-            "latest_snapshot_is_active": latest_active,
-            "per_row_usage_proven": False,
-            "limitation": "The documented public status endpoint exposes aggregate snapshots only. It cannot prove that any specific submitted row was used in a miner's score.",
-        }
+        return parse_response(payload, raw, http_status, now)
     except (UnicodeDecodeError, json.JSONDecodeError, ValueError, TypeError, KeyError) as exc:
         return {
             "status": "INVALID_RESPONSE",
