@@ -114,3 +114,22 @@ Verified exact-head Actions: #209 9/9, #210 10/10, #211 prior head 7/7, #212 13/
 - Interpretation is strictly bounded: 8 pairs, 6 GHSA identifiers (two repeated), author-reviewed AI-assisted preferences, not independent human AppSec gold; no blind holdout (private Anjoman overlap unknown); FALSUM decisions reused unchanged from Phase5CD; external adapter inference not independently reproduced. This is not generalized accuracy, vulnerability recall, or a score increase. Internal score remains 78/100.
 
 - Follow-up exact-head run 46409053083 is now triggered on head b5fc727b57fc5c602b25fe50190d9190b2a80bc1. Focused safety/classification regressions and native dependency installation passed; pinned Rust/Solana/Anchor CLI installation was in progress at last check. Build/runtime results remain pending.
+
+## Consolidated workstream status — 30 November 2026
+
+| Workstream | Current evidence | Status / remaining gate |
+|---|---|---|
+| Solana / ResQ | Phase5DX 3/3 ELF build and Phase5DY 42/42 host ProgramTest passed on earlier exact head; Phase5DZ compiled 3/3 original-ID ELF but initial generated-keypair gate failed | **In progress**: corrected keypair verification/cleanup; latest exact-head run 46409053083 pending |
+| ACP provider integration | PR #215 provider lifecycle/event-binding changes; all 11 workflows passed on head b1173870 | **Code verified, draft**; no live ACP buyer/job/payment/settlement; Virtuals showcase #08 not complete |
+| Agent heartbeat / CI consumer | PR #212 all 13 workflows passed; offline gate, remote consumer, Hermes component and OpenClaw parser verified | **Integration component verified, draft**; no real runtime heartbeat, fresh paid intelligence or external consumer |
+| Model Economy (official issue #198) | Existing FALSUM evidence gate and reusable CI; historic external app payment records are not a new FALSUM purchase | **Incomplete**: needs authentic paid Telegraph request/receipt, checked result, useful customer action, cost/latency and failure case |
+| Web3 Native & DeFi (official issue #202) | ResQ/ Solana static source and local runtime evidence in progress | **Incomplete**: needs authorized test contract/target, purchased evidence, source-bound triage and decision/reward demonstration |
+| Virtuals ACP Discord showcase #08 | Prepare-only provider lifecycle code and regression tests | **Incomplete**: needs distinct authorized buyer/collaborator, authentic ACP job, verified Telegraph binding and receipt |
+| SECURITY_REVIEW evaluator adapter (#96) | Dataset/model diagnostics and live-vs-kit class audit | **Blocked**: live node judgment vs offline kit hybrid conflict; model gate 1/8 and expanded source gate failure; no export/registration |
+| Evaluation material | PR #192/#193 source-derived candidate pairs; PR #193 owner-disjoint cohort | **Blocked**: not human-authored provider answers; single-publisher labels; one-repository original holdout; 66.7% training surface probe exceeds 65% gate; no eligible independent 5-contributor snapshot proven |
+| Evaluator benchmark | Phase5DR 8-pair comparison favors FALSUM on bounded author preferences; Phase5CV/ CQ and other holdouts include negative results | **No score increase**: no independent AppSec gold, blind holdout, or reproduced external adapter inference |
+| EvalPool material use | PR #207 read-only aggregate snapshot, 1,379 rows / 11 submitters in prior observed epoch | **Unproven**: no public per-row assignment/ranking-use endpoint; no FALSUM row-level use claim |
+| Independent reproduction / adoption | Prior Truvian and RealVuln maintainer evidence recorded; Solana independent replay request still awaiting response | **Outstanding**: need independent Solana replay and qualified external critique; do not substitute owner-run CI |
+| Demo / submission | Scorecard and master plan preserved | **Not authorized / not ready**: internal score 78/100 vs 90/100 demo gate; official organizer score unknown; no submission or public demo |
+
+Do not merge drafts, register adapters, publish a demo, submit, deploy, pay, sign, run funded ACP commerce or send external messages without the relevant explicit owner approval. Preserve negative results and source/data limits. The deadline does not convert any blocked or unverified item into completion.
