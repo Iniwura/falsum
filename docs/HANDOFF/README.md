@@ -1,3 +1,5 @@
+> **Current 30 November checkpoint:** Main is `60f243b27fb693d35043ab84ccf1d5575ad24aaf`. The live continuation point is the [30 November pre-demo handoff](../FALSUM_PREDEMO_HANDOFF_2026-11-30.md) and [current scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-29.md). The account-transfer snapshot below remains historical.
+
 # FALSUM — complete account-transfer handoff
 
 **Prepared:** 29 November 2026  
