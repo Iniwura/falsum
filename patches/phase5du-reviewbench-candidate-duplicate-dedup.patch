@@ -137,7 +137,7 @@ diff --git a/tests/match-types.test.ts b/tests/match-types.test.ts
 new file mode 100644
 --- /dev/null
 +++ b/tests/match-types.test.ts
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,100 @@
 +import assert from "node:assert/strict";
 +import test from "node:test";
 +
