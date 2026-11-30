@@ -72,6 +72,17 @@ class CheckOSVClaimsCliTests(unittest.TestCase):
         )
         self.assertNotIn(answer, json.dumps(result))
 
+    def test_cli_does_not_clear_an_unresolved_advisory_citation(self):
+        code, result = self.run_cli(
+            "axios 1.7.4 is fixed under GHSA-9x7m-2c5q-f3w8"
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(result["status"], "unknown")
+        self.assertEqual(
+            result["unresolved_advisory_ids"],
+            ["GHSA-9X7M-2C5Q-F3W8"],
+        )
+
     def test_cli_returns_nonzero_for_a_source_contradiction(self):
         code, result = self.run_cli("axios 1.7.4 is affected")
         self.assertEqual(code, 2)
