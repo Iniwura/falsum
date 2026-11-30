@@ -98,7 +98,7 @@ class Phase5DIV2CaptureTests(unittest.TestCase):
                 "cisa_kev": protocol["immutable_sources"]["cisa_kev"],
                 "nvd": {"api": protocol["mutable_source_snapshot"]["nvd"]["api"]},
             },
-            "provider": protocol["capture_provider"],
+            "provider": protocol["provider_execution"],
             "cohort": [
                 {
                     "cve_id": case["cve_id"],
