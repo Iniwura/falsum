@@ -62,7 +62,7 @@ class AnswerClaimTests(unittest.TestCase):
         cases = (
             "Versions below 1.7.4 are affected",
             "axios 1.7.4 is not affected",
-            "axios 1.7.2 is affected and 1.7.4 is fixed, but the range is uncertain",
+            "axios 1.7.2 is affected and 1.7.4 is fixed, but versions below 1.7.4 are affected",
         )
         for text in cases:
             with self.subTest(text=text):
