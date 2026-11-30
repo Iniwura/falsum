@@ -116,8 +116,17 @@ class OriginalIdSbfBuildTests(unittest.TestCase):
         )
 
     def test_original_id_sbf_runtime_requires_all_pinned_tests(self):
-        good = {"expected_test_count": 31, "expected_tests_observed": 31,
-                "passed": 42, "failed": 0}
+        good = {
+            "expected_test_count": 31,
+            "expected_tests_observed": 31,
+            "expected_tests_passed": 31,
+            "expected_tests_failed": 0,
+            "expected_tests_ignored": 0,
+            "expected_test_duplicate_names": [],
+            "failed": 0,
+            "ignored": 0,
+            "passed": 42,
+        }
         self.assertEqual(
             classify_runtime(0, False, good, True, True),
             "ORIGINAL_ID_SBF_RUNTIME_PASSED",
@@ -136,6 +145,39 @@ class OriginalIdSbfBuildTests(unittest.TestCase):
             "SBF_RUNTIME_SOURCE_OR_LOCK_MODIFIED",
         )
 
+    def test_ignored_expected_test_fails_even_with_extra_aggregate_passes(self):
+        ignored = {
+            "expected_test_count": 31,
+            "expected_tests_observed": 31,
+            "expected_tests_passed": 30,
+            "expected_tests_failed": 0,
+            "expected_tests_ignored": 1,
+            "expected_test_duplicate_names": [],
+            "failed": 0,
+            "ignored": 1,
+            "passed": 42,
+        }
+        self.assertEqual(
+            classify_runtime(0, False, ignored, True, True),
+            "SBF_RUNTIME_EXPECTED_TESTS_NOT_PASSED",
+        )
+
+    def test_duplicate_expected_test_fails_even_with_aggregate_passes(self):
+        duplicate = {
+            "expected_test_count": 31,
+            "expected_tests_observed": 31,
+            "expected_tests_passed": 30,
+            "expected_tests_failed": 0,
+            "expected_tests_ignored": 0,
+            "expected_test_duplicate_names": ["test_record_delivery_happy_path"],
+            "failed": 0,
+            "ignored": 0,
+            "passed": 42,
+        }
+        self.assertEqual(
+            classify_runtime(0, False, duplicate, True, True),
+            "SBF_RUNTIME_EXPECTED_TESTS_NOT_PASSED",
+        )
     def test_timeout_is_not_success(self):
         self.assertEqual(
             classify(None, True, AUDIT_OK, 3, 3, True, True, True),
