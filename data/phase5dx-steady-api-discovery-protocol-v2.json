@@ -1,0 +1,46 @@
+{
+  "status": "PHASE5DX_STEADY_API_DISCOVERY_V2_FROZEN",
+  "frozen_before_endpoint_discovery_implementation": true,
+  "created_at_utc": "2026-11-30T10:40:00Z",
+  "supersedes_endpoint_resolution_only": "data/phase5dx-steady-solana-public-replay-protocol.json",
+  "prior_negative_result": {
+    "workflow_run": "https://github.com/Iniwura/falsum/actions/runs/46400935930",
+    "endpoint": "https://steady.jdollar.site/ledger",
+    "observed_result": "HTTP 404",
+    "interpretation": "The frontend host is not the API origin. No result was inferred from the failed request."
+  },
+  "pinned_frontend_sources": {
+    "repository": "jenzylove/steady",
+    "commit": "d79cab14eda6dbfa0f68313e837a228211f0b2d5",
+    "web_lib_api_ts_blob": "135b21f168024fd5f7831a17e2c1b2bafcc0c95d",
+    "web_proof_page_blob": "e605031765099ad0ec7bccab8d0ee4b1c1fa9af1",
+    "api_contract": "web/lib/api.ts sets API from NEXT_PUBLIC_API_URL and app/proof/page.tsx calls API + /ledger."
+  },
+  "endpoint_resolution": {
+    "starting_page": "https://steady.jdollar.site/proof",
+    "method": "GET the public proof page; enumerate same-origin Next.js static JavaScript bundles referenced by its HTML; inspect their embedded public configuration for exactly one Steady API host; exclude the known Steady miner and bot hosts; require a visible /ledger route in the compiled page assets; then GET <discovered_api_base>/ledger.",
+    "candidate_host_pattern": "A hostname containing steady and ending in .up.railway.app, excluding steady-miner-production.up.railway.app and steady-bot-production.up.railway.app.",
+    "ambiguity_policy": "Require exactly one candidate API host. If zero or multiple candidates exist, fail closed. Do not probe guessed hosts or try arbitrary alternate paths.",
+    "bounds": {
+      "max_html_bytes": 5242880,
+      "max_script_count": 40,
+      "max_script_bytes_each": 4194304,
+      "max_total_script_bytes": 20971520,
+      "request_timeout_seconds": 30
+    }
+  },
+  "frozen_assertions": [
+    "Do not persist raw HTML, JavaScript bundles, ledger entries, memo bodies, signatures or wallet addresses.",
+    "Report only the discovered API hostname, SHA-256 of the ledger response, aggregate memo/linkage counts and the already-pinned Solana transaction result.",
+    "Keep the same one published transaction signature and expected slot from protocol v1.",
+    "No accuracy, ranking, adoption, official material admission or independent developer reproduction claim."
+  ],
+  "safety": {
+    "network_actions": ["GET public Steady proof page", "GET same-origin public JavaScript bundles", "GET discovered public ledger", "read-only JSON-RPC getTransaction POST"],
+    "wallet_interaction": false,
+    "signature_creation": false,
+    "payment": false,
+    "external_write": false,
+    "official_submission": false
+  }
+}
