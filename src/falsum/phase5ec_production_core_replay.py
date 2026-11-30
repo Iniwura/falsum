@@ -166,6 +166,7 @@ def run_replay() -> dict[str, Any]:
             },
             "prerelease_cases": sum(1 for c in cases if _is_prerelease_target(c["target"])),
             "phase5bo_reported_prerelease_cases": phase5bo_result.get("coverage", {}).get("prerelease_cases"),
+            "phase5bo_original_prerelease_cases_before_metadata_correction": phase5bo_result.get("metadata_correction", {}).get("previous_prerelease_cases"),
         },
         "policies": {
             "phase5bo_historical_candidate": {
@@ -177,7 +178,8 @@ def run_replay() -> dict[str, Any]:
         },
         "diagnostics": {
             "phase5bo_prerelease_count_metadata_correction": {
-                "historical_reported_count": phase5bo_result.get("coverage", {}).get("prerelease_cases"),
+                "historical_reported_count": phase5bo_result.get("metadata_correction", {}).get("previous_prerelease_cases", phase5bo_result.get("coverage", {}).get("prerelease_cases")),
+                "corrected_reported_count": phase5bo_result.get("coverage", {}).get("prerelease_cases"),
                 "recomputed_pep440_semver_count": sum(1 for c in cases if _is_prerelease_target(c["target"])),
                 "missed_case_ids": [
                     c["case_id"] for c in cases
