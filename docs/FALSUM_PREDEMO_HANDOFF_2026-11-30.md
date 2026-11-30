@@ -1,6 +1,6 @@
 # FALSUM — current pre-demo handoff
 
-**Updated:** 30 November 2026, 22:05 UTC  
+**Updated:** 30 November 2026, 23:03 UTC  
 **Main:** [`2fd8c366f1aa418b3382a4e6b3ccb335a3fb5217`](https://github.com/Iniwura/falsum/commit/2fd8c366f1aa418b3382a4e6b3ccb335a3fb5217)  
 **Competition deadline:** 1 December 2026, 23:59 UTC
 
@@ -113,3 +113,31 @@ The exact-head [Phase5DG run 46532472172](https://github.com/Iniwura/falsum/acti
 [Aggregate artifact 15431669201](https://github.com/Iniwura/falsum/actions/runs/46532472172/artifacts/15431669201), ZIP SHA-256 `7fd9f11296b60238f1de3cfd1379ea197c53197f36355026a6149cb8be136049`.
 
 This is a source-availability audit on the frozen cohort, not a new holdout, provider comparison, human reference set, or measured improvement. It explains why the exact 15-case provider benchmark cannot be completed from the retained source projection. No source hash was relaxed and no provider inference was run. **Score impact: none.**
+
+
+### Second independently authored Truvian SECURITY_REVIEW_GENERAL run (30 November 2026)
+
+The exact-head [Phase5CE replay, workflow 46532873305](https://github.com/Iniwura/falsum/actions/runs/46532873305), fetched and verified Truvian's newly published memo `KCuNceVo` from its source-pinned run at Truvian commit `27ea786b200be3784dcca29aa743d0ea306dac2e`.
+
+- External app input: UNI on Ethereum, issuer Uniswap Labs; the app bought `SECURITY_REVIEW_GENERAL` from TxLens for $0.02 in test USDC, paid by Truvian.
+- The external run recorded `security.not_examined` and chose REVIEW.
+- FALSUM replay chose REVIEW; exact app/FALSUM disposition agreement: 1/1.
+- The existing memo signature was verified through Truvian's documented free, non-mutating verification endpoint. FALSUM made no ask, payment, provider call, wallet action or signature.
+- [Aggregate artifact 15431103457](https://github.com/Iniwura/falsum/actions/runs/46532873305/artifacts/15431103457), ZIP SHA-256 `f93a7ad22d3e23eb122669f2af60b90b077e666a593e7480ccfb6e1f926a3a7d`.
+
+This is a second external-app compatibility case, not a human gold label, blind holdout, accuracy estimate, independent reproduction of FALSUM, adoption, or proof of Ranking use. It repeats the no-examination failure class with a different published run/provider; do not count it as broad failure-mode coverage. **Score impact: none.**
+
+### Phase5DO real-source ingestion — provider benchmark not available
+
+The exact-head [Phase5DO workflow 46532873322](https://github.com/Iniwura/falsum/actions/runs/46532873322) completed the frozen 15-record `VULNERABILITY_TRIAGE` source ingestion:
+
+- CISA KEV records verified: 15/15.
+- CVEproject records verified: 15/15.
+- Multi-source CVSS v3.1 records verified: 15/15.
+- EPSS values available: 15/15.
+- Known ransomware campaign use: 1 Known, 14 Unknown.
+- Decision: `NO_PROVIDER_BENCHMARK`.
+
+[Aggregate artifact 15432258869](https://github.com/Iniwura/falsum/actions/runs/46532873322/artifacts/15432258869), ZIP SHA-256 `5e74b9d36ead2c664dec7da8f1b8d58a5780f328b4fd9467e0964722b4aeb883`.
+
+This is real-source ingestion and provenance verification, not a new source-disjoint holdout, provider answer comparison, human adjudication, or measured improvement. It must not be confused with Phase5DG's separate NVD-primary metric coverage of 5/15; multi-source CVSS availability does not mean NVD-primary coverage. **Score impact: none.**
