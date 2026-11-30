@@ -123,14 +123,15 @@ def _history_key(chain_id: int, job_id: str) -> tuple[int, str]:
     return chain_id, job_id
 
 
-def _offering_amount_matches(value: Any) -> bool:
-    """Require the exact fixed 0.01 USDC amount, not a truthy/coerced value."""
+def _positive_amount(value: Any) -> Decimal | None:
+    """Parse a positive finite ACP event amount without assuming token units."""
     if type(value) not in (int, float):
-        return False
+        return None
     try:
-        return Decimal(str(value)) == Decimal("0.01")
+        amount = Decimal(str(value))
     except (InvalidOperation, ValueError):
-        return False
+        return None
+    return amount if amount.is_finite() and amount > 0 else None
 
 
 def plan_events(
@@ -172,7 +173,8 @@ def plan_events(
                                         "funded": False, "submitted": False,
                                         "terminal": False, "requirement": None,
                                         "buyer": None, "provider": None,
-                                        "evaluator": None})
+                                        "evaluator": None,
+                                        "budget_amount": None})
         if state["terminal"]:
             plans.append(_refuse(base, "EVENT_AFTER_TERMINAL"))
             continue
@@ -263,9 +265,11 @@ def plan_events(
             if state["budget"]:
                 plans.append(_refuse(base, "DUPLICATE_BUDGET"))
                 continue
-            if not _offering_amount_matches(system.get("amount")):
-                plans.append(_refuse(base, "BUDGET_AMOUNT_MISMATCH"))
+            budget_amount = _positive_amount(system.get("amount"))
+            if budget_amount is None:
+                plans.append(_refuse(base, "BUDGET_AMOUNT_INVALID"))
                 continue
+            state["budget_amount"] = budget_amount
             state["budget"] = True
             plans.append(_plan(base, "WAIT_FOR_FUNDING", "BUDGET_SET"))
         elif event_type == "job.funded":
@@ -281,7 +285,11 @@ def plan_events(
             if state["buyer"] is None or funded_buyer.lower() != state["buyer"].lower():
                 plans.append(_refuse(base, "FUNDED_BUYER_MISMATCH"))
                 continue
-            if not _offering_amount_matches(system.get("amount")):
+            funded_amount = _positive_amount(system.get("amount"))
+            if funded_amount is None or state["budget_amount"] is None:
+                plans.append(_refuse(base, "FUNDED_AMOUNT_INVALID"))
+                continue
+            if funded_amount != state["budget_amount"]:
                 plans.append(_refuse(base, "FUNDED_AMOUNT_MISMATCH"))
                 continue
             if "submit" not in event["available_tools"]:
