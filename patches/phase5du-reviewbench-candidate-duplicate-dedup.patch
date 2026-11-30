@@ -46,7 +46,7 @@ diff --git a/scripts/lib/match-types.ts b/scripts/lib/match-types.ts
        if (!claimedGolden.has(gi)) {
          claimedGolden.set(gi, corr.candidate_index);
          matched.add(corr.candidate_index);
-@@ -64,5 +85,17 @@
+@@ -64,7 +85,17 @@
    }
  
    const allCandidates = new Set(correspondences.map((c) => c.candidate_index));
