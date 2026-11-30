@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_OFFICIAL_DOCS_CLASS_CONTRACT_AUDIT",
+  "observed_at_utc": "2026-11-30T20:53:34Z",
+  "official_docs": {
+    "repo": "telegraphprotocol/telegraph-docs",
+    "commit": "521aed4c701aa6e54683249cc33a4ecb27e1ca5c",
+    "files": {
+      "using/intents.md": "34355af0e3a67b775785131920db28be9bf243fd",
+      "scoring/build-a-scoring-module.md": "e77bc69111044cccaffe4595717af63ca810bb58"
+    },
+    "authority_note": "The official guide says the chain is the source of truth, an intent inherits the kind of its longest matching prefix, and the child intent has the same class as its family. The adapter guide says the class returned by GET /engine/v1/intents/<intent> is the class used to test the adapter and registration is on the parent family."
+  },
+  "node_catalog": {
+    "repo": "telegraphprotocol/bounties",
+    "commit": "d0789fe004372341bf53121e9468ee66bd8bd0b2",
+    "files": {
+      "catalog/intents.json": "e1b2e6e46494d1911f4d607c9fa9d7770d715a27",
+      "CONTRIBUTING.md": "e3405f0ee73bf73b792440cc645d9950420e5195"
+    },
+    "authority_note": "The frozen catalogue identifies SECURITY_REVIEW as an on-network judgment family and SECURITY_REVIEW_GENERAL as a judgment child."
+  },
+  "offline_kit": {
+    "repo": "telegraphprotocol/telegraph-wasm-baseline",
+    "commit": "a2f02cd52bff4e2969d5db01658806a2daa22cf5",
+    "files": {
+      "pkg/adapterbuild/class.go": "583e3fe4c9f3806cc07e19cda493453b1e185998",
+      "pkg/scoring/catalog/compiled_class.go": "a720c805a9c5752d955841071ed3b9ae2e446d6f",
+      "pkg/scoring/catalog/catalog.go": "36b403031d6ee904c01bd82e6df89847c9785aed"
+    },
+    "authority_note": "The pinned offline ResolveClass fallback strips the _GENERAL suffix and resolves SECURITY_REVIEW through compiledHybrid, which returns hybrid."
+  },
+  "target": {
+    "family": "SECURITY_REVIEW",
+    "child_intent": "SECURITY_REVIEW_GENERAL",
+    "official_docs_class": "judgment",
+    "node_catalog_class": "judgment",
+    "expected_live_node_class": "judgment",
+    "offline_kit_compiled_class": "hybrid",
+    "expected_decision": "BLOCK_PACKAGE_BUILD_AND_REGISTRATION_UNTIL_TELEGRAPH_RECONCILES_THE_SOURCE_CONFLICT"
+  },
+  "prior_live_node_observation": {
+    "workflow_run_id": 46233242971,
+    "workflow_run_url": "https://github.com/Iniwura/falsum/actions/runs/46233242971",
+    "artifact_id": 15298742181,
+    "artifact_url": "https://github.com/Iniwura/falsum/actions/runs/46233242971/artifacts/15298742181",
+    "artifact_file_sha256": "5b3c9474b42a3592b0ccb25adaf14989430821c45757f416965a5e7180642563",
+    "checked_at_utc": "2026-11-29T06:23:27.299166Z",
+    "method": "Owner-run read-only public GET; no payment header, credentials, wallet, signature or POST.",
+    "intent_class": "judgment",
+    "detail_body_sha256": "adb8abaf859e586affd4fc156f3f1cebcf3cb0f1cce5197fe2e28763e27d7391",
+    "independent": false
+  },
+  "safety": {
+    "public_get_only": true,
+    "no_provider_calls": true,
+    "no_paid_calls": true,
+    "no_wallet_or_signature": true,
+    "no_external_write": true,
+    "no_registration_or_upload": true,
+    "no_model_training": true
+  },
+  "claim_limits": [
+    "The official documentation and pinned node-derived catalogue agree that SECURITY_REVIEW is judgment.",
+    "The pinned offline kit classifies SECURITY_REVIEW as hybrid; its ResolveClass path strips _GENERAL and therefore resolves SECURITY_REVIEW_GENERAL as hybrid offline.",
+    "A fresh live node GET is required by the workflow. It is owner-run compatibility evidence, not independent reproduction.",
+    "No adapter package was built, uploaded, registered, evaluated or promoted.",
+    "The current model-quality result remains failed at 1/8; this class audit does not repair it.",
+    "The public dashboard's request count is demand context only, not proof of FALSUM use, buyer-funded revenue or Ranking impact."
+  ]
+}
