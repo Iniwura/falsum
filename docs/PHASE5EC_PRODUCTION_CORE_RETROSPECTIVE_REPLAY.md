@@ -17,3 +17,13 @@ Phase5EC checks whether FALSUM's production `src/falsum/osv.py::version_status` 
 ## Claim limits
 
 This is a retrospective cross-implementation check on the same 14 cases already evaluated in Phase5BO. The 12 additional cases were unseen relative to Phase5BN but are not new to the Phase5BO evaluation. The reference labels are external version-applicability labels, not human AppSec gold. No new holdout, exploitability, security clearance, adoption, ranking or superiority claim is made.
+
+
+## Metadata correction
+
+A source-level audit of Phase5BO's `prerelease_cases` coverage counter found it reported four even though five frozen targets are prereleases under the ecosystem-native parsers:
+
+- PyPI: `setuptools@0.6c11` (PEP 440 `c` alias), `pymongo@0.1pre`
+- npm: `shescape@2.0.0-rc1`, `axios@0.20.0-0`, `axios@1.7.0-beta.0`
+
+The old Phase5BO count predicate recognized hyphen prereleases, `pre` suffixes and `rc`, but missed the PEP 440 `c` alias. Phase5EC recomputes the count with `packaging.version.Version.is_prerelease` for PyPI and strict SemVer prerelease syntax for npm. This is a **coverage metadata correction only**; it does not change the 14 case labels, Phase5BO's 14/14 result, or the retrospective status of this replay.
