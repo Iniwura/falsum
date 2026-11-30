@@ -29,25 +29,24 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/checkout@v4
-        with:
-          repository: github/advisory-database
-          ref: dc024b3843e6864e571cf0f9646f51f38412128c
-          path: advisory-database
-          fetch-depth: 1
-          persist-credentials: false
+      - name: Fetch one exact advisory blob without cloning the large upstream repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://raw.githubusercontent.com/github/advisory-database/dc024b3843e6864e571cf0f9646f51f38412128c/advisories/github-reviewed/2024/08/GHSA-8hc4-vh64-cxmj/GHSA-8hc4-vh64-cxmj.json"
+          status="$(curl --silent --show-error --max-time 30 --output "$RUNNER_TEMP/axios-advisory.json" --write-out '%{http_code}' "$url")"
+          test "$status" = "200"
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Verify pinned source commit and run regression tests
+      - name: Run parser and CLI regression tests
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
           set -euo pipefail
-          test "$(git -C advisory-database rev-parse HEAD)" = "dc024b3843e6864e571cf0f9646f51f38412128c"
           python -m pip install -e .
           python -m py_compile src/falsum/answer_claims.py src/falsum/osv.py src/falsum/cli.py scripts/phase5feedback_axios_version_boundary.py
           python -m unittest discover -s tests -p 'test_answer_claims.py' -v
@@ -60,7 +59,8 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/phase5feedback_axios_version_boundary.py \
-            --source-root advisory-database \
+            --source-file "$RUNNER_TEMP/axios-advisory.json" \
+            --source-commit dc024b3843e6864e571cf0f9646f51f38412128c \
             --out "$RUNNER_TEMP/phase5feedback-axios.json"
 
       - name: Validate aggregate-only result and publish summary
