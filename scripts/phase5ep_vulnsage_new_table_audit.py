@@ -111,8 +111,6 @@ def inspect(database: Path, protocol: dict, source_protocol_path: Path) -> dict[
 
         aux_columns = table_columns(connection, aux)
         base_columns = table_columns(connection, base)
-        aux_names = {column["name"] for column in aux_columns}
-        base_names = {column["name"] for column in base_columns}
         candidates = protocol["field_candidates"]
 
         aux_commit = find_column(aux_columns, candidates["commit"])
