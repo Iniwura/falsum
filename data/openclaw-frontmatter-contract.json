@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "scope": "OpenClaw original shared frontmatter parser and FALSUM local CLI; not skill discovery or runtime",
+  "upstream_repository": "openclaw/openclaw",
+  "upstream_commit": "9e4e5fa6811cf2c47f3b3f4d08454f5643fc9519",
+  "files": {
+    "packages/markdown-core/src/frontmatter.ts": "709e9155937a36d3179831725860de156c327de1",
+    "packages/normalization-core/src/record-coerce.ts": "78eba9cd0e4c75f94e71dfb3fcb7f4cf4eeeef16"
+  },
+  "dependencies": {
+    "json5": "2.2.3",
+    "yaml": "2.9.1",
+    "esbuild": "0.25.12"
+  },
+  "skill": "integrations/skills/falsum-evidence-review/SKILL.md",
+  "expected_name": "falsum-evidence-review",
+  "expected_decisions": [
+    "FLAG_FOR_REVIEW",
+    "REVIEW_REQUIRED",
+    "INVALID_INPUT"
+  ],
+  "negative_controls": [
+    "unterminated frontmatter",
+    "missing description rejected by harness"
+  ],
+  "full_runtime": false,
+  "independent_adoption": false,
+  "mission_completed": false
+}
