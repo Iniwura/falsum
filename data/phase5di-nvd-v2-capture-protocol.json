@@ -1,0 +1,450 @@
+{
+  "protocol": "FALSUM Phase5DI v2 canonical NVD source snapshot capture",
+  "protocol_version": 1,
+  "capture_protocol_version": 2,
+  "frozen_at_utc": "2026-11-30T14:10:00Z",
+  "base_repository": "Iniwura/falsum",
+  "base_commit": "a9b1a8ff8587957ca01ca4228182a3ba029cd690",
+  "purpose": "Capture a new, separately versioned 15-case NVD API snapshot using a stable canonical full-payload identity. Preserve Phase5DI v1 unchanged; do not claim this snapshot reproduces Phase5DG's original raw response bodies. No VulnRank/provider code executes during capture.",
+  "parent_protocol": {
+    "path": "data/phase5di-vulnrank-nvd-response-protocol.json",
+    "repository": "Iniwura/falsum",
+    "branch": "phase5di-vulnrank-nvd-response-replay-20261129",
+    "commit": "9200b6c44314eb7adde17060efb81813aa9c81b4",
+    "git_blob_sha1": "ee3c2ae49b37bc01fbd903f660a9a973f1b90672",
+    "protocol_version": 1,
+    "historical_status": "Failed closed: 0/15 raw NVD response digests authenticated; 0 provider comparisons executed."
+  },
+  "prior_source_evidence": {
+    "phase5dg": {
+      "workflow_run": 46243692539,
+      "artifact_id": 15302544801,
+      "artifact_zip_sha256": "2f2bcc7c997f646ffdd32f9fde27063fab7d4202568120651c8f7278f2ce529e",
+      "report_sha256": "393b3090c660840ebdc80720429430b6a4782a5bb4db37892786a1a2a3b5ab56",
+      "raw_response_bodies_retained": false
+    },
+    "envelope_diagnostic": {
+      "pull_request": 222,
+      "complete_run": 46434986490,
+      "artifact_id": 15387461142,
+      "artifact_zip_sha256": "9540fcbd07ac034d231a3d4f072c19e6926bc4848e271cda32b469eea08aea17",
+      "first_case_canonical_payload_sha256_without_top_level_timestamp": "b4cbf6e5db848a64682f0059a7cff1a47cfea3351619161146175a9f0a8759e8",
+      "result": "4/4 HTTP 200; four distinct raw hashes and NVD timestamps; one canonical payload hash across Phase5DG and Phase5DI User-Agent profiles."
+    }
+  },
+  "cohort": {
+    "size": 15,
+    "source": "Exact 15-case retrospective cohort from Phase5DI v1; preserve order and KEV/non-KEV composition.",
+    "cases": [
+      {
+        "cve_id": "CVE-2026-136716",
+        "cve_path": "cves/2026/136xxx/CVE-2026-136716.json",
+        "cve_blob_sha1": "eb57bdc3ca8801d1686f3e7c79c40d78e2d7153e",
+        "kev_member": true,
+        "legacy_v1_nvd_raw_sha256": "ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3",
+        "legacy_v1_nvd_published": "2026-11-26T01:17:10.517",
+        "legacy_v1_nvd_last_modified": "2026-11-28T05:17:40.107",
+        "legacy_v1_nvd_vuln_status": "Modified",
+        "legacy_v1_primary_count": 0,
+        "legacy_v1_primary_score": null,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 9.8,
+            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-129448",
+        "cve_path": "cves/2026/129xxx/CVE-2026-129448.json",
+        "cve_blob_sha1": "153d2483a840e337bd04e0dd86e08156ca54c817",
+        "kev_member": true,
+        "legacy_v1_nvd_raw_sha256": "cb2d01184b15a1800b2deb3b530551f73e980f8aa38e22d9b83927d5c1d588d8",
+        "legacy_v1_nvd_published": "2026-11-17T11:17:28.190",
+        "legacy_v1_nvd_last_modified": "2026-11-21T05:18:11.013",
+        "legacy_v1_nvd_vuln_status": "Analyzed",
+        "legacy_v1_primary_count": 0,
+        "legacy_v1_primary_score": null,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 9.8,
+            "source": "security@apache.org",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-123890",
+        "cve_path": "cves/2026/123xxx/CVE-2026-123890.json",
+        "cve_blob_sha1": "8dd11f77b196cc9549de5619c2acb34b4070102c",
+        "kev_member": true,
+        "legacy_v1_nvd_raw_sha256": "262f3ba4e15c6d36262044ba24d557cf0f3f15e2d9b6b264bcea9c96ef42eaa4",
+        "legacy_v1_nvd_published": "2026-11-19T15:17:25.407",
+        "legacy_v1_nvd_last_modified": "2026-11-21T05:18:10.817",
+        "legacy_v1_nvd_vuln_status": "Analyzed",
+        "legacy_v1_primary_count": 0,
+        "legacy_v1_primary_score": null,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 9.8,
+            "source": "security@vmware.com",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-123158",
+        "cve_path": "cves/2026/123xxx/CVE-2026-123158.json",
+        "cve_blob_sha1": "8ca3970787e1f639030ce1329c2d7b6a05bd8001",
+        "kev_member": true,
+        "legacy_v1_nvd_raw_sha256": "3c6d223a5ec2b1beee084b6f9a90c558ba88d6b4b3cb39bc49ffa4a7681b3bf0",
+        "legacy_v1_nvd_published": "2026-11-05T16:17:47.110",
+        "legacy_v1_nvd_last_modified": "2026-11-10T13:48:52.110",
+        "legacy_v1_nvd_vuln_status": "Analyzed",
+        "legacy_v1_primary_count": 0,
+        "legacy_v1_primary_score": null,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 8.1,
+            "source": "cve@mitre.org",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-90436",
+        "cve_path": "cves/2026/90xxx/CVE-2026-90436.json",
+        "cve_blob_sha1": "e76c747fe9e3eac088786342c8028b7bbcaf0430",
+        "kev_member": true,
+        "legacy_v1_nvd_raw_sha256": "0ce5e3dfa1fbe744867a83644ee838594e0120974cfd10e92e61ab5b6195b46a",
+        "legacy_v1_nvd_published": "2026-11-06T16:18:59.763",
+        "legacy_v1_nvd_last_modified": "2026-11-19T14:33:21.617",
+        "legacy_v1_nvd_vuln_status": "Analyzed",
+        "legacy_v1_primary_count": 0,
+        "legacy_v1_primary_score": null,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 9.8,
+            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-90817",
+        "cve_path": "cves/2026/90xxx/CVE-2026-90817.json",
+        "cve_blob_sha1": "62097e3d735940c6d21284d9ff0e336ee33c97ac",
+        "kev_member": true,
+        "legacy_v1_nvd_raw_sha256": "32035088a340b0b23b44c8f270ef8884da2697c4b21b6a75a805ae8976cfecd2",
+        "legacy_v1_nvd_published": "2026-09-20T13:17:44.973",
+        "legacy_v1_nvd_last_modified": "2026-11-19T17:19:06.413",
+        "legacy_v1_nvd_vuln_status": "Analyzed",
+        "legacy_v1_primary_count": 0,
+        "legacy_v1_primary_score": null,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 9.8,
+            "source": "contact@securifera.com",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-40217",
+        "cve_path": "cves/2026/40xxx/CVE-2026-40217.json",
+        "cve_blob_sha1": "79ebba057fad8410fe5232486db2d6bf887f8d94",
+        "kev_member": true,
+        "legacy_v1_nvd_raw_sha256": "039751a5b3f8c24c933cc05edab61af72c173ab8d97b6db83952744f6ed1dd12",
+        "legacy_v1_nvd_published": "2026-04-10T14:16:36.307",
+        "legacy_v1_nvd_last_modified": "2026-11-19T17:18:57.120",
+        "legacy_v1_nvd_vuln_status": "Analyzed",
+        "legacy_v1_primary_count": 0,
+        "legacy_v1_primary_score": null,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 8.8,
+            "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
+            "type": "Secondary"
+          },
+          {
+            "score": 8.8,
+            "source": "cve@mitre.org",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-115731",
+        "cve_path": "cves/2026/115xxx/CVE-2026-115731.json",
+        "cve_blob_sha1": "cbd04df73fcf66007a58b19934b188e37e9cb1a1",
+        "kev_member": true,
+        "legacy_v1_nvd_raw_sha256": "f900ad6d6034c20912596f38d101609408641418a05c3679834956cf33d1c10a",
+        "legacy_v1_nvd_published": "2026-11-03T21:17:01.867",
+        "legacy_v1_nvd_last_modified": "2026-11-18T05:19:01.130",
+        "legacy_v1_nvd_vuln_status": "Analyzed",
+        "legacy_v1_primary_count": 1,
+        "legacy_v1_primary_score": 9.9,
+        "legacy_v1_other_cvss_v31": []
+      },
+      {
+        "cve_id": "CVE-2026-102895",
+        "cve_path": "cves/2026/102xxx/CVE-2026-102895.json",
+        "cve_blob_sha1": "88dc7aedf20ea9092f56a28e3dc3b98a98c02fb5",
+        "kev_member": true,
+        "legacy_v1_nvd_raw_sha256": "c18c04e1919b0ef73f7ac22fd47283aefaa75455e439591f5b67984eb342c839",
+        "legacy_v1_nvd_published": "2026-11-04T22:17:44.613",
+        "legacy_v1_nvd_last_modified": "2026-11-10T05:17:40.970",
+        "legacy_v1_nvd_vuln_status": "Analyzed",
+        "legacy_v1_primary_count": 0,
+        "legacy_v1_primary_score": null,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 9.8,
+            "source": "security-advisories@github.com",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-123218",
+        "cve_path": "cves/2026/123xxx/CVE-2026-123218.json",
+        "cve_blob_sha1": "a2283bd103f760b8e72cdd154a1bd8d694a40cb7",
+        "kev_member": true,
+        "legacy_v1_nvd_raw_sha256": "c508967d90b84616f16a8c96ae90551d602692dac5a12bcbac9bcae04a6666d6",
+        "legacy_v1_nvd_published": "2026-11-07T04:17:28.900",
+        "legacy_v1_nvd_last_modified": "2026-11-10T13:49:00.563",
+        "legacy_v1_nvd_vuln_status": "Analyzed",
+        "legacy_v1_primary_count": 0,
+        "legacy_v1_primary_score": null,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 9.8,
+            "source": "psirt@us.ibm.com",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-33825",
+        "cve_path": "cves/2026/33xxx/CVE-2026-33825.json",
+        "cve_blob_sha1": "3f67a1cc041bc24c5313713adb89a68b6b21423b",
+        "kev_member": true,
+        "legacy_v1_nvd_raw_sha256": "c30658344ebb1fd85c8c35e516dced4dab7f2a16628e9622a8c64fdc87e6efa3",
+        "legacy_v1_nvd_published": "2026-04-14T18:17:35.100",
+        "legacy_v1_nvd_last_modified": "2026-07-24T22:10:00.140",
+        "legacy_v1_nvd_vuln_status": "Analyzed",
+        "legacy_v1_primary_count": 0,
+        "legacy_v1_primary_score": null,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 7.8,
+            "source": "secure@microsoft.com",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-28389",
+        "cve_path": "cves/2026/28xxx/CVE-2026-28389.json",
+        "cve_blob_sha1": "145813c2ba66b6c85cdcdfb598621e62c13a7b0f",
+        "kev_member": false,
+        "legacy_v1_nvd_raw_sha256": "0b1db354fbafe58088895504f0637f03a4d76ea5aea60d1231d5de06f76b0f33",
+        "legacy_v1_nvd_published": "2026-04-07T22:16:21.030",
+        "legacy_v1_nvd_last_modified": "2026-07-24T23:10:00.563",
+        "legacy_v1_nvd_vuln_status": "Modified",
+        "legacy_v1_primary_count": 1,
+        "legacy_v1_primary_score": 7.5,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 7.5,
+            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-43964",
+        "cve_path": "cves/2026/43xxx/CVE-2026-43964.json",
+        "cve_blob_sha1": "68c1849616caae96e091d9f334c297efe1a3b6c5",
+        "kev_member": false,
+        "legacy_v1_nvd_raw_sha256": "b2f09d5b5ed57fd97296b376ffbbb72e722af14374ef34d4624d4efd69f4f677",
+        "legacy_v1_nvd_published": "2026-05-04T19:16:07.143",
+        "legacy_v1_nvd_last_modified": "2026-11-11T23:10:00.263",
+        "legacy_v1_nvd_vuln_status": "Modified",
+        "legacy_v1_primary_count": 1,
+        "legacy_v1_primary_score": 7.5,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 7.5,
+            "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
+            "type": "Secondary"
+          },
+          {
+            "score": 3.7,
+            "source": "cve@mitre.org",
+            "type": "Secondary"
+          }
+        ]
+      },
+      {
+        "cve_id": "CVE-2026-0964",
+        "cve_path": "cves/2026/0xxx/CVE-2026-0964.json",
+        "cve_blob_sha1": "d40ce1f2b6b76a1564e3520a5e5c0f7126b9a10d",
+        "kev_member": false,
+        "legacy_v1_nvd_raw_sha256": "cc05ad8122d4c032e53c2c4422410fe9ab4ccc67eff0d914ab2d0dcf8754fe7b",
+        "legacy_v1_nvd_published": "2026-03-26T21:17:00.393",
+        "legacy_v1_nvd_last_modified": "2026-11-24T10:17:35.817",
+        "legacy_v1_nvd_vuln_status": "Modified",
+        "legacy_v1_primary_count": 1,
+        "legacy_v1_primary_score": 6.3,
+        "legacy_v1_other_cvss_v31": []
+      },
+      {
+        "cve_id": "CVE-2026-28388",
+        "cve_path": "cves/2026/28xxx/CVE-2026-28388.json",
+        "cve_blob_sha1": "5a96818d549342f3f1006f85596e87625e8275f1",
+        "kev_member": false,
+        "legacy_v1_nvd_raw_sha256": "be7ec8601c8229ae27ecb85766e2f4148af8c3cab407379149ea9fff57752008",
+        "legacy_v1_nvd_published": "2026-04-07T22:16:20.863",
+        "legacy_v1_nvd_last_modified": "2026-07-24T23:10:00.563",
+        "legacy_v1_nvd_vuln_status": "Modified",
+        "legacy_v1_primary_count": 1,
+        "legacy_v1_primary_score": 7.5,
+        "legacy_v1_other_cvss_v31": [
+          {
+            "score": 7.5,
+            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+            "type": "Secondary"
+          }
+        ]
+      }
+    ],
+    "expected_kev_cases": 11,
+    "expected_non_kev_controls": 4,
+    "blind_holdout": false
+  },
+  "immutable_sources": {
+    "cve_list": {
+      "repository": "CVEProject/cvelistV5",
+      "commit": "1ce249afb15c70b9c583c447e65a4d371b5fbdec",
+      "terms": "CVE Program terms of use; only IDs, dates, hashes and CVSS metadata are retained.",
+      "identity": "Git blob SHA-1 of exact raw CVE JSON bytes at the pinned commit.",
+      "retained_fields": [
+        "CVE ID",
+        "datePublished",
+        "dateUpdated",
+        "assigner short name",
+        "CVSS v3.1 source/type/score/vector/severity metadata"
+      ],
+      "raw_descriptions_retained": false
+    },
+    "cisa_kev": {
+      "repository": "CISAGov/kev-data",
+      "commit": "2e72167134c741e68926dacbbb632ab543b28f13",
+      "path": "known_exploited_vulnerabilities.json",
+      "git_blob_sha1": "605bab62c4453834e61965b3695e774f1ad7a898",
+      "catalog_version": "2026.11.27",
+      "date_released": "2026-11-27T18:03:12.5733Z",
+      "declared_count": 1808,
+      "license": "CC0-1.0",
+      "identity": "Git blob SHA-1 of exact raw JSON bytes at the pinned commit."
+    }
+  },
+  "mutable_source_snapshot": {
+    "nvd": {
+      "api": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+      "api_version": "2.0",
+      "method": "GET",
+      "query_parameter": "cveId",
+      "accept": "application/json",
+      "user_agent": "FALSUM-Phase5DI/2.0 (+https://github.com/Iniwura/falsum)",
+      "api_key_used": false,
+      "request_count": 15,
+      "request_order": "Exactly the cohort order above.",
+      "unauthenticated_pacing_seconds": 6.2,
+      "timeout_seconds": 60,
+      "max_response_bytes": 12000000,
+      "attempts_per_cve": 1,
+      "retry_policy": "No retry within a capture. On timeout, HTTP error, malformed response, identity mismatch or missing required field, stop and emit an incomplete diagnostic; do not declare a complete snapshot.",
+      "response_identity": {
+        "primary": "SHA-256 of the complete parsed NVD JSON object after removing only the top-level timestamp member and serializing UTF-8 JSON with ensure_ascii=false, sort_keys=true, separators=(',',':'), allow_nan=false.",
+        "raw_sha256": "Retain as diagnostic-only evidence; it is not the v2 snapshot identity and must not be used as a replay gate.",
+        "excluded_fields": [
+          "top-level timestamp only"
+        ],
+        "all_other_fields_included": true
+      },
+      "response_validation": {
+        "http_status": 200,
+        "totalResults": 1,
+        "vulnerabilities_length": 1,
+        "cve_id_must_equal_requested_id": true,
+        "require_published": true,
+        "require_lastModified": true,
+        "require_vulnStatus": true,
+        "retain_cvss_metric_fields": [
+          "source",
+          "type",
+          "version",
+          "baseScore",
+          "vectorString",
+          "baseSeverity"
+        ],
+        "require_exactly_one_nvd_primary": false
+      },
+      "retained_per_case_fields": [
+        "CVE ID",
+        "response byte length",
+        "raw body SHA-256 (diagnostic only)",
+        "canonical full-payload SHA-256 excluding only top-level timestamp",
+        "top-level NVD timestamp",
+        "published",
+        "lastModified",
+        "vulnStatus",
+        "CVSS v3.1 metric source/type/version/score/vector/severity",
+        "HTTP status and selected safe response headers"
+      ],
+      "raw_response_bodies_retained": false,
+      "cve_descriptions_retained": false
+    }
+  },
+  "capture_sequence": [
+    "Verify the frozen v1 protocol Git blob and validate that its 15 CVE IDs, CVE paths, CVE blob hashes and KEV flags exactly match this v2 cohort.",
+    "Fetch the pinned CISA KEV file and verify its Git blob SHA-1, catalog version and declared count.",
+    "Fetch each pinned CVE List record at the exact CVEProject commit, verify its Git blob SHA-1 and CVE ID, and retain only the listed metadata fields.",
+    "Fetch the 15 NVD API records one by one in cohort order with at least 6.2 seconds between NVD requests.",
+    "For each NVD response, verify HTTP 200, bounded body size, strict UTF-8 JSON, one-result cardinality and exact CVE identity.",
+    "Compute the canonical full-payload hash after removing only the top-level timestamp. Retain the raw-body hash only as diagnostic metadata.",
+    "Compare the NVD CVE ID and retained metadata with the frozen request and report source-specific fields without substituting CVE List values for NVD values.",
+    "Emit a complete snapshot only if all 15 NVD records and both immutable source families authenticate. Otherwise emit an incomplete report and do not create a v2 replay protocol."
+  ],
+  "snapshot_output": {
+    "path": "phase5di-nvd-v2-source-snapshot.json",
+    "upload": "Aggregate-only JSON report; no raw response body, CVE description or full HTTP payload.",
+    "complete_status": "SOURCE_SNAPSHOT_COMPLETE",
+    "incomplete_status": "SOURCE_SNAPSHOT_INCOMPLETE"
+  },
+  "provider_execution": {
+    "repository": "Sujal-das-00/vulnrank",
+    "commit": "eca43a1e4e260cd4a4bbb985b7606caaf97f6848",
+    "intent": "VULNERABILITY_TRIAGE_GENERAL",
+    "executed_during_capture": false,
+    "replay_gate": "A separate Phase5DI v2 replay protocol must be frozen from the complete snapshot report before any VulnRank code is executed."
+  },
+  "interpretation_rules": [
+    "This is a new current NVD API snapshot, not a reproduction of Phase5DG's historical raw response bytes.",
+    "CVE List and CISA KEV records are immutable, commit-pinned source evidence; NVD API responses are mutable snapshots captured at a stated time.",
+    "The v2 canonical hash excludes only the top-level NVD timestamp; no CVE field, metric, description or other JSON member is intentionally excluded from the hash.",
+    "Raw body hashes are retained for diagnosis only and are not a v2 identity gate.",
+    "The old v1 raw hashes remain historical and unchanged.",
+    "No provider comparison, accuracy claim, human gold, model-quality result, independent reproduction, adoption, ranking change or score increase is established by this capture."
+  ],
+  "non_claims": [
+    "No Phase5DG original raw response body can be recovered from its aggregate artifact.",
+    "No exact v1 raw-body replay is claimed.",
+    "No VulnRank provider code or endpoint is called.",
+    "No Telegraph /ask, paid inference, API key, wallet, signature, transaction, external write or maintainer contact.",
+    "No official score is assigned; internal score remains 78/100."
+  ]
+}
