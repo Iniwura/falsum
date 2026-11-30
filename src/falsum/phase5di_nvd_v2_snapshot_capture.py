@@ -256,7 +256,7 @@ def verify_parent_v1(protocol: dict[str, Any], *, user_agent: str, timeout: floa
     new_nvd = protocol["mutable_source_snapshot"]["nvd"]
     if old_nvd.get("api") != new_nvd.get("api"):
         raise CaptureError("v2 NVD API endpoint differs from the immutable v1 source")
-    old_provider = old.get("provider") or {}
+    old_provider = old.get("external_provider") or {}
     new_provider = protocol.get("provider_execution") or {}
     for field in ("repository", "commit", "intent"):
         if old_provider.get(field) != new_provider.get(field):
