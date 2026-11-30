@@ -11,12 +11,12 @@ class ProgramTestRuntimeTests(unittest.TestCase):
     def test_parse_all_expected_tests_and_summaries(self):
         names = sorted(EXPECTED_TESTS)
         log = "\n".join(f"test {name} ... ok" for name in names)
-        log += "\ntest result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;"
+        log += "\ntest result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;"
         result = parse_test_output(log)
         self.assertEqual(result["expected_tests_observed"], 32)
         self.assertEqual(result["expected_tests_passed"], 32)
         self.assertEqual(result["expected_tests_not_passed"], [])
-        self.assertEqual(result["passed"], 31)
+        self.assertEqual(result["passed"], 32)
         self.assertEqual(result["failed"], 0)
         self.assertEqual(result["ignored"], 0)
         self.assertTrue(expected_suite_passed(result))
@@ -45,7 +45,7 @@ class ProgramTestRuntimeTests(unittest.TestCase):
         log += f"\ntest {names[0]} ... ignored"
         log += "\ntest result: ok. 42 passed; 0 failed; 1 ignored;"
         result = parse_test_output(log)
-        self.assertEqual(result["expected_tests_observed"], 31)
+        self.assertEqual(result["expected_tests_observed"], 32)
         self.assertEqual(result["expected_tests_passed"], 31)
         self.assertEqual(result["expected_tests_ignored"], 1)
         self.assertEqual(result["expected_tests_not_passed"], [names[0]])
@@ -55,10 +55,10 @@ class ProgramTestRuntimeTests(unittest.TestCase):
         names = sorted(EXPECTED_TESTS)
         log = "\n".join(f"test {name} ... ok" for name in names)
         log += f"\ntest {names[0]} ... ok"
-        log += "\ntest result: ok. 32 passed; 0 failed; 0 ignored;"
+        log += "\ntest result: ok. 33 passed; 0 failed; 0 ignored;"
         result = parse_test_output(log)
         self.assertEqual(result["expected_tests_observed"], 31)
-        self.assertEqual(result["expected_tests_passed"], 30)
+        self.assertEqual(result["expected_tests_passed"], 31)
         self.assertEqual(result["expected_test_duplicate_names"], [names[0]])
         self.assertFalse(expected_suite_passed(result))
 if __name__ == "__main__":
