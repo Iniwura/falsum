@@ -166,3 +166,11 @@ This section supersedes the 15:17 checkpoint above for PR #219 and the broad wor
 - The Qwen2.5-0.5B original published model artifact [15388364263](https://github.com/Iniwura/falsum/actions/runs/46440045718/artifacts/15388364263), SHA-256 `f86df1015f15c9b9415f25d4aed892ebb91c8386fd9088eb932f34eeece87d78`, and the Qwen2.5-1.5B original published model artifact [15389982592](https://github.com/Iniwura/falsum/actions/runs/46440045718/artifacts/15389982592), SHA-256 `921d4fe8fa27fada670ce4196433fa77621d22e475a6e40883c2ab36bfecf936`, were downloaded and inspected.
 - Both models ran 24 actual greedy CPU inference passes on the same 24 authenticated source prompts. Both returned `ABSTAIN` for all 24: 0/16 source-present matches, 8/8 source-omitted abstentions correct, macro-class recall 0.333, zero correct four-way source/position reversals. The disclosed source-blind constant-code-choice-plus-no-source-abstain baseline matched 16/24. This is a negative model-capability result; researcher-operated inference, not independent adoption or human AppSec gold.
 - No model training, prompt tuning, hidden answer-key use by the model, network registration, ranking improvement or official submission occurred. Preserve the negative result; do not expand model-size search without a new hypothesis and a genuinely independent adjudication plan. Internal score remains 78/100.
+
+
+## 15. Owner-approved external reviewer follow-up sent — Femtech-web (30 November 2026)
+
+- Owner explicitly approved one scoped external follow-up. Comment [#7282227530](https://github.com/Iniwura/falsum/issues/113#issuecomment-7282227530) was posted on issue #113 to Femtech-web.
+- The request links the hardened parser at commit `001d101ab5fcffb8afc7e425669b3940fd85aa36`, its regression tests, and the exact-head 28/28 workflow [46440045718](https://github.com/Iniwura/falsum/actions/runs/46440045718).
+- Asked for one focused critique or minimal natural-language counterexample concerning adjacent-version status inheritance, recommended-upgrade clauses, outside-range ambiguity, and fail-closed unknown/404 handling.
+- No response has been received yet. No endorsement, adoption, security clearance, score increase, payment or deployment is claimed. Await reviewer response; do not send repeated nudges without a new reason.
