@@ -618,3 +618,35 @@ No score change. The new 24-case holdout shows FALSUM below the external resolve
 - A recent search-indexed [Explore Intent catalogue result](https://anjoman.ai/dashboard/explore/intents) showed 91 `SECURITY_REVIEW_GENERAL` requests over 30 days and $0.91 estimated earnings. Its crawl was roughly three days before this 30 November run, so it is not a live snapshot. The dashboard defines earnings as successful requests × miner minimum price, not verified buyer-funded revenue. This is stale demand context only, not current network metrics, FALSUM usage, adoption, ranking improvement or contributor material use.
 - The fresh source-pinned docs/catalogue/kit audit and read-only live-node GET is in [workflow `phase5e-official-docs-class-contract`](../.github/workflows/phase5e-official-docs-class-contract.yml). Exact-head [workflow 46512778746](https://github.com/Iniwura/falsum/actions/runs/46512778746) passed 12/12 on head `0eb3ef5f2f1f670b03b5330b12f0c5871a964666`; [aggregate artifact 15422198909](https://github.com/Iniwura/falsum/actions/runs/46512778746/artifacts/15422198909) confirms docs/catalogue/live node `judgment` versus offline kit `hybrid`. This is a reproduced blocker, not a resolved registration path.
 - **Score impact: none.** Preserve the fixed internal score at 78/100 (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Official Evaluators score remains unknown.
+
+
+## 30 November 2026 — official class contract and Truvian external negative-case replay
+
+### Official SECURITY_REVIEW class contract
+
+- [PR #236](https://github.com/Iniwura/falsum/pull/236) merged at `de338d5e92d8ff4ea06c8461d16d624252351ebf`.
+- Exact-head [workflow 46515084566](https://github.com/Iniwura/falsum/actions/runs/46515084566) passed 12/12 workflows on `8688a49e2f5fc52a9e29950d16452b3e28f51a1f`; the dedicated source audit is [workflow 46515083804](https://github.com/Iniwura/falsum/actions/runs/46515083804).
+- Pinned official docs, node-derived catalogue and fresh public node GET classify `SECURITY_REVIEW_GENERAL` as `judgment`. The pinned offline adapter kit resolves the same family as `hybrid`.
+- Decision: **BLOCK PACKAGE BUILD AND REGISTRATION UNTIL TELEGRAPH RECONCILES THE CLASS CONFLICT.** No package was built, uploaded, registered, evaluated or promoted.
+- This is a reproduced compatibility blocker, not a resolved integration or score increase.
+
+### Truvian external negative-case replay
+
+- [PR #237](https://github.com/Iniwura/falsum/pull/237) merged at `7517cda4b3de62aca3baf55c476e530982d38274`; current main includes the source-parity fix and read-only replay harness.
+- Exact-head [workflow 46517348807](https://github.com/Iniwura/falsum/actions/runs/46517348807) passed. [Aggregate artifact 15426067261](https://github.com/Iniwura/falsum/actions/runs/46517348807/artifacts/15426067261), ZIP SHA-256 `0da6095bc18f60702cb2c692d3293cc5637bc875bc6e7626364fa792952469a5`; extracted JSON SHA-256 `18cad8c51d8b0789da5b091eb99644b42d2f1d78baf928ba8d892a27a3020026`.
+- Pinned external app: [mrnetwork0001/Truvian commit `27ea786b200be3784dcca29aa743d0ea306dac2e`](https://github.com/mrnetwork0001/Truvian/commit/27ea786b200be3784dcca29aa743d0ea306dac2e). Its 30 November run used `SECURITY_REVIEW_GENERAL`; Truvian paid its own $0.02 test-USDC request. FALSUM made no ask or payment.
+- Existing public memo `KCuNceVo` signature/digest/signer verified through one GET and the documented free, non-mutating verification POST.
+- FALSUM: **REVIEW** (`VERDICT_NEEDS_CHANGES`, `PROVIDER_SAYS_NOT_EXAMINED`). Truvian: **REVIEW** (`security.not_examined`). Exact disposition agreement: **1/1**.
+- The Telegraph response contract was **invalid and incomplete** and the target basis was null. This is a negative, unexamined-response case, not a valid completed security review, clean result, security clearance, blind benchmark, human gold, adoption, independent reproduction or Ranking-use evidence.
+- The adapter now mirrors Truvian's pinned `notExamined()` contract and treats `Needs changes` as REVIEW while preserving FLAG for independent blocking scan facts/issues. Regression tests cover no-examination wording, ordinary owner-address prose and blocking precedence.
+
+### ResQ Solana integration — preserved result
+
+- [PR #234](https://github.com/Iniwura/falsum/pull/234) merged at `60f243b27fb693d35043ab84ccf1d5575ad24aaf`; exact-head [run 46475902523](https://github.com/Iniwura/falsum/actions/runs/46475902523) passed all 9 PR workflows.
+- Pinned ResQ source: [`76ac2d3765b7d5defa403c1b141e898782b4c923`](https://github.com/resq-software/programs/tree/76ac2d3765b7d5defa403c1b141e898782b4c923). The run produced 3/3 SBF builds, 45 host tests, and 42/42 original-ID SBF runtime tests with zero failures or ignored tests.
+- Three behavior probes found one README/implementation geofencing mismatch and two contract/design questions. [ResQ issue #105](https://github.com/resq-software/programs/issues/105) has the evidence update; no maintainer confirmation or independent reproduction is recorded.
+- Owner-run CI is not independent adoption. No score increase.
+
+### Score decision
+
+No new evidence changes the fixed internal rubric. Preserve **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Official organizer score remains unknown. The Truvian replay, class audit, ResQ CI and owner-run tests receive no automatic points.
