@@ -455,10 +455,14 @@ This validates the current official tokenizer path over the finite checked-in an
 
 ### Phase5DX/DY/DZ — ResQ source/build/runtime integration
 
-- [PR #213](https://github.com/Iniwura/falsum/pull/213) remains draft. Current head at 30 November 10:59 UTC: 15249743a73dcaa0042d18802fefe9692e221eb0; exact-head workflow [46404997018](https://github.com/Iniwura/falsum/actions/runs/46404997018) is in progress.
-- Earlier code head ffb119a passed 42 host-side ProgramTest tests (0 failed, 0 ignored; all 31 pinned upstream integration tests observed) and produced three SBF binaries under disposable local identities. This is an earlier head, not current PR verification.
-- New Phase5DZ compiles original declared IDs using pinned Anchor RC4 --ignore-keys --no-idl in a disposable clone. It explicitly bypasses the keypair/declaration check for compilation only, generates no deployment key, performs no deploy/RPC/signature, and fails if expected binaries are missing or tracked source/Cargo.lock changes. It cannot prove possession of original program keys, deployed bytecode identity or runtime correctness.
-- The PR branch is one commit behind main after PR #214 merged. Vercel preview is failing due the free-tier build-rate cap; no upgrade/payment was attempted.
+- [PR #213](https://github.com/Iniwura/falsum/pull/213) remains draft. Latest code head: b5fc727b57fc5c602b25fe50190d9190b2a80bc1; exact-head workflow [46409053083](https://github.com/Iniwura/falsum/actions/runs/46409053083) is running. Focused safety/classification tests and native dependency installation passed; pinned Rust/Solana/Anchor CLI installation was in progress at last check.
+- The preceding exact-head run [46405704232](https://github.com/Iniwura/falsum/actions/runs/46405704232) produced 3/3 SBF ELF binaries under Phase5DX and passed Phase5DY host-side ProgramTest (42 passed, 0 failed, 0 ignored; all 31 pinned upstream integration tests observed). Its Phase5DZ build also produced 3/3 binaries using original declared IDs, but Anchor RC4 generated three disposable keypair files and the initial fail-closed gate rejected them. Phase5DZ SBF runtime did not run on that attempt.
+- Corrective Phase5DZ handling now validates exactly the three expected generated keypair files as 64-byte Solana keypairs, derives their public keys with solana-keygen, rejects any public key matching any of the three original program IDs, deletes the disposable files and verifies no keypair files remain before SBF runtime. Unit tests cover cleanup and rejection of a key matching an original ID. The retry is pending; no Phase5DZ runtime pass is yet claimed.
+- No original ResQ deployment key is supplied or proven. No deploy, RPC request, transaction or signature is performed. Even a passing SBF ProgramTest run would be local execution, not public-cluster deployment or security certification. Vercel preview remains rate-limited by the free-tier build cap; no upgrade/payment was attempted.
+
+### Agent evidence heartbeat and reusable CI consumer — 30 November
+
+[PR #212](https://github.com/Iniwura/falsum/pull/212) passed all 13 PR workflows at head 9af3cc4497a8921dd0152e2408a89a0d7d355971. The offline contract passed on Python 3.11/3.12/3.13; first-party and remote caller composite-action consumers passed; pinned Hermes component and OpenClaw shared-parser compatibility checks passed. This verifies a bounded offline evidence gate and reusable CI interface with constructed controls. It does not verify full agent runtime, actual heartbeat scheduling, fresh paid intelligence, provider receipt custody, freshness, external developer consumption or commercial mission completion. **Score impact: none.**
 
 ### Official Evaluator contract recheck — 30 November
 
