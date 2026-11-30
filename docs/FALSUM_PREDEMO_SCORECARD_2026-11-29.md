@@ -483,3 +483,22 @@ The current FALSUM draft gate remains negative: six training pairs, zero indepen
 **Internal score impact: none.** Keep the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). These real app integrations are useful compatibility evidence, but they do not measure evaluator accuracy or establish adoption. Official scoring remains separate; no organizer score is assigned.
 
 **Next handoff:** finish the current exact-head ResQ run, update its branch to the merged main head if required, and merge only after the new Phase5DZ result and all required checks are verified. The score gap is still 12 points. The highest-value unresolved gate remains a licensed, independently authored, same-intent corpus with at least five contributors and enough disjoint pairs for a 30-pair official round, plus genuine outside reproduction. Do not create synthetic labels to fill the gap. No demo below 90. Official deadline remains 1 December 2026, 23:59 UTC.
+
+## 30 November 2026 — ResQ SBF safety audit and official-rule clarification
+
+### Phase5DZ source-ID safety correction
+
+A final diff review of [PR #213](https://github.com/Iniwura/falsum/pull/213) found that the Phase5DZ runner duplicated the ResQ Airspace program ID with one extra trailing `1`. The pinned upstream source at `resq-software/programs@76ac2d3765b7d5defa403c1b141e898782b4c923` declares `A1rSpAcE111111111111111111111111111111111111`. The earlier helper compared generated keypairs against the mistyped constant rather than the IDs parsed from the pinned source. This did not change the SBF build or the 42-test runtime output, but it made the three-keypair non-match safety claim incomplete for Airspace.
+
+The fix on PR #213 head `a1a5b2691d4757df424bdb0b877816464b63d0c1` removes the duplicate ID constants. It passes `_audit_config(repo)["source_program_ids"]` directly into the keypair validator, fails closed on an incomplete or duplicate map, and records the audited source IDs in the receipt. Regression tests exercise all three actual source IDs and the incomplete-map path. Focused tests passed in the exact-head run; the full SBF workflow [46418403208](https://github.com/Iniwura/falsum/actions/runs/46418403208) was still running at this checkpoint. Do not rely on the earlier 46414246027 keypair-safety claim until the new exact-head run completes. Preserve its 42/0/0 runtime output as historical, but qualify the incomplete keypair identity check.
+
+### Official Evaluators rules, checked 30 November
+
+The current [Season II rules](https://hackathon.telegraphprotocol.com/rules) state a general 70/100 minimum. For Evaluators delivery awards, the published selection order is distinct commercial missions, distinct H2 app workflows enabled/unblocked/improved, independently verified missing mission-critical Intent needs, then combined technical quality. Evaluators tie-breaks favor proven measurement improvement or valuable new coverage, then validity. Mission impact needs a reviewer rerun, accepted integration test, or repeatable mission-specific test.
+
+The public rules text available in this check does not expose a verifiable Evaluators-specific numeric category breakdown or technical minimum. The earlier 40/15/10/10/5/20 and 28/40 figures must not be represented as confirmed Evaluators scoring. No organizer score is assigned. The fixed internal 78/100 rubric remains separate.
+
+The [official adapter guide](https://anjoman.ai/docs/scoring/build-a-scoring-module#stage-2-for-model-adapters-competition-on-the-hidden-evaluation-pool) specifies 30 same-input hidden pairs per round, at least 70% win rate and a 2-percentage-point margin over the incumbent, with at least 10 usable pairs. The [evaluation-material guide](https://anjoman.ai/docs/scoring/contribute-evaluation-data) requires at least five contributors before judgment questions are used; only frozen eligible rows are used. FALSUM still has six training pairs, zero independent reviews, no verified active-snapshot row membership, and no registered candidate. No official material admission or ranking improvement is claimed.
+
+**Score impact: none.** Keep 78/100: technical 19/20, coverage/originality 17/20, measured improvement 13/20, evidence/reproducibility 18/20, ecosystem impact/adoption 11/20. The source-ID correction is necessary engineering hygiene, not new accuracy or adoption evidence.
+
