@@ -7,6 +7,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 import tempfile
+from urllib.request import Request
 
 from falsum.phase5di_nvd_v2_snapshot_capture import (
     CaptureError,
