@@ -49,17 +49,6 @@ Sources: [Season II rules](https://hackathon.telegraphprotocol.com/rules), [offi
 
 This is a real, independently maintained, human-audited code-review reference corpus. **Cohort-lineage correction:** the exact same eight PR identities and 52 golden records were already ingested in Phase5CM; Phase5DT adds a Semgrep-excluded derived primary reference and a full-manifest owner-uniqueness check, but adds zero new source identities and is not a new held-out cohort. Its findings are not wholly human-authored or independent AppSec expert gold. The public test set is not blind. It does not provide complete provider response objects paired to the same Anjoman task. The official semantic matcher requires model calls and was not run. Phase5DT therefore calculates **no** FALSUM accuracy, false-acceptance, false-rejection, coverage or abstention metrics. It does not establish provider-response parity or Telegraph network impact. A follow-up audit of the full 219-PR ReviewBench manifest (177 owners) confirms each selected owner occurs exactly once; see the [source-owner addendum](../data/phase5dt-reviewbench-source-owner-disjointness-addendum.json). This proves source-owner disjointness within ReviewBench's full corpus, not against every prior/private FALSUM corpus; private Anjoman overlap remains unknown.
 
-### ReviewBench duplicate-scoring regression — FALSUM PR #206
-
-- [PR #206](https://github.com/Iniwura/falsum/pull/206) merged at `e0de8c8a9ac77a9f89ce2c93de94f359fc89fcb7`.
-- Pinned upstream source: [ReviewBench commit `86b8fd6`](https://github.com/review-bench/ReviewBench/commit/86b8fd643e7bbcf41d1cdddd54cc450a420075d1), MIT. The patch proposal is retained in [FALSUM](https://github.com/Iniwura/falsum/blob/main/patches/phase5du-reviewbench-candidate-duplicate-dedup.patch); it is not applied upstream.
-- [Exact-head workflow 46355757370](https://github.com/Iniwura/falsum/actions/runs/46355757370) passed the pinned baseline replay, `git apply --check`, proposed patched replay and 3 upstream regression tests (3 passed, 0 failed). All nine PR-triggered GitHub Actions workflows passed on head `8ec31126b3f00d744593bae269393e597be55399`; pre-merge Vercel status was successful.
-- Controlled synthetic scorer input: 2 golden TPs, 3 candidate findings, with candidate 2 an exact duplicate of candidate 0. Pinned scorer: 0.667 augmented precision/recall; proposed duplicate exclusion: 0.500. The patch keeps genuine unmatched candidates and partial overlaps.
-- This is a minimal scorer-path counterexample with supplied matcher correspondences. It is not a real candidate-agent output, full benchmark run, blind holdout, provider-response comparison, security-accuracy result or Telegraph ranking improvement.
-- ReviewBench's connected permission is pull/read-only. The existing [issue #118](https://github.com/review-bench/ReviewBench/issues/118) was opened by another contributor and acknowledged by its maintainer before this FALSUM proposal. No upstream patch submission, adoption or independent review is claimed.
-- The merge commit's Vercel status later failed with the free-tier daily deployment quota; no payment or upgrade was attempted. This is a deployment limitation, not a failing code test.
-- **No score credit. Internal score remains 78/100.**
-
 ### Phase5DS — current official MiniCheck tokenizer path
 
 - [FALSUM PR #202](https://github.com/Iniwura/falsum/pull/202).
