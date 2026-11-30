@@ -23,8 +23,12 @@ class Phase5ECProductionCoreReplayTests(unittest.TestCase):
         self.assertEqual(result["diagnostics"]["historical_candidate_correct_cases_regressed"], [])
         self.assertEqual(result["diagnostics"]["production_core_unknown_cases"], [])
         self.assertEqual(result["coverage"]["prerelease_cases"], 5)
-        self.assertEqual(result["coverage"]["phase5bo_reported_prerelease_cases"], 5)
+        self.assertEqual(result["coverage"]["phase5bo_reported_prerelease_cases"], 4)
         self.assertEqual(result["coverage"]["phase5bo_original_prerelease_cases_before_metadata_correction"], 4)
+        correction = result["diagnostics"]["phase5bo_prerelease_count_metadata_correction"]
+        self.assertEqual(correction["historical_reported_count"], 4)
+        self.assertEqual(correction["corrected_reported_count"], 5)
+        self.assertEqual(correction["recomputed_pep440_semver_count"], 5)
         self.assertEqual(
             result["diagnostics"]["phase5bo_prerelease_count_metadata_correction"]["missed_case_ids"],
             ["dde13b57d6502181"],
