@@ -15,6 +15,10 @@ from .osv import version_status
 VERSION_TOKEN = re.compile(
     r"(?<![A-Za-z0-9])v?(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.-]+)?)(?![A-Za-z0-9])"
 )
+ADVISORY_ID_TOKEN = re.compile(
+    r"\b(?:CVE-\d{4}-\d{4,}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})\b",
+    re.I,
+)
 AFFECTED_WORD = re.compile(
     r"\b(?:affected|vulnerable|in\s+range|within|inside|applies|affects|affecting)\b",
     re.I,
@@ -126,11 +130,44 @@ def verify_version_claims(
     package/version ranges. It is not a security clearance or an answer-level
     correctness judgment.
     """
+    cited_ids = sorted({
+        match.group(0).upper()
+        for match in ADVISORY_ID_TOKEN.finditer(text)
+    })
+    aliases = record.get("aliases", []) if isinstance(record, dict) else []
+    if not isinstance(aliases, list):
+        aliases = []
+    allowed_ids = {
+        str(value).upper()
+        for value in [record.get("id", "") if isinstance(record, dict) else "", *aliases]
+        if isinstance(value, str) and value
+    }
+    unresolved_ids = [
+        identifier for identifier in cited_ids
+        if identifier not in allowed_ids
+    ]
     claims = extract_version_claims(text)
+    if unresolved_ids:
+        return {
+            "status": "unknown",
+            "reason": "unresolved_or_unmatched_advisory_id",
+            "cited_advisory_ids": cited_ids,
+            "unresolved_advisory_ids": unresolved_ids,
+            "claims": [
+                {
+                    **asdict(claim),
+                    "source_status": "not_checked",
+                    "result": "unknown",
+                }
+                for claim in claims
+            ],
+        }
     if not claims:
         return {
             "status": "unknown",
             "reason": "no_explicit_version_claims",
+            "cited_advisory_ids": cited_ids,
+            "unresolved_advisory_ids": [],
             "claims": [],
         }
 
@@ -173,4 +210,10 @@ def verify_version_claims(
         "contradicted": "at_least_one_explicit_version_claim_conflicts_with_pinned_source",
         "unknown": "one_or_more_claims_are_ambiguous_or_unsupported",
     }[status]
-    return {"status": status, "reason": reason, "claims": results}
+    return {
+        "status": status,
+        "reason": reason,
+        "cited_advisory_ids": cited_ids,
+        "unresolved_advisory_ids": [],
+        "claims": results,
+    }
