@@ -201,6 +201,18 @@ def fetch() -> tuple[int, bytes]:
                     expected_bytes=expected,
                     received_bytes=len(raw) + len(exc.partial),
                 ) from exc
+            except http.client.HTTPException as exc:
+                framing = (
+                    "chunked" if getattr(response, "chunked", False)
+                    else "content_length" if declared_size is not None
+                    else "unknown"
+                )
+                raise ProbeFailure(
+                    "INVALID_RESPONSE",
+                    framing=framing,
+                    error_type=type(exc).__name__,
+                    received_bytes=len(raw),
+                ) from exc
             except (TimeoutError, OSError) as exc:
                 raise ProbeFailure("NETWORK_TIMEOUT", stage="response_body", error_type=type(exc).__name__) from exc
             if not chunk:
