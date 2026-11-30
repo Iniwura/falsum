@@ -16,7 +16,7 @@ The runner rechecks the four exact integration-test Git blobs:
 - `resq-delivery/tests/integration.rs`: `8fe04ea6aabee11ce2956c19098de5fb9a032c32`
 - `resq-gating/tests/integration.rs`: `b589b82650df69aa6ba934499000793702fee131`
 
-The expected 31 named tests cover airspace initialization, access policies, permits, ownership and treasury controls, delivery-record validation, and signed telemetry attestation checks.
+The 31 source-pinned named tests cover airspace initialization, access policies, permits, ownership and treasury controls, delivery-record validation, and signed telemetry attestation checks. The FALSUM Phase5EA extension adds one separate characterization test, injected only into the disposable clone: a crossing far outside a valid stored polygon is submitted against an Open-policy airspace. The runner now requires all 32 expected test names (31 source-pinned plus the FALSUM probe) exactly once, with no failures or ignored tests.
 
 ## Command
 
@@ -33,4 +33,4 @@ Toolchain is pinned to host Rust/Cargo 1.100.1. The runner executes in a fresh t
 - Phase5DX's SBF compilation result remains separate and is not inferred from a host test result.
 - A failing or missing test remains a negative/incomplete result; thresholds are not weakened.
 
-**Status: exact-head CI passed.** Run [46402046100](https://github.com/Iniwura/falsum/actions/runs/46402046100) produced 42 passing host-side tests, 0 failures, 0 ignored; all 31 source-pinned expected integration tests were observed. Aggregate artifact 15370168188 (SHA-256 `05cd9e145e3e8a6d87dda086eb7144f3b6d11c54231fe7e7aec047f5b1050607`). Cargo.lock and tracked source remained unchanged. The 11 additional tests include package unit tests and are retained in the aggregate report. This remains local ProgramTest simulation, not deployed SBF runtime.
+**Baseline status:** Run [46402046100](https://github.com/Iniwura/falsum/actions/runs/46402046100) produced 42 passing host-side tests, 0 failures, 0 ignored; all 31 source-pinned expected integration tests were observed. Aggregate artifact 15370168188 (SHA-256 `05cd9e145e3e8a6d87dda086eb7144f3b6d11c54231fe7e7aec047f5b1050607`). Cargo.lock and tracked source remained unchanged. The 11 additional tests include package unit tests and are retained in the aggregate report. PR #229 extends the same runner with one FALSUM-owned outside-polygon characterization probe; its result is pending and must not be inferred from the baseline run. This remains local ProgramTest simulation, not deployed SBF runtime.
