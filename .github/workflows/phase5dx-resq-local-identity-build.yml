@@ -10,6 +10,7 @@ on:
       - 'tests/test_phase5dx_resq_local_identity_build.py'
       - 'tests/test_phase5dy_resq_programtest_runtime.py'
       - 'tests/test_phase5dz_resq_original_id_sbf_build.py'
+      - 'tests/fixtures/phase5ea_resq_geofence_probe.rs'
       - '.github/workflows/phase5dx-resq-local-identity-build.yml'
   workflow_dispatch:
 permissions:
