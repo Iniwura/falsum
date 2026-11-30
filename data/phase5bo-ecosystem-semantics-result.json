@@ -310,7 +310,7 @@
       "PyPI": 6,
       "npm": 8
     },
-    "prerelease_cases": 5,
+    "prerelease_cases": 4,
     "regression_cases": 2,
     "total_cases": 14
   },
@@ -357,15 +357,5 @@
     "verified": true
   },
   "schema_version": 1,
-  "status": "PHASE5BO_ECOSYSTEM_SEMANTICS_AUDIT",
-  "metadata_correction": {
-    "previous_result_git_blob_sha1": "bd0c7ea214d76b09767deeba89b32401a5874da1",
-    "previous_prerelease_cases": 4,
-    "corrected_prerelease_cases": 5,
-    "reason": "The prior coverage predicate recognized hyphen prereleases, 'pre' suffixes and 'rc' text but missed the PEP 440 'c' alias in setuptools@0.6c11. The source now uses packaging.version.Version.is_prerelease for PyPI and strict SemVer prerelease parsing for npm.",
-    "decision_labels_changed": false,
-    "case_decisions_changed": false,
-    "policy_scores_changed": false,
-    "historical_candidate_score_preserved": "14/14"
-  }
+  "status": "PHASE5BO_ECOSYSTEM_SEMANTICS_AUDIT"
 }
