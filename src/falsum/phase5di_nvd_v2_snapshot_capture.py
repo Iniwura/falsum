@@ -9,9 +9,10 @@ from pathlib import Path
 import re
 import time
 from typing import Any
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.parse import parse_qsl, urlencode, unquote, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from falsum.phase5di_nvd_response_envelope_diagnostic import (
     canonical_payload_sha256,
@@ -38,9 +39,26 @@ def git_blob_sha1(raw: bytes) -> str:
     return hashlib.sha1(header + raw).hexdigest()
 
 
+def _unique_object_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise CaptureError("JSON object contains a duplicate key")
+        result[key] = value
+    return result
+
+
+def _reject_nonstandard_number(value: str) -> None:
+    raise CaptureError("JSON contains a non-standard numeric constant")
+
+
 def json_object(raw: bytes, label: str) -> dict[str, Any]:
     try:
-        payload = json.loads(raw.decode("utf-8", "strict"))
+        payload = json.loads(
+            raw.decode("utf-8", "strict"),
+            object_pairs_hook=_unique_object_pairs,
+            parse_constant=_reject_nonstandard_number,
+        )
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise CaptureError(f"{label} is not strict UTF-8 JSON: {type(exc).__name__}") from None
     if not isinstance(payload, dict):
@@ -115,6 +133,48 @@ def load_protocol(path: Path) -> dict[str, Any]:
     return protocol
 
 
+class NoRedirects(HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        raise CaptureError("source redirect rejected")
+
+
+def validate_source_url(url: str) -> None:
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        raise CaptureError("source URL is malformed") from None
+    if (
+        parts.scheme != "https"
+        or parts.hostname not in {"raw.githubusercontent.com", "services.nvd.nist.gov"}
+        or parts.username is not None
+        or parts.password is not None
+        or port not in (None, 443)
+        or parts.fragment
+    ):
+        raise CaptureError("source URL is outside the HTTPS host allow-list")
+    if parts.hostname == "services.nvd.nist.gov":
+        query = parse_qsl(parts.query, keep_blank_values=True)
+        if (
+            parts.path != "/rest/json/cves/2.0"
+            or len(query) != 1
+            or query[0][0] != "cveId"
+            or not re.fullmatch(r"CVE-\\d{4}-\\d{4,19}", query[0][1])
+        ):
+            raise CaptureError("NVD URL does not match the frozen single-CVE endpoint")
+    else:
+        path = unquote(parts.path)
+        segments = path.split("/")
+        if (
+            parts.query
+            or len(segments) < 5
+            or segments[0] != ""
+            or any(segment in {"", ".", ".."} for segment in segments[1:])
+            or not GIT_BLOB_RE.fullmatch(segments[3])
+        ):
+            raise CaptureError("raw GitHub URL is not an immutable commit path")
+
+
 def safe_headers(headers: Any) -> dict[str, str]:
     result: dict[str, str] = {}
     for name in SAFE_HEADERS:
@@ -124,25 +184,46 @@ def safe_headers(headers: Any) -> dict[str, str]:
     return result
 
 
-def fetch_bytes(url: str, *, user_agent: str, timeout: float) -> tuple[bytes, int, dict[str, str]]:
+def fetch_bytes(
+    url: str,
+    *,
+    user_agent: str,
+    timeout: float,
+    opener: Any | None = None,
+) -> tuple[bytes, int, dict[str, str]]:
+    validate_source_url(url)
     request = Request(
         url,
         headers={"Accept": "application/json", "User-Agent": user_agent},
         method="GET",
     )
+    client = opener or build_opener(NoRedirects())
     try:
-        with urlopen(request, timeout=timeout) as response:
+        with client.open(request, timeout=timeout) as response:
+            if response.geturl() != url:
+                raise CaptureError("source redirected to a different final URL")
             status = int(response.status)
             headers = safe_headers(response.headers)
             if status != 200:
                 raise CaptureError(f"source returned HTTP {status}")
+            encoding = headers.get("content-encoding", "identity").strip().lower()
+            if encoding not in {"", "identity"}:
+                raise CaptureError("compressed source responses are not accepted")
             raw = response.read(MAX_RESPONSE_BYTES + 1)
+    except CaptureError:
+        raise
     except HTTPError as exc:
         raise CaptureError(f"source GET returned HTTP {exc.code}") from None
+    except HTTPException as exc:
+        raise CaptureError(f"source GET framing failed: {type(exc).__name__}") from None
     except (URLError, TimeoutError, OSError) as exc:
         raise CaptureError(f"source GET failed: {type(exc).__name__}") from None
     if not raw or len(raw) > MAX_RESPONSE_BYTES:
         raise CaptureError("source response is empty or exceeds the frozen size limit")
+    content_length = headers.get("content-length")
+    if content_length is not None:
+        if not content_length.isdecimal() or int(content_length) != len(raw):
+            raise CaptureError("source response length differs from Content-Length")
     return raw, status, headers
 
 
