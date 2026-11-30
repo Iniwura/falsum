@@ -10,7 +10,7 @@ The pinned Anchor RC4 CLI source documents `anchor build --ignore-keys` as skipp
 anchor build --ignore-keys --no-idl
 ```
 
-IDL generation is disabled so the compile path does not need to derive or publish a program identity. The runner fails if any `*-keypair.json` file is generated, if any of the three expected ELF binaries is missing, if source/Cargo.lock changes, or if the original source/config audit fails.
+IDL generation is disabled. Anchor RC4 nevertheless creates three local program keypair files during this build even with `--ignore-keys`; the first hosted run exposed this behavior. The revised runner validates that the exact three expected keypair files exist, parses each as a 64-byte Solana keypair, derives its public key with the pinned Solana CLI, and rejects any key that matches the original declared program ID. It then deletes these disposable keypair files and verifies none remain before starting SBF runtime tests. Unknown, malformed, mismatched-count, or original-ID keypairs fail closed. The runner also fails if any expected ELF binary is missing, if source/Cargo.lock changes, or if the original source/config audit fails.
 
 ## Scope
 
@@ -19,10 +19,10 @@ IDL generation is disabled so the compile path does not need to derive or publis
 - Rust/Cargo: `1.100.1`
 - Solana CLI: `3.1.10`
 - SBF platform-tools: `1.52`
-- No deployment, RPC request, transaction, wallet, signature, program keypair, upstream write or paid service.
+- No original program keypair or private key is supplied or proven. Disposable build-generated keypairs are validated and deleted before runtime; no deployment, RPC request, transaction, wallet signature, upstream write or paid service is performed.
 
 ## Interpretation
 
-A successful result establishes that the original source `declare_id!` values can be compiled into SBF binaries under the pinned toolchain while the keypair mismatch check is explicitly bypassed. It does **not** establish possession of the original program private keys, ability to deploy, deployed bytecode identity, runtime correctness, security, independent reproduction or maintainer adoption. The host-side ProgramTest result remains separate.
+A successful build establishes that the original source `declare_id!` values can be compiled into SBF binaries under the pinned toolchain while the keypair mismatch check is explicitly bypassed; Anchor-generated disposable keypairs are removed before the runtime phase. The runtime phase sets `BPF_OUT_DIR` to the compiled SBF outputs and runs the pinned ResQ ProgramTest integration suite. A passing result supports local execution of the compiled SBF binaries under Agave ProgramTest, not public-cluster deployment or behavior. It does **not** establish possession of the original program private keys, ability to deploy, deployed bytecode identity, security certification, independent reproduction or maintainer adoption. The host-side ProgramTest result remains a separate control.
 
-**Status: implementation and unit tests committed; hosted exact-head build plus SBF runtime execution pending.**
+**Status: revised disposable-keypair handling and unit tests committed; hosted exact-head build plus SBF runtime execution pending.**
