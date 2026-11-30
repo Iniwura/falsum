@@ -7,16 +7,13 @@ It cannot prove that any particular row was used by a miner.
 from __future__ import annotations
 
 import argparse
+import asyncio
 import hashlib
-import http.client
 import json
+import ssl
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
-from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 HOST = "devnode.telegraphprotocol.com"
 PATH = "/api/evalpool/status"
@@ -36,9 +33,9 @@ class ProbeFailure(Exception):
         self.details = details
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
+MAX_LINE_BYTES = 8192
+MAX_HEADER_BYTES = 32_768
+MAX_TRAILER_BYTES = 16_384
 
 
 def require(ok: bool, message: str) -> None:
@@ -138,106 +135,217 @@ def parse_response(payload: object, raw: bytes, http_status: int, retrieved_at: 
     }
 
 
-def fetch() -> tuple[int, bytes]:
-    """One pinned HTTPS GET, no redirects, byte cap and elapsed-time budget."""
-    request = Request(URL, headers={
-        "Accept": "application/json",
-        "Accept-Encoding": "identity",
-        "User-Agent": "FALSUM-Phase5DV-read-only-evalpool-status/1.0",
-    })
-    opener = build_opener(NoRedirect)
-    deadline = time.monotonic() + TOTAL_TIMEOUT
+async def _await_before_deadline(awaitable, deadline: float, stage: str, total_timeout: float):
+    remaining = deadline - asyncio.get_running_loop().time()
+    if remaining <= 0:
+        raise ProbeFailure("NETWORK_TIMEOUT", stage=stage, total_timeout_seconds=total_timeout)
     try:
-        response = opener.open(request, timeout=IO_TIMEOUT)
-    except HTTPError as exc:
-        if 300 <= exc.code < 400:
-            raise ProbeFailure("REDIRECT_BLOCKED", http_status=exc.code) from exc
-        raise ProbeFailure("HTTP_UNAVAILABLE", http_status=exc.code) from exc
-    except http.client.HTTPException as exc:
-        raise ProbeFailure("INVALID_RESPONSE", error_type=type(exc).__name__) from exc
-    except (TimeoutError, OSError) as exc:
-        raise ProbeFailure("NETWORK_UNAVAILABLE", error_type=type(exc).__name__) from exc
-    except URLError as exc:
-        reason = getattr(exc, "reason", None)
-        if isinstance(reason, (TimeoutError, OSError)):
-            state = "NETWORK_TIMEOUT" if isinstance(reason, TimeoutError) else "NETWORK_UNAVAILABLE"
-            raise ProbeFailure(state, error_type=type(reason).__name__) from exc
-        raise ProbeFailure("NETWORK_UNAVAILABLE", error_type=type(reason).__name__ if reason else "URLError") from exc
+        return await asyncio.wait_for(awaitable, timeout=remaining)
+    except asyncio.TimeoutError as exc:
+        raise ProbeFailure("NETWORK_TIMEOUT", stage=stage, total_timeout_seconds=total_timeout) from exc
 
-    with response:
-        final = urlparse(response.geturl())
-        require(
-            final.scheme == "https"
-            and final.hostname == HOST
-            and final.port in (None, 443)
-            and final.path == PATH
-            and final.query == QUERY,
-            "response URL is outside the exact pinned HTTPS endpoint",
+
+async def _readline(reader: asyncio.StreamReader, deadline: float, stage: str, total_timeout: float) -> bytes:
+    try:
+        line = await _await_before_deadline(reader.readline(), deadline, stage, total_timeout)
+    except (ValueError, asyncio.LimitOverrunError) as exc:
+        raise ProbeFailure("INVALID_RESPONSE", stage=stage, error_type="LineTooLong") from exc
+    if not line:
+        raise ProbeFailure("INCOMPLETE_RESPONSE", stage=stage, received_bytes=0)
+    if not line.endswith(b"\r\n"):
+        raise ProbeFailure("INCOMPLETE_RESPONSE", stage=stage, received_bytes=len(line))
+    return line
+
+
+async def _readexactly(
+    reader: asyncio.StreamReader,
+    size: int,
+    deadline: float,
+    stage: str,
+    total_timeout: float,
+) -> bytes:
+    try:
+        return await _await_before_deadline(reader.readexactly(size), deadline, stage, total_timeout)
+    except asyncio.IncompleteReadError as exc:
+        raise ProbeFailure(
+            "INCOMPLETE_RESPONSE",
+            stage=stage,
+            expected_bytes=size,
+            received_bytes=len(exc.partial),
+        ) from exc
+
+
+async def _read_chunked(
+    reader: asyncio.StreamReader,
+    deadline: float,
+    total_timeout: float,
+) -> bytes:
+    body = bytearray()
+    trailer_bytes = 0
+    while True:
+        line = await _readline(reader, deadline, "chunk_size", total_timeout)
+        token = line[:-2].split(b";", 1)[0].strip()
+        if not token or any(ch not in b"0123456789abcdefABCDEF" for ch in token):
+            raise ProbeFailure("INVALID_RESPONSE", stage="chunk_size", error_type="InvalidChunkSize")
+        try:
+            size = int(token, 16)
+        except ValueError as exc:
+            raise ProbeFailure("INVALID_RESPONSE", stage="chunk_size", error_type="InvalidChunkSize") from exc
+        if size > MAX_BYTES - len(body):
+            raise ProbeFailure("RESPONSE_TOO_LARGE", max_bytes=MAX_BYTES)
+        if size == 0:
+            # RFC 9112 requires the trailer section's terminating empty line.
+            # Do not accept EOF after the zero-size line as a complete message.
+            while True:
+                trailer = await _readline(reader, deadline, "chunk_trailers", total_timeout)
+                trailer_bytes += len(trailer)
+                if trailer_bytes > MAX_TRAILER_BYTES:
+                    raise ProbeFailure("INVALID_RESPONSE", stage="chunk_trailers", error_type="TrailerSectionTooLarge")
+                if trailer == b"\r\n":
+                    return bytes(body)
+                if trailer[:1] in (b" ", b"\t") or b":" not in trailer[:-2]:
+                    raise ProbeFailure("INVALID_RESPONSE", stage="chunk_trailers", error_type="InvalidTrailer")
+        chunk = await _readexactly(reader, size, deadline, "chunk_data", total_timeout)
+        terminator = await _readexactly(reader, 2, deadline, "chunk_terminator", total_timeout)
+        if terminator != b"\r\n":
+            raise ProbeFailure("INVALID_RESPONSE", stage="chunk_terminator", error_type="InvalidChunkTerminator")
+        body.extend(chunk)
+
+
+async def _exchange(
+    reader: asyncio.StreamReader,
+    writer: asyncio.StreamWriter,
+    deadline: float,
+    total_timeout: float,
+) -> tuple[int, bytes]:
+    request = (
+        f"GET {PATH}?{QUERY} HTTP/1.1\r\n"
+        f"Host: {HOST}\r\n"
+        "Accept: application/json\r\n"
+        "Accept-Encoding: identity\r\n"
+        "User-Agent: FALSUM-Phase5DV-read-only-evalpool-status/1.0\r\n"
+        "Connection: close\r\n\r\n"
+    ).encode("ascii")
+    writer.write(request)
+    await _await_before_deadline(writer.drain(), deadline, "request_write", total_timeout)
+
+    status_line = await _readline(reader, deadline, "status_line", total_timeout)
+    parts = status_line[:-2].split(b" ", 2)
+    if len(parts) < 2 or parts[0] not in (b"HTTP/1.0", b"HTTP/1.1") or len(parts[1]) != 3 or not parts[1].isdigit():
+        raise ProbeFailure("INVALID_RESPONSE", stage="status_line", error_type="MalformedStatusLine")
+    http_status = int(parts[1])
+    if 300 <= http_status < 400:
+        raise ProbeFailure("REDIRECT_BLOCKED", http_status=http_status)
+    if http_status != 200:
+        raise ProbeFailure("HTTP_UNAVAILABLE", http_status=http_status)
+
+    headers: dict[bytes, list[bytes]] = {}
+    header_bytes = 0
+    while True:
+        line = await _readline(reader, deadline, "headers", total_timeout)
+        header_bytes += len(line)
+        if header_bytes > MAX_HEADER_BYTES:
+            raise ProbeFailure("INVALID_RESPONSE", stage="headers", error_type="HeaderSectionTooLarge")
+        if line == b"\r\n":
+            break
+        if line[:1] in (b" ", b"\t") or b":" not in line[:-2]:
+            raise ProbeFailure("INVALID_RESPONSE", stage="headers", error_type="MalformedHeader")
+        name, value = line[:-2].split(b":", 1)
+        key = name.strip().lower()
+        if not key or not key.replace(b"-", b"").isalnum():
+            raise ProbeFailure("INVALID_RESPONSE", stage="headers", error_type="MalformedHeaderName")
+        headers.setdefault(key, []).append(value.strip())
+
+    content_lengths = headers.get(b"content-length", [])
+    transfer_encodings = headers.get(b"transfer-encoding", [])
+    content_encodings = headers.get(b"content-encoding", [])
+    if len(content_lengths) > 1 or len(transfer_encodings) > 1:
+        raise ProbeFailure("INVALID_RESPONSE", stage="headers", error_type="DuplicateFramingHeader")
+    if content_lengths and transfer_encodings:
+        raise ProbeFailure("INVALID_RESPONSE", stage="headers", error_type="AmbiguousMessageFraming")
+    if content_encodings and any(value.lower() != b"identity" for value in content_encodings):
+        raise ProbeFailure("INVALID_RESPONSE", stage="headers", error_type="UnsupportedContentEncoding")
+
+    if transfer_encodings:
+        encodings = [part.strip().lower() for part in transfer_encodings[0].split(b",")]
+        if encodings != [b"chunked"]:
+            raise ProbeFailure("INVALID_RESPONSE", stage="headers", error_type="UnsupportedTransferEncoding")
+        body = await _read_chunked(reader, deadline, total_timeout)
+        return http_status, body
+
+    if content_lengths:
+        value = content_lengths[0]
+        if not value or not value.isdigit():
+            raise ProbeFailure("INVALID_RESPONSE", stage="headers", error_type="InvalidContentLength")
+        declared_size = int(value)
+        if declared_size > MAX_BYTES:
+            raise ProbeFailure("RESPONSE_TOO_LARGE", declared_bytes=declared_size, max_bytes=MAX_BYTES)
+        body = await _readexactly(reader, declared_size, deadline, "response_body", total_timeout)
+        return http_status, body
+
+    body = bytearray()
+    while True:
+        remaining = MAX_BYTES + 1 - len(body)
+        if remaining <= 0:
+            raise ProbeFailure("RESPONSE_TOO_LARGE", max_bytes=MAX_BYTES)
+        chunk = await _await_before_deadline(
+            reader.read(min(65_536, remaining)),
+            deadline,
+            "response_body",
+            total_timeout,
         )
-        http_status = response.getcode()
-        if http_status != 200:
-            raise ProbeFailure("HTTP_UNAVAILABLE", http_status=http_status)
+        if not chunk:
+            return http_status, bytes(body)
+        body.extend(chunk)
+        if len(body) > MAX_BYTES:
+            raise ProbeFailure("RESPONSE_TOO_LARGE", max_bytes=MAX_BYTES)
 
-        declared = response.headers.get("Content-Length")
-        declared_size = None
-        if declared is not None:
+
+async def _fetch_async(
+    *,
+    host: str = HOST,
+    port: int = 443,
+    ssl_context: ssl.SSLContext | None = None,
+    total_timeout: float = TOTAL_TIMEOUT,
+) -> tuple[int, bytes]:
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + total_timeout
+    writer = None
+    try:
+        kwargs = {"limit": MAX_LINE_BYTES}
+        if ssl_context is None and host == HOST and port == 443:
+            ssl_context = ssl.create_default_context()
+        if ssl_context is not None:
+            kwargs["ssl"] = ssl_context
+            kwargs["server_hostname"] = host
+        reader, writer = await _await_before_deadline(
+            asyncio.open_connection(host, port, **kwargs),
+            deadline,
+            "connection",
+            total_timeout,
+        )
+        return await _exchange(reader, writer, deadline, total_timeout)
+    except ProbeFailure:
+        raise
+    except (OSError, ssl.SSLError) as exc:
+        raise ProbeFailure("NETWORK_UNAVAILABLE", stage="connection", error_type=type(exc).__name__) from exc
+    finally:
+        if writer is not None:
+            writer.close()
             try:
-                declared_size = int(declared)
-            except ValueError as exc:
-                raise ProbeFailure("INVALID_RESPONSE", error="invalid Content-Length") from exc
-            if declared_size < 0 or declared_size > MAX_BYTES:
-                raise ProbeFailure("RESPONSE_TOO_LARGE", declared_bytes=declared_size, max_bytes=MAX_BYTES)
+                await asyncio.wait_for(writer.wait_closed(), timeout=0.5)
+            except (asyncio.TimeoutError, OSError, ssl.SSLError):
+                pass
 
-        raw = bytearray()
-        while True:
-            if time.monotonic() >= deadline:
-                raise ProbeFailure("NETWORK_TIMEOUT", stage="response_body", total_timeout_seconds=TOTAL_TIMEOUT)
-            try:
-                # read1 returns after one underlying read; the loop checks the
-                # monotonic deadline between chunks instead of waiting for EOF.
-                chunk = response.read1(min(65_536, MAX_BYTES + 1 - len(raw)))
-            except http.client.IncompleteRead as exc:
-                expected = exc.expected if type(exc.expected) is int else None
-                framing = (
-                    "chunked" if getattr(response, "chunked", False)
-                    else "content_length" if declared_size is not None
-                    else "unknown"
-                )
-                raise ProbeFailure(
-                    "INCOMPLETE_RESPONSE",
-                    framing=framing,
-                    expected_bytes=expected,
-                    received_bytes=len(raw) + len(exc.partial),
-                ) from exc
-            except http.client.HTTPException as exc:
-                framing = (
-                    "chunked" if getattr(response, "chunked", False)
-                    else "content_length" if declared_size is not None
-                    else "unknown"
-                )
-                raise ProbeFailure(
-                    "INVALID_RESPONSE",
-                    framing=framing,
-                    error_type=type(exc).__name__,
-                    received_bytes=len(raw),
-                ) from exc
-            except (TimeoutError, OSError) as exc:
-                raise ProbeFailure("NETWORK_TIMEOUT", stage="response_body", error_type=type(exc).__name__) from exc
-            if not chunk:
-                break
-            raw.extend(chunk)
-            if len(raw) > MAX_BYTES:
-                raise ProbeFailure("RESPONSE_TOO_LARGE", max_bytes=MAX_BYTES)
-        if time.monotonic() > deadline:
-            raise ProbeFailure("NETWORK_TIMEOUT", stage="response_body", total_timeout_seconds=TOTAL_TIMEOUT)
-        if declared_size is not None and len(raw) != declared_size:
-            raise ProbeFailure(
-                "INCOMPLETE_RESPONSE",
-                declared_bytes=declared_size,
-                received_bytes=len(raw),
-            )
-        return http_status, bytes(raw)
 
+def fetch() -> tuple[int, bytes]:
+    """One bounded HTTPS GET to the exact endpoint; no redirects or credentials."""
+    try:
+        return asyncio.run(_fetch_async())
+    except ProbeFailure:
+        raise
+    except RuntimeError as exc:
+        raise ProbeFailure("NETWORK_UNAVAILABLE", error_type="EventLoopAlreadyRunning") from exc
 
 def build_report() -> dict:
     now = datetime.now(timezone.utc).isoformat()
@@ -295,4 +403,4 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except ValueError as exc:
-        sys.exit(f"PHASE5DU INVALID CONFIGURATION: {exc}")
+        sys.exit(f"PHASE5DV INVALID CONFIGURATION: {exc}")
