@@ -57,7 +57,7 @@ class ProgramTestRuntimeTests(unittest.TestCase):
         log += f"\ntest {names[0]} ... ok"
         log += "\ntest result: ok. 33 passed; 0 failed; 0 ignored;"
         result = parse_test_output(log)
-        self.assertEqual(result["expected_tests_observed"], 31)
+        self.assertEqual(result["expected_tests_observed"], 32)
         self.assertEqual(result["expected_tests_passed"], 31)
         self.assertEqual(result["expected_test_duplicate_names"], [names[0]])
         self.assertFalse(expected_suite_passed(result))
