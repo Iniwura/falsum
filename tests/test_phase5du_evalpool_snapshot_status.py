@@ -171,5 +171,31 @@ class Phase5DUEvalPoolStatusTests(unittest.TestCase):
             client.close()
 
 
+    def test_complete_http_body_without_content_length_is_supported(self):
+        body = b'{"ok":true}'
+        server, client = socket.socketpair()
+        try:
+            server.sendall(b"HTTP/1.1 200 OK\r\n\r\n" + body)
+            server.shutdown(socket.SHUT_WR)
+            response = http.client.HTTPResponse(client)
+            response.begin()
+            wrapped = addinfourl(response, response.headers, URL, 200)
+
+            class OneResponseOpener:
+                def open(self, request, timeout):
+                    return wrapped
+
+            with patch(
+                "scripts.phase5du_evalpool_snapshot_status.build_opener",
+                return_value=OneResponseOpener(),
+            ):
+                status, received = fetch()
+            self.assertEqual(status, 200)
+            self.assertEqual(received, body)
+        finally:
+            server.close()
+            client.close()
+
+
 if __name__ == "__main__":
     unittest.main()
