@@ -110,3 +110,16 @@ A code review found that a valid-looking body shorter than its declared Content-
 This hardens transport evidence only. It does not prove FALSUM row membership, miner use, provider accuracy, ranking improvement or independent adoption.
 
 **Score impact: none.** Keep the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption).
+
+
+### Phase5DU chunked-response integrity follow-up — 30 November 2026
+
+Automated review found that an HTTP chunked response missing its terminal zero chunk raises http.client.IncompleteRead and could bypass the sanitized report path. The probe now converts this into INCOMPLETE_RESPONSE with framing and byte counts only. Real socket-pair-backed HTTPResponse tests cover truncated and complete chunked bodies, in addition to the Content-Length controls.
+
+- [Exact-head Phase5DU run 46344727440](https://github.com/Iniwura/falsum/actions/runs/46344727440): all 10 focused tests passed; fresh aggregate read returned HTTP 200 / ACTIVE_SNAPSHOT_CONFIRMED at epoch 83.
+- [Aggregate artifact 15343013353](https://github.com/Iniwura/falsum/actions/runs/46344727440/artifacts/15343013353).
+- At the last check, broad Foundation, Phase5DR, Phase5DG, Windows and Playwright workflows were still in progress. Vercel status was failed due to the free-tier daily deployment quota.
+
+This hardens failure handling only. It does not establish FALSUM row inclusion, miner use, provider accuracy, ranking improvement or independent adoption.
+
+**Score impact: none.** Internal score remains **78/100** under the unchanged five-category rubric.

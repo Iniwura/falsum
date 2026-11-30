@@ -72,3 +72,19 @@ Exact-head hosted verification:
 - The Vercel preview check failed because the free-tier daily deployment quota was exhausted. No upgrade or payment was attempted.
 
 The transport correction is now verified by the dedicated hosted workflow and the repository test matrix. PR #204 remains open pending final review and completion of the remaining workflow; do not treat the Vercel quota failure as a code-test failure or bypass it with an upgrade.
+
+
+## Second transport review finding — incomplete chunked framing
+
+A subsequent review reproduced a distinct failure mode: a chunked response can deliver a complete-looking JSON chunk but omit the terminating zero-length chunk. Python's real HTTPResponse then raises http.client.IncompleteRead on the next read. Without explicit handling, that exception escaped the report builder and prevented the sanitized failure artifact from being written.
+
+The fetch layer now catches IncompleteRead separately and returns INCOMPLETE_RESPONSE with bounded metadata: framing type, expected byte count only when the runtime supplies an integer, and bytes already received. It does not include partial response bytes or attempt JSON parsing. The framing label is derived from the response rather than assuming every IncompleteRead is chunked.
+
+Regression tests use real socket-pair-backed HTTPResponse objects:
+- truncated chunked JSON without the terminal zero chunk must produce a sanitized INCOMPLETE_RESPONSE report;
+- a correctly terminated chunked response remains accepted;
+- the earlier Content-Length truncation, exact-length, and absent-length controls remain in the suite.
+
+[Exact-head Phase5DU workflow 46344727440](https://github.com/Iniwura/falsum/actions/runs/46344727440) passed all 10 focused tests and completed a fresh public aggregate read at 2026-11-30 03:04:26 UTC. The response reported HTTP 200, epoch 83, 11 eligible submitters against a minimum of 3, and per_row_usage_proven=false. [Aggregate artifact 15343013353](https://github.com/Iniwura/falsum/actions/runs/46344727440/artifacts/15343013353).
+
+The current code head for this verification was c6c9bf685a7b2a915a8131e3592e9cd5bcfafb40. The Vercel status remained failed due to the free-tier daily deployment quota; no upgrade/payment was attempted. Other broad repository workflows were still running at the last check. The internal score remains unchanged.

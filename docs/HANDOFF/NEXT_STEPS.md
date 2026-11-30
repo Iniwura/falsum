@@ -2,7 +2,7 @@
 
 **Main head inspected:** e97b9bdd542ddeba2dda1452ab879299375ccc36  
 **Current implementation PR:** [#204, Phase5DU](https://github.com/Iniwura/falsum/pull/204)  
-**Latest inspected PR head at this checkpoint:** e6090551b254fee159465dea882b9c8b40b580b6  
+**Latest inspected PR head at this checkpoint:** c6c9bf685a7b2a915a8131e3592e9cd5bcfafb40  
 **Internal score:** 78/100  
 **Required before demo:** 90/100  
 **Official deadline:** 1 December 2026, 23:59 UTC
@@ -12,14 +12,14 @@
 Phase5DU reads only the documented public SECURITY_REVIEW_GENERAL aggregate status endpoint. It does not query submitter-specific or write endpoints.
 
 Verified at the preceding code/test head 5fa1e2e6347ab37c70d5943d57d1afd81603758d:
-- [Focused Phase5DU run 46343807778](https://github.com/Iniwura/falsum/actions/runs/46343807778): HTTP 200, ACTIVE_SNAPSHOT_CONFIRMED at epoch 83; all 8 focused tests passed.
-- The eight tests include a real socket-pair-backed http.client.HTTPResponse reproducing valid JSON with a declared Content-Length 100 bytes too large. The probe now fails closed as INCOMPLETE_RESPONSE before parsing. Exact-length and absent-length controls pass.
+- [Focused Phase5DU run 46344727440](https://github.com/Iniwura/falsum/actions/runs/46344727440): HTTP 200, ACTIVE_SNAPSHOT_CONFIRMED at epoch 83; all 10 focused tests passed. [Aggregate artifact 15343013353](https://github.com/Iniwura/falsum/actions/runs/46344727440/artifacts/15343013353).
+- The ten tests include real socket-pair-backed http.client.HTTPResponse reproductions for Content-Length truncation and chunked framing without a terminal zero chunk. Both fail closed as INCOMPLETE_RESPONSE before parsing and produce sanitized reports; exact-length, absent-length and complete-chunked controls pass.
 - [Foundation run 46343807804](https://github.com/Iniwura/falsum/actions/runs/46343807804): Python 3.11, 3.12 and 3.13 passed; Phase5CO and Phase5DP jobs passed.
 - The original public status read [run 46338250883](https://github.com/Iniwura/falsum/actions/runs/46338250883) reported epoch 83, 1,379 eligible rows, 44 near-duplicate rejections, and 11 eligible submitters against a minimum of 3. Latest and active snapshots matched.
 
 The public endpoint proves a global active snapshot only. It does not prove that FALSUM's previously reported 20 eligible rows are members of the active snapshot or used in a miner score.
 
-The documentation refresh moved PR #204 to head e6090551b254fee159465dea882b9c8b40b580b6 and triggered a new 13-workflow set. Re-fetch the live PR head and all those runs before merging. A prior Vercel preview attempt failed because the free-tier daily deployment quota was exhausted. Do not upgrade, pay, or bypass a required check. A re-review was requested after the transport fix; inspect its response.
+The current code head c6c9bf685a7b2a915a8131e3592e9cd5bcfafb40 has a passing exact-head Phase5DU workflow. Re-fetch the live PR head and all broad workflows before merging. The Vercel status remains failed due to the free-tier daily deployment quota; branch-protection settings could not be read (GitHub API 403), so do not bypass or assume this check is optional. A prior Vercel preview attempt failed because the free-tier daily deployment quota was exhausted. Do not upgrade, pay, or bypass a required check. A re-review was requested after the transport fix; inspect its response.
 
 Merge only if the expected head is unchanged, code review findings are resolved, required GitHub checks pass, and the merge is authorized. Otherwise leave the PR open and record the precise blocker.
 
