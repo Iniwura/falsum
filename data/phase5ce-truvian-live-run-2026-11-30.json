@@ -32,7 +32,7 @@
       "id": "KCuNceVo",
       "sha256": "3a0a74a51ea4885aa86e43e86cbb8879c38adde5188b7aa11607baba67b01279",
       "signer": "0x956aECB0b0DEfC2f2631C26ec0FF7366Ebb53245",
-      "signature": "0x24ad4f1ebc06d072e4e3cd09fb1ca35d80475a6370239cc268bf3434aa5a1be57840cc487d1c415ef45e35af628697f9d00eab1c"
+      "signature": "0x24ad4f1ebc06d072e4e3cd09fb1ca35d80475a6370239cc268bf3434aa5a1be57840cc487d1c415ef45e35af628697f9d00eab1c632717d3f3054a44a34e50ab1c"
     },
     "verification_step": {
       "step": "verify the memo",
