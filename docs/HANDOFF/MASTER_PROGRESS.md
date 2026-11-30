@@ -178,3 +178,35 @@ Do not merge drafts, register adapters, publish a demo, submit, deploy, pay, sig
 - Important wording note: the frozen npm resolver explicitly uses `semver@7.8.6` with `includePrerelease=true`. Upstream node-semver defaults to excluding prereleases unless opted in. Pairs 4, 5 and 10 are consistent with the frozen prerelease-inclusive policy, but the generated answer wording "strict npm SemVer" should be clarified in a separately versioned candidate before owner review. V2 remains unchanged as historical evidence. Pair 6 already calls out PEP 440 legacy prerelease handling.
 - No signature, upload, wallet action or `/submit` was performed. All rows remain generated, not human-adjudicated and not network-eligible.
 - Confirmed `telegraphprotocol/bounties#96` is closed and its history preserved; current work should continue via Missions 01 #189, 10 #198 and 14 #202. The completion plan now states this explicitly.
+
+
+## 30 November 2026 checkpoint — real Solana replay, SBF runtime and remaining external gates
+
+### Steady public Solana application replay
+
+- [PR #214](https://github.com/Iniwura/falsum/pull/214) merged to main at [f95d6112a71b9d38b3b1ba7ec2bce5ef465d63d7](https://github.com/Iniwura/falsum/commit/f95d6112a71b9d38b3b1ba7ec2bce5ef465d63d7).
+- [Exact-head run 46404377625](https://github.com/Iniwura/falsum/actions/runs/46404377625) passed all nine PR workflows. The read-only replay authenticated 115 current memo signatures, 115 first-version signatures, 84 settlement signatures and 84 settlement links with zero signature/linkage failures. The published Solana transaction finalized at slot 475692597 with `meta.err === null`.
+- This is a real-app compatibility replay against Steady's published evidence, but it is owner-run. The signer is self-reported and not independently anchored. It does not prove the private miner response, repayment amount, health/debt change, FALSUM adoption, material admission or ranking use. No score increase.
+
+### ResQ original-ID SBF runtime
+
+- [Draft PR #213](https://github.com/Iniwura/falsum/pull/213) adds separate disposable-identity SBF build, original-source host ProgramTest and original-declared-ID SBF runtime paths.
+- Historical exact-head run [46410001676](https://github.com/Iniwura/falsum/actions/runs/46410001676) passed: 3/3 original-ID SBF ELFs; 42 host tests and 42 SBF-runtime tests passed; 31 pinned upstream integration-test names were observed. Phase5DZ also verified three build-generated disposable keypairs did not match any original declared ID, deleted them, and confirmed none remained before runtime. [Phase5DZ artifact 15375452485](https://github.com/Iniwura/falsum/actions/runs/46410001676/artifacts/15375452485), ZIP SHA-256 `6d9bdf64f044637b49a71b6953060b3b89e0d519ea671e687569377ce2af02af`.
+- Independent source audit at [Agave v3.1.10 program-test/src/lib.rs](https://github.com/anza-xyz/agave/blob/v3.1.10/program-test/src/lib.rs), blob `d5d13977d5ef7faa844ed60e36da1edbc541f5e3`, confirms `BPF_OUT_DIR` makes ProgramTest prefer SBF, and `add_program` selects the .so when present even when a native processor is supplied. The four pinned ResQ test files use names `resq_airspace`, `resq_delivery`, and `resq_gating`, matching the three compiled ELF names.
+- Code review found a false-success gap: the previous parser counted expected names as observed but did not require each expected test to pass individually. Extra unit tests could mask an ignored expected test in the aggregate passed count.
+- Fixed the parser to require every one of 31 pinned integration tests exactly once as `ok`, with no duplicate names and no ignored/failed tests. Added regression cases for an ignored expected test despite 42 aggregate passes and a duplicated expected test name. Phase5DZ now uses the same strict predicate.
+- New exact-head verification [run 46414246027](https://github.com/Iniwura/falsum/actions/runs/46414246027) on `0817128d2ad74b60ddec55710e861b244eb2d092` is in progress. Focused regression tests passed; pinned toolchain installation is still running. This run supersedes 46410001676 for the final SBF-runtime claim. Do not report a new strict-gate pass until this run completes.
+
+### AdversarialEval corpus scope audit
+
+- Re-authenticated the MIT-licensed upstream dataset at commit `09f9fa4a584b513720b215731baf54187039ac10`: 40 preference pairs and 40 raw adapter score rows. Dataset blob `e5b57e2b56c8a99026740d31d34087895718ccdf`; raw-score blob `d2d162855e3a3b188aca4cd8f8e9b702e06965e3`.
+- All 40 rows are AI-assisted and author-reviewed. Only eight contain the GHSA/package-advisory evidence matching FALSUM's frozen source-bound applicability scope; the remaining 32 are code-level or other security-review cases outside that narrow policy. The eight include six distinct GHSAs, with two repeated.
+- The published adapter's full-corpus result is 31/40 (77.5%); on the eight in-scope rows it is 6/8. The already frozen matched comparison remains FALSUM source-bound 8/8, context-aware SemVer 7/8, verdict-only 6/8, published adapter 6/8. Do not inflate the FALSUM sample to 40 or claim the full-corpus 77.5% as FALSUM performance.
+- The candidate ModernBERT artifact was not retained, and its separate model gate remains 1/8. No new FALSUM inference was run on the 40-pair test. Private Anjoman overlap remains unknown. This is a scope limitation, not a new accuracy result.
+
+### Fixed score and next action
+
+- Internal score remains **78/100**: technical 19/20, evaluation coverage/originality 17/20, measured improvement 13/20, evidence/reproducibility 18/20, ecosystem impact/adoption 11/20. No points for owner-run compatibility, CI, or the new scope audit.
+- Official Evaluators rubric is separate: the 27 November client-bundle extraction records 40/15/10/10/5/20 and a 28/40 measurement-validity minimum; the common overall floor is 70/100. No organizer score is assigned.
+- Next: complete strict-gate run 46414246027; then pursue only one factual update in existing [issue #113](https://github.com/Iniwura/falsum/issues/113) with the verified result, without repeating the existing reproduction/permission asks. The principal remaining gates are an independently reproduced Solana result and a licensed, source-disjoint, same-intent provider-response/reference corpus. PR Guard's 80-pair material remains excluded without permission. No demo below 90.
+- Deadline remains **1 December 2026, 23:59 UTC**. If still below 90 at that time, stop hackathon-specific work and report the shortfall.
