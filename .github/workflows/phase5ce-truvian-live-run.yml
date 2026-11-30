@@ -1,0 +1,95 @@
+name: Phase5CE Truvian Nov 30 external security run replay
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/phase5ce-truvian-live-run-2026-11-30.json"
+      - "scripts/phase5ce_verify_truvian_live_run.py"
+      - "tests/test_phase5ce_truvian_live_run.py"
+      - "docs/PHASE5CE_TRUVIAN_LIVE_RUN_2026-11-30.md"
+      - "docs/PHASE5CE_TRUVIAN_MEMO_REPLAY.md"
+      - "docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md"
+      - ".github/workflows/phase5ce-truvian-live-run.yml"
+  push:
+    branches:
+      - main
+      - phase5ce-truvian-live-security-run-20261130
+    paths:
+      - "data/phase5ce-truvian-live-run-2026-11-30.json"
+      - "scripts/phase5ce_verify_truvian_live_run.py"
+      - "tests/test_phase5ce_truvian_live_run.py"
+      - "docs/PHASE5CE_TRUVIAN_LIVE_RUN_2026-11-30.md"
+      - "docs/PHASE5CE_TRUVIAN_MEMO_REPLAY.md"
+      - "docs/FALSUM_PREDEMO_SCORECARD_2026-11-29.md"
+      - ".github/workflows/phase5ce-truvian-live-run.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read frozen Truvian commit
+        id: pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          p = json.loads(Path("data/phase5ce-truvian-live-run-2026-11-30.json").read_text())
+          print("commit=" + p["external_app"]["commit"])
+          PY
+
+      - name: Checkout pinned Truvian application and run log
+        shell: bash
+        env:
+          COMMIT: ${{ steps.pins.outputs.commit }}
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/truvian"
+          git init "$ROOT"
+          git -C "$ROOT" remote add origin https://github.com/mrnetwork0001/Truvian.git
+          git -C "$ROOT" fetch --depth=1 origin "$COMMIT"
+          git -C "$ROOT" checkout --detach FETCH_HEAD
+          test "$(git -C "$ROOT" rev-parse HEAD)" = "$COMMIT"
+          echo "TRUVIAN_ROOT=$ROOT" >> "$GITHUB_ENV"
+
+      - name: Test the pinned external run-log parser
+        env:
+          TRUVIAN_ROOT: ${{ runner.temp }}/truvian
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_phase5ce_truvian_live_run.py" -v
+
+      - name: Replay existing public memo and free signature verification
+        env:
+          PYTHONPATH: src
+        run: |
+          set -euo pipefail
+          python scripts/phase5ce_verify_truvian_live_run.py \
+            --protocol data/phase5ce-truvian-live-run-2026-11-30.json \
+            --truvian-root "$TRUVIAN_ROOT" \
+            --out "$RUNNER_TEMP/phase5ce-truvian-live-run-report.json" \
+            | tee "$RUNNER_TEMP/phase5ce-truvian-live-run-summary.txt"
+          cat "$RUNNER_TEMP/phase5ce-truvian-live-run-summary.txt" >> "$GITHUB_STEP_SUMMARY"
+          git diff --check
+
+      - name: Upload aggregate compatibility report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5ce-truvian-live-run
+          path: ${{ runner.temp }}/phase5ce-truvian-live-run-report.json
+          if-no-files-found: error
+          retention-days: 90

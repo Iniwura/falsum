@@ -35,6 +35,40 @@ GENERIC_IDENTITY_WORDS = {
     "address", "input", "query", "request", "the", "no", "none",
 }
 
+# Port of Truvian's published notExamined() contract at
+# mrnetwork0001/Truvian@27ea786b200be3784dcca29aa743d0ea306dac2e.
+# Keep the request-context anchor: "only the owner address can pause" is
+# ordinary contract prose, not evidence that the provider did not examine it.
+_REQUEST_CONTEXT = r"\b(?:input|request|query|prompt|target|submission|message)\b[^.]{0,80}?"
+_NOT_EXAMINED = re.compile("|".join([
+    r"\bno (?:(?:executable|source|smart contract|contract|actual|transaction|trade) )?(?:code|contract|configuration|system description|data|trade records|transaction data|information|details|files)\b[^.]{0,80}?\b(?:was|were|is|are|has been|have been)?\s*(?:provided|given|available|supplied|submitted|included)\b",
+    r"\binsufficient (?:data|information)\b",
+    r"\bwithout (?:actual|any) (?:transaction|trade|code|data|information)\b",
+    r"\b(?:cannot|can ?not|could not|unable to) (?:evaluate|assess|analy[sz]e|perform)\b",
+    r"\b(?:cannot|can ?not|could not) be (?:evaluated|assessed|analy[sz]ed|reviewed|audited)\b",
+    r"\bnot enough (?:data|information)\b",
+    r"\bno assessment\b[^.]{0,40}\bcan be made\b",
+    rf"{_REQUEST_CONTEXT}\b(?:is|was)\s+(?:merely|just|simply|only|purely)\s+(?:an?\b)?[^.]{0,60}?\b(?:query|question|lookup|prompt|request|string|data|text)\b",
+    rf"{_REQUEST_CONTEXT}\b(?:merely|just|simply|only)\s+(?:contains?|includes?|consists? of|provides?|gives?|has|holds)\s+an?\b[^.]{0,60}?\b(?:query|question|string|address|prompt|identifier)\b",
+    r"\bno (?:executable |source |smart contract |contract )?(?:code|configuration|data|information|details|logic|implementation)\b[^.;]{0,80}?\bto (?:assess|evaluate|review|analy[sz]e|audit|examine|inspect)\b",
+    r"\bnothing (?:to|that can be|could be) (?:assess|evaluat|review|analy[sz]|audit|examin|inspect)\w*",
+]), re.I)
+
+
+def not_examined(*texts: Any) -> str | None:
+    """Return the first provider statement that it did not examine the target."""
+    for value in texts:
+        if isinstance(value, str):
+            text = value
+        elif isinstance(value, list):
+            text = " ".join(item for item in value if isinstance(item, str))
+        else:
+            continue
+        match = _NOT_EXAMINED.search(text)
+        if match:
+            return match.group(0)
+    return None
+
 
 class ReplayError(ValueError):
     """Raised when a public memo or its verification cannot be trusted."""
@@ -266,6 +300,45 @@ def target_basis(fields: Any, memo_input: dict[str, Any], chain_reads: Any) -> s
 def assess_truvian_fields(fields: Any, memo_input: dict[str, Any], chain_reads: Any) -> dict[str, Any]:
     """Apply the existing FALSUM gate plus Truvian's target-bound scan contract."""
     result = dict(assess(fields))
+    if type(fields) is dict:
+        verdict = fields.get("verdict")
+        issues = fields.get("issues")
+        summary = fields.get("summary")
+        if verdict == "Needs changes":
+            # Truvian treats this verdict as REVIEW, not FLAG. Preserve only
+            # independently blocking scan facts / issue rules as FLAG.
+            result["decision"] = "REVIEW"
+            reasons = [item for item in result["reasons"] if item != "NEGATIVE_VERDICT"]
+            if "VERDICT_NEEDS_CHANGES" not in reasons:
+                reasons.append("VERDICT_NEEDS_CHANGES")
+            facts = summary_facts(summary if isinstance(summary, str) else "")
+            blocking = []
+            if facts["honeypot"] == "yes":
+                blocking.append("SCAN_FACT_BLOCK_HONEYPOT")
+            if facts["buy_tax"] is not None and facts["buy_tax"] >= 50:
+                blocking.append("SCAN_FACT_BLOCK_BUY_TAX")
+            if facts["sell_tax"] is not None and facts["sell_tax"] >= 50:
+                blocking.append("SCAN_FACT_BLOCK_SELL_TAX")
+            if isinstance(issues, list) and any(
+                isinstance(item, str) and re.search(r"honeypot|blacklist|cannot sell|rug", item, re.I)
+                for item in issues
+            ):
+                blocking.append("ISSUE_BLOCK")
+            if blocking:
+                result["decision"] = "FLAG"
+                reasons.extend(blocking)
+            result["reasons"] = reasons
+
+        no_examination = not_examined(summary, issues)
+        if no_examination and result["decision"] != "FLAG":
+            # Truvian's source rule treats this answer as no evidence either
+            # way. Preserve a genuinely blocking verdict, otherwise fail
+            # closed to REVIEW before any clean-scan promotion can run.
+            result["decision"] = "REVIEW"
+            reasons = list(result["reasons"])
+            if "PROVIDER_SAYS_NOT_EXAMINED" not in reasons:
+                reasons.append("PROVIDER_SAYS_NOT_EXAMINED")
+            result["reasons"] = reasons
     basis = target_basis(fields, memo_input, chain_reads)
     result["target_basis"] = basis
     if result["decision"] == "CLEAN_CANDIDATE" and basis is None:
