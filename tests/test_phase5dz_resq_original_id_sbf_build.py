@@ -1,6 +1,9 @@
 import unittest
+from pathlib import Path
 from scripts.phase5dz_resq_original_id_sbf_build import classify
 
+
+ROOT = Path(__file__).resolve().parents[1]
 
 AUDIT_OK = {
     "program_ids_match_source": True,
@@ -62,6 +65,11 @@ class OriginalIdSbfBuildTests(unittest.TestCase):
             classify(None, True, AUDIT_OK, 3, 0, True, True),
             "TIMEOUT",
         )
+
+    def test_workflow_upload_uses_runner_temp_expression(self):
+        workflow = (ROOT / ".github" / "workflows" / "phase5dx-resq-local-identity-build.yml").read_text(encoding="utf-8")
+        self.assertIn("path: ${{ runner.temp }}/phase5dz-original-id-sbf.json", workflow)
+        self.assertNotIn(r"\\${{ runner.temp }}", workflow)
 
 
 if __name__ == "__main__":

@@ -104,7 +104,11 @@ def run(output: Path) -> dict[str, Any]:
                     }
         keypairs = sorted(deploy.glob("*-keypair.json")) if deploy.exists() else []
         lock_after = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
-        tracked_clean = _checked(["git", "diff", "--quiet", "HEAD", "--"], repo, env) == ""
+        diff = subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=repo,
+                              env=env, capture_output=True, check=False)
+        if diff.returncode not in (0, 1):
+            raise RuntimeError("tracked source diff check failed")
+        tracked_clean = diff.returncode == 0
         classification = classify(exit_code, timed_out, audit, len(binaries),
                                   len(keypairs), tracked_clean, lock_before == lock_after)
         report = {
