@@ -16,6 +16,7 @@ on:
       - "data/phase5eg_pr_guard_routed_fixture_protocol.json"
       - "scripts/phase5eg_replay_pr_guard_fixtures.py"
       - "scripts/phase5eg_pr_guard_baseline.mjs"
+      - "scripts/phase5eg_pr_guard_pipeline.mjs"
       - "docs/PHASE5EG_PR_GUARD_FIXTURE_REPLAY.md"
       - ".github/workflows/phase5eg-pr-guard-fixture-replay.yml"
 
