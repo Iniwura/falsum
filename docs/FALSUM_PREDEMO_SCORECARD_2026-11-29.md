@@ -1,4 +1,4 @@
-# FALSUM pre-demo scorecard — 29 November 2026
+# FALSUM pre-demo scorecard — 30 November 2026
 
 **Status: 78/100 internal; not demo-ready.** The user's strict pre-demo gate remains **at least 90/100**. No demo, official submission or external publication is authorized below that gate.
 
@@ -439,3 +439,43 @@ This validates the current official tokenizer path over the finite checked-in an
 **Score impact: none.** Preserve the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). Official Evaluators scoring remains separate; no organizer score is assigned.
 
 **Next handoff:** stop expanding tokenizer diagnostics. Return to the higher-value gates: obtain a licensed, source-disjoint, same-Intent provider-response/reference cohort; establish real Telegraph evaluation-material admission and actual scoring use; and pursue safe independent Solana application reproduction. The PR Guard 80-pair corpus remains excluded pending permission in [issue #113](https://github.com/Iniwura/falsum/issues/113); do not repeat outreach. Preserve all negative model and benchmark results.
+
+
+## 30 November execution checkpoint — real Solana integrations and official contract
+
+### Phase5DX — Steady public Solana application replay
+
+- [PR #214](https://github.com/Iniwura/falsum/pull/214) merged to main as [f95d611](https://github.com/Iniwura/falsum/commit/f95d6112a71b9d38b3b1ba7ec2bce5ef465d63d7).
+- [Post-merge main replay](https://github.com/Iniwura/falsum/actions/runs/46405039474) passed on the merge commit. [Sanitized artifact](https://github.com/Iniwura/falsum/actions/runs/46405039474/artifacts/15370199831).
+- Read-only discovery used only same-origin Next.js static assets from Steady's public proof page; it selected one steady-api-production-df2c081e.up.railway.app host and /ledger route. The initial guessed frontend path returned HTTP 404 and was retained as a negative result.
+- Live ledger: 115 entries; 115/115 current memo signatures; 115/115 first-version memo signatures; 84/84 settlement signatures and links; zero signature or linkage failures.
+- One distinct self-reported signer, not independently anchored. Application-reported scores were 75/84 Steady hits and 84/84 Frontier hits; neither is independent ground truth.
+- The published transaction was present at finalized Solana slot 475692597 with exact signature and meta.err === null. The replay does not independently establish repayment amount or health/debt changes.
+- This is an owner-run compatibility replay against a real external Solana app. It is not independent developer reproduction, adoption, FALSUM accuracy, official material admission or ranking improvement.
+
+### Phase5DX/DY/DZ — ResQ source/build/runtime integration
+
+- [PR #213](https://github.com/Iniwura/falsum/pull/213) remains draft. Current head at 30 November 10:59 UTC: 15249743a73dcaa0042d18802fefe9692e221eb0; exact-head workflow [46404997018](https://github.com/Iniwura/falsum/actions/runs/46404997018) is in progress.
+- Earlier code head ffb119a passed 42 host-side ProgramTest tests (0 failed, 0 ignored; all 31 pinned upstream integration tests observed) and produced three SBF binaries under disposable local identities. This is an earlier head, not current PR verification.
+- New Phase5DZ compiles original declared IDs using pinned Anchor RC4 --ignore-keys --no-idl in a disposable clone. It explicitly bypasses the keypair/declaration check for compilation only, generates no deployment key, performs no deploy/RPC/signature, and fails if expected binaries are missing or tracked source/Cargo.lock changes. It cannot prove possession of original program keys, deployed bytecode identity or runtime correctness.
+- The PR branch is one commit behind main after PR #214 merged. Vercel preview is failing due the free-tier build-rate cap; no upgrade/payment was attempted.
+
+### Official Evaluator contract recheck — 30 November
+
+The official [Evaluator Adapter guide](https://anjoman.ai/docs/scoring/build-a-scoring-module) was updated 28 November. The current protocol is a lora-v2 safetensors delta on the shared MiniCheck-DeBERTa-v3-Large Foundation Model, not a full model or an executable scorer. The node sandbox has no network or filesystem access and requires deterministic same-input outputs.
+
+The official hidden competition uses the same 30 preference pairs for candidate and incumbent. A replacement must reach at least 70% and beat the incumbent by at least 2 percentage points; a family adapter also needs at least 60% on each child with 10 or more scored pairs. A round waits for at least 10 scored pairs. [Official thresholds and scoring protocol](https://anjoman.ai/docs/scoring/build-a-scoring-module#stage-2-for-model-adapters-competition-on-the-hidden-evaluation-pool).
+
+The official [evaluation-material guide](https://anjoman.ai/docs/scoring/contribute-evaluation-data) requires at least five contributors before judgment questions are used. Only rows in a frozen eligible snapshot are used. Rows marked llm, synthetic, generated or model are unverified regardless of URL. A row-level eligible count does not prove that a 5-contributor snapshot has been frozen or that FALSUM's rows are in it.
+
+The current FALSUM draft gate remains negative: six training pairs, zero independent reviews, 16.7% reuse of the most common rejected answer, and an official kit --check-data failure. The eight-pair Phase5DR comparison is not the official 30-pair hidden round and is not a blind holdout. The official live pool endpoints were inaccessible to the available web reader in this run; no current snapshot membership is claimed.
+
+### External review and material blockers
+
+- The Steady reproduction request was prepared for the existing [Mission 14 discussion](https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-7273098533), but the connected GitHub integration returned 403 Resource not accessible by integration when attempting to comment. No comment was posted and no alternate identity was used.
+- The 80-pair PR Guard corpus remains excluded pending explicit permission in [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113). The Truvian repository has no root license, so its evaluator data was not reused.
+- No independent outside reproduction, qualified critique, official evaluation-material admission, or network scoring use has been established.
+
+**Internal score impact: none.** Keep the fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). These real app integrations are useful compatibility evidence, but they do not measure evaluator accuracy or establish adoption. Official scoring remains separate; no organizer score is assigned.
+
+**Next handoff:** finish the current exact-head ResQ run, update its branch to the merged main head if required, and merge only after the new Phase5DZ result and all required checks are verified. The score gap is still 12 points. The highest-value unresolved gate remains a licensed, independently authored, same-intent corpus with at least five contributors and enough disjoint pairs for a 30-pair official round, plus genuine outside reproduction. Do not create synthetic labels to fill the gap. No demo below 90. Official deadline remains 1 December 2026, 23:59 UTC.
