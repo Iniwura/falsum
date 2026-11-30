@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_TRUVIAN_EXTERNAL_SECURITY_RUN_REPLAY",
+  "observed_date_utc": "2026-11-30",
+  "external_app": {
+    "repo": "mrnetwork0001/Truvian",
+    "commit": "27ea786b200be3784dcca29aa743d0ea306dac2e",
+    "files": {
+      "integrations/agents/examples/runs/mcp-demo-2026-11-30T13-47-48-525Z.json": "dbf2c6b574902b229053e84158057811f99e82ac",
+      "docs/INTEGRATE.md": "5be2a7e6b3240c8f1046ae6281b76900f10c2644",
+      "src/shield/server.ts": "537e3b7da6d6340249f146c151a0794077e65066",
+      "src/shield/memo.ts": "ebf135a016c99a91e9c26ef496e315d393afca87",
+      "src/shield/preflight.ts": "3de968c428b2a305032d498627ce5858f9696111",
+      "src/shield/public/docs/pages/limits.html": "5b11db1cf24953b9a1da7e44c4527b4452206ec0"
+    }
+  },
+  "run": {
+    "step": "Truvian listing review: UNI on Ethereum, issuer screened",
+    "timestamp": "2026-11-30T13:47:48.209Z",
+    "app_decision": "REVIEW",
+    "finding_rule": "security.not_examined",
+    "finding_severity": "review",
+    "security_purchase": {
+      "intent": "SECURITY_REVIEW_GENERAL",
+      "miner_name": "TxLens",
+      "cost_usd": 0.02,
+      "signal_hash": "0x4355945af5660436b349897b51184f093873105ce62cf97b9d2eb24df22a04a8",
+      "receipt_hash": "0x677c7955641e8c4e8acba123ed61aed9e6e1d05c91de6c28780afc51bd3ff966"
+    },
+    "memo": {
+      "id": "KCuNceVo",
+      "sha256": "3a0a74a51ea4885aa86e43e86cbb8879c38adde5188b7aa11607baba67b01279",
+      "signer": "0x956aECB0b0DEfC2f2631C26ec0FF7366Ebb53245",
+      "signature": "0x24ad4f1ebc06d072e4e3cd09fb1ca35d80475a6370239cc268bf3434aa5a1be57840cc487d1c415ef45e35af628697f9d00eab1c"
+    },
+    "verification_step": {
+      "step": "verify the memo",
+      "signed_by_this_shield": true
+    },
+    "network": "Telegraph devnode, paid in test USDC (Season II)"
+  },
+  "replay": {
+    "memo_get_url": "https://truvian.xyz/api/memo/KCuNceVo",
+    "verification_post_url": "https://truvian.xyz/api/memo/verify",
+    "verification_post_is_free": true,
+    "verification_post_makes_no_telegraph_request": true,
+    "expected_falsum_decision": "REVIEW",
+    "expected_truvian_decision": "REVIEW",
+    "expected_exact_agreement": true
+  },
+  "safety": {
+    "existing_memo_get_only": true,
+    "free_non_mutating_verification_post_only": true,
+    "no_telegraph_ask": true,
+    "no_paid_provider_call": true,
+    "no_wallet_action": true,
+    "no_new_signature": true,
+    "no_external_state_mutation": true,
+    "no_model_inference": true,
+    "aggregate_report_only": true
+  },
+  "claim_limits": [
+    "The Truvian run is an independently authored external application run, not a FALSUM run.",
+    "The $0.02 security request was paid by Truvian in test USDC; FALSUM made no payment or provider call.",
+    "The replay retrieves the existing public memo and uses Truvian's documented free, non-mutating signature verification endpoint.",
+    "A valid memo signature authenticates the memo envelope, not the truth of the provider's security claims.",
+    "One exact agreement is a compatibility case, not a blind benchmark, human gold label, general accuracy estimate or false-acceptance rate.",
+    "The external run does not prove FALSUM adoption, independent reproduction of FALSUM, a Security Review evaluator, or Ranking-material use.",
+    "Truvian's evaluator 312 is for SMART_CONTRACT_AUDIT, not SECURITY_REVIEW_GENERAL; do not conflate the intents.",
+    "The app's REVIEW decision is a fail-closed application disposition, not proof that the token is vulnerable."
+  ]
+}
