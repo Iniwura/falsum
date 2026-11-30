@@ -23,6 +23,10 @@ Read first:
 - Internal score remains **78/100**, owner-set demo gate **90/100**, official score unknown. No score increase.
 - Vercel preview limits are separate free-tier build-rate failures; no deployment or paid upgrade.
 
+## Latest bounded comparison
+
+Phase5DR reports 8/8 FALSUM source-bound pairwise matches versus 6/8 for the published external adapter on the same eight author-reviewed, AI-assisted pairs (+25pp). The baseline inference was not independently reproduced, private Anjoman overlap is unknown and no human AppSec gold exists. Preserve as a bounded positive comparison only; no score change.
+
 ## Remaining work, in order
 
 1. Let the Phase5S larger-model job finish. Inspect raw aggregate and preserve the result even if negative. Do not tune against the public challenge or call it expert gold.
