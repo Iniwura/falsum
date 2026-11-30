@@ -1,7 +1,7 @@
 # FALSUM project state
 
 **Snapshot:** 30 November 2026  
-**Current main:** `e97b9bdd542ddeba2dda1452ab879299375ccc36`  
+**Current main:** `e0de8c8a9ac77a9f89ce2c93de94f359fc89fcb7`  
 **Open PR:** [#204](https://github.com/Iniwura/falsum/pull/204), current head `dbd24f1426542cfe197b66e0b6c76f8bad5a6b63`  
 **Deadline:** 1 December 2026, 23:59 UTC
 
@@ -34,11 +34,20 @@ Current internal scorecard: [FALSUM_PREDEMO_SCORECARD_2026-11-30.md](../FALSUM_P
 
 ## Main branch and merged work
 
-- Current main is `e97b9bdd542ddeba2dda1452ab879299375ccc36`, the merge of [PR #203](https://github.com/Iniwura/falsum/pull/203).
+- Current main is `e0de8c8a9ac77a9f89ce2c93de94f359fc89fcb7`, the merge of [PR #206](https://github.com/Iniwura/falsum/pull/206), following [PR #203](https://github.com/Iniwura/falsum/pull/203).
 - [PR #200 / Phase5DQ](https://github.com/Iniwura/falsum/pull/200): pinned VulnRank parser/selector/adapter replay on a reused 15-case parsed CVSS projection. Five of five NVD-primary cases conform; ten of ten cases without NVD-primary metrics place a secondary/CNA value in the declared NVD-primary field while emitting a separate provenance flag. This is a field-contract finding, not a new holdout or accuracy result.
 - [PR #201 / Phase5DR](https://github.com/Iniwura/falsum/pull/201): eight preference pairs, six GHSA IDs. Verdict-only 6/8, context-aware SemVer 7/8, FALSUM source-bound 8/8, published external adapter 6/8. Small, public, AI-assisted preference labels; paired significance not established. Not generalized security accuracy.
 - [PR #202 / Phase5DS](https://github.com/Iniwura/falsum/pull/202): current official MiniCheck tokenizer gate passed 3,040 checked-in and 3,040 generated vectors on Python 3.11, 3.12 and 3.13 with zero mismatches. Tokenizer compatibility only; no model-quality result.
 - [PR #203 / Phase5DT](https://github.com/Iniwura/falsum/pull/203): source-pinned MIT ReviewBench ingestion. The eight selected security PRs and 52 findings were already ingested in Phase5CM; Phase5DT adds zero new source identities and is not a new held-out cohort. The primary reference excludes ten Semgrep-produced findings, leaving 42 human-audited findings. No provider-response accuracy or false-acceptance/rejection metrics were calculated.
+
+### PR #206 — ReviewBench duplicate-scoring regression
+
+- [PR #206](https://github.com/Iniwura/falsum/pull/206) merged at `e0de8c8a9ac77a9f89ce2c93de94f359fc89fcb7`.
+- Exact-head [workflow 46355757370](https://github.com/Iniwura/falsum/actions/runs/46355757370) passed baseline replay, `git apply --check`, patched replay and all 3 upstream regression tests.
+- Controlled synthetic result: pinned scorer 0.667 augmented precision/recall; proposed duplicate exclusion 0.500. One exact duplicate was removed from the scored denominator.
+- This does not use a real candidate-agent output, independent matcher, blind cohort or human AppSec gold. It is not a benchmark accuracy or Telegraph ranking result.
+- The connected ReviewBench repository is pull/read-only. No upstream PR, patch submission or adoption is claimed. The maintainer's acknowledgment on [issue #118](https://github.com/review-bench/ReviewBench/issues/118) predates FALSUM's patch proposal.
+- The merge commit's Vercel status failed due to the free-tier daily deployment quota; all nine exact-head GitHub Actions workflows and the pre-merge Vercel status passed.
 
 ## Open PR #204 / Phase5DU
 
