@@ -335,3 +335,12 @@ The existing [issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues
 - **Phase5AG / independent reviewer replay:** public source replay completed but coverage incomplete, zero independent expert AppSec gold, no new independent developer adoption and no security clearance.
 - **Phase5BO:** ecosystem-native semantics matrix passed on Python 3.11/3.12/3.13; no score impact.
 - **Score and limits:** internal score remains 78/100 against 90/100 gate; official score unknown. No score increase, external message, paid action, deployment, wallet/signature action, merge or submission occurred. Femtech-web's offer to review the evidence contract on issue #113 remains pending owner approval for a follow-up.
+
+
+### 2026-11-30 — Phase5DR published-adapter comparison
+
+- Scorecard branch code head `fd647f73b065a1859c0f5f118df0e9339a2adc43` exact Phase5DR run [46441739118](https://github.com/Iniwura/falsum/actions/runs/46441739118) passed four comparison jobs; the same branch's Foundation, Phase5DG, Phase5DO, Telegraph diagnostic, Playwright/accessibility and counterfactual workflows passed (7/7).
+- Aggregate artifact [15387529609](https://github.com/Iniwura/falsum/actions/runs/46441739118/artifacts/15387529609), SHA-256 `f7ff47ed606f108e90f5ba4c0bf2bd1746244be711a78d4c25053a850380d36d`, was downloaded and inspected.
+- Same eight candidate preference pairs: FALSUM source-bound 8/8; published external adapter 6/8 (+25 percentage points); context-aware SemVer 7/8 with one abstention; verdict-only 6/8 with one abstention. FALSUM false acceptance/rejection rates were both 0 on this sample.
+- Limits: eight pairs, six GHSA IDs with two repeated; author-reviewed AI-assisted choices; no independent human AppSec gold; private Anjoman overlap unknown; FALSUM decisions reused unchanged from Phase5CD; published adapter inference not reproduced. Bounded preference agreement only, not a general accuracy or vulnerability-detection benchmark.
+- **Score impact: none.** The scorecard was updated separately at branch commit `e58a947e2edbe175b30501a6bd15edbe3bbe107f`; checks on that docs-only follow-up remain pending. Internal score remains 78/100.
