@@ -1,0 +1,47 @@
+name: Phase5DI v2 - canonical NVD source snapshot capture
+
+# One-time read-only live capture: the immutable marker path is the only push trigger.
+# Subsequent code changes do not repeat unauthenticated NVD requests.
+on:
+  push:
+    branches:
+      - feat/phase5di-v2-canonical-nvd-snapshot-20261130
+    paths:
+      - data/phase5di-v2-capture-retry-1.marker
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: Verify immutable sources and capture current NVD snapshot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run offline Phase5DI v2 capture tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_phase5di_nvd_v2_snapshot_capture.py' -v
+      - name: Verify pinned CVE and CISA sources, then capture 15 NVD snapshots
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: src
+        run: |
+          python -m falsum.phase5di_nvd_v2_snapshot_capture \
+            --protocol data/phase5di-nvd-v2-capture-protocol.json \
+            --output phase5di-nvd-v2-source-snapshot.json
+      - name: Upload aggregate-only source snapshot report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5di-nvd-v2-source-snapshot
+          path: phase5di-nvd-v2-source-snapshot.json
+          if-no-files-found: warn
+          retention-days: 30
