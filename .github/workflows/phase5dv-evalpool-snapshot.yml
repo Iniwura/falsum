@@ -6,7 +6,7 @@ on:
       - ".github/workflows/phase5dv-evalpool-snapshot.yml"
       - "scripts/phase5dv_evalpool_snapshot_status.py"
       - "tests/test_phase5dv_evalpool_snapshot_status.py"
-      - "docs/PHASE5DU_EVALPOOL_SNAPSHOT_STATUS.md"
+      - "docs/PHASE5DV_EVALPOOL_SNAPSHOT_STATUS.md"
   workflow_dispatch:
 
 permissions:
