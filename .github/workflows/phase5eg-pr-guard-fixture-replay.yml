@@ -1,0 +1,106 @@
+name: Phase5EG PR Guard published routed-fixture replay
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/phase5eg_pr_guard_routed_fixture_protocol.json"
+      - "scripts/phase5eg_replay_pr_guard_fixtures.py"
+      - "scripts/phase5eg_pr_guard_baseline.mjs"
+      - "scripts/phase5eg_pr_guard_pipeline.mjs"
+      - "docs/PHASE5EG_PR_GUARD_FIXTURE_REPLAY.md"
+      - ".github/workflows/phase5eg-pr-guard-fixture-replay.yml"
+  push:
+    branches: [main, phase5eg-pr-guard-fixture-replay-20261130]
+    paths:
+      - "data/phase5eg_pr_guard_routed_fixture_protocol.json"
+      - "scripts/phase5eg_replay_pr_guard_fixtures.py"
+      - "scripts/phase5eg_pr_guard_baseline.mjs"
+      - "scripts/phase5eg_pr_guard_pipeline.mjs"
+      - "docs/PHASE5EG_PR_GUARD_FIXTURE_REPLAY.md"
+      - ".github/workflows/phase5eg-pr-guard-fixture-replay.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+
+      - name: Read pinned PR Guard source commit
+        id: pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          p = json.loads(Path("data/phase5eg_pr_guard_routed_fixture_protocol.json").read_text())
+          print("commit=" + p["external_app"]["commit"])
+          PY
+
+      - name: Checkout pinned PR Guard application and fixtures
+        shell: bash
+        env:
+          COMMIT: ${{ steps.pins.outputs.commit }}
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/pr-guard"
+          git init "$ROOT"
+          git -C "$ROOT" remote add origin https://github.com/anvithagowda098/pr-guard.git
+          git -C "$ROOT" fetch --depth=1 origin "$COMMIT"
+          git -C "$ROOT" checkout --detach FETCH_HEAD
+          test "$(git -C "$ROOT" rev-parse HEAD)" = "$COMMIT"
+          echo "PR_GUARD_ROOT=$ROOT" >> "$GITHUB_ENV"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install pinned external app dependencies
+        working-directory: ${{ runner.temp }}/pr-guard
+        run: npm ci
+
+      - name: Run PR Guard's own routed-fixture regression
+        working-directory: ${{ runner.temp }}/pr-guard
+        run: node --test --test-name-pattern="routed SECURITY_REVIEW_GENERAL went to miner 77003" test/normalize.test.js
+
+      - name: Reproduce PR Guard baseline disposition
+        run: node scripts/phase5eg_pr_guard_baseline.mjs "$PR_GUARD_ROOT" "$RUNNER_TEMP/phase5eg-pr-guard-baseline.json"
+
+      - name: Replay PR Guard runCheck with captured direct fallbacks
+        run: |
+          set -euo pipefail
+          node scripts/phase5eg_pr_guard_pipeline.mjs "$PR_GUARD_ROOT" "$RUNNER_TEMP/phase5eg-pr-guard-pipeline.json" | tee "$RUNNER_TEMP/phase5eg-pr-guard-pipeline-summary.txt"
+          cat "$RUNNER_TEMP/phase5eg-pr-guard-pipeline-summary.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Python and install FALSUM
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Replay both published fixtures through FALSUM
+        env:
+          PYTHONPATH: src
+        run: |
+          set -euo pipefail
+          python -m pip install -e .
+          python scripts/phase5eg_replay_pr_guard_fixtures.py "$PR_GUARD_ROOT" "$RUNNER_TEMP/phase5eg-pr-guard-baseline.json" --out "$RUNNER_TEMP/phase5eg-pr-guard-report.json" | tee "$RUNNER_TEMP/phase5eg-pr-guard-summary.txt"
+          cat "$RUNNER_TEMP/phase5eg-pr-guard-summary.txt" >> "$GITHUB_STEP_SUMMARY"
+          git diff --check
+
+      - name: Upload aggregate compatibility report only
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5eg-pr-guard-fixture-replay
+          path: |
+            ${{ runner.temp }}/phase5eg-pr-guard-report.json
+            ${{ runner.temp }}/phase5eg-pr-guard-pipeline.json
+          if-no-files-found: warn
+          retention-days: 90
