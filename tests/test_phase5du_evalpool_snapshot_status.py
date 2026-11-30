@@ -1,6 +1,11 @@
+import http.client
+import json
+import socket
 import unittest
+from unittest.mock import patch
+from urllib.response import addinfourl
 
-from scripts.phase5du_evalpool_snapshot_status import parse_response
+from scripts.phase5du_evalpool_snapshot_status import URL, ProbeFailure, fetch, parse_response
 
 
 def payload(snapshot=None, active_snapshot=None):
@@ -78,6 +83,92 @@ class Phase5DUEvalPoolStatusTests(unittest.TestCase):
         self.assertTrue(report["latest_snapshot_is_active"])
         self.assertTrue(report["eligible_submitter_minimum_met"])
         self.assertFalse(report["per_row_usage_proven"])
+
+
+    def test_truncated_http_body_is_rejected_before_json_parse(self):
+        body = json.dumps({
+            "intent_id": "SECURITY_REVIEW_GENERAL",
+            "current_epoch": 83,
+            "submitters": 11,
+            "eligible_submitters": 11,
+            "min_submitters": 3,
+            "counts": [],
+            "snapshot": {
+                "corpus_version": "a" * 64,
+                "rows": 1379,
+                "submitters": 11,
+                "activation_epoch": 11,
+            },
+            "active_snapshot": {
+                "corpus_version": "a" * 64,
+                "rows": 1379,
+                "submitters": 11,
+                "activation_epoch": 11,
+            },
+        }, separators=(",", ":")).encode("utf-8")
+
+        def fetch_wire(declared_length):
+            server, client = socket.socketpair()
+            try:
+                server.sendall(
+                    b"HTTP/1.1 200 OK\\r\\nContent-Length: "
+                    + str(declared_length).encode("ascii")
+                    + b"\\r\\n\\r\\n"
+                    + body
+                )
+                server.shutdown(socket.SHUT_WR)
+                response = http.client.HTTPResponse(client)
+                response.begin()
+                wrapped = addinfourl(response, response.headers, URL, 200)
+
+                class OneResponseOpener:
+                    def open(self, request, timeout):
+                        return wrapped
+
+                with patch(
+                    "scripts.phase5du_evalpool_snapshot_status.build_opener",
+                    return_value=OneResponseOpener(),
+                ):
+                    return fetch()
+            finally:
+                server.close()
+                client.close()
+
+        with self.assertRaises(ProbeFailure) as raised:
+            fetch_wire(len(body) + 100)
+        self.assertEqual(raised.exception.status, "INCOMPLETE_RESPONSE")
+        self.assertEqual(raised.exception.details["declared_bytes"], len(body) + 100)
+        self.assertEqual(raised.exception.details["received_bytes"], len(body))
+
+    def test_complete_http_body_matches_declared_content_length(self):
+        body = json.dumps({"ok": True}, separators=(",", ":")).encode("utf-8")
+        server, client = socket.socketpair()
+        try:
+            server.sendall(
+                b"HTTP/1.1 200 OK\\r\\nContent-Length: "
+                + str(len(body)).encode("ascii")
+                + b"\\r\\n\\r\\n"
+                + body
+            )
+            server.shutdown(socket.SHUT_WR)
+            response = http.client.HTTPResponse(client)
+            response.begin()
+            wrapped = addinfourl(response, response.headers, URL, 200)
+
+            class OneResponseOpener:
+                def open(self, request, timeout):
+                    return wrapped
+
+            with patch(
+                "scripts.phase5du_evalpool_snapshot_status.build_opener",
+                return_value=OneResponseOpener(),
+            ):
+                status, received = fetch()
+            self.assertEqual(status, 200)
+            self.assertEqual(received, body)
+        finally:
+            server.close()
+            client.close()
 
 
 if __name__ == "__main__":
