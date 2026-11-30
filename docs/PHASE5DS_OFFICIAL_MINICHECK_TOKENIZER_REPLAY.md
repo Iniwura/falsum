@@ -55,3 +55,31 @@ The aggregate artifact will record:
 - No official competition score is assigned.
 
 **Internal score impact: none.** Preserve 78/100 and the fixed 19/20, 17/20, 13/20, 18/20, 11/20 rubric until independent evidence supports a change. Official Evaluators scoring remains separate.
+
+
+## Exact-head result — 30 November 2026
+
+<badge color="success">3/3 Python matrix jobs passed</badge>
+
+- PR: [#202](https://github.com/Iniwura/falsum/pull/202).
+- Exact tested head: `34569af4f3c29a591efd9776246ec4db1312f68c`.
+- [Phase5DS workflow run 46331885080](https://github.com/Iniwura/falsum/actions/runs/46331885080).
+- Python 3.11, 3.12 and 3.13 each passed the exact pinned official trainer gate.
+- Every runtime checked 3,040 checked-in trainer vectors and 3,040 generated Foundation-tokenizer vectors, with zero token-ID mismatches in both sets.
+- Each generated set contains 3,000 seeded random strings plus 40 fixed/long probes, including Unicode normalization, special tokens and truncation.
+- The Hugging Face base-model `tokenizer.json` is byte-identical to the released Foundation tokenizer: SHA-256 `8bfb874b90f3b3ea9481289bf351eef77462f0935f526ea107f53789708cc5d4`.
+- Foundation manifest SHA-256: `675c4647469e021e184631ad5bf2b68ca518fcdc192100eee439a420a757300c`.
+- Transformers `4.56.0` and tokenizers `0.22.2` were used in all three jobs. NumPy resolved to `2.4.6` on Python 3.11 and `2.5.5` on Python 3.12/3.13.
+
+Aggregate-only artifacts:
+- Python 3.11: [artifact 15338426861](https://github.com/Iniwura/falsum/actions/runs/46331885080/artifacts/15338426861), ZIP SHA-256 `351d97008409332c306dfc1548b11d166e2b49e70b48989ff77bb15831db6c79`.
+- Python 3.12: [artifact 15338905022](https://github.com/Iniwura/falsum/actions/runs/46331885080/artifacts/15338905022), ZIP SHA-256 `064156658fa010e566955be8d19563febd4216f4040651f35006eca8660cf390`.
+- Python 3.13: [artifact 15338575760](https://github.com/Iniwura/falsum/actions/runs/46331885080/artifacts/15338575760), ZIP SHA-256 `8d256086363624588fed05c95cba3c4f9300aadaa473c56f45e9972d02c25f7d`.
+
+The three artifacts were downloaded and inspected. Each contains only the aggregate JSON report; no tokenizer file, generated vectors, raw text or model weights were uploaded.
+
+**Interpretation:** the current MiniCheck trainer's checked-in conformance set and an additional 3,040-case Foundation-derived set agree with the pinned Hugging Face tokenizer on all tested inputs. The model tokenizer and Foundation release tokenizer are also byte-identical. This is a concrete toolchain compatibility result, not proof of universal equivalence or evaluator quality.
+
+No training, model inference, package export, registration, external write, Anjoman material admission, ranking change, independent reproduction or adoption occurred. The historical ModernBERT issue #223 remains distinct; this result validates the current MiniCheck path and does not claim that issue was closed upstream.
+
+**Score impact: none.** Keep the internal score at 78/100. GitHub Actions is owner-run evidence, not an independent developer reproduction.
