@@ -284,15 +284,7 @@ def _lifecycle_summary(value: Any) -> dict[str, Any] | None:
     since = value.get("since")
     if not isinstance(since, str) or len(since) > 64 or not since.isascii():
         since = None
-    raw_reasons = value.get("reasons")
-    reasons = []
-    if isinstance(raw_reasons, list):
-        for reason in raw_reasons[:8]:
-            if isinstance(reason, str):
-                normalized = " ".join(reason.split())
-                if normalized:
-                    reasons.append(normalized[:200])
-    return {"state": state, "since": since, "reasons": reasons}
+    return {"state": state, "since": since}
 
 
 def _schema_summary(name: str, response: dict[str, Any]) -> dict[str, Any]:
