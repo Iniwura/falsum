@@ -1,5 +1,8 @@
 # Independently reproduce FALSUM's public evidence
 
+> **30 November 2026 — superseded for new review runs:** Use the [source-only reviewer route](INDEPENDENT_REVIEWER_SOURCE_ONLY.md). The historical commands below fetch third-party provider fixtures. Their reuse permission remains unresolved; preserve the record but do not execute these historical routes for a new review or redistribute raw payloads pending permission.
+
+
 **No wallet · no API key · no Telegraph payment · no model download · no hidden evaluation prompts**
 
 For the fastest current route, start with the [five-minute public-provider review](INDEPENDENT_REVIEWER_5MIN.md). It authenticates six pinned responses and exercises FALSUM's source-bound claim, evidence, action and uncertainty checks before the longer historical replay below.

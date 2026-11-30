@@ -1,77 +1,64 @@
-# Exact continuation point
+# FALSUM continuation handoff — 30 November 2026 (latest live batch)
 
-**Snapshot:** 29 November 2026  
-**Current main after handoff merge:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d`  
-**Underlying project code/evidence snapshot:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
-**Deadline:** 1 December 2026, 23:59 UTC  
-**Internal score:** 78/100  
-**Required before demo:** 90/100
+Read first:
+- [Master completion plan](MASTER_COMPLETION_PLAN.md)
+- [Master progress ledger](MASTER_PROGRESS.md)
+- [Current pre-demo scorecard PR #220](https://github.com/Iniwura/falsum/pull/220)
+- [Current main head](https://github.com/Iniwura/falsum/commit/74d4daeb4fb32541f1078970222511702d4162df)
+- [Current PR #219 hardened parser head](https://github.com/Iniwura/falsum/commit/001d101ab5fcffb8afc7e425669b3940fd85aa36)
 
-## Start here: open PR #184, Phase5DI
+## Live verified state
 
-[PR #184](https://github.com/Iniwura/falsum/pull/184) is the most immediate unfinished source-bound investigation.
+- Main remains `74d4daeb4fb32541f1078970222511702d4162df`; PR #213 is merged. PR #214 is also merged.
+- PR #219 remains draft/unmerged at `001d101ab5fcffb8afc7e425669b3940fd85aa36`. Its Phase5Feedback exact-head workflow [46440046199](https://github.com/Iniwura/falsum/actions/runs/46440046199) passed the parser/CLI tests and pinned Axios replay. New conservative parsing tests cover recommended-upgrade context in both clause orders and outside-range ambiguity.
+- The PR #219 head triggered 28 PR workflows; all 28 completed successfully with zero failures, including the final Phase5S larger-model CPU job.
+- Foundation Python 3.11/3.12/3.13, Phase5CO ingestion, and Phase5DP patch checks passed. The broader suite includes Phase5BN/BJ/BP/T/Q/BI/Z/DG/P/S/K/U/C/M/F/AG, Phase4U, Phase5BO, Windows LF and independent reviewer replay; detailed metrics and limitations are in MASTER_PROGRESS.md and the scorecard.
+- **Phase5BN:** balanced 24-case version-applicability holdout; FALSUM 22/24, external resolver 24/24; two FALSUM misses are abstentions; no leakage. Not human AppSec gold.
+- **Phase5BJ:** 66 public-provider references, 27 applicable, 39 unknown, zero inapplicable; zero disagreement with exact-target interval baseline. No negative cases; no specificity claim.
+- **Phase5DP:** local patch resolves 18 class mismatches inside the 31-family adapter whitelist; 97 on-network families remain outside whitelist. No upstream adoption, package export or registration.
+- **Phase5P/S:** small Qwen 0.5B source-review diagnostics are weak (4/12 and 8/24 respectively, with zero source-present matches); larger Qwen run pending.
+- **Phase5T/Q/BI/Z:** app-level policy denies 18 of 26 mixed constructed/observed cases; a 3-capture relevance diagnostic rejects off-target HTTP-200 material; bounded historical reference measurement is 10/12 reviewed-applicable references, with two known inapplicable references suppressed. None is independent human gold or network-ranking evidence.
+- **Phase5DG/CO:** CVE source coverage and MIT dataset ingestion are complete, but no paid provider benchmark or FALSUM accuracy is established; IronBee source-disjointness proof is incomplete.
+- **Phase5K:** legacy 80/80 raw score is invalid due source-blind leakage. New public 30-case challenge remains open-book, synthetic baseline only.
+- Internal score remains **78/100**, owner-set demo gate **90/100**, official score unknown. No score increase.
+- Vercel preview limits are separate free-tier build-rate failures; no deployment or paid upgrade.
 
-It attempts to execute the pinned VulnRank parser/selector/Telegraph adapter against 15 NVD responses previously authenticated by Phase5DG. The exact-head run failed closed before comparing provider code:
+## Latest bounded comparison
 
-- Expected raw response digest for the first CVE: `ff6aefe0fe857dab805495f9dff1633476c70ca66960a81cf299ad42638a3ca3`.
-- Re-fetched digest: `3e2a6729af62e992bd1e40c76a57f11bc1b2eba5860f2e7e4c94d70e6a5cddf3`.
-- Zero of 15 raw NVD responses matched the frozen digests.
-- Zero provider comparisons completed.
-- The protocol tests passed, but the external comparison did not run.
-- No score increase is claimed.
+Phase5DR reports 8/8 FALSUM source-bound pairwise matches versus 6/8 for the published external adapter on the same eight author-reviewed, AI-assisted pairs (+25pp). The baseline inference was not independently reproduced, private Anjoman overlap is unknown and no human AppSec gold exists. Preserve as a bounded positive comparison only; no score change.
 
-### Exact next action for Phase5DI
+## Remaining work, in order
 
-1. Check out PR #184 and read its protocol, runner, tests and report:
-   - `data/phase5di-vulnrank-nvd-response-protocol.json`
-   - `src/falsum/phase5di_vulnrank_nvd_replay.py`
-   - `tests/test_phase5di_vulnrank_nvd_replay.py`
-   - `docs/PHASE5DI_VULNRANK_NVD_RESPONSE_REPLAY.md`
-2. Inspect Phase5DG's frozen capture method and exactly what its SHA-256 represents. Determine whether the old digest was over the full HTTP response envelope, a canonicalized body, or a parsed/extracted representation. Do not guess.
-3. Fetch one CVE response independently and compare the old capture metadata to the current NVD response. Identify whether the mismatch is:
-   - genuine source/content drift,
-   - serialization/envelope variation,
-   - response ordering or volatile metadata,
-   - or a bug in the capture/digest protocol.
-4. If the original raw response bytes were not retained, record that the exact replay is not reproducible from the saved artifact. Do not relax the hash, substitute today's response, or claim the 15-case replay passed.
-5. Only if a defensible method exists, prepare a **new separately versioned protocol** that preserves the old failed run and clearly distinguishes immutable CVE List records from mutable NVD API response snapshots. Re-freeze new bytes before executing VulnRank. Keep the cohort retrospective, not blind.
-6. Re-run the pinned VulnRank code only after the source-authentication gate is valid. Report exact NVD-primary vs secondary/CNA field provenance. A secondary score in a field declared NVD-primary is a field-contract mismatch, not proof that the numeric CNA score is wrong.
-7. Ask for an independent developer reproduction only through a permitted, transparent channel. The previous VulnRank issue attempt returned HTTP 403; no issue was posted. Do not use another identity to bypass permissions.
-8. Re-score only if a new result materially improves the fixed rubric and survives a strict judge audit. No automatic points for CI.
+1. Phase5S is complete: both published Qwen2.5-0.5B and 1.5B models abstained on all 24 counterbalanced prompts. Preserve the negative result; do not tune against the public challenge or expand model sizes without a new source-grounded hypothesis and independent labels.
+2. The owner-approved follow-up to Femtech-web is already posted as [issue #113 comment #7282227530](https://github.com/Iniwura/falsum/issues/113#issuecomment-7282227530). Await a reply; do not send repeated nudges. If feedback arrives, freeze it as a regression before changing code.
+3. Obtain a genuine independent Solana developer replay and qualified human adjudication of the 39 Phase5EA source-pointer findings. All remain unreviewed; no security clearance.
+4. Secure licensed, source-disjoint same-intent provider-response/reference material and competent independent human labels. Keep the 1/8 adapter quality result, 66.7% dataset surface-probe failure, negative #167/#160 results and all holdout failures.
+5. Establish real Telegraph material acceptance and row-level active-snapshot/ranking evidence. The 20/20 eligible row count does not prove active membership or network use.
+6. Resolve adapter class/source conflict with the local Phase5DP patch, but do not export/register a package until genuine dataset and model gates pass.
+7. Verify full Hermes/OpenClaw runtime and independent external consumer adoption; owner-run component checks and remote CI are not independent adoption.
+8. Keep missions distinct: Exchange #189, Model Economy #198, Web3 Native & DeFi #202 and Virtuals ACP showcase #08. Each requires its own authentic request/receipt, application outcome, cost/latency and failure evidence.
+9. ACP remains suspended; provider lifecycle work is prepare-only. No live job, funding, payment or settlement.
 
-## Then triage the two completed negative PRs
+## Authorization and deadline gates
 
-### PR #167 — Phase5CV
+- ACP funding, paid Telegraph inference/settlement, wallet/signer actions, public RPC transactions, deployments, external messages, registrations, package uploads, PR merges and official submissions require the relevant explicit owner approval.
+- Do not pay to bypass Vercel's free daily build cap without approval.
+- Keep PR #211, #212, #217, #219, #220, #221 and #222 draft/unmerged unless explicitly approved. PR #213 and #214 are already merged.
+- Official deadline: **1 December 2026, 23:59 UTC**. If the fixed score remains below 90/100 at the deadline, stop hackathon-specific work and report the shortfall. Do not claim a demo, submission, independent adoption or background work that did not occur.
+- Record every material batch, exact commit, run, artifact, result, limitation and approval gate in MASTER_PROGRESS.md.
 
-[PR #167](https://github.com/Iniwura/falsum/pull/167) has a completed 18-case, 1,440-row replay. The stronger context-aware Verified Ask baseline dominates FALSUM on this cohort. The report is valuable because it shows a real limitation. Do not tune thresholds against this cohort or turn the result into a win. Review whether tests, report and claim boundaries are complete, then decide with the owner whether to merge the negative result.
 
-### PR #160 — Phase5CQ
+## External reviewer follow-up
 
-[PR #160](https://github.com/Iniwura/falsum/pull/160) has a completed IronBee panel-relative transfer test. The category-only baseline is substantially stronger than FALSUM. The labels are an LLM panel, not independent human AppSec gold, and the model config was selected on the broader benchmark. Preserve the negative result. Do not present it as model improvement. Review and recommend merge/close without changing the cohort.
+Owner-approved request sent to Femtech-web in [issue #113 comment #7282227530](https://github.com/Iniwura/falsum/issues/113#issuecomment-7282227530), linking the hardened parser/tests and 28/28 CI. Await a response; no repeated nudge or adoption claim. If feedback arrives, reproduce it as a frozen regression before changing code.
 
-### PR #29 — demo capture
 
-[PR #29](https://github.com/Iniwura/falsum/pull/29) contains an actual Chromium 1920×1080 capture workflow for the older static evidence experience. It was left open pending footage review and subtitle/audio editing. It is not a finished demo. Do not spend time polishing video before the 90/100 gate is met and the current product story is fixed.
+## Latest exact-head audit — 30 November 2026
 
-## High-value work after Phase5DI
-
-Prioritize these in order:
-
-1. **Independent human review.** Get a qualified security reviewer to adjudicate a small, source-disjoint, pre-registered cohort. Use a clear review protocol and publish disagreement/abstention. No self-review or LLM-only panel may be labelled human gold.
-2. **Independent developer reproduction.** Obtain a forked workflow run or an independently executed reproduction from a developer outside the project. Capture the exact public evidence URL and commit. An author-run workflow is not independent.
-3. **Actual integration proof.** Find a real app/provider integration path that can consume the narrow output without implying security clearance. Prove a concrete input → FALSUM evidence decision → safe output workflow, with an external developer confirming it.
-4. **Measurement validity.** Use a genuinely source-disjoint cohort, frozen before execution, and compare against strong, competent baselines on identical inputs. Report false accepts, false rejects, coverage, abstentions and selective accuracy. If FALSUM loses, preserve it and fix the underlying policy before another fresh holdout.
-5. **Mission-specific usefulness.** Check current live Intent schemas before proposing a contribution. Do not relabel existing rows to fit a new mission.
-6. **Developer activation.** Prefer actual outside runs, review contributions, repeat integrations and accepted fixes over more social posts, star counts or author-controlled CI.
-7. **Re-audit.** Re-score all six official criteria independently. No score increases without evidence that directly satisfies a criterion.
-
-Do not open a new benchmark phase until its question, source-disjoint cohort, independent label source, strong baselines, success/failure criteria and score relevance are stated first.
-
-## Stop conditions
-
-- If source data cannot be re-authenticated, stop and report the limitation.
-- If a strong baseline dominates, preserve the negative result and do not tune on the holdout.
-- If independent human reviewers are unavailable, do not call labels gold.
-- If an external API is rate-limited or inaccessible, record the exact error and continue with non-dependent tasks.
-- If the task requires a wallet signature, upload, payment, purchase, transaction, signer change or official submission, stop for owner approval.
-- If no evidence justifies moving 78 to 90, report that the gate is not met. Never manufacture points to meet the target.
+- PR #211 7/7, #212 13/13, #217 9/9, #219 28/28, #220 7/7 and #221 9/9 PR-triggered workflows passed on their latest inspected heads.
+- PR #222's CVE-identity guard/test/docs update is at head `7483f5abf1b88eb6683218a4f16e7fe9c832c4a0`; its Python 3.11/3.12/3.13 tests passed 3/3. Latest broader check snapshot: 21 checks (13 success, two in progress, four queued, two skipped, zero failures). Vercel separately rate-limited the preview; do not pay to bypass without approval.
+- Phase5EA's 39 ResQ findings remain unreviewed; no independent human adjudication.
+- Phase5DS tokenizer/release checks remain zero-mismatch across three Python versions; this is compatibility evidence, not model quality.
+- Phase5DI's original 15-case replay remains failed closed. The latest code correction ensures the returned NVD CVE ID must match the frozen query ID; wait for exact-head CI.
+- Femtech-web has not replied to the owner-approved issue #113 follow-up yet.
+- Score remains 78/100; official score unknown.

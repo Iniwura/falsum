@@ -1,5 +1,8 @@
 # Five-minute independent reviewer route
 
+> **30 November 2026 — superseded for new review runs:** Use the [source-only reviewer route](INDEPENDENT_REVIEWER_SOURCE_ONLY.md). The historical commands below fetch third-party provider fixtures. Their reuse permission remains unresolved; preserve the record but do not execute these historical routes for a new review or redistribute raw payloads pending permission.
+
+
 This is the shortest useful FALSUM check. It needs Python 3.11+, public
 network access to pinned GitHub blobs, and no wallet, API key, payment or
 model download.

@@ -1,5 +1,7 @@
 # FALSUM — complete account-transfer handoff
 
+**Latest verified continuation checkpoint (30 November 2026):** [read before continuing](2026-11-30-VERIFIED-CHECKPOINT.md). It supersedes the 29 November Phase5DI next-step assumptions below. For new independent developer reproduction, use the [source-only reviewer route](../INDEPENDENT_REVIEWER_SOURCE_ONLY.md), not the historical raw-provider replay while response-data permissions remain unresolved.
+
 **Prepared:** 29 November 2026  
 **Repository:** [Iniwura/falsum](https://github.com/Iniwura/falsum)  
 **Default branch at handoff:** `main`  

@@ -96,3 +96,27 @@ The exact open-PR list can change. Re-fetch it before acting.
 - The current scorecard reset the fixed internal gate to 78/100.
 - The owner requires at least 90/100 before demo.
 - Do not increase the score simply because a phase, PR or CI run is green.
+
+
+## Verified continuation checkpoint — 30 November 2026
+
+The current main inspected for this checkpoint is `37affe9362a5030a8a38c61d89d606ec6ffc0d5a`. See [the full 30 November evidence and disposition log](2026-11-30-VERIFIED-CHECKPOINT.md).
+
+- PR #202 / Phase5DS is merged at `4ad97ab0d5a06518ba94ca8141b9674e439867b9`. Exact final-head run `46332082346` passed all 11 GitHub Actions workflows. All three downloaded Python 3.11/3.12/3.13 artifacts were inspected: each records 3,040 checked-in and 3,040 generated vectors, zero mismatches, and the same Foundation tokenizer digest. The separate Vercel free-tier daily deployment limit was not a code-test failure.
+- PR #209 remains draft at `35847c56d14e81309f2e799c21fb7073efcfabc4`; its nine exact-head GitHub Actions workflows passed. Raw Touchstone answer reuse remains blocked because the repository MIT license does not separately license third-party response payloads, and Touchstone's `VULNERABILITY_TRIAGE_GENERAL` is not FALSUM's `SECURITY_REVIEW_GENERAL` intent.
+- PR #210 remains draft at `1c1a883483fa7b9602a207ea1acbab8a5326a857`; all ten exact-head workflows passed, including the Python 3.11/3.12/3.13 Foundation matrix (1,771 tests per runtime) and four focused PyPI package-identity regression methods. This is source-contract correctness, not measured benchmark improvement.
+- Phase5DI's exact NVD replay is irreproducible from retained evidence: Phase5DG stored response hashes and parsed projections but not original response bodies. Preserve PR #184's failed run; use merged Phase5DQ only as parsed-projection evidence.
+- Telegraph class drift remains unresolved: the node-derived bounties catalogue classifies `SECURITY_REVIEW` as judgment, while the current offline adapter kit's compiled map classifies it hybrid. No adapter package should be built until the authoritative source conflict is reconciled.
+- PR #167 and #160 remain negative, draft research results. Do not tune against their frozen cohorts. PR #167 raw third-party responses remain rights-blocked; PR #160's labels are panel-relative, not independent human AppSec gold.
+
+The fixed internal score remains **78/100**, below the **90/100** demo gate. No score increase, independent human review, adoption, ranking change, or official submission is claimed.
+
+
+### Same-Intent PR Guard response source — metadata-only finding
+
+A read-only search found ten files in `anvithagowda098/pr-guard@f9c9c3d109fb75c1e2e7fcd61a709867883666a0` under `test/fixtures/miner-responses/SECURITY_REVIEW_GENERAL/`; eight filenames are marked `200-paid` and two `500-paid`. The project docs describe paid miner answers as test fixtures. The repository has no `LICENSE` file and its GitHub API `license` field is null. Raw fixture bodies were not opened or reused. This is a potential same-Intent response source, not an independently adjudicated gold set. The separate 80 generated pairs are for `VULNERABILITY_TRIAGE_GENERAL`, not security review. Keep all PR Guard response fixtures excluded until explicit permission and independent reference provenance exist.
+
+
+### Phase5DV public EvalPool status — 30 November 2026
+
+PR #207 exact head `36e76a7305f04fb4210a14732f1ccfbc48426f3e` passed all ten GitHub Actions workflows. Its read-only public aggregate endpoint returned epoch 84, 1,379 active rows, 11 submitters and 44 near-duplicate rejections. The aggregate artifact was downloaded and inspected; `per_row_usage_proven=false`, with no row-level assignment data. Vercel preview remains failed due to free-tier daily deployment quota; branch-protection state is unknown after HTTP 403. No FALSUM row use, Ranking assignment, score impact or adoption is claimed. PR #207 remains open and unmerged.
