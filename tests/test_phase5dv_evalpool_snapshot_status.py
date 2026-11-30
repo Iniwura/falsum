@@ -20,7 +20,10 @@ def snapshot(version="a" * 64, activation_epoch=11, rows=1379, submitters=11):
     }
 
 
-def payload(*, current_epoch=84, min_submitters=3, latest=None, active=None):
+_UNSET = object()
+
+
+def payload(*, current_epoch=84, min_submitters=3, latest=_UNSET, active=_UNSET):
     return {
         "intent_id": "SECURITY_REVIEW_GENERAL",
         "current_epoch": current_epoch,
@@ -31,8 +34,8 @@ def payload(*, current_epoch=84, min_submitters=3, latest=None, active=None):
             {"status": "eligible", "reason": None, "count": 1379},
             {"status": "rejected", "reason": "near_duplicate", "count": 44},
         ],
-        "snapshot": snapshot() if latest is None else latest,
-        "active_snapshot": snapshot() if active is None else active,
+        "snapshot": snapshot() if latest is _UNSET else latest,
+        "active_snapshot": snapshot() if active is _UNSET else active,
     }
 
 
@@ -229,10 +232,10 @@ class AsyncHTTPTests(unittest.TestCase):
 
     def test_slow_trickle_headers_cannot_extend_total_deadline(self):
         wire_parts = [
-            b"HTTP/1.1 200 OK\\r\\n",
-            b"Content-Type: application/json\\r\\n",
-            b"Content-Length: 2\\r\\n",
-            b"\\r\\n",
+            b"HTTP/1.1 200 OK\r\n",
+            b"Content-Type: application/json\r\n",
+            b"Content-Length: 2\r\n",
+            b"\r\n",
             b"{}",
         ]
         with self.assertRaises(ProbeFailure) as caught:
@@ -241,8 +244,8 @@ class AsyncHTTPTests(unittest.TestCase):
 
     def test_malformed_chunk_trailer_is_rejected(self):
         wire = (
-            b"HTTP/1.1 200 OK\\r\\nTransfer-Encoding: chunked\\r\\n\\r\\n"
-            b"1\\r\\nx\\r\\n0\\r\\ninvalid-trailer\\r\\n\\r\\n"
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n"
+            b"1\r\nx\r\n0\r\ninvalid-trailer\r\n\r\n"
         )
         with self.assertRaises(ProbeFailure) as caught:
             self.run_response([wire])
