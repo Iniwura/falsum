@@ -11,6 +11,7 @@ from falsum.phase5ds_foundation_release_lock import (
     load_release_lock,
     verify_foundation_release_assets,
     verify_parent_protocol_blob,
+    verify_superseded_lock_blob,
 )
 
 
@@ -37,9 +38,16 @@ class Phase5DSFoundationReleaseLockTests(unittest.TestCase):
         )
         self.lock = {
             "schema_version": 2,
+            "amendment_version": 1,
             "parent_protocol": {
                 "path": "data/phase5ds-minicheck-tokenizer-protocol.json",
                 "git_blob_sha1": "a" * 40,
+            },
+            "amendment": {
+                "supersedes": {
+                    "path": "data/phase5ds-minicheck-tokenizer-release-lock-v2.json",
+                    "git_blob_sha1": "b" * 40,
+                }
             },
             "foundation_release": {
                 "expected_sha256": {
@@ -67,6 +75,19 @@ class Phase5DSFoundationReleaseLockTests(unittest.TestCase):
         self.assertEqual(report["status"], "PASS")
         self.assertEqual(report["actual_sha256"]["foundation.json"], self.manifest_hash)
         self.assertEqual(report["actual_sha256"]["tokenizer.json"], self.tokenizer_hash)
+        self.assertEqual(report["additional_release_checksum_entries"], 0)
+
+    def test_additional_valid_release_asset_checksum_is_allowed(self):
+        self.sums.write_text(
+            self.sums.read_text(encoding="utf-8")
+            + f"{'c' * 64}  foundation.onnx\n",
+            encoding="utf-8",
+        )
+        report = verify_foundation_release_assets(
+            self.lock, self.manifest, self.tokenizer, self.sums
+        )
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["additional_release_checksum_entries"], 1)
 
     def test_manifest_drift_fails_even_if_checksum_file_is_updated(self):
         self.manifest.write_text('{"tokenizer_sha256":"different"}', encoding="utf-8")
@@ -122,20 +143,27 @@ class Phase5DSFoundationReleaseLockTests(unittest.TestCase):
                 self.lock, self.manifest, self.tokenizer, self.sums
             )
 
-    def test_missing_duplicate_extra_and_malformed_checksum_entries_fail(self):
+    def test_missing_duplicate_invalid_and_malformed_checksum_entries_fail(self):
         cases = [
             (f"{self.manifest_hash}  foundation.json\n", "missing required entries"),
             (
                 f"{self.manifest_hash}  foundation.json\n"
                 f"{self.manifest_hash}  foundation.json\n"
                 f"{self.tokenizer_hash}  tokenizer.json\n",
-                "duplicate SHA256SUMS entry",
+                "invalid or duplicate SHA256SUMS filename",
             ),
             (
                 f"{self.manifest_hash}  foundation.json\n"
                 f"{self.tokenizer_hash}  tokenizer.json\n"
-                f"{'0' * 64}  extra.bin\n",
-                "unexpected SHA256SUMS filename",
+                f"{'c' * 64}  extra.bin\n"
+                f"{'d' * 64}  extra.bin\n",
+                "invalid or duplicate SHA256SUMS filename",
+            ),
+            (
+                f"{self.manifest_hash}  foundation.json\n"
+                f"{self.tokenizer_hash}  tokenizer.json\n"
+                f"{'c' * 64}  ../unsafe.bin\n",
+                "invalid or duplicate SHA256SUMS filename",
             ),
             ("not-a-checksum-line\n", "malformed SHA256SUMS entry"),
         ]
@@ -153,30 +181,45 @@ class Phase5DSFoundationReleaseLockTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must pin exactly"):
             load_release_lock(self.lock_path)
 
-    def test_parent_protocol_git_blob_is_verified(self):
+    def test_protocol_and_superseded_lock_git_blobs_are_verified(self):
         repo = self.root / "repo"
         repo.mkdir()
         subprocess.run(["git", "init", "-q", str(repo)], check=True)
         subprocess.run(["git", "-C", str(repo), "config", "user.email", "test@example.invalid"], check=True)
         subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
+
         parent = repo / "data/phase5ds-minicheck-tokenizer-protocol.json"
+        previous_lock = repo / "data/phase5ds-minicheck-tokenizer-release-lock-v2.json"
         parent.parent.mkdir(parents=True)
         parent.write_text("immutable protocol\n", encoding="utf-8")
+        previous_lock.write_text("original frozen lock\n", encoding="utf-8")
         subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
         subprocess.run(["git", "-C", str(repo), "commit", "-qm", "fixture"], check=True)
-        blob = subprocess.check_output(
+
+        parent_blob = subprocess.check_output(
             ["git", "-C", str(repo), "rev-parse", "HEAD:data/phase5ds-minicheck-tokenizer-protocol.json"],
             text=True,
         ).strip()
-        self.lock["parent_protocol"]["git_blob_sha1"] = blob
+        previous_blob = subprocess.check_output(
+            ["git", "-C", str(repo), "rev-parse", "HEAD:data/phase5ds-minicheck-tokenizer-release-lock-v2.json"],
+            text=True,
+        ).strip()
+        self.lock["parent_protocol"]["git_blob_sha1"] = parent_blob
+        self.lock["amendment"]["supersedes"]["git_blob_sha1"] = previous_blob
         self.write_lock()
+
         lock, _ = load_release_lock(self.lock_path)
-        self.assertEqual(verify_parent_protocol_blob(lock, repo), blob)
+        self.assertEqual(verify_parent_protocol_blob(lock, repo), parent_blob)
+        self.assertEqual(verify_superseded_lock_blob(lock, repo), previous_blob)
+
         parent.write_text("changed protocol\n", encoding="utf-8")
+        previous_lock.write_text("changed lock\n", encoding="utf-8")
         subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
-        subprocess.run(["git", "-C", str(repo), "commit", "-qm", "change parent"], check=True)
-        with self.assertRaisesRegex(ValueError, "differs from frozen release-lock provenance"):
+        subprocess.run(["git", "-C", str(repo), "commit", "-qm", "change ancestors"], check=True)
+        with self.assertRaisesRegex(ValueError, "Parent Phase5DS protocol Git blob differs"):
             verify_parent_protocol_blob(lock, repo)
+        with self.assertRaisesRegex(ValueError, "Superseded Phase5DS release lock Git blob differs"):
+            verify_superseded_lock_blob(lock, repo)
 
 
 if __name__ == "__main__":
