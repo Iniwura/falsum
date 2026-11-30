@@ -103,3 +103,15 @@ The remaining high-value work is externally gated, not another batch of first-pa
 
 Internal score remains **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). No points for owner-run CI, source-level review, or unconfirmed adoption. No demo below 90.
 
+### Telegraph data gate: exact negative result (30 November)
+
+The read-only diagnostic on [exact-head run 46501294517](https://github.com/Iniwura/falsum/actions/runs/46501294517) completed successfully as a diagnostic, while confirming that the current draft is not eligible:
+
+- `network_eligible=false`
+- `official_gate_ran=false`
+- `model_training_authorized=false`
+- Only 6 training pairs are present; the preflight says at least 50 are needed for the official 2% single-negative cap.
+- One rejected answer is reused in 1/6 pairs (16.7%, above the 2% cap).
+
+The workflow deliberately expects this data-quality failure and confirms that no training or Telegraph submission occurred. Removing or paraphrasing the repeated answer would not solve the 6-versus-50 shortage and would not create independent references. No synthetic rows or labels were added. This is a hard evidence/eligibility blocker, not a reason to lower the internal threshold.
+
