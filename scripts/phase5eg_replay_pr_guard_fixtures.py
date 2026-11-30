@@ -81,8 +81,8 @@ def main() -> int:
         baseline_case = baseline_by_name.get(spec["name"])
         if not baseline_case:
             raise SystemExit(f"{spec['name']}: missing PR Guard baseline result")
-        if baseline_case.get("reject") != spec["expected_pr_guard_reject"]:
-            raise SystemExit(f"{spec['name']}: PR Guard baseline decision drift")
+        if baseline_case.get("reject") != spec["expected_pr_guard_reject"] or baseline_case.get("systematic") is not True:
+            raise SystemExit(f"{spec['name']}: PR Guard routed rejection drift")
 
         falsum = assess(advisories)
         expected = protocol["expected_decisions"]["falsum"]
@@ -104,7 +104,8 @@ def main() -> int:
             "result_shape": body["result_shape"],
             "advisory_count": len(advisories),
             "pr_guard": {
-                "decision": "REJECT_ROUTED_ANSWER_AND_USE_VETTED_FALLBACK",
+                "decision": "REJECT_ROUTED_ANSWER",
+                "systematic": baseline_case["systematic"],
                 "reason": baseline_case["reject"],
             },
             "falsum": {
@@ -149,7 +150,7 @@ def main() -> int:
 
     report["summary"] = {
         "fixture_count": len(report["cases"]),
-        "pr_guard_rejected": sum(x["pr_guard"]["decision"] == "REJECT_ROUTED_ANSWER_AND_USE_VETTED_FALLBACK" for x in report["cases"]),
+        "pr_guard_rejected": sum(x["pr_guard"]["decision"] == "REJECT_ROUTED_ANSWER" for x in report["cases"]),
         "falsum_review": sum(x["falsum"]["decision"] == "REVIEW" for x in report["cases"]),
         "exact_policy_agreements": sum(x["exact_policy_agreement"] for x in report["cases"]),
         "held_out_accuracy": None,
