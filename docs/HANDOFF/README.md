@@ -1,15 +1,18 @@
 # FALSUM — complete account-transfer handoff
 
-**Prepared:** 29 November 2026  
+**Prepared:** 30 November 2026 21:35 UTC  
 **Repository:** [Iniwura/falsum](https://github.com/Iniwura/falsum)  
 **Default branch at handoff:** `main`  
-**Project code/evidence snapshot inspected:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
-**Handoff merge commit now on main:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d` (documentation only; the project code snapshot is unchanged)  
+**Current main at handoff:** `7517cda4b3de62aca3baf55c476e530982d38274`  
+**Canonical current handoff:** [FALSUM_PREDEMO_HANDOFF_2026-11-30.md](../FALSUM_PREDEMO_HANDOFF_2026-11-30.md)  
 **Hackathon:** Telegraph Season II, Evaluators  
 **Official deadline:** 1 December 2026, 23:59 UTC  
 **Latest internal score:** 78/100  
 **Owner's pre-demo gate:** 90/100  
 **Current state:** not demo-ready; not officially submitted.
+
+
+> **Current-state authority (30 November 2026):** The longer transfer notes below are historical. Start with the [current pre-demo handoff](../FALSUM_PREDEMO_HANDOFF_2026-11-30.md) and [current scorecard](../FALSUM_PREDEMO_SCORECARD_2026-11-29.md). Main is `7517cda4b3de62aca3baf55c476e530982d38274`; the internal score remains 78/100 and no demo is authorized.
 
 This folder is the portable project memory for a new ChatGPT/Codex session. It records the project purpose, decisions, design direction, resources, current results, open work and exact continuation point. The source code, tests, protocols, datasets, source snapshots, evidence, workflows and historical phase reports already live in the repository. This handoff indexes them instead of copying or forking their contents.
 
