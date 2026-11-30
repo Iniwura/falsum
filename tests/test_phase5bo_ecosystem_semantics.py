@@ -66,7 +66,9 @@ class EcosystemSemanticsTests(unittest.TestCase):
 
     def test_additional_unseen_cases_and_claim_actions_are_scored(self):
         self.assertEqual(self.result["coverage"]["additional_unseen_cases"], 12)
-        self.assertEqual(self.result["coverage"]["prerelease_cases"], 4)
+        self.assertEqual(self.result["coverage"]["prerelease_cases"], 5)
+        self.assertEqual(self.result["metadata_correction"]["previous_prerelease_cases"], 4)
+        self.assertFalse(self.result["metadata_correction"]["decision_labels_changed"])
         self.assertEqual(self.result["policies"]["structured_claim_action_selection"], {
             "correct": 14, "incorrect": 0, "denominator": 14,
         })
