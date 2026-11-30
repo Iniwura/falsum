@@ -110,6 +110,8 @@ def main(argv: list[str] | None = None) -> int:
         "explicit_claim_count": len(result["claims"]),
         "claims": result["claims"],
         "claim_check": result["status"],
+        "cited_advisory_ids": result["cited_advisory_ids"],
+        "unresolved_advisory_ids": result["unresolved_advisory_ids"],
         "negative_control": negative_control,
         "interpretation": (
             "One externally supplied counterexample matches the pinned OSV "
