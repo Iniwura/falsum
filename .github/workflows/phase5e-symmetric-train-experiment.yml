@@ -1,0 +1,40 @@
+name: Phase5E symmetric train-only candidate experiment
+on:
+  push:
+    branches: [feat/phase5e-multicluster-holdout-20261129]
+    paths:
+      - 'data/phase5e-symmetric-train-protocol.json'
+      - 'scripts/phase5e_symmetric_train_candidates.py'
+      - 'tests/test_phase5e_symmetric_train_candidates.py'
+      - '.github/workflows/phase5e-symmetric-train-experiment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phase5e-symmetric-train-only
+  cancel-in-progress: true
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run focused candidate-generation tests
+        run: |
+          python -m py_compile scripts/phase5e_symmetric_train_candidates.py
+          python -m unittest discover -s tests -p 'test_phase5e_symmetric_train_candidates.py' -v
+      - name: Run source-pinned training-only symmetric candidate experiment
+        run: |
+          python scripts/phase5e_symmetric_train_candidates.py \
+            --output "$RUNNER_TEMP/phase5e-symmetric-train-summary.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5e-symmetric-train-aggregate
+          path: ${{ runner.temp }}/phase5e-symmetric-train-summary.json
+          if-no-files-found: error
+          retention-days: 30
