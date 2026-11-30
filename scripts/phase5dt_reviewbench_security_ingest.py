@@ -118,7 +118,7 @@ def audit(repo: Path, protocol_path: Path = DEFAULT_PROTOCOL, addendum_path: Pat
             "addendum selected-owner occurrence expectation changed")
     require(addendum["observed"]["selected_owners_with_additional_prs_in_full_manifest"] == 0,
             "addendum reports additional PRs for selected owners")
-    require(addendum["observed"]["source_owner_disjoint_with_full_reviewbench_manifest"] is True,
+    require(addendum["observed"]["source_owner_disjoint_within_full_reviewbench_manifest"] is True,
             "addendum no longer asserts full-manifest source-owner disjointness")
     for owner in selected_owners:
         require(full_owner_counts.get(owner) == addendum["observed"]["selected_owner_occurrences_in_full_manifest"],
