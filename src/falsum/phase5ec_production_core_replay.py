@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from packaging.version import InvalidVersion, Version
+
 from .osv import version_status
 from .phase5bo_ecosystem_semantics import _load_evidence, _load_protocol
 
@@ -67,6 +69,20 @@ def production_decision(advisory: dict[str, Any], target: dict[str, str]) -> str
     )
     need(status in STATUS_MAP, "production resolver returned an unsupported status")
     return STATUS_MAP[status]
+
+
+def _is_prerelease_target(target: dict[str, str]) -> bool:
+    ecosystem = target.get("ecosystem")
+    version = target.get("version", "")
+    if ecosystem == "PyPI":
+        try:
+            return Version(version).is_prerelease
+        except InvalidVersion:
+            return False
+    if ecosystem == "npm":
+        # Strict SemVer prerelease is the hyphen segment before optional build metadata.
+        return "-" in version.split("+", 1)[0]
+    return False
 
 
 def run_replay() -> dict[str, Any]:
@@ -154,9 +170,8 @@ def run_replay() -> dict[str, Any]:
                 "PyPI": sum(1 for c in cases if c["target"]["ecosystem"] == "PyPI"),
                 "npm": sum(1 for c in cases if c["target"]["ecosystem"] == "npm"),
             },
-            "prerelease_cases": sum(
-                1 for c in cases if any(token in c["target"]["version"].lower() for token in ("-rc", "-beta", "-alpha", "pre", "c"))
-            ),
+            "prerelease_cases": sum(1 for c in cases if _is_prerelease_target(c["target"])),
+            "phase5bo_reported_prerelease_cases": phase5bo_result.get("coverage", {}).get("prerelease_cases"),
         },
         "policies": {
             "phase5bo_historical_candidate": {
@@ -167,6 +182,16 @@ def run_replay() -> dict[str, Any]:
             },
         },
         "diagnostics": {
+            "phase5bo_prerelease_count_metadata_correction": {
+                "historical_reported_count": phase5bo_result.get("coverage", {}).get("prerelease_cases"),
+                "recomputed_pep440_semver_count": sum(1 for c in cases if _is_prerelease_target(c["target"])),
+                "missed_case_ids": [
+                    c["case_id"] for c in cases
+                    if c["target"]["ecosystem"] == "PyPI"
+                    and c["target"]["version"] == "0.6c11"
+                ],
+                "reason": "The Phase5BO count predicate did not recognize the PEP 440 'c' prerelease alias used by setuptools@0.6c11. This corrects coverage metadata only; it does not alter case labels or decisions."
+            },
             "historical_candidate_misses_corrected": improvements,
             "historical_candidate_correct_cases_regressed": regressions,
             "production_core_unknown_cases": unknown,
