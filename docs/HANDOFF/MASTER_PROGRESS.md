@@ -7,7 +7,7 @@ Plan: [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md). Append material ex
 
 | Workstream | Latest state | Immediate next step |
 |---|---|---|
-| Solana / Anchor | Phase5DX and host ProgramTest verified on earlier code head; Phase5DZ original-ID SBF build + BPF-loaded ProgramTest pending in run 46405704232 | Complete build, then verify original-ID SBF runtime report and retain any failure |
+| Solana / Anchor | Earlier exact-head Phase5DX 3/3 SBF and Phase5DY 42/42 host ProgramTest passed. Corrected PR #213 run 46410001676: pinned toolchain/source checks passed; disposable-identity SBF build in progress. Phase5DZ still pending in this attempt. | Complete Phase5DX, Phase5DY, then inspect Phase5DZ original-ID SBF build and BPF-loaded ProgramTest artifact; retain any failure |
 | Virtuals ACP showcase #08 | Phase5BR event-state hardening and 28 tests verified; no live job | Obtain approved sandbox and distinct buyer/collaborator, then owner-authorized capped live execution |
 | Telegraph Model Economy #198 | Existing Phase5T app/consumption gate; historic PR Guard paid-status captures only, no new FALSUM paid request/cost proof | Prepare actual paid request path; require live canonical schema, receipt and owner-approved budget |
 | Web3 Native & DeFi #202 | Solana source/runtime evidence growing; no paid end-to-end workflow | Authorized vulnerable test target, paid intelligence, source-bound triage and simulated reward gate |
@@ -17,7 +17,7 @@ Plan: [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md). Append material ex
 | Agent integrations / adoption | Hermes/OpenClaw and remote CI checks; PR #212 13/13 | Independent external runtime consumption and verifiable outcomes |
 | Release / submission | No merges, deployment or submission; Vercel quota remains a separate blocker | Review draft PRs, clear 90-point internal gate, obtain explicit release approval |
 
-Current internal score remains **78/100**; no score increase is claimed. PR #215 latest tested code head b1173870 has all 11 GitHub Actions workflows passing; only Vercel's build-rate quota status fails, and no deployment was produced. Draft PR #213 is awaiting the latest Solana run. Draft PR #211 holds this plan and ledger.
+Current internal score remains **78/100**; no score increase is claimed. PR #215 latest tested code head b1173870 has all 11 GitHub Actions workflows passing; only Vercel's build-rate quota status fails, and no deployment was produced. Draft PR #213 latest exact head b5ff7036fdb28f7691a159cf5c9052e4b517b9f2 is running 46410001676; its toolchain/source checks passed and Phase5DX build is in progress. PR #211 latest exact head 0980255d8db82fbe86e45f940aa7ffec98eff20f passed all seven PR workflows. PR #211 holds this plan and ledger.
 
 ## Initial baseline — 2026-11-30
 
