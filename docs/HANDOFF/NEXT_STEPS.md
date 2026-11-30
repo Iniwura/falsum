@@ -7,6 +7,12 @@
 **Internal score:** 78/100  
 **Required before demo:** 90/100
 
+## Completed overnight: Phase5DU provenance audit
+
+[PR #209](https://github.com/Iniwura/falsum/pull/209) freezes the Touchstone source and its NVD authority boundary without importing raw third-party payloads. Its exact-head workflow passed on `768f4a7ad656fdbea09a4584a897519bdb3f1516` (run `46382852594`), including the source checkout, aggregate audit and focused protocol tests.
+
+This does not raise the fixed 78/100 score or establish Security Review accuracy, human gold, adoption, ranking improvement or official acceptance. Keep the PR draft pending owner review; do not merge it as part of this autonomous run. Raw payload reuse remains blocked pending explicit source/data-use permission.
+
 ## Start here: open PR #184, Phase5DI
 
 [PR #184](https://github.com/Iniwura/falsum/pull/184) is the most immediate unfinished source-bound investigation.

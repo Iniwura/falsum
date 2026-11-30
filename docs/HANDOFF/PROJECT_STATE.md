@@ -1,9 +1,9 @@
 # FALSUM project state
 
-**Snapshot date:** 29 November 2026  
-**Project code/evidence snapshot:** `336d36b7ed62186a088315347f1fa80a0176caf6`  
+**Snapshot date:** 30 November 2026  
+**Project code/evidence snapshot:** `4ad97ab0d5a06518ba94ca8141b9674e439867b9`  
 **Handoff merge commit:** `810129c8d3cdb3ebc4ae5a57d1f470853d15159d` (docs-only merge; later commits only refresh handoff metadata). Always inspect live main before acting.  
-**Last main commit:** `Phase5DL-DN: preserve ResQ Anchor build compatibility findings`
+**Last main commit:** `Phase5DS: validate official MiniCheck tokenizer compatibility`
 
 ## Product and architecture
 
@@ -36,11 +36,19 @@ The fixed internal score is **78/100**, not 90. Breakdown: technical 19/20, cove
 
 ### Main branch
 
-- Exact head: `336d36b7ed62186a088315347f1fa80a0176caf6`.
+- Exact head: `4ad97ab0d5a06518ba94ca8141b9674e439867b9`.
 - Commit is a merge of the frozen Phase5DL workspace-member experiment and Phase5DM/5DN toolchain follow-ups.
 - Latest documented ResQ/Anchor RC4 + Solana 3.1.10 arm: **INCONCLUSIVE**. No `.so` program binary was produced.
 - Phase5DL and Phase5DN preserve their negative/inconclusive outcomes. They do not prove the ResQ project is unbuildable.
 - The handoff snapshot was independently read from GitHub on 29 November 2026.
+
+### Phase5DU Touchstone provenance audit
+
+- Draft [PR #209](https://github.com/Iniwura/falsum/pull/209) freezes Touchstone commit `94dbc979fdaedf7ad44d651fa52881832840166a`, the audited file blob hashes and eleven cached NVD truth-file hashes.
+- The protocol records 238 published labels, 30 `VULNERABILITY_TRIAGE_GENERAL` records and 11 parameter groups. It explicitly does not treat these records as `SECURITY_REVIEW_GENERAL`, human AppSec gold, accuracy evidence or adoption evidence.
+- NVD primary v3.1 metrics are separated from secondary/CNA metrics: 9 cases have a primary v3.1 metric, 2 do not, and 2 of the primary cases disagree with secondary v3 metrics.
+- Raw Touchstone payload reuse remains blocked because the pinned repository license does not itself grant redistribution rights for embedded third-party records.
+- Exact-head workflow run `46382852594` passed source checkout, aggregate audit, focused protocol tests and aggregate-only artifact upload. This is provenance hardening only; internal score remains 78/100.
 
 ### Security evaluation and measurement evidence
 
@@ -75,6 +83,7 @@ The fixed internal score is **78/100**, not 90. Breakdown: technical 19/20, cove
 | PR | Branch / topic | State and decision |
 |---|---|---|
 | [#184](https://github.com/Iniwura/falsum/pull/184) | Phase5DI exact NVD replay against VulnRank | Open. Exact-source gate failed closed because all 15 raw NVD response digests differed from Phase5DG's frozen hashes. Zero of 15 comparisons ran. This is the immediate investigation point. |
+| [#209](https://github.com/Iniwura/falsum/pull/209) | Phase5DU Touchstone provenance audit | Draft. Exact-head source checkout, aggregate audit and focused tests passed on head `768f4a7ad656fdbea09a4584a897519bdb3f1516`. No score, accuracy, adoption or official-submission claim. |
 | [#167](https://github.com/Iniwura/falsum/pull/167) | Phase5CV external paid response replay | Open. Completed negative benchmark; stronger baseline dominates. Preserve report and decide whether to merge as transparent negative evidence. |
 | [#160](https://github.com/Iniwura/falsum/pull/160) | Phase5CQ IronBee context transfer | Open. Completed negative result; verdict/category baseline outperforms FALSUM. Preserve report and decide whether to merge as transparent negative evidence. |
 | [#29](https://github.com/Iniwura/falsum/pull/29) | Phase4D real Chromium 1080p demo capture | Open/draft, stale. Actual capture workflow exists, but video review/subtitle/audio editing were not completed. Do not call it a final demo. |
