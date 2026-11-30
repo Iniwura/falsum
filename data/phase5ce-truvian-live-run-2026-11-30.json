@@ -37,7 +37,8 @@
       "step": "verify the memo",
       "signed_by_this_shield": true
     },
-    "network": "Telegraph devnode, paid in test USDC (Season II)"
+    "network": "Telegraph devnode, paid in test USDC (Season II)",
+    "network_step": "buy: gas price on Base"
   },
   "replay": {
     "memo_get_url": "https://truvian.xyz/api/memo/KCuNceVo",
