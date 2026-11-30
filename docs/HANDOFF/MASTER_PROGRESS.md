@@ -2,7 +2,24 @@
 
 Plan: [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md). Append material execution results in chronological order; preserve earlier negative and blocked results. Status vocabulary: VERIFIED (bounded evidence), IMPLEMENTED (execution not verified), IN PROGRESS, BLOCKED, NOT STARTED, NEGATIVE, INCONCLUSIVE. Never use a green workflow alone as proof of the scientific or commercial outcome. No artificial percent complete.
 
-## Baseline — 2026-11-30
+
+## Current snapshot — 2026-11-30
+
+| Workstream | Latest state | Immediate next step |
+|---|---|---|
+| Solana / Anchor | Phase5DX and host ProgramTest verified on earlier code head; Phase5DZ original-ID SBF build + BPF-loaded ProgramTest pending in run 46405704232 | Complete build, then verify original-ID SBF runtime report and retain any failure |
+| Virtuals ACP showcase #08 | Phase5BR event-state hardening and 28 tests verified; no live job | Obtain approved sandbox and distinct buyer/collaborator, then owner-authorized capped live execution |
+| Telegraph Model Economy #198 | Existing Phase5T app/consumption gate; historic PR Guard paid-status captures only, no new FALSUM paid request/cost proof | Prepare actual paid request path; require live canonical schema, receipt and owner-approved budget |
+| Web3 Native & DeFi #202 | Solana source/runtime evidence growing; no paid end-to-end workflow | Authorized vulnerable test target, paid intelligence, source-bound triage and simulated reward gate |
+| Evaluator adapter | BLOCKED by live judgment vs latest offline kit hybrid classification; #192 model gate 1/8 and #193 data gate failed | Authoritative maintainer reconciliation and fresh model/data quality gate |
+| Evaluation material / Anjoman | 14 generated candidates; worksheet ready; no independent human adjudication or upload | External reviewer completes Stage 1 before seeing candidate answers; owner approves any upload |
+| Evaluator quality | Negative baseline and transfer results preserved; 15-CVE source-authority audit completed | New source-disjoint cohort and competent independent comparison |
+| Agent integrations / adoption | Hermes/OpenClaw and remote CI checks; PR #212 13/13 | Independent external runtime consumption and verifiable outcomes |
+| Release / submission | No merges, deployment or submission; Vercel quota remains a separate blocker | Review draft PRs, clear 90-point internal gate, obtain explicit release approval |
+
+Current internal score remains **78/100**; no score increase is claimed. PR #215 latest tested code head b1173870 has all 11 GitHub Actions workflows passing; only Vercel's build-rate quota status fails, and no deployment was produced. Draft PR #213 is awaiting the latest Solana run. Draft PR #211 holds this plan and ledger.
+
+## Initial baseline — 2026-11-30
 
 | Workstream | State | Evidence and next action |
 |---|---|---|
