@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -55,6 +56,7 @@ EXPECTED_TESTS = {
     "test_stale_timestamp_is_rejected",
     "test_truncated_precompile_does_not_panic",
     "host_processor_can_initialize_property_account",
+    "outside_polygon_crossing_is_accepted_characterization",
 }
 TEST_LINE = re.compile(r"^test ([A-Za-z0-9_:]+) \.\.\. (ok|FAILED|ignored)$", re.MULTILINE)
 SUMMARY = re.compile(r"test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;")
@@ -138,6 +140,15 @@ def run(repo_parent: Path, output: Path) -> dict:
         work = Path(temp)
         repo = dk._clone_source(work, "programs")
         verify_source(repo)
+        fixture = ROOT / "tests/fixtures/phase5ea_resq_geofence_probe.rs"
+        probe_rel = "resq-airspace/tests/phase5ea_geofence_probe.rs"
+        probe_path = repo / probe_rel
+        if not fixture.is_file():
+            raise RuntimeError("FALSUM geofence probe fixture is missing")
+        if probe_path.exists():
+            raise RuntimeError("unexpected probe path already exists in pinned source")
+        fixture_sha256 = hashlib.sha256(fixture.read_bytes()).hexdigest()
+        shutil.copyfile(fixture, probe_path)
         lock_before = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
         rustc = _checked(["rustc", "--version"])
         cargo = _checked(["cargo", "--version"])
@@ -168,9 +179,13 @@ def run(repo_parent: Path, output: Path) -> dict:
         parsed = parse_test_output(log)
         lock_after = hashlib.sha256((repo / "Cargo.lock").read_bytes()).hexdigest()
         tracked_clean = _checked(["git", "diff", "--quiet", "HEAD", "--"], cwd=repo) == ""
+        untracked = _checked(
+            ["git", "ls-files", "--others", "--exclude-standard"], cwd=repo
+        ).splitlines()
+        probe_untracked_only = untracked == [probe_rel]
         success = (
             exit_code == 0 and not timed_out and lock_before == lock_after
-            and tracked_clean and expected_suite_passed(parsed)
+            and tracked_clean and probe_untracked_only and expected_suite_passed(parsed)
         )
         # Keep only normalized, bounded error diagnostics in the public receipt.
         diagnostics = []
@@ -180,11 +195,18 @@ def run(repo_parent: Path, output: Path) -> dict:
                 diagnostics.append(dk._normalise_error_line(line, work)[:240])
         report = {
             "status": "RESQ_PROGRAMTEST_RUNTIME_COMPLETED",
-            "classification": "ALL_PINNED_PROGRAMTESTS_PASSED" if success else
+            "classification": "ALL_PINNED_AND_FALSUM_PROBES_PASSED" if success else
                               ("TIMEOUT" if timed_out else "TEST_FAILURE_OR_INCOMPLETE"),
             "source_repository": "resq-software/programs",
             "source_commit": SOURCE_COMMIT,
             "test_source_blobs": EXPECTED_TEST_BLOBS,
+            "additional_falsum_probe": {
+                "path": probe_rel,
+                "sha256": fixture_sha256,
+                "test_name": "outside_polygon_crossing_is_accepted_characterization",
+            },
+            "probe_untracked_only": probe_untracked_only,
+            "untracked_files": untracked,
             "toolchain": {"rustc": rustc, "cargo": cargo, "active": active},
             "command": command,
             "exit_code": exit_code,
@@ -228,7 +250,7 @@ def main() -> int:
         "expected_tests_ignored": report["test_results"]["expected_tests_ignored"],
         "missing_expected_tests": report["test_results"]["missing_expected_tests"],
     }, sort_keys=True))
-    return 0 if report["classification"] == "ALL_PINNED_PROGRAMTESTS_PASSED" else 1
+    return 0 if report["classification"] == "ALL_PINNED_AND_FALSUM_PROBES_PASSED" else 1
 
 
 if __name__ == "__main__":
