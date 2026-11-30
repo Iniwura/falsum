@@ -66,6 +66,14 @@ class ResQOwnerStaticTriageTests(unittest.TestCase):
         self.assertFalse(self.data["security_clearance"])
         self.assertFalse(self.data["accuracy_claimed"])
 
+    def test_clock_runtime_context_keeps_four_cases_unresolved(self):
+        context = self.data["clock_sysvar_runtime_context"]
+        self.assertEqual(context["pinned_dependency_versions"], {
+            "solana_program": "4.1.0", "solana_runtime": "3.1.10"
+        })
+        self.assertIn("does not establish a universal absolute i64 bound", context["conclusion"])
+        self.assertIn("checked_add/checked_sub", context["conclusion"])
+
     def test_submission_accounting_is_complete_but_not_independent(self):
         result = self.data["validator_accounting"]
         self.assertTrue(result["complete"])
