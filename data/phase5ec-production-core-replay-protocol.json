@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5EC_PRODUCTION_CORE_RETROSPECTIVE_REPLAY_PROTOCOL_FROZEN",
+  "intent": "Offline retrospective cross-implementation replay of the frozen Phase5BO 14-case cohort through FALSUM's production osv.version_status resolver.",
+  "scope": {
+    "cases": 14,
+    "advisories": 6,
+    "registry_snapshots": 6,
+    "ecosystems": [
+      "PyPI",
+      "npm"
+    ],
+    "additional_unseen_cases_in_phase5bo": 12,
+    "regression_cases_in_phase5bo": 2
+  },
+  "pinned_inputs": {
+    "phase5bo_protocol_git_blob_sha1": "f574aceaaad0fe3de14dae389ae89b74c021c675",
+    "phase5bo_result_git_blob_sha1": "bd0c7ea214d76b09767deeba89b32401a5874da1",
+    "phase5bo_module_git_blob_sha1": "440648d88febb8ddc88f4a7a98e5e4db94a65341",
+    "production_osv_module_git_blob_sha1": "b5bde26f2e38d97941d3f238e795dbfe4aec003b"
+  },
+  "evidence_contract": {
+    "protocol": "Read only from the frozen Phase5BO protocol; no case reselection.",
+    "advisory_and_registry_snapshots": "Load local immutable snapshots and verify SHA-256 using the Phase5BO loader; no live registry or advisory reads.",
+    "candidate": "Call production src/falsum/osv.py::version_status directly.",
+    "reference_labels": "Use frozen Phase5BO protocol reference labels; do not recompute or alter them.",
+    "historical_result": "Preserve Phase5BO 14/14 result and compare case-by-case."
+  },
+  "limits": [
+    "Same 14 cases already evaluated in Phase5BO; retrospective cross-implementation check only.",
+    "12 cases are new relative to Phase5BN but not new to the Phase5BO project evaluation.",
+    "External version-applicability labels are not human AppSec gold.",
+    "No exploitability, deployment safety, security clearance, customer adoption or superiority claim."
+  ]
+}
