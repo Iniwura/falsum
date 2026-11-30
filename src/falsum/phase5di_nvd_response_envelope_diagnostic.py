@@ -128,7 +128,9 @@ def _metric_rows(cve: dict[str, Any]) -> list[dict[str, Any]]:
     )
 
 
-def stable_cve_projection(payload: dict[str, Any]) -> dict[str, Any]:
+def stable_cve_projection(
+    payload: dict[str, Any], *, expected_cve_id: str | None = None
+) -> dict[str, Any]:
     vulnerabilities = payload.get("vulnerabilities")
     if not isinstance(vulnerabilities, list) or len(vulnerabilities) != 1:
         raise DiagnosticError("NVD response must contain exactly one vulnerability")
@@ -136,6 +138,8 @@ def stable_cve_projection(payload: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(wrapper, dict) or not isinstance(wrapper.get("cve"), dict):
         raise DiagnosticError("NVD vulnerability has no CVE object")
     cve = wrapper["cve"]
+    if expected_cve_id is not None and cve.get("id") != expected_cve_id:
+        raise DiagnosticError("NVD response CVE ID does not match frozen query")
     metrics = _metric_rows(cve)
     primary = [
         row
@@ -200,6 +204,7 @@ def compare_phase5dg_metadata(
         for row in actual_other
     ]
     return {
+        "cve_id": projection.get("cve_id") == expected.get("cve_id"),
         "published": projection.get("published") == expected.get("published"),
         "last_modified": projection.get("last_modified") == expected.get("last_modified"),
         "vuln_status": projection.get("vuln_status") == expected.get("vuln_status"),
@@ -285,7 +290,7 @@ def _fetch_one(
         return record
 
     try:
-        projection = stable_cve_projection(payload)
+        projection = stable_cve_projection(payload, expected_cve_id=expected["cve_id"])
     except DiagnosticError as exc:
         record["error_type"] = "InvalidNVDProjection"
         record["error"] = str(exc)[:200]
@@ -341,6 +346,7 @@ def run_diagnostic(protocol: dict[str, Any]) -> dict[str, Any]:
         raise DiagnosticError("only the frozen GET request is supported")
     url = case["nvd_api"] + "?" + urlencode({case["query_parameter"]: case["cve_id"]})
     expected = {
+        "cve_id": case["cve_id"],
         "expected_raw_response_sha256_from_phase5dg": case[
             "expected_raw_response_sha256_from_phase5dg"
         ],
