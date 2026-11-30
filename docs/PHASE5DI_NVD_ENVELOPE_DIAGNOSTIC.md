@@ -1,6 +1,6 @@
 # Phase5DI — NVD raw-response envelope diagnostic
 
-**Status:** diagnostic protocol frozen; exact NVD observations pending. This is a separate diagnostic branch and does not modify Phase5DI v1 or PR #184.
+**Status:** four-request NVD envelope observation completed on 30 November 2026; two earlier runs were incomplete due timeouts. The 15-case v2 snapshot has not been captured. This is a separate diagnostic branch and does not modify Phase5DI v1 or PR #184.
 
 ## Question
 
@@ -103,6 +103,25 @@ The following retained fields still matched:
 
 This is actual NVD record-metadata drift since Phase5DG, while the inspected CVSS v3.1 metric remained unchanged. Because the original raw Phase5DG body was not retained, the old raw digest cannot be decomposed to prove how much of its mismatch came from the top-level timestamp, serialization, or the later CVE metadata update.
 
+### Complete four-request observation run
+
+[Run 46434986490](https://github.com/Iniwura/falsum/actions/runs/46434986490), tested code head `acf1e2d0ca86721b4d9db3683185e5240cb7044a`, completed all four requests successfully. The ten offline tests passed, the live diagnostic returned `DIAGNOSTIC_COMPLETE`, and [artifact 15387461142](https://github.com/Iniwura/falsum/actions/runs/46434986490/artifacts/15387461142) was uploaded. Its ZIP SHA-256 was recomputed locally and matches GitHub metadata: `9540fcbd07ac034d231a3d4f072c19e6926bc4848e271cda32b469eea08aea17`. The archive contains one aggregate JSON report only.
+
+| Request | Profile | Raw body SHA-256 | NVD top-level timestamp |
+|---:|---|---|---|
+| 1 | Phase5DG | `f30bfcd3fe3992c4dab2bc99cf94e4b3432261036ce68713e31c2ecb58f81608` | `2026-11-30T14:05:33.196` |
+| 2 | Phase5DI | `364aa0269b275ba43387842b0b6112d20f0bab0707cf2d3505ce3ef2f52deecf` | `2026-11-30T14:05:39.485` |
+| 3 | Phase5DG | `e0961afe4b1f0bab7169cefae2005be00525cb77dc0f42004b5760b6eb873590` | `2026-11-30T14:05:45.810` |
+| 4 | Phase5DI | `af2112aa8f4d46f87283ec5a7602808a0d9ab737b8b2646236f7cb597fd3807d` | `2026-11-30T14:05:52.162` |
+
+All four bodies were 3,583 bytes and returned HTTP 200. All four raw SHA-256 values differ; none matches the original Phase5DG digest. All four canonical full-payload hashes after removing only the top-level timestamp are identical:
+
+`b4cbf6e5db848a64682f0059a7cff1a47cfea3351619161146175a9f0a8759e8`
+
+The four NVD timestamps and HTTP Date headers advance together. The canonical payload is identical across both User-Agent profiles. This is strong direct evidence that the NVD response body is not byte-stable between requests because the top-level timestamp changes (and possibly because of serialization). It does not establish the exact original Phase5DG body because those bytes were not retained.
+
+The current NVD record fields remain consistent with the previous three-response run: `lastModified=2026-11-30T13:13:17.500`, `vulnStatus=Analyzed`, published timestamp unchanged, no NVD-primary v3.1 metric, and one unchanged secondary 9.8 metric.
+
 ### Second observation run
 
 [Run 46433901771](https://github.com/Iniwura/falsum/actions/runs/46433901771), code head \`496607fd39e50ae759e542fe496cb82fe5301664\`, uploaded [aggregate artifact 15385941903](https://github.com/Iniwura/falsum/actions/runs/46433901771/artifacts/15385941903). Its ZIP SHA-256 was recomputed locally and matches GitHub metadata: \`8b2a455cd33f68181ef71fa54700f887160c9de700b8e02218eac39db53f8a95\`.
@@ -115,5 +134,5 @@ The first request timed out with no HTTP status, so no source observation was ad
 2. A volatile NVD top-level timestamp is confirmed as a source of byte-level response variation across repeated current requests. The canonical payload was stable across the three successful observations when only that top-level field was removed.
 3. NVD's CVE metadata also changed since Phase5DG (\`lastModified\` and \`vulnStatus\`), while the first case's observed CVSS v3.1 secondary metric remained unchanged.
 4. Do not modify the v1 expected digests or substitute current response bytes. Do not claim that the original 15-case replay passed.
-5. A separately versioned v2 may use a canonical full-payload digest that excludes only the top-level timestamp, but it must freeze a new NVD snapshot and explicitly label NVD API data as mutable. It must not claim to reproduce Phase5DG's original response bodies. Given the timeouts, do not begin a 15-case v2 capture until NVD access is reliably available.
+5. A separately versioned v2 may use a canonical full-payload digest that excludes only the top-level timestamp, but it must freeze a new NVD snapshot and explicitly label NVD API data as mutable. It must not claim to reproduce Phase5DG's original response bodies. One complete four-request observation now exists, but two earlier runs timed out. If a 15-case v2 capture is attempted, freeze its capture protocol first, preserve the 6.2-second pacing, and fail closed on any incomplete response. Do not execute VulnRank until all 15 current NVD snapshots are authenticated and the new replay protocol is frozen.
 6. No score increase is justified. Internal score remains **78/100**.
