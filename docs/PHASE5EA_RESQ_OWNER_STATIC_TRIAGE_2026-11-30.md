@@ -96,6 +96,13 @@ The same review independently rechecked a configuration discrepancy already docu
 
 This is a corroboration of the existing Phase5DC record, **not a new scanner finding** and not part of the 39 decisions. The owner-run two-line local patch verifier [workflow 46228385962](https://github.com/Iniwura/falsum/actions/runs/46228385962) already passed. No Anchor CLI build/deployment was run, no ResQ file was changed, and no maintainer confirmation is claimed. See [the existing Phase5DC patch proposal](PHASE5DC_RESQ_ANCHOR_ID_PATCH_PROPOSAL.md) and [source replay result](PHASE5DC_RESQ_SOLANA_SOURCE_REPLAY_RESULTS_2026-11-29.md).
 
+
+### Solana Clock runtime-context check
+
+The frozen target `Cargo.lock` pins `solana-program 4.1.0` and `solana-runtime 3.1.10`. The [Solana sysvar documentation](https://edge.docs.solanalabs.com/ar/runtime/sysvars) states that `Clock::get()` reads the runtime-provided Clock sysvar without a caller-supplied account, sysvar accounts are readonly, and `unix_timestamp` is a validator-estimated value bounded by expected elapsed time since epoch start (25% deviation).
+
+This supports the conclusion that the timestamp is not directly attacker-supplied through instruction arguments. It does **not** establish a universal absolute `i64` bound for every possible genesis/runtime configuration, so the four findings remain `insufficient_evidence`. No runtime exploit or arbitrary timestamp injection was demonstrated. `checked_add` / `checked_sub` remains the recommended defense-in-depth hardening.
+
 ## Limitations and non-claims
 
 - This is an owner-side, assistant-assisted source inspection, not an independent human review or a substitute for a qualified Solana security audit.
