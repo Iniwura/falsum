@@ -19,7 +19,7 @@ diff --git a/scripts/lib/match-types.ts b/scripts/lib/match-types.ts
    const seenCandidates = new Set<number>();
 +  const duplicates = new Set<number>();
 +  const duplicateOf = new Map<number, number>();
-@@ -50,5 +54,20 @@
+@@ -50,8 +54,25 @@
      for (const gi of validGoldenIndices) {
        coveredGolden.add(gi);
      }
@@ -46,7 +46,7 @@ diff --git a/scripts/lib/match-types.ts b/scripts/lib/match-types.ts
        if (!claimedGolden.has(gi)) {
          claimedGolden.set(gi, corr.candidate_index);
          matched.add(corr.candidate_index);
-@@ -64,5 +83,15 @@
+@@ -64,5 +85,17 @@
    }
  
    const allCandidates = new Set(correspondences.map((c) => c.candidate_index));
@@ -69,7 +69,7 @@ diff --git a/scripts/lib/match-types.ts b/scripts/lib/match-types.ts
 diff --git a/scripts/eval/eval.ts b/scripts/eval/eval.ts
 --- a/scripts/eval/eval.ts
 +++ b/scripts/eval/eval.ts
-@@ -75,4 +75,5 @@
+@@ -75,5 +75,6 @@
    end_line: number;
    message: string;
 -  status: "matched_tp" | "matched_fp" | "novel_tp" | "novel_fp";
@@ -103,7 +103,7 @@ diff --git a/scripts/eval/eval.ts b/scripts/eval/eval.ts
 -    candidate_count: candidate.findings.length,
 +    candidate_count: candidate.findings.length - scoring.duplicates.size,
      matched: scoring.matchedToGolden,
-@@ -528,4 +532,19 @@
+@@ -528,6 +532,21 @@
    const findingDetails: FindingDetail[] = candidate.findings.map((f, i) => {
      const goldenIdx = scoring.matchedToGolden.get(i);
      const covered_golden_indices = coveredBy.get(i) ?? [];
