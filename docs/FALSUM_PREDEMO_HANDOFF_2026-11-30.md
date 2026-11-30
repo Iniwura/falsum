@@ -115,17 +115,14 @@ The exact-head [Phase5DG run 46532472172](https://github.com/Iniwura/falsum/acti
 This is a source-availability audit on the frozen cohort, not a new holdout, provider comparison, human reference set, or measured improvement. It explains why the exact 15-case provider benchmark cannot be completed from the retained source projection. No source hash was relaxed and no provider inference was run. **Score impact: none.**
 
 
-### Second independently authored Truvian SECURITY_REVIEW_GENERAL run (30 November 2026)
+### Phase5CE exact-head replay — same Truvian memo, no new case (30 November 2026)
 
-The exact-head [Phase5CE replay, workflow 46532873305](https://github.com/Iniwura/falsum/actions/runs/46532873305), fetched and verified Truvian's newly published memo `KCuNceVo` from its source-pinned run at Truvian commit `27ea786b200be3784dcca29aa743d0ea306dac2e`.
+PR #244's [Phase5CE workflow 46532873305](https://github.com/Iniwura/falsum/actions/runs/46532873305) re-ran the same public memo `KCuNceVo` already recorded in the scorecard and PR #237. It is **not** a second external run, new source, or additional sample. The pinned Truvian commit remains `27ea786b200be3784dcca29aa743d0ea306dac2e`; the existing result remains FALSUM REVIEW / Truvian REVIEW (1/1) for `security.not_examined`, with the memo signature verified.
 
-- External app input: UNI on Ethereum, issuer Uniswap Labs; the app bought `SECURITY_REVIEW_GENERAL` from TxLens for $0.02 in test USDC, paid by Truvian.
-- The external run recorded `security.not_examined` and chose REVIEW.
-- FALSUM replay chose REVIEW; exact app/FALSUM disposition agreement: 1/1.
-- The existing memo signature was verified through Truvian's documented free, non-mutating verification endpoint. FALSUM made no ask, payment, provider call, wallet action or signature.
-- [Aggregate artifact 15431103457](https://github.com/Iniwura/falsum/actions/runs/46532873305/artifacts/15431103457), ZIP SHA-256 `f93a7ad22d3e23eb122669f2af60b90b077e666a593e7480ccfb6e1f926a3a7d`.
+- [Repeat-run aggregate artifact 15431103457](https://github.com/Iniwura/falsum/actions/runs/46532873305/artifacts/15431103457), ZIP SHA-256 `f93a7ad22d3e23eb122669f2af60b90b077e666a593e7480ccfb6e1f926a3a7d`.
+- The original external purchase was $0.02 test USDC paid by Truvian. This replay made no ask, payment, provider call, wallet action or signature.
 
-This is a second external-app compatibility case, not a human gold label, blind holdout, accuracy estimate, independent reproduction of FALSUM, adoption, or proof of Ranking use. It repeats the no-examination failure class with a different published run/provider; do not count it as broad failure-mode coverage. **Score impact: none.**
+This is a repeat verification only. **No new evidence and no score impact.**
 
 ### Phase5DO real-source ingestion — provider benchmark not available
 
