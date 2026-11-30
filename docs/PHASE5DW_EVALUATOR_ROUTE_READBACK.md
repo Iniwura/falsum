@@ -29,7 +29,7 @@ At the workflow's read time, the node returned eight exact canonical mission-fam
 | Intent | Evaluator route | Lifecycle | Interpretation |
 |---|---|---|---|
 | CODE_PATCH_VERIFY_GENERAL | generic | active | Generic evaluator route |
-| CRYPTO_TRANSFER_VERIFY_GENERAL | generic | registered | Missing input/output format |
+| CRYPTO_TRANSFER_VERIFY_GENERAL | generic | registered | Schema incomplete |
 | EVENT_OUTCOME_RESOLUTION_GENERAL | generic | active | Generic evaluator route |
 | ONCHAIN_METRIC_VERIFY_GENERAL | generic | active | Generic evaluator route |
 | SECURITY_REVIEW_GENERAL | generic | active | No adapter-backed route reported for this child Intent |
@@ -50,7 +50,7 @@ This does not prove whether a family-level FALSUM adapter is registered elsewher
 
 - Allow-list evaluation.kind, evaluation.via, and boolean evaluation.bootstrap_evaluator.
 - Derive only ADAPTER_BACKED, GENERIC_EVALUATOR, or UNCLASSIFIED.
-- Capture bounded lifecycle state, timestamp and at most eight bounded reason strings.
+- Capture only bounded lifecycle state and timestamp; omit free-text lifecycle reasons from the artifact.
 - Stop persisting the full detail JSON and raw body excerpt. The report retains HTTP status, body digest, and the sanitized summary.
 - Tests cover adapter/generic/unknown values, malformed metadata, and omission of unreviewed fields.
 
