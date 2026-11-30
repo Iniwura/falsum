@@ -1,0 +1,31 @@
+name: FALSUM evidence review
+description: Bounded local evidence review; every outcome requires human review, never clearance.
+inputs:
+  packet-path:
+    description: Trusted caller-configured relative regular file path under the workspace.
+    required: true
+  expected-sha256:
+    description: Independently trusted exact-byte SHA-256; never derive from an untrusted packet.
+    required: true
+outputs:
+  decision:
+    description: Bounded review decision; missing output is a hold.
+    value: ${{ steps.review.outputs.decision }}
+  review-required:
+    description: Always true when output is available.
+    value: ${{ steps.review.outputs.review_required }}
+  security-clearance:
+    description: Always false when output is available.
+    value: ${{ steps.review.outputs.security_clearance }}
+  automated-action-allowed:
+    description: Always false when output is available.
+    value: ${{ steps.review.outputs.automated_action_allowed }}
+runs:
+  using: composite
+  steps:
+    - id: review
+      shell: bash
+      env:
+        FALSUM_PACKET_PATH: ${{ inputs.packet-path }}
+        FALSUM_EXPECTED_SHA256: ${{ inputs.expected-sha256 }}
+      run: python3 -I "$GITHUB_ACTION_PATH/run.py"
