@@ -34,3 +34,16 @@ Toolchain is pinned to host Rust/Cargo 1.100.1. The runner executes in a fresh t
 - A failing or missing test remains a negative/incomplete result; thresholds are not weakened.
 
 **Baseline status:** Run [46402046100](https://github.com/Iniwura/falsum/actions/runs/46402046100) produced 42 passing host-side tests, 0 failures, 0 ignored; all 31 source-pinned expected integration tests were observed. Aggregate artifact 15370168188 (SHA-256 `05cd9e145e3e8a6d87dda086eb7144f3b6d11c54231fe7e7aec047f5b1050607`). Cargo.lock and tracked source remained unchanged. The 11 additional tests include package unit tests and are retained in the aggregate report. PR #229 extends the same runner with three FALSUM-owned characterization probes (outside-polygon crossing, missing route-membership proof, and delivery outside policy); their results are pending and must not be inferred from the baseline run. This remains local ProgramTest simulation, not deployed SBF runtime.
+
+
+## Reproduce from a fork — no secrets, wallet or paid calls
+
+The pinned workflow is publicly available at [Phase5DX - ResQ disposable local identity build](https://github.com/Iniwura/falsum/actions/workflows/phase5dx-resq-local-identity-build.yml). It supports `workflow_dispatch`, declares only `contents: read`, and does not require repository secrets.
+
+1. Fork [Iniwura/falsum](https://github.com/Iniwura/falsum) and enable GitHub Actions in the fork.
+2. In the fork, open **Actions → Phase5DX - ResQ disposable local identity build → Run workflow** and run it on the fork's `main` branch.
+3. Allow up to 120 minutes. The workflow installs the pinned Rust 1.100.1, Solana CLI 3.1.10 and Anchor CLI 1.0.0-rc.4 toolchain, verifies the pinned Anchor source blobs, clones the exact ResQ source commit, and runs the disposable-key build, original-source ProgramTest and original-ID SBF checks.
+4. Inspect the three aggregate JSON artifacts. The workflow does not deploy, submit an RPC transaction, access a wallet, sign, pay a provider or write to the ResQ repository.
+5. For an independent reproduction or discrepancy, report the fork commit, workflow URL, source revision and exact aggregate result in [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113). Clearly distinguish your run from FALSUM's owner-run evidence.
+
+The current owner-run reference is [exact-head run 46475902523](https://github.com/Iniwura/falsum/actions/runs/46475902523), with [ProgramTest aggregate 15401279019](https://github.com/Iniwura/falsum/actions/runs/46465682937/artifacts/15401279019). **No independent fork run has been recorded yet.** A forkable workflow is a reproduction path, not adoption or independent validation.
