@@ -44,6 +44,7 @@ The [repository manifest](REPOSITORY_MANIFEST.json) records all **1,002 Git tree
 - [Phase5DS official MiniCheck tokenizer replay](../PHASE5DS_OFFICIAL_MINICHECK_TOKENIZER_REPLAY.md): finite 3,040 checked-in + 3,040 generated vector compatibility per Python version.
 - [Phase5DT ReviewBench security ingestion](../PHASE5DT_REVIEWBENCH_SECURITY_INGEST.md): eight previously used source identities; ingestion/provenance only, no new held-out cohort.
 - [Phase5DU public EvalPool snapshot probe](https://github.com/Iniwura/falsum/pull/204): current global snapshot is active; per-row membership/use remains unproven.
+- [ReviewBench duplicate-scoring regression](https://github.com/Iniwura/falsum/pull/206): merged reproducible patch proposal against the pinned MIT scorer; synthetic minimal counterexample only, no accuracy or upstream-adoption claim. Exact-head run [46355757370](https://github.com/Iniwura/falsum/actions/runs/46355757370).
 - [Phase5BN corrected independent holdout](../PHASE5BN_CORRECTED_INDEPENDENT_HOLDOUT.md): 22/24 vs 24/24 external resolver.
 - [Phase5BO ecosystem semantics](../PHASE5BO_ECOSYSTEM_SEMANTICS.md): 14/14 structured decision and claim/action selections; display prose is not natural-language scoring.
 - [Phase5BQ Anjoman packet preparation](../PHASE5BQ_ANJOMAN_PAIR_PREPARATION.md) and [upload checklist](../PHASE5BQ_ANJOMAN_UPLOAD_CHECKLIST.md): 14 generated/unverified candidates, not submitted.
