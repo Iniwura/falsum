@@ -20,16 +20,45 @@
   "frozen_source_cohort": {
     "protocol_path": "data/phase5eo/vulnsage-source-intake-v1.json",
     "expected_record_count": 9,
-    "identifiers_used_for_aggregate_intersection_only": ["CVE", "commit SHA"],
-    "do_not_emit_identifiers": true
+    "identifiers_used_for_aggregate_intersection_only": [
+      "CVE",
+      "commit SHA"
+    ],
+    "do_not_emit_identifiers": true,
+    "protocol_git_blob_sha": "5d7fcd5a20992fbc1037add14fc3285b1dd10b74"
   },
   "field_candidates": {
-    "commit": ["COMMIT_HASH", "commit_hash", "commit", "git_commit", "sha"],
-    "cve": ["VULNERABILITY_CVE", "CVE", "CVE_ID", "cve_id"],
-    "cwe": ["VULNERABILITY_CWE", "CWE", "CWE_ID", "cwe_id"],
-    "project": ["PROJECT", "project"],
-    "vulnerable_code": ["VULNERABLE_CODE_BLOCK", "vulnerable_code_block"],
-    "patched_code": ["PATCHED_CODE_BLOCK", "patched_code_block"]
+    "commit": [
+      "COMMIT_HASH",
+      "commit_hash",
+      "commit",
+      "git_commit",
+      "sha"
+    ],
+    "cve": [
+      "VULNERABILITY_CVE",
+      "CVE",
+      "CVE_ID",
+      "cve_id"
+    ],
+    "cwe": [
+      "VULNERABILITY_CWE",
+      "CWE",
+      "CWE_ID",
+      "cwe_id"
+    ],
+    "project": [
+      "PROJECT",
+      "project"
+    ],
+    "vulnerable_code": [
+      "VULNERABLE_CODE_BLOCK",
+      "vulnerable_code_block"
+    ],
+    "patched_code": [
+      "PATCHED_CODE_BLOCK",
+      "patched_code_block"
+    ]
   },
   "allowed_output": [
     "table and column names",
