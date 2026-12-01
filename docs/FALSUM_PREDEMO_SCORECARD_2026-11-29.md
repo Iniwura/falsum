@@ -668,3 +668,23 @@ No new evidence changes the fixed internal rubric. Preserve **78/100** (19/20 te
 ### Phase5EG reporting-precision correction (30 November 2026)
 
 The initial PR #240 aggregate label `exact_policy_agreement` was too strong because PR Guard's raw-route result is REJECT and FALSUM's is REVIEW. Follow-up [PR #243](https://github.com/Iniwura/falsum/pull/243) renames the field to `both_withheld_clearance_on_raw_route`, adds an explicit raw-route-only scope and bumps the report schema to v2. The two systems withhold clearance but do not produce identical decisions. The separate PR Guard `runCheck` replay records its later direct fallback and BLOCK result. This correction changes reporting precision only, not the case outcomes or score.
+
+
+## Phase 5CQ — IronBee source-anchor comparison (1 December 2026)
+
+- Frozen protocol: [Phase5CQ protocol](../data/phase5cq-ironbee-source-anchor-protocol.json); implementation: [source-anchor runner](../src/falsum/phase5cq_ironbee_source_anchor.py); detailed result: [Phase5CQ report](PHASE5CQ_IRONBEE_SOURCE_ANCHOR_RESULTS_2026-12-01.md).
+- External MIT corpus pinned to ironbee-ai/code-review-benchmarks at d7300e86b568dad527f501f50510ab5bdbff3bb5: 7 PRs / 5 repositories / 144 changed files / 46 published Claude Sonnet 5.5 low repeat-1 findings / 11 dataset-described human-checked security comments. All 7 prompts reconstructed; 31 source files fetched, zero unavailable.
+- Protocol and source identities were frozen before implementation. The five repositories are distinct by identity from the earlier ReviewBench cohort. This is bounded source disjointness, not complete source-independence proof: the historical audit did not exhaust non-ancestor refs, attachments, semantic overlap or private Anjoman material. The candidate model was selected on the full 50-PR benchmark, so this is not a blind model-selection holdout.
+- Exact-head [benchmark run 46543229272](https://github.com/Iniwura/falsum/actions/runs/46543229272) passed on 5a617173db96925cbfc4d3b07bae0dc787e60147; 12 focused tests passed. Aggregate artifact [15437018193](https://github.com/Iniwura/falsum/actions/runs/46543229272/artifacts/15437018193), ZIP SHA-256 a7695a58e7f5488d894d905f67ddcb88a85e877c594d21f982dc4671d5f61ed0, extracted JSON SHA-256 e73c6ea1d07b7942a319d5e85e0b3c4950798ce16df2badd1628614f50bf51cc.
+
+| Gate | Accepted | Abstained | Coverage | Panel-relative false accepts | Panel-relative false rejects |
+|---|---:|---:|---:|---:|---:|
+| Verdict-only security-category filter | 6/46 | 40/46 | 13.0% | 0 | 3 |
+| Context-aware exact source-file/line existence | 46/46 | 0/46 | 100% | 23 | 0 |
+| FALSUM exact changed-file/line/new-diff-hunk gate | 46/46 | 0/46 | 100% | 23 | 0 |
+
+- **Negative result:** all 46 candidate anchors were already within valid new-side diff hunks. FALSUM therefore made no acceptance, coverage, false-accept or false-reject change relative to the context-aware source-line baseline on this cohort. It did not demonstrate incremental measured improvement here.
+- The 23 false accepts and 3 false rejects are relative to the published Gemini 4 Argon / GPT-6.1 Sol / Grok 4.7 judge panel. The 11 reference comments are described by the dataset as human-checked, but the candidate-to-reference mapping is by that LLM panel; this is not independent human AppSec gold. Two security comments were unmatched by the panel. The gate validates source anchoring only; it does not judge vulnerability truth, exploitability or Secure/Insecure.
+- This adjacent source-level code-review corpus is not same-intent SECURITY_REVIEW_GENERAL miner material and does not establish Telegraph acceptance, Ranking use or network impact. No model inference, paid call, Telegraph upload, external repository write, official submission or demo publication occurred.
+- **Score impact: none.** Preserve the exact fixed internal score at **78/100** (19/20 technical, 17/20 coverage/originality, 13/20 measured improvement, 18/20 evidence/reproducibility, 11/20 ecosystem impact/adoption). The benchmark is reproducible owner-run evidence, not independent replication or a measured gain. Official organizer score remains unknown and separate.
+- [PR #245](https://github.com/Iniwura/falsum/pull/245) remains draft. The benchmark workflow and applicable CI passed; Vercel preview remains rate-limited by the free-tier daily deployment cap. No merge is claimed.
