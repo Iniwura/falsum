@@ -450,3 +450,11 @@ The implementation and local test sequence are materially complete. Remaining So
 ### Master handoff PR #211 exact-head verification — 1 December 2026
 
 - Latest handoff head `42374de5494eb37f154af435f50c31e44a77a6cb` passed Foundation [46553948933] and Telegraph official-data diagnostic [46553948868]. PR #211 remains draft; the handoff documents are committed and checks are green.
+
+
+### Owner-confirmed buyer status and second-pass ACP hardening — 1 December 2026
+
+- The owner explicitly confirmed that no second buyer agent was registered. FALSUM remains the existing seller/provider; do not repeat its registration. A separate buyer/requestor agent and its restricted smart-wallet setup remain prerequisites for the Virtuals self-evaluation lifecycle.
+- PR #215 advanced to code head `4b51b3a837009bfe12aa56aa10889ab5cd48e94a` and test head `36b0b248f2b3f3e86855b4632d0d8e4e0802f15c`. Additional fail-closed checks now require nested SDK chain/job identifiers and an explicit event job ID; reject zero-address identities and an evaluator equal to the provider; prevent a submitted event from being accepted unless FALSUM previously prepared a deliverable; and recognize the designated evaluator as an authorized rejector. New tests cover each condition. Exact-head CI is pending; do not claim the new tests pass until it reports.
+- The prior PR #215 head `879d585df63ad7c9d95fb2c397cb1884ac07cb10` passed all 11 listed workflows, including Phase5BR. That historical result is not the result for the new head.
+- No buyer agent, wallet, signer, funds, payment, ACP job, submit, completion, or settlement has been created or executed. The user's earlier full-scope project approval does not authorize these distinct account/financial mutations; obtain explicit approval for the exact buyer setup and capped transaction plan before attempting them.
