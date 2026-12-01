@@ -67,3 +67,18 @@ The owner confirmed on 1 December that no separate buyer agent has been register
 
 
 The 0.01 USDC constant is explicitly named `PROPOSED_BUDGET_CAP_USDC`: it matches the existing offering and bounds the local planner only. It is not a wallet authorization, funding approval, or permission to create or complete a live job.
+
+
+## Exact-head verification — 1 December 2026
+
+The code/test head `df598cbb44aac3770fc5a3bc5591782cca2f7b43` passed all 11 unique PR-triggered workflow checks:
+
+- [Phase5BR provider lifecycle contract](https://github.com/Iniwura/falsum/actions/runs/46556934277) — passed; 35 tests across four suites (4 acceptance, 3 provider preparation, 15 event lifecycle, 13 Telegraph binding).
+- [Phase5BE event handling + strict v2 Telegraph binding](https://github.com/Iniwura/falsum/actions/runs/46556934189) — passed.
+- [Phase5BD provider deliverable preparation](https://github.com/Iniwura/falsum/actions/runs/46556934298) — passed.
+- [Foundation tests](https://github.com/Iniwura/falsum/actions/runs/46556934240) — passed on Python 3.11, 3.12 and 3.13.
+- [Windows LF/original-source reproducibility](https://github.com/Iniwura/falsum/actions/runs/46556934227) — passed.
+- [Independent Reviewer Replay — public evidence only](https://github.com/Iniwura/falsum/actions/runs/46556934320) — passed as a reproducibility workflow, not as proof of an independent human reviewer.
+- [Phase5AG source contract](https://github.com/Iniwura/falsum/actions/runs/46556934245), [Phase5DG source audit](https://github.com/Iniwura/falsum/actions/runs/46556934102), [public Playwright/accessibility](https://github.com/Iniwura/falsum/actions/runs/46556934380), [counterfactual draft evaluation](https://github.com/Iniwura/falsum/actions/runs/46556934160), and [Telegraph diagnostic gate](https://github.com/Iniwura/falsum/actions/runs/46556934342) — all passed.
+
+Subsequent PR #215 commits `aac649e178e9f12e3388b4d30469c45b3916ce6f` and `d4ab936db870961345ab49ef176cfeaf97fdf703` add documentation-only ACP v2 environment reconciliation and the hosted-Console cost warning; they do not change the verified code/test tree. The latest PR head is `d4ab936db870961345ab49ef176cfeaf97fdf703`. PR #215 remains draft and unmerged; live buyer setup, job creation, funding, submission, completion and settlement remain unexecuted.
