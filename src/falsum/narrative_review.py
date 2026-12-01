@@ -120,3 +120,56 @@ def review_narrative(
         return hold("MATERIAL_NARRATIVE_REVIEW_INCOMPLETE")
     result["decision"] = "REVIEW"
     return hold("REVIEW_ACCOUNTING_COMPLETE_SEMANTIC_JUDGMENT_NOT_VERIFIED")
+
+
+def main(argv=None) -> int:
+    """Read-only command-line intake for an explicitly supplied review."""
+    import argparse
+    from pathlib import Path
+    import re
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report", type=Path, required=True, help="Exact UTF-8 narrative text, not the outer JSON envelope")
+    parser.add_argument("--source", type=Path, required=True, help="Trusted, pinned reviewed OSV JSON")
+    parser.add_argument("--source-sha256", required=True, help="Independently obtained SHA-256 pin")
+    parser.add_argument("--review", type=Path, required=True)
+    parser.add_argument("--advisory", required=True)
+    parser.add_argument("--ecosystem", required=True)
+    parser.add_argument("--package", required=True)
+    parser.add_argument("--version", required=True)
+    args = parser.parse_args(argv)
+    if not re.fullmatch(r"[0-9a-f]{64}", args.source_sha256):
+        parser.error("source SHA-256 must be 64 lowercase hex characters")
+
+    def read_bounded(p: Path, limit: int) -> bytes:
+        if p.is_symlink() or not p.is_file():
+            raise ValueError("input must be a regular non-symlink file")
+        with p.open("rb") as stream:
+            raw = stream.read(limit + 1)
+        if not 0 < len(raw) <= limit:
+            raise ValueError("input size outside allowed range")
+        return raw
+
+    try:
+        report_raw = read_bounded(args.report, MAX_REPORT)
+        source_raw = read_bounded(args.source, MAX_SOURCE)
+        review_raw = read_bounded(args.review, 2_000_000)
+        review = json.loads(review_raw)
+        result = review_narrative(
+            report_raw, source_raw, advisory_id=args.advisory,
+            expected_source_sha256=args.source_sha256,
+            ecosystem=args.ecosystem, package=args.package,
+            version=args.version, review=review,
+        )
+    except (OSError, ValueError, UnicodeError, RecursionError):
+        print(json.dumps({"classification": "NARRATIVE_REVIEW_ACCOUNTING_ONLY",
+                          "decision": "HOLD", "reasons": ["INVALID_OR_UNREADABLE_INPUT"],
+                          "security_clearance": False, "semantic_correctness_verified": False}))
+        return 2
+    print(json.dumps(result, sort_keys=True))
+    # REVIEW is not clearance: zero only means structurally processed accounting.
+    return 0 if result["decision"] == "REVIEW" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
