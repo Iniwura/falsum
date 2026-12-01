@@ -18,7 +18,7 @@ from . import phase5cp_ironbee_prompt_reconstruction as cp
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5cq-ironbee-source-anchor-protocol.json"
-PROTOCOL_BLOB = "bd8a03d84619fbaa8f9e577d4d64a463be0cc753"
+PROTOCOL_BLOB = "c86920b94b365c2620f1400bc6c8d2bfe90077f4"
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
 
 
@@ -198,6 +198,7 @@ def _panel_labels(
     gold_text_by_pr: dict[str, dict[str, dict[str, str]]],
 ) -> dict[str, Any]:
     all_candidates: set[tuple[str, int]] = set()
+    security_category_candidates: set[tuple[str, int]] = set()
     panel_security_tp: set[tuple[str, int]] = set()
     panel_nonsecurity_tp: set[tuple[str, int]] = set()
     panel_fp: set[tuple[str, int]] = set()
@@ -209,6 +210,10 @@ def _panel_labels(
         pr_id = identity["pr_id"]
         findings = candidate_runs[pr_id]["findings"]
         all_candidates.update((pr_id, index) for index in range(len(findings)))
+        security_category_candidates.update(
+            (pr_id, index) for index, finding in enumerate(findings)
+            if finding.get("category") == "security"
+        )
         voted = judge.get("voted", {}).get(identity["golden_url"])
         need(isinstance(voted, dict) and voted.get("incomplete") is False,
              f"published judge result missing/incomplete: {pr_id}")
@@ -257,8 +262,11 @@ def _panel_labels(
     need(panel_security_tp_gold == set().union(*security_gold_by_candidate.values()),
          "panel security gold-to-candidate mapping is inconsistent")
 
+    security_category_nonmatch = security_category_candidates - panel_security_tp
     return {
         "all_candidates": all_candidates,
+        "security_category_candidates": security_category_candidates,
+        "security_category_nonmatch": security_category_nonmatch,
         "panel_security_tp": panel_security_tp,
         "panel_nonsecurity_tp": panel_nonsecurity_tp,
         "panel_fp": panel_fp,
@@ -295,6 +303,14 @@ def _gate_metrics(
         "panel_security_tp_candidates_abstained": len(abstained & tp),
         "panel_false_positive_candidates_retained": len(accepted & fp),
         "panel_false_positive_candidates_abstained": len(abstained & fp),
+        "security_category_nonmatch_candidates_retained": len(
+            accepted & labels["security_category_nonmatch"]
+        ),
+        "security_category_nonmatch_candidates_abstained": len(
+            abstained & labels["security_category_nonmatch"]
+        ),
+        "security_reference_nonmatch_candidates_retained": len(accepted - tp),
+        "security_reference_nonmatch_candidates_abstained": len(abstained - tp),
         "panel_nonsecurity_tp_candidates_retained": len(accepted & nonsecurity_tp),
         "panel_nonsecurity_tp_candidates_abstained": len(abstained & nonsecurity_tp),
         "panel_unlabelled_candidates_retained": len(
@@ -556,8 +572,8 @@ def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
     need(len(verdict_only_accepted) == 6,
          "verdict-only security-category baseline differs from frozen six candidates")
     need(len(verdict_only_accepted & labels["panel_security_tp"]) == 5
-         and len(verdict_only_accepted & labels["panel_fp"]) == 1,
-         "verdict-only baseline no longer reproduces the frozen 5 TP / 1 FP mapping")
+         and len(verdict_only_accepted - labels["panel_security_tp"]) == 1,
+         "verdict-only baseline no longer reproduces the frozen 5 security matches / 1 security-category nonmatch")
 
     panel_fp_security = verdict_only_accepted & labels["panel_fp"]
     baseline_results = {
@@ -580,8 +596,17 @@ def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
         "security_gold_matched": len(labels["panel_security_tp_gold"]),
         "security_gold_unmatched": len(labels["panel_security_fn_gold"]),
         "security_tp_candidate_findings": len(labels["panel_security_tp"]),
+        "nonsecurity_tp_candidate_findings": len(labels["panel_nonsecurity_tp"]),
         "all_panel_false_positive_candidates": len(labels["panel_fp"]),
-        "security_category_false_positive_candidates": len(panel_fp_security),
+        "security_category_candidate_findings": len(verdict_only_accepted),
+        "security_category_candidates_matched_to_security_gold": len(
+            verdict_only_accepted & labels["panel_security_tp"]
+        ),
+        "security_category_nonmatch_candidates": len(labels["security_category_nonmatch"]),
+        "security_category_nonmatch_candidates_selected_by_verdict_only": len(
+            verdict_only_accepted & labels["security_category_nonmatch"]
+        ),
+        "security_category_panel_explicit_false_positive_candidates": len(panel_fp_security),
         "is_independent_human_adjudication": False,
     }
 
