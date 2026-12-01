@@ -102,14 +102,17 @@ class TelegraphAcpBindingTests(unittest.TestCase):
         }
         requirement_raw = raw_json(requirement)
         entries = [
-            {"kind": "system", "event": {"type": "job.created", "client": buyer,
-                                         "provider": binding.FALSUM_PROVIDER_WALLET,
-                                         "evaluator": buyer}},
-            {"kind": "message", "from": buyer, "contentType": "requirement",
+            {"kind": "system", "onChainJobId": outer_job_id, "chainId": binding.ACP_CHAIN_ID,
+             "event": {"type": "job.created", "jobId": outer_job_id, "client": buyer,
+                       "provider": binding.FALSUM_PROVIDER_WALLET, "evaluator": buyer}},
+            {"kind": "message", "onChainJobId": outer_job_id, "chainId": binding.ACP_CHAIN_ID,
+             "from": buyer, "contentType": "requirement",
              "content": requirement_raw.decode("utf-8")},
-            {"kind": "system", "event": {"type": "budget.set", "amount": 0.01}},
-            {"kind": "system", "event": {"type": "job.funded", "client": buyer,
-                                         "amount": 0.01}},
+            {"kind": "system", "onChainJobId": outer_job_id, "chainId": binding.ACP_CHAIN_ID,
+             "event": {"type": "budget.set", "jobId": outer_job_id, "amount": 0.01}},
+            {"kind": "system", "onChainJobId": outer_job_id, "chainId": binding.ACP_CHAIN_ID,
+             "event": {"type": "job.funded", "jobId": outer_job_id, "client": buyer,
+                       "amount": 0.01}},
         ]
         history = {
             "protocol": "v2", "status": "funded", "chainId": binding.ACP_CHAIN_ID,
@@ -225,25 +228,18 @@ class TelegraphAcpBindingTests(unittest.TestCase):
         }
         raw_events = []
         for entry in history["entries"]:
+            event_entry = copy.deepcopy(entry)
             if entry["kind"] == "message":
-                event_entry = dict(entry)
                 tools = ["setBudget"]
+                session_status = "open"
             else:
-                event_entry = {"kind": "system", "event": dict(entry["event"])}
                 event_type = event_entry["event"]["type"]
-                if event_type == "job.created":
-                    event_entry["event"].update({"jobId": acp["job_id"], "client": acp["buyer"],
-                                                 "provider": acp["provider"]})
-                if event_type == "job.funded":
-                    event_entry["event"].update({"jobId": acp["job_id"], "client": acp["buyer"]})
-                tools = ["submit"] if event_type == "job.funded" else []
-            session_status = "open"
-            if entry["kind"] == "system":
                 session_status = {
                     "job.created": "open",
                     "budget.set": "budget_set",
                     "job.funded": "funded",
-                }[entry["event"]["type"]]
+                }[event_type]
+                tools = ["submit"] if event_type == "job.funded" else []
             raw_events.append({
                 "jobId": acp["job_id"], "chainId": acp["chain_id"],
                 "status": session_status,
