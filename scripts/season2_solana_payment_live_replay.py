@@ -55,20 +55,52 @@ def intent_readback():
         return {"status":"HOLD_UNVERIFIED","reason":type(e).__name__+": "+str(e)[:180]}
 
 def discover():
-    # First supported transaction in separately frozen historical convenience
-    # roster. Preserve first scan failure in prior workflow; no representativeness
-    # or provider-quality claim.
+    # First supported transaction from a bounded recent finalized block account
+    # roster, selected by small account count and System Program presence.
+    # No representative sampling or provider-quality claim.
     errors=Counter()
     discovery=[]
     for url in m.RPC_SOURCES:
         try:
             m.require(m.rpc(url,"getGenesisHash",[])==m.GENESIS,"wrong discovery chain")
-            rows=[{"signature":sig,"err":None} for sig in HISTORICAL]
-            m.require(len(rows)==3,"historical candidate roster changed")
+            head=m.rpc(url,"getSlot",[{"commitment":"finalized"}])
+            m.uint(head,positive=True)
+            rows=[]
+            block_audit=[]
+            for delta in (4,12,24):
+                slot=head-delta
+                try:
+                    b=m.rpc(url,"getBlock",[slot,{"commitment":"finalized","encoding":"jsonParsed",
+                            "transactionDetails":"accounts","rewards":False,"maxSupportedTransactionVersion":1}])
+                    m.require(isinstance(b,dict) and isinstance(b.get("transactions"),list),"block account roster missing")
+                    n=0
+                    for item in b["transactions"]:
+                        if not isinstance(item,dict):continue
+                        body=item.get("transaction")
+                        meta=item.get("meta")
+                        if not isinstance(body,dict) or not isinstance(meta,dict) or "err" not in meta or meta["err"] is not None:continue
+                        keys=body.get("accountKeys")
+                        sigs=body.get("signatures")
+                        if not isinstance(keys,list) or not 3<=len(keys)<=5 or not isinstance(sigs,list) or not sigs:continue
+                        # Candidate selection uses account-list metadata, never an assumed payment result.
+                        addrs=[k.get("pubkey") if isinstance(k,dict) else k for k in keys]
+                        if m.SYSTEM not in addrs:continue
+                        if isinstance(item.get("version"),int) and item["version"]>0:continue
+                        if sigs[0] in {r["signature"] for r in rows}:continue
+                        n+=1
+                        if len(rows)<18:rows.append({"signature":sigs[0],"err":None,"discovery_slot":slot})
+                    block_audit.append({"slot":slot,"transactions":len(b["transactions"]),"short_account_candidates":n})
+                except (OSError,ValueError,TypeError,KeyError) as e:
+                    block_audit.append({"slot":slot,"error":type(e).__name__+": "+str(e)[:120]})
+                if len(rows)>=18:break
+            if not rows:
+                errors["no_short_account_block_candidates"]+=1
+                discovery.append({"source":url,"block_audit":block_audit,"roster":[],"examined":0})
+                continue
         except (OSError,ValueError,TypeError,KeyError) as e:
             errors[type(e).__name__+": "+str(e)[:120]]+=1;continue
         roster=[r.get("signature") for r in rows if isinstance(r,dict)]
-        discovery.append({"source":url,"roster":roster,"examined":0})
+        discovery.append({"source":url,"block_audit":block_audit,"roster":roster,"examined":0})
         for row in rows:
             discovery[-1]["examined"]+=1
             if not isinstance(row,dict) or row.get("err") is not None:
@@ -113,7 +145,7 @@ def discover():
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--out",type=Path,required=True)
     a=p.parse_args()
-    result={"classification":"PUBLIC_READ_ONLY_NATIVE_SOL_REPLAY","sample_method":"HISTORICAL_EXPLORER_CONVENIENCE_CANDIDATES","prior_recent_sample_failed":True,"intent_registry":intent_readback(),**discover()}
+    result={"classification":"PUBLIC_READ_ONLY_NATIVE_SOL_REPLAY","sample_method":"BOUNDED_FINALIZED_BLOCK_ACCOUNT_ROSTER","prior_recent_sample_failed":True,"prior_historical_sample_failed":True,"intent_registry":intent_readback(),**discover()}
     a.out.parent.mkdir(parents=True,exist_ok=True)
     with a.out.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True);f.write("\n")
     print(json.dumps(result,sort_keys=True))
