@@ -105,7 +105,7 @@ def run_repo(repo,entry):
     try:
         gt,h=fetch(f"ground-truth/{repo}/ground-truth.json")
         hashes.append(h)
-        need(gt["repo_id"]==repo and gt["commit_sha"]==entry["commit_sha"],"reference identity mismatch")
+        need(gt["repo_id"] in (repo,repo.removeprefix("realvuln-")) and gt["commit_sha"]==entry["commit_sha"] and gt["repo_url"]==entry["repo_url"],"reference identity mismatch")
         need(gt["language"]=="javascript" and gt["authorship"]=="human_authored","reference cohort mismatch")
         labels=gt["findings"]
         need(sum(g["is_vulnerable"] is True and g.get("scoring","scored")=="scored" for g in labels)==entry["vulnerable_findings"],"manifest count mismatch")
@@ -145,6 +145,7 @@ def main():
              "No semantic correctness, automatic clearance, ranking or production adoption claims."]}
     a.out.parent.mkdir(parents=True,exist_ok=True)
     with a.out.open("x",encoding="utf-8") as f:json.dump(report,f,indent=2,sort_keys=True);f.write("\n")
+    print(json.dumps({"incomplete":[{k:v for k,v in row.items() if k not in ("inputs","scores","support_counts")} for row in rows if row["status"]!="COMPLETE"]},sort_keys=True))
     print(json.dumps({k:v for k,v in report.items() if k not in ("records","limitations")},sort_keys=True))
     return 0 if len(complete)==len(REPOS) else 2
 if __name__=="__main__":raise SystemExit(main())
