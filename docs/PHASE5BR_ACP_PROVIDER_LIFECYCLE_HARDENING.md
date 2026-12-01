@@ -12,6 +12,7 @@ The ACP v2 event contract at the pinned upstream source defines `job.created` wi
 
 - Require provider role on both system and message envelopes.
 - Cross-check the CLI session job/chain identifiers against the nested SDK entry identifiers whenever the nested identifiers are present; reject explicit legacy envelopes.
+- Bind the session status to the latest system event using the pinned ACP v2 `JobSession` derivation: `job.created` → `open`, `budget.set` → `budget_set`, `job.funded` → `funded`, and corresponding submitted/terminal states. Requirement messages must arrive while status is `open`. Upstream source: [pinned jobSession.ts](https://github.com/Virtual-Protocol/acp-node-v2/blob/392dcc6eb17a6884c214c21aff31afa1b99f45ae/src/jobSession.ts).
 - Require the CLI session status to match each system event's lifecycle state and require requirement messages to arrive while the job is open.
 - Require buyer and provider to be distinct.
 - Require the event's `setBudget` tool authorization before proposing the budget.
@@ -42,4 +43,4 @@ PYTHONPATH=src python -m unittest discover -s tests -p 'test_phase5bg_telegraph_
 
 This hardens local event interpretation only. It does not authenticate event envelopes, verify on-chain amounts/receipts, confirm that a platform sandbox is accessible, provide a distinct buyer agent, prove independent Virtuals collaboration, or complete Discord showcase use case #08. The authenticated caller remains responsible for supplying original ACP history and caller-verified Telegraph custody. Live execution remains explicitly owner-approved and budget-capped in [Phase5BF](PHASE5BF_ACP_LIVE_EXECUTION_PREP.md).
 
-**Status: additional fail-closed hardening committed to the existing draft PR; latest exact-head CI pending.**
+**Status: additional fail-closed hardening committed to the existing draft PR.** Latest exact code/test head `d1340474c750e2c14c0f36dc45ed86bb30a7df63` passed the dedicated Phase5BR suite (33 tests); full PR-wide checks remain pending.
