@@ -360,9 +360,13 @@ def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
     need(co.git_blob_sha(cp.PROTOCOL_PATH.read_bytes()) ==
          protocol["dataset"]["phase5cp_protocol_blob"],
          "Phase5CQ Phase5CP prerequisite blob changed")
-    need(phase5co["dataset"]["commit"] == protocol["dataset"]["commit"]
+    need(phase5co["dataset"]["repository"] == protocol["dataset"]["repository"]
+         and phase5co["dataset"]["commit"] == protocol["dataset"]["commit"]
          and phase5cp["dataset"]["commit"] == protocol["dataset"]["commit"],
-         "Phase5CQ dataset commit differs from a prerequisite")
+         "Phase5CQ dataset identity differs from a prerequisite")
+    need(phase5co["dataset"]["goldens"]["blob"] == protocol["dataset"]["goldens_blob"]
+         and phase5co["selection"]["judge_result"]["blob"] == protocol["dataset"]["judge_blob"],
+         "Phase5CQ gold/reference blobs differ from Phase5CO")
     candidate_config = phase5co["selection"]["candidate_config"]
     need(candidate_config.get("model_id") == protocol["dataset"]["candidate_model"]
          and candidate_config.get("tier") == protocol["dataset"]["candidate_tier"]
@@ -405,12 +409,17 @@ def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
 
     # Re-run both prerequisite gates on the exact frozen inputs.
     ingestion = co.run_ingestion(phase5co)
-    need(ingestion["status"] == "INGESTION_VERIFIED",
-         "Phase5CO pinned candidate/reference ingestion did not pass")
+    need(ingestion["status"] == "INGESTION_VERIFIED"
+         and ingestion["source_pr_count"] == 7
+         and ingestion["source_repository_count"] == 5
+         and ingestion["security_gold_comment_count"] == 11
+         and ingestion["candidate_finding_count"] == 46,
+         "Phase5CO pinned candidate/reference ingestion did not reproduce the frozen cohort")
     prompt_audit = cp.run_audit(phase5cp, token)
     need(prompt_audit["exact_prompt_reconstruction_count"] == 7
-         and prompt_audit["source_pr_count"] == 7,
-         "Phase5CP did not reconstruct all seven exact candidate prompts")
+         and prompt_audit["source_pr_count"] == 7
+         and prompt_audit["source_file_count"] == 144,
+         "Phase5CP did not reconstruct all seven exact prompts and 144 changed files")
 
     candidate_runs, judge, gold_text_by_pr = _load_inputs(phase5co)
     labels = _panel_labels(phase5co, candidate_runs, judge, gold_text_by_pr)
