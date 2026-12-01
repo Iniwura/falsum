@@ -23,15 +23,17 @@ def parse_target(target):
     if any(x in {".",".."} for x in name.split("/")):raise ValueError("invalid name")
     return system,name,version
 
-def retrieve(url,data=None):
+def retrieve(url,data=None,*,max_bytes=8_000_000):
+    if type(max_bytes) is not int or not 1 <= max_bytes <= 32_000_000:
+        raise ValueError("invalid response bound")
     try:
         req=Request(url,data=data,headers={"Accept":"application/json","Content-Type":"application/json","User-Agent":"FALSUM-source-review/1.0"})
         with urlopen(req,timeout=18) as r:
-            if r.status!=200 or r.geturl()!=url:raise ValueError("unexpected HTTP response")
-            raw=r.read(8_000_001)
-        if len(raw)>8_000_000:raise ValueError("response exceeds bound")
+            if r.status!=200 or r.geturl()!=url:return None,{"error":"unexpected_http_response"}
+            raw=r.read(max_bytes+1)
+        if len(raw)>max_bytes:return None,{"error":"response_exceeds_bound","max_bytes":max_bytes}
         doc=json.loads(raw.decode("utf-8","strict"))
-        return doc,{"http":200,"sha256":hashlib.sha256(raw).hexdigest()}
+        return doc,{"http":200,"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw)}
     except HTTPError as e:return None,{"http":e.code}
     except (OSError,ValueError,TypeError) as e:return None,{"error":type(e).__name__}
 
@@ -93,5 +95,10 @@ def review(target):
     hm={"status":"not_needed"}
     baseline=assess_snapshot(target,registry,osv)
     if system=="npm" and baseline["decision"]=="HOLD" and baseline["advisory_ids"]:
-        history,hm=retrieve("https://registry.npmjs.org/"+quote(name,safe="@"))
+        history_url="https://registry.npmjs.org/"+quote(name,safe="@")
+        history,hm=retrieve(history_url)
+        if hm.get("error")=="response_exceeds_bound":
+            first=hm
+            history,hm=retrieve(history_url,max_bytes=32_000_000)
+            hm={**hm,"initial_attempt":first}
     return {**assess_snapshot(target,registry,osv,history),"deps_dev":rm,"osv":om,"npm_history_source":hm,"prior_policy_decision":baseline["decision"]}
