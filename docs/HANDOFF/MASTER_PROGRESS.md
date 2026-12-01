@@ -487,3 +487,11 @@ The implementation and local test sequence are materially complete. Remaining So
 - PR #215 code/test head `df598cbb44aac3770fc5a3bc5591782cca2f7b43` passed all 11 unique PR-triggered workflow checks. The dedicated Phase5BR suite passed 35 tests across four suites; Phase5BE event handling and strict v2 Telegraph binding passed; Phase5BD preparation, Foundation (Python 3.11/3.12/3.13), Windows LF reproducibility, public-source replay, Phase5AG, Phase5DG, Playwright/accessibility, counterfactual draft evaluation and Telegraph diagnostic gate all passed.
 - The 35-test count is not a live ACP transaction. The public-source replay workflow is not an independent human review. PR #215 remains draft and unmerged; no second buyer, signer, wallet funding, Telegraph payment, ACP job or settlement exists.
 - Documentation-only commits after the verified code/test head add Phase5BI current-v2 environment reconciliation and a Console-cost warning. The latest PR #215 doc update records exact checks; the verified code/test tree is unchanged.
+
+
+### Solana / ResQ queue and owner-triage exact-head checks — 1 December 2026
+
+- PR #217 source-pointer queue head `bf33d3c55596e087518d9cdde0e0e8e6923c865e` passed all 9 listed workflows. The 39 scanner-positive findings remain `UNREVIEWED` in the original queue.
+- PR #224 owner-side preliminary triage head `acc70797bcfa19f01d4bc0de978dabc8b08cfdd9` passed all 8 listed workflows. It records 35 contradicted and 4 insufficient-evidence decisions. This is owner/assistant-assisted static triage, not independent human adjudication and not a precision/recall measurement.
+- PR #228 Solana/ResQ build and source replay head `6c35e9528b0c192853caf4bc4c8a8a456aac40de` passed its 5 listed workflows. PR #234 remains merged with its previously verified ProgramTest/SBF evidence. The three behavioral probes remain separate from the 39 SolSec queue findings.
+- PRs #217, #224 and #228 remain draft/unmerged. Independent Solana developer reproduction and ResQ maintainer clarification remain outstanding. Do not describe owner-run CI as external adoption or security clearance.
