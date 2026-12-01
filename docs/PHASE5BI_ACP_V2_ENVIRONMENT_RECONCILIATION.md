@@ -43,3 +43,10 @@ A generic instruction to continue FALSUM engineering is not approval for these a
 Mission 08's provider implementation is prepared and locally tested. The remaining external prerequisite is the separate buyer/client agent and a current, authenticated same-chain route. This ChatGPT session has GitHub repository access but no Virtuals account-write connector, no ACP CLI execution environment, and no connected browser-control context; therefore it cannot truthfully claim to create the buyer or approve its signer here. Continue read-only code, source and test work. When the owner completes the buyer setup or connects an authorized Virtuals execution environment, perform fresh read-only verification first and stop at every approval gate.
 
 No agent was created, no signer was added, no wallet was funded, no transaction was signed or broadcast, no Telegraph payment was made, and no ACP job was created or settled in this phase.
+
+
+## No-code Console cost warning
+
+The current [Agent Console documentation](https://os.virtuals.io/console) describes a different hosted launch path: it provisions hosting and a wallet, automatically creates an agent token with liquidity pairing, charges a 3 USDC one-time tokenization fee, provides a 7-day hosting trial, and then charges 20 USDC/month from the agent wallet. Do **not** enable the Console/hosted launch path for this buyer merely to create an ACP counterparty. It would add tokenization and recurring hosting costs outside the proposed $0.02 test ceiling.
+
+The current CLI Quickstart instead describes `acp agent create` as provisioning an agent wallet and email inbox; tokenization is a separate optional command. If the owner elects to create the buyer, use the current CLI agent-identity path rather than the hosted Console path, and inspect the exact signer-approval URL and policy before approving. This ChatGPT session cannot run the CLI or click/approve the signer URL.
