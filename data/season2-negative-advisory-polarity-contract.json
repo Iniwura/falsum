@@ -1,0 +1,15 @@
+{
+  "schema": "falsum.explicit-negative-advisory-scope.v1",
+  "parent": "e8ddcee0d8d9ac73246c50d1229c26b767d58cac",
+  "cohort": "unchanged 177 graded Phase5CV historical responses",
+  "development_exposure": "Observed round-2 negative advisory summary template before this protocol; retrospective repair, not blind",
+  "contract": [
+    "Recognize only complete OSV.dev lists no known vulnerabilities affecting <package> <version> on <ecosystem>. statement",
+    "Require matching exact version, exact package (Maven slash spelling permitted), exact ecosystem, Secure and integer zero count, no additional issues or narrative",
+    "Require authenticated exact-version empty OSV query; no claim of exploitability or absence of undisclosed vulnerabilities",
+    "Recognized shortened Go package name remains target-binding HOLD, not full package match",
+    "Explicit negative grammar is never interpreted as positive affected claim",
+    "Never grant full-answer acceptance or security clearance; do not relabel original benchmark"
+  ],
+  "measurement": "Attribute original 20 conflicts by narrow grammar and binding; report target/version mismatches and no matched template separately; compare old decisions with counterfactual conservative HOLD for recognized false-positive polarity; no performance or score claim from reusing the cohort"
+}
