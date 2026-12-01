@@ -27,6 +27,8 @@
 - **Published Qwen2.5 experiments:** The 0.5B and 1.5B models abstained on all 24 prompts and failed the source-present cases. They did not demonstrate source-sensitive security-review capability.
 - **Phase5BI reviewed-reference scorecard:** On its frozen public roster, FALSUM suppresses two known inapplicable references from the 12-reference accept-all baseline, giving 10/10 narrow reviewed-reference precision and a 2/12 false-positive reduction. This is not recall, human gold or model accuracy.
 
+- **Live public evidence experience:** [Witness](https://falsum-evidence-lab.vercel.app/witness/) and [Applications](https://falsum-evidence-lab.vercel.app/applications/) passed [public Playwright run 46547210988](https://github.com/Iniwura/falsum/actions/runs/46547210988): four desktop/mobile route combinations, HTTP 200, expected title/main/H1/viewport and zero axe violations. [Screenshots/accessibility artifact 15440225140](https://github.com/Iniwura/falsum/actions/runs/46547210988/artifacts/15440225140). This is a candidate accessible web equivalent; it is not a recorded 2–5 minute video, does not run live model inference, and does not show registered adapter or Ranking impact. Organizer acceptance as the equivalent is unconfirmed.
+
 ### Independent developer and ecosystem evidence
 
 - **Femtech-web:** Supplied a same-Intent Axios version-boundary counterexample. FALSUM froze the case and added source-bound advisory/version checks. [Issue #113](https://github.com/Iniwura/falsum/issues/113) · [PR #219](https://github.com/Iniwura/falsum/pull/219), 28/28 workflows passed on its recorded exact head. No independent review of the hardened parser is claimed.
