@@ -4,7 +4,7 @@
 
 The original prepare-only event handler's documented invariant says the provider waits for the buyer requirement after `job.created`, but the implementation accepted a requirement message before the creation event and could return `READY_FOR_BUDGET`. It also did not bind the job-created client/provider/evaluator fields as a required participant set, did not require the provider role for message envelopes, did not compare the funded amount to the budget-set amount, and did not reject events after a terminal state. A submitted event could also be observed before funding.
 
-A second review found that the outer CLI session `jobId`/`chainId` were not cross-checked against the nested SDK entry's `onChainJobId`/`chainId`, the buyer could equal the provider, `setBudget` authorization was not checked before proposing a budget, and the lifecycle accepted any positive matching budget even though the registered offering and approved first-job cap are both 0.01 USDC. The normalizer also did not explicitly reject CLI envelopes marked as legacy or compare the session status with the event type.
+A second review found that the outer CLI session `jobId`/`chainId` were not cross-checked against the nested SDK entry's `onChainJobId`/`chainId`, the buyer could equal the provider, `setBudget` authorization was not checked before proposing a budget, and the lifecycle accepted any positive matching budget even though the registered offering and proposed first-job safety cap are both 0.01 USDC. The normalizer also did not explicitly reject CLI envelopes marked as legacy or compare the session status with the event type.
 
 The ACP v2 event contract at the pinned upstream source defines `job.created` with client/provider/evaluator, `budget.set` and `job.funded` with amounts, `job.submitted` with provider, `job.completed` with evaluator and `job.rejected` with rejector. Source: [ACP v2 event types](https://github.com/Virtual-Protocol/acp-node-v2/blob/392dcc6eb17a6884c214c21aff31afa1b99f45ae/src/events/types.ts).
 
@@ -64,3 +64,6 @@ New regressions cover zero addresses, missing nested/event job identifiers, eval
 ## Buyer identity status
 
 The owner confirmed on 1 December that no separate buyer agent has been registered. The existing FALSUM provider remains registered and is not to be recreated. A distinct buyer/requestor identity and its restricted smart-wallet setup are still required for the self-evaluation workflow. No buyer registration, wallet creation, signer permission change, funding, paid Telegraph request, ACP job, submission, completion or settlement has been performed.
+
+
+The 0.01 USDC constant is explicitly named `PROPOSED_BUDGET_CAP_USDC`: it matches the existing offering and bounds the local planner only. It is not a wallet authorization, funding approval, or permission to create or complete a live job.
