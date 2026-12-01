@@ -4,7 +4,7 @@
 
 The original prepare-only event handler's documented invariant says the provider waits for the buyer requirement after `job.created`, but the implementation accepted a requirement message before the creation event and could return `READY_FOR_BUDGET`. It also did not bind the job-created client/provider/evaluator fields as a required participant set, did not require the provider role for message envelopes, did not compare the funded amount to the budget-set amount, and did not reject events after a terminal state. A submitted event could also be observed before funding.
 
-A second review found that the outer CLI session `jobId`/`chainId` were not cross-checked against the nested SDK entry's `onChainJobId`/`chainId`, the buyer could equal the provider, `setBudget` authorization was not checked before proposing a budget, and the lifecycle accepted any positive matching budget even though the registered offering and approved first-job cap are both 0.01 USDC. The normalizer also did not explicitly reject CLI envelopes marked as legacy.
+A second review found that the outer CLI session `jobId`/`chainId` were not cross-checked against the nested SDK entry's `onChainJobId`/`chainId`, the buyer could equal the provider, `setBudget` authorization was not checked before proposing a budget, and the lifecycle accepted any positive matching budget even though the registered offering and approved first-job cap are both 0.01 USDC. The normalizer also did not explicitly reject CLI envelopes marked as legacy or compare the session status with the event type.
 
 The ACP v2 event contract at the pinned upstream source defines `job.created` with client/provider/evaluator, `budget.set` and `job.funded` with amounts, `job.submitted` with provider, `job.completed` with evaluator and `job.rejected` with rejector. Source: [ACP v2 event types](https://github.com/Virtual-Protocol/acp-node-v2/blob/392dcc6eb17a6884c214c21aff31afa1b99f45ae/src/events/types.ts).
 
@@ -12,6 +12,7 @@ The ACP v2 event contract at the pinned upstream source defines `job.created` wi
 
 - Require provider role on both system and message envelopes.
 - Cross-check the CLI session job/chain identifiers against the nested SDK entry identifiers whenever the nested identifiers are present; reject explicit legacy envelopes.
+- Require the CLI session status to match each system event's lifecycle state and require requirement messages to arrive while the job is open.
 - Require buyer and provider to be distinct.
 - Require the event's `setBudget` tool authorization before proposing the budget.
 - Reject requirement messages before `job.created`.
@@ -25,7 +26,7 @@ The ACP v2 event contract at the pinned upstream source defines `job.created` wi
 
 ## Tests
 
-The original constructed acceptance/safety tests remain. New regressions cover out-of-order requirement, participant binding, nested-envelope job/chain mismatch, distinct buyer/provider, set-budget tool authorization, fixed budget caps, malformed identities, provider role, submission order and post-terminal events. The dedicated workflow also runs the adjacent ACP acceptance, provider preparation and Telegraph binding suites.
+The original constructed acceptance/safety tests remain. New regressions cover out-of-order requirement, participant binding, nested-envelope job/chain mismatch, session-status/event mismatch, distinct buyer/provider, set-budget tool authorization, fixed budget caps, malformed identities, provider role, submission order and post-terminal events. The dedicated workflow also runs the adjacent ACP acceptance, provider preparation and Telegraph binding suites.
 
 Run locally:
 
@@ -41,4 +42,4 @@ PYTHONPATH=src python -m unittest discover -s tests -p 'test_phase5bg_telegraph_
 
 This hardens local event interpretation only. It does not authenticate event envelopes, verify on-chain amounts/receipts, confirm that a platform sandbox is accessible, provide a distinct buyer agent, prove independent Virtuals collaboration, or complete Discord showcase use case #08. The authenticated caller remains responsible for supplying original ACP history and caller-verified Telegraph custody. Live execution remains explicitly owner-approved and budget-capped in [Phase5BF](PHASE5BF_ACP_LIVE_EXECUTION_PREP.md).
 
-**Status: additional fail-closed hardening committed to the existing draft PR; exact-head CI pending.**
+**Status: additional fail-closed hardening committed to the existing draft PR; latest exact-head CI pending.**
