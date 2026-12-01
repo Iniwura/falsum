@@ -107,3 +107,10 @@ Keep all previous negative evidence and stop conditions. No secret, private key,
 - No independent Solana reviewer or ResQ maintainer response is recorded.
 - No independent human gold corpus is available for a valid same-Intent benchmark improvement.
 - No live ACP job, Telegraph purchase, escrow settlement, or independent Virtuals collaboration is verified.
+
+
+### Exact-head check update — 1 December 2026
+
+- ACP PR #215 exact latest head `879d585df63ad7c9d95fb2c397cb1884ac07cb10`: all 11 distinct PR workflows now passed, including Phase5BR 33-test lifecycle suite, Phase5BE, Phase5BD, Foundation, Windows LF, Phase5DG, Playwright/accessibility, Phase5AG, public replay, counterfactual and Telegraph diagnostic. PR remains draft; no live ACP mutation is claimed.
+- ResQ PR #228 latest docs head `6c35e9528b0c192853caf4bc4c8a8a456aac40de`: Foundation, Playwright/accessibility, PR counterfactual and Telegraph diagnostic passed; Phase5DG source audit was still running at the latest status check. Wait for that exact-head audit before calling all PR checks green.
+- The ResQ behavior memo and remediation matrix are saved in PR #228. No source patch was applied upstream. Independent reviewer and maintainer clarification remain blockers.
