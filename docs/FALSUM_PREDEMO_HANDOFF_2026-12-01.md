@@ -64,6 +64,13 @@ No official submission, external demo publication, deployment, payment, paid cal
 The current [Telegraph Evaluation Material guidance](https://docs.telegraphprotocol.com/docs/bounties/evaluation-material) says to start with an open issue labelled `work:evaluator`; that issue defines public category, permitted scope, acceptance evidence and authorized submission channel. It also prohibits publishing hidden qualification prompts, expected answers, evaluation distributions, private node diagnostics, customer inputs or source credentials. A read-only query of the official bounties repository for open issues carrying `work:evaluator` returned zero results at this checkpoint. Therefore there is no currently discoverable issue-specific acceptance channel for a new FALSUM material contribution. Do not repurpose Mission 14 or another unrelated issue, upload material, or publish protected examples as a workaround. This is an external governance blocker, not evidence of material rejection.
 
 
+
+
+## Latest Telegraph live readback — 1 December 2026 00:33 UTC
+
+The latest exact-head read-only run [46546128644](https://github.com/Iniwura/falsum/actions/runs/46546128644) returned **20/20 Eligible rows** for the public `/submit` comment address on SECURITY_REVIEW_GENERAL. Aggregate-only artifact [15438607758](https://github.com/Iniwura/falsum/actions/runs/46546128644/artifacts/15438607758), SHA-256 `674cec839f0a55fb29807ce72dde63f0e6e15f4d31761b397c24be7e5b72e010`.
+
+The separately queried Intent-wide pool returned 1,379 eligible rows, 11 eligible submitters, current epoch 90, active snapshot epoch 11 and runtime minimum 3; threshold reached. The contributor endpoint proves address-level row status only. The aggregate endpoint identifies no contributor or row, so it does not prove FALSUM's 20 rows are in the active snapshot or were used for Ranking. Cryptographic address ownership, maintainer acceptance, independent expert validation and adapter registration remain unverified.
 ## Growth evidence correction — 1 December 2026
 
 Four original public technical updates are verified on four distinct dates (2, 17, 21 and 24 November) in [H2_VERIFIED_GROWTH_EVIDENCE.md](H2_VERIFIED_GROWTH_EVIDENCE.md). The official rules permit GitHub as a public developer channel. This supports the update/distribution evidence; it does not assign organizer points or prove adoption by itself.
