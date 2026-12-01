@@ -480,3 +480,10 @@ The implementation and local test sequence are materially complete. Remaining So
 
 - Current no-code Agent Console docs say Console launch automatically tokenizes the agent, costs 3 USDC one-time, includes a 7-day hosting trial and then costs 20 USDC/month. This is not appropriate for a minimal ACP buyer unless explicitly approved; do not enable Console/hosted launch or tokenization merely to create a counterparty.
 - The current CLI `acp agent create` path provisions wallet/email, with tokenization as a separate optional command. It still requires agent creation and a browser-approved signer for on-chain actions. No CLI execution, account creation or signer approval is available in this session. See the cost warning in Phase5BI.
+
+
+### ACP lifecycle exact-head result — 1 December 2026
+
+- PR #215 code/test head `df598cbb44aac3770fc5a3bc5591782cca2f7b43` passed all 11 unique PR-triggered workflow checks. The dedicated Phase5BR suite passed 35 tests across four suites; Phase5BE event handling and strict v2 Telegraph binding passed; Phase5BD preparation, Foundation (Python 3.11/3.12/3.13), Windows LF reproducibility, public-source replay, Phase5AG, Phase5DG, Playwright/accessibility, counterfactual draft evaluation and Telegraph diagnostic gate all passed.
+- The 35-test count is not a live ACP transaction. The public-source replay workflow is not an independent human review. PR #215 remains draft and unmerged; no second buyer, signer, wallet funding, Telegraph payment, ACP job or settlement exists.
+- Documentation-only commits after the verified code/test head add Phase5BI current-v2 environment reconciliation and a Console-cost warning. The latest PR #215 doc update records exact checks; the verified code/test tree is unchanged.
