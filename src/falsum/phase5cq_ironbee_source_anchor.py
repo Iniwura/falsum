@@ -447,8 +447,9 @@ def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
 
     for identity in identities:
         pr_id = identity["pr_id"]
-        mirror_repo = identity["mirror_repository"]
-        pr_number = identity["mirror_pr_number"]
+        frozen_source = frozen_sources[pr_id]
+        mirror_repo = frozen_source["mirror_repository"]
+        pr_number = frozen_source["mirror_pr_number"]
         expected_changed_files = int(metadata_by_pr[pr_id]["changed_files"])
 
         pr = cp.github_json(f"/repos/{mirror_repo}/pulls/{pr_number}", token)
@@ -513,7 +514,7 @@ def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
 
         per_pr.append({
             "pr_id": pr_id,
-            "source_repository": identity["source_repository"],
+            "source_repository": frozen_source["source_repository"],
             "changed_files": len(changed_files),
             "candidate_findings": len(pr_all),
             "source_files_fetched": len(source_text_by_path),
