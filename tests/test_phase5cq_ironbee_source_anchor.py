@@ -66,7 +66,7 @@ class Phase5CQSourceAnchorTests(unittest.TestCase):
         files = {
             "src/app.ts": {
                 "status": "modified",
-                "patch": "@@ -3,2 +4,3 @@\n context\n",
+                "patch": "@@ -3,2 +4,2 @@\n context\n",
             }
         }
         result = classify_finding_anchor(
