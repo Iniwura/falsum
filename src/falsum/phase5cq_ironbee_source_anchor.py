@@ -343,6 +343,9 @@ def _per_pr_gate_metrics(
     local_tp = labels["panel_security_tp"] & local_candidates
     local_nonsecurity_tp = labels["panel_nonsecurity_tp"] & local_candidates
     local_fp = labels["panel_fp"] & local_candidates
+    local_security_category_nonmatch = (
+        labels["security_category_nonmatch"] & local_candidates
+    )
     local_gold_by_candidate = {
         key: labels["security_gold_by_candidate"][key]
         for key in local_tp
@@ -357,6 +360,7 @@ def _per_pr_gate_metrics(
         "panel_security_tp": local_tp,
         "panel_nonsecurity_tp": local_nonsecurity_tp,
         "panel_fp": local_fp,
+        "security_category_nonmatch": local_security_category_nonmatch,
         "security_gold_by_candidate": local_gold_by_candidate,
         "panel_security_tp_gold": local_tp_gold,
         "panel_security_fn_gold": local_fn_gold,
