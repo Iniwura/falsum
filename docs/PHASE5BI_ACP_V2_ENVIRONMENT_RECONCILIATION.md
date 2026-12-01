@@ -73,3 +73,28 @@ The existing FALSUM provider record was last authenticated/read back on 26 Novem
 ## Financial and mutation boundary
 
 No funds have been deposited, no Telegraph payment made, no ACP job created, no deliverable submitted, and no job completed or settled. The signer-registration screenshot proves public-key registration, not a successful on-chain signing operation. The local `0.01 USDC` cap is a software guard, not spending authority. Obtain explicit approval for the exact chain, provider, job budget, expiry and any Telegraph fee before any paid or on-chain mutation.
+
+
+## Read-only ACP CLI identity inventory — 1 December 2026
+
+The owner ran `acp agent list --json` using ACP CLI `1.0.40` after confirming the bundled skill was current (`upToDate: true`, hash `375ba85d555ca3b0`). The returned inventory contains exactly two agents:
+
+### Buyer
+- `FALSUM Buyer`, agent ID `01a22f5e-2b30-7bcc-b355-ca48018a5625`, role `HYBRID`.
+- EVM wallet `0x811b2fc84d52683716973790f8470aadba44b9da`; Solana wallet provisioned.
+- No offerings, which is expected for its intended client role.
+- The `chains` array is empty. Do not conclude from this alone that the buyer cannot create an ACP job on Base: the current CLI reference describes `acp agent whoami` chain records as per-chain token/ERC-8004 status, while the client job command takes an explicit `--chain-id`. The global environment and wallet must be checked separately.
+
+### Provider
+- `FALSUM`, agent ID `01a21868-850b-7c91-80de-65e2add32087`, role `HYBRID`.
+- EVM wallet `0x012501f623e8a45c0de5716d1228d2b61f1b3a0c`.
+- Existing offering `verifySecurityReport`, fixed price `0.01` USDC, 30-minute SLA, `requiredFunds: false`.
+- Active chain records include `8453` (Base mainnet), plus `4663` and `5042`.
+
+### Next read-only preflight
+1. Run `acp chain list --json` and confirm the CLI environment is `mainnet` and Base chain `8453` is supported.
+2. Switch only the local CLI active-agent context with `acp agent use --agent-id 01a22f5e-2b30-7bcc-b355-ca48018a5625`.
+3. Run `acp agent whoami --json`, `acp wallet address --json`, `acp wallet balance --chain-id 8453 --json`, and `acp agent signer-policy --agent-id 01a22f5e-2b30-7bcc-b355-ca48018a5625 --json`. These are inspection commands; do not run topup, client create-job, fund, submit, complete or reject yet.
+4. Confirm provider details and offering again under the provider context, then stop for owner approval of exact job/funding terms.
+
+The `chains: []` field is not itself a blocker until these CLI checks establish the active environment, supported chain and wallet status. No funding, paid request or ACP job was created during this inventory.
