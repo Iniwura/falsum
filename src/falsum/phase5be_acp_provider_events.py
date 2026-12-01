@@ -1,14 +1,15 @@
-"""Plan a FALSUM provider response from authenticated ACP event evidence.
+"""Plan a FALSUM provider response from caller-supplied ACP event envelopes.
 
-This module is deliberately prepare-only.  It consumes the JSON envelopes
+This module is deliberately prepare-only. It consumes the JSON envelopes
 produced by ``acp events drain`` (or equivalent SDK event envelopes), binds
 the buyer requirement to the provider job, and delegates funded-job
 preparation to :mod:`phase5bd_acp_provider_prepare`.
 
-It never calls an ACP mutation.  In particular, the returned budget and
-submission commands are plans for an authorized operator, not instructions
-that this module executes.  A live caller must still obtain the authenticated
-history and independently verified Telegraph purchase custody.
+It never authenticates the event stream or calls an ACP mutation. The caller
+must independently authenticate and retain the source events, job history,
+and Telegraph purchase custody before treating a plan as operational evidence.
+Returned budget and submission commands are proposals for a separately
+authorized operator, not instructions that this module executes.
 """
 from __future__ import annotations
 
@@ -35,6 +36,9 @@ EVENT_TYPES = {
     "job.completed", "job.rejected", "job.expired",
 }
 TERMINAL = {"job.completed", "job.rejected", "job.expired"}
+# Matches the currently registered verifySecurityReport price and the approved
+# first-job cap in PHASE5BF. Any price change requires an explicit review.
+APPROVED_BUDGET_USDC = Decimal("0.01")
 
 
 def protocol() -> dict[str, Any]:
@@ -68,6 +72,18 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
     job_id = raw.get("jobId", entry.get("onChainJobId"))
     require(type(chain_id) is int and chain_id > 0, "invalid event chain id")
     require(isinstance(job_id, str) and JOB_ID.fullmatch(job_id), "invalid event job id")
+    # The CLI wraps the original SDK entry in a session envelope. Bind both
+    # identity layers so a mismatched nested entry cannot be replayed under a
+    # different job or chain.
+    entry_chain_id = entry.get("chainId")
+    if entry_chain_id is not None:
+        require(type(entry_chain_id) is int and entry_chain_id == chain_id,
+                "entry chain id mismatch")
+    entry_job_id = entry.get("onChainJobId")
+    if entry_job_id is not None:
+        require(isinstance(entry_job_id, str) and entry_job_id == job_id,
+                "entry job id mismatch")
+    require(raw.get("legacy") is not True, "legacy event envelopes are unsupported")
     roles = raw.get("roles", [])
     tools = raw.get("availableTools", [])
     require(isinstance(roles, list) and all(isinstance(x, str) for x in roles), "invalid roles")
@@ -214,11 +230,14 @@ def plan_events(
             if supported_v2 and key not in bindings:
                 plans.append(_refuse(base, "TELEGRAPH_BINDING_MANIFEST_REQUIRED"))
                 continue
-            state["requirement"] = requirement
-            state["buyer"] = sender
             if requirement.get("offering") != provider.OFFERING:
                 plans.append(_refuse(base, "WRONG_OFFERING"))
                 continue
+            if "setBudget" not in event["available_tools"]:
+                plans.append(_refuse(base, "SET_BUDGET_TOOL_NOT_AUTHORIZED_BY_EVENT"))
+                continue
+            state["requirement"] = requirement
+            state["buyer"] = sender
             plans.append(_plan(base, "READY_FOR_BUDGET", "SUPPORTED_REQUIREMENT",
                                buyer=sender, offering=provider.OFFERING,
                                amount="0.01", requirement_digest=gate.digest(requirement),
@@ -253,6 +272,9 @@ def plan_events(
             if observed_provider.lower() != provider_wallet.lower():
                 plans.append(_refuse(base, "PROVIDER_IDENTITY_MISMATCH"))
                 continue
+            if buyer.lower() == observed_provider.lower():
+                plans.append(_refuse(base, "BUYER_AND_PROVIDER_MUST_BE_DISTINCT"))
+                continue
             state["created"] = True
             state["buyer"] = buyer
             state["provider"] = observed_provider
@@ -268,6 +290,9 @@ def plan_events(
             budget_amount = _positive_amount(system.get("amount"))
             if budget_amount is None:
                 plans.append(_refuse(base, "BUDGET_AMOUNT_INVALID"))
+                continue
+            if budget_amount != APPROVED_BUDGET_USDC:
+                plans.append(_refuse(base, "BUDGET_AMOUNT_OUTSIDE_APPROVED_CAP"))
                 continue
             state["budget_amount"] = budget_amount
             state["budget"] = True
@@ -288,6 +313,9 @@ def plan_events(
             funded_amount = _positive_amount(system.get("amount"))
             if funded_amount is None or state["budget_amount"] is None:
                 plans.append(_refuse(base, "FUNDED_AMOUNT_INVALID"))
+                continue
+            if funded_amount != APPROVED_BUDGET_USDC:
+                plans.append(_refuse(base, "FUNDED_AMOUNT_OUTSIDE_APPROVED_CAP"))
                 continue
             if funded_amount != state["budget_amount"]:
                 plans.append(_refuse(base, "FUNDED_AMOUNT_MISMATCH"))
