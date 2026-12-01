@@ -146,3 +146,10 @@ The current v2 setup includes agent creation and browser-approved P256 signer se
 ### Avoid unnecessary buyer-agent costs
 
 Do not use the hosted Agent Console path for the minimal ACP buyer without separate approval: current official docs say it automatically tokenizes the agent (3 USDC one-time) and charges 20 USDC/month after a 7-day trial. If creating the buyer, prefer the current CLI identity path where agent creation provisions wallet/email and tokenization is optional. Signer setup is a separate browser-approved action and still requires exact owner approval. Do not create or fund anything from this session.
+
+
+### ACP code/test gate now passed
+
+PR #215 code/test head `df598cbb44aac3770fc5a3bc5591782cca2f7b43` passed all 11 unique PR-triggered workflows. Phase5BR ran 35 tests across four suites; Phase5BE v2 event + Telegraph binding, Phase5BD preparation, Foundation across Python 3.11–3.13, Windows LF replay, Phase5AG, Phase5DG, public replay, Playwright/accessibility, counterfactual and Telegraph diagnostics passed. The PR remains draft/unmerged. Later commits only update documentation and do not change that code/test tree.
+
+The remaining ACP blocker is external buyer identity and signer setup, not the local lifecycle tests. Do not call Mission 08 live-complete until an actual same-chain job has been created, funded, submitted, evaluated and settled with receipts. No second buyer exists; no account or financial mutation has been performed.
