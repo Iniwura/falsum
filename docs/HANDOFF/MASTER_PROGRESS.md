@@ -549,3 +549,8 @@ The owner explicitly confirmed the newly generated P-256 private key has been sa
 ### Mainnet and Base support verified through CLI — 1 December 2026
 
 Owner ran `acp chain list --json` on ACP CLI v1.0.40. Output: `environment: mainnet`; Base `8453`, Robinhood Chain `4663`, Arc `5042`, Solana `501` supported. Mainnet environment and Base support are confirmed. Next: set local active agent to FALSUM Buyer, inspect buyer identity and signer policy, and read Base 8453 wallet balance. No top-up, ACP job, funding, submission or settlement has been run.
+
+
+### Testnet activated — Base Sepolia available — 1 December 2026
+
+Owner set `$env:IS_TESTNET = "true"` in PowerShell and `acp chain list --json` returned `environment: testnet`; Base Sepolia chain ID `84532` is supported. Also listed BNB testnet 97, Robinhood testnet 46630, Arc testnet 5042002, and Solana Devnet 500. Next read-only check: run `acp agent list --json` while testnet remains enabled to determine whether FALSUM Buyer and FALSUM provider exist in the isolated testnet account. Do not assume mainnet agent records carry over. No testnet agent creation, signer changes, funding or job creation has occurred.
