@@ -160,3 +160,13 @@ The remaining ACP blocker is external buyer identity and signer setup, not the l
 PR #217's 39-finding source-pointer queue passed all 9 listed workflows; the queue still marks all 39 `UNREVIEWED`. PR #224's owner-side triage passed all 8 listed workflows and records 35 contradicted / 4 insufficient-evidence; it is not independent review. PR #228's ResQ build/source replay passed all 5 listed workflows. PR #234 remains merged with 34/34 expected ProgramTest observations and 45 aggregate tests passing. Do not treat any of these owner-run checks as independent developer reproduction or maintainer acceptance. PRs #217, #224 and #228 remain drafts.
 
 Remaining Solana acceptance: independent reviewer adjudication of the 39 scanner findings, one outside developer reproduction of the three behavior probes, and maintainer clarification of route-root and delivery-policy semantics. Keep the 78/100 internal score unchanged.
+
+
+## December 1 official evaluator-material gate
+
+1. The current Anjoman guide requires an open `work:evaluator` issue or an evidenced gap filed through the board's issue forms. A read-only query found no open issue with that label. Do not upload material or treat Mission #202 / App issue #187 as evaluator authorization. Keep protected prompts, answers and private diagnostics out of public GitHub.
+2. Keep the 80 PR Guard pairs excluded until explicit permission or a suitable license exists. Sireadell's 150 accepted rows target `CODE_PATCH_VERIFY_GENERAL`, not `SECURITY_REVIEW_GENERAL`; no reuse permission is recorded.
+3. Do not invent a same-Intent benchmark. Continue only if a licensed, source-disjoint `SECURITY_REVIEW_GENERAL` cohort with independent human references becomes available. The Phase5CQ result remains negative; no measured-improvement points.
+4. Solana/ResQ: preserve the existing three behavior probes and 39-item queue. Wait for independent developer reproduction and maintainer clarification. Do not alter polygon semantics or publish a security-severity claim without confirmation.
+5. ACP PR #215's latest documentation head `1b54a437eaca25a81582f8673d049cc904b25374` has 11/11 workflows green, but remains draft. It is prepare-only; no buyer or signer exists. No Console tokenization/hosting, wallet, funding, Telegraph payment or live job is authorized.
+6. Fixed internal score remains **78/100**. The official Evaluators rubric and common Section 5 eligibility bar remain separate; official organizer score is unknown. At **1 December 2026, 23:59 UTC**, stop hackathon-specific work if still below the user's 90/100 gate unless new permission is given.
