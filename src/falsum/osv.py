@@ -17,7 +17,7 @@ except ImportError:  # pragma: no cover - packaging is a declared runtime depend
 
 ADVISORY = re.compile(r"^(?:CVE-\d{4}-\d{4,}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})$", re.I)
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$")
-STABLE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+STABLE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 GHSA_SOURCE = re.compile(r"^https://raw\.githubusercontent\.com/github/advisory-database/([a-f0-9]{40})/advisories/github-reviewed/(\d{4})/(\d{2})/(GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})/\4\.json$", re.I)
 MAX_BYTES = 3_000_000
 
