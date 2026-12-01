@@ -1,0 +1,59 @@
+name: FALSUM Solana payment evidence review
+description: Read-only two-RPC native SOL transfer evidence; never authorizes payment release.
+inputs:
+  genesis-hash:
+    description: Trusted caller-configured genesis-hash; public transaction evidence only.
+    required: true
+  signature:
+    description: Trusted caller-configured signature; public transaction evidence only.
+    required: true
+  slot:
+    description: Trusted caller-configured slot; public transaction evidence only.
+    required: true
+  source:
+    description: Trusted caller-configured source; public transaction evidence only.
+    required: true
+  destination:
+    description: Trusted caller-configured destination; public transaction evidence only.
+    required: true
+  lamports:
+    description: Trusted caller-configured lamports; public transaction evidence only.
+    required: true
+outputs:
+  decision:
+    description: decision; manual review required for every outcome.
+    value: ${{ steps.review.outputs.decision }}
+  review-required:
+    description: review-required; manual review required for every outcome.
+    value: ${{ steps.review.outputs.review-required }}
+  payment-release-authorized:
+    description: payment-release-authorized; manual review required for every outcome.
+    value: ${{ steps.review.outputs.payment-release-authorized }}
+  security-clearance:
+    description: security-clearance; manual review required for every outcome.
+    value: ${{ steps.review.outputs.security-clearance }}
+  invoice-ownership-verified:
+    description: invoice-ownership-verified; manual review required for every outcome.
+    value: ${{ steps.review.outputs.invoice-ownership-verified }}
+  replay-prevention-performed:
+    description: replay-prevention-performed; manual review required for every outcome.
+    value: ${{ steps.review.outputs.replay-prevention-performed }}
+  telegraph-receipt-verified:
+    description: telegraph-receipt-verified; manual review required for every outcome.
+    value: ${{ steps.review.outputs.telegraph-receipt-verified }}
+  automated-action-allowed:
+    description: automated-action-allowed; manual review required for every outcome.
+    value: ${{ steps.review.outputs.automated-action-allowed }}
+runs:
+  using: composite
+  steps:
+    - id: review
+      shell: bash
+      env:
+        FALSUM_GENESIS: ${{ inputs.genesis-hash }}
+        FALSUM_SIGNATURE: ${{ inputs.signature }}
+        FALSUM_SLOT: ${{ inputs.slot }}
+        FALSUM_SOURCE: ${{ inputs.source }}
+        FALSUM_DESTINATION: ${{ inputs.destination }}
+        FALSUM_LAMPORTS: ${{ inputs.lamports }}
+      run: python3 -I "$GITHUB_ACTION_PATH/run.py"
