@@ -1,6 +1,6 @@
 # Phase 5CQ — IronBee source-bound evidence gate
 
-**Status:** protocol frozen before implementation; exact-head benchmark pending.  
+**Status:** completed on exact head 5a617173db96925cbfc4d3b07bae0dc787e60147; negative incremental result.  
 **Purpose:** test whether FALSUM's source-bound file/line/diff-hunk gate adds useful evidence discipline on a real external code-review cohort. This is a bounded retrospective component evaluation, not a model-accuracy claim or Telegraph ranking result.
 
 ## Frozen inputs
@@ -74,3 +74,18 @@ No raw prompt, source code, candidate response or gold comment is written to the
 This is a source-disjoint-by-repository-identity, bounded retrospective test of a FALSUM evidence component. It is not proof of complete source independence, independent human adjudication, full AppSec correctness, provider accuracy, Telegraph material acceptance or ranking use.
 
 The fixed internal score remains 78/100 unless the measured result and its limitations justify a change under the existing rubric. No increase is pre-authorized. Official Evaluators scoring remains separate; no organizer score is assigned. No demo is permitted below 90/100.
+
+
+## Exact-head result — 1 December 2026
+
+[Exact-head run 46543229272](https://github.com/Iniwura/falsum/actions/runs/46543229272) passed; 12 focused source-anchor tests passed. Aggregate artifact [15437018193](https://github.com/Iniwura/falsum/actions/runs/46543229272/artifacts/15437018193), ZIP SHA-256 a7695a58e7f5488d894d905f67ddcb88a85e877c594d21f982dc4671d5f61ed0.
+
+| Gate | Accepted | Abstained | Coverage | Panel-relative false accepts | Panel-relative false rejects |
+|---|---:|---:|---:|---:|---:|
+| Verdict-only category filter | 6/46 | 40/46 | 13.0% | 0 | 3 |
+| Exact source-file/line baseline | 46/46 | 0/46 | 100% | 23 | 0 |
+| FALSUM changed-hunk gate | 46/46 | 0/46 | 100% | 23 | 0 |
+
+All 46 candidate lines already lay inside valid new-side diff hunks, so FALSUM's stricter condition made no difference to the context-aware source-line baseline. This is a negative incremental result. Error labels are relative to the published three-model LLM panel, not independent human AppSec gold. The 11 reference comments are dataset-described as human-checked, but matching is panel-derived; two were unmatched. The candidate model was selected on the full 50-PR benchmark, so this is not a blind model-selection holdout. Source disjointness is bounded to repository identities and a historical scan. This adjacent code-review cohort is not same-intent Telegraph material or Ranking-use evidence.
+
+Full exact counts, cohort provenance and limits are in [the Phase5CQ result report](https://github.com/Iniwura/falsum/pull/246). The fixed internal score remains 78/100; no measured-improvement point is awarded.
