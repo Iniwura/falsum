@@ -201,3 +201,8 @@ Important interpretation: buyer's `chains: []` does not alone prove ACP jobs can
 ### Mainnet and Base support verified through CLI — 1 December 2026
 
 Owner ran `acp chain list --json` on ACP CLI v1.0.40. Output: `environment: mainnet`; Base `8453`, Robinhood Chain `4663`, Arc `5042`, Solana `501` supported. Mainnet environment and Base support are confirmed. Next: set local active agent to FALSUM Buyer, inspect buyer identity and signer policy, and read Base 8453 wallet balance. No top-up, ACP job, funding, submission or settlement has been run.
+
+
+## Testnet is active — verify agent inventory before proceeding
+
+CLI v1.0.40 now reports `environment: testnet` with Base Sepolia `84532` supported after the owner set `$env:IS_TESTNET = "true"`. Next run `acp agent list --json` in the same PowerShell session. This must establish whether the existing FALSUM Buyer and FALSUM provider are available in the testnet environment. Mainnet agent records may be isolated; do not create duplicate agents, add signers, top up or create a job if either identity is missing. If identities are absent, inspect the official testnet onboarding requirements and cost first.
