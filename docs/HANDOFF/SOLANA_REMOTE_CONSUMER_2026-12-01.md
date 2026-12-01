@@ -1,0 +1,9 @@
+# Solana remote consumer checkpoint — December 1, 2026
+
+Existing draft [PR #253](https://github.com/Iniwura/falsum/pull/253) extended rather than duplicated. Frozen consumer contract b8aec3c3825cbb27255c5a917150f03812c243c6; immutable composite action 4d5bb8fca84e09605d1926d16777a4c301390cbe. Isolated Python, caller-controlled scalar inputs, positive decimal amounts/slots. Existing two-source read-only verifier; fixed decisions and seven safety fields.
+
+[Actual remote consumer run 46741397674](https://github.com/Iniwura/falsum/actions/runs/46741397674), exact head f4a9ff2782d0a2f0b0dc4ff02ab268957606ca70, job 142979237763 completed successfully. [Artifact 15538186492](https://github.com/Iniwura/falsum/actions/runs/46741397674/artifacts/15538186492); ZIP SHA256 8de99f1ec7f18a705773dc4733854a37865514096c865d619e58f634957c6eeb. Four remote invocations from isolated owner-controlled workspace without .git or src/falsum: exact historical public transfer matched, one-lamport increase rejected, wrong cluster and scientific notation held. All 28 safety assertions passed.
+
+[Developer quickstart](https://github.com/Iniwura/falsum/blob/484737b0a92afa9ca25882093e67ed2b6824f93f/docs/SEASON2_SOLANA_PAYMENT_CONSUMER.md). Broader CI still in progress at last readback, docs follow-up not fully CI-verified. PR remains draft; frozen main unchanged at bca08a3efbeeb480ea8f127ff714a26f89375a83. No independent adoption, invoice ownership proof, replay prevention, payment release, paid Telegraph integration, or full Mission 14 claim. Transfer Intent lacks callable schema. Internal score remains 86/100. No new expenditure, deployment, external outreach or submission. Master ledger append rejected by connector; this standalone checkpoint preserves the continuation evidence.
+
+Next material gate: consenting external developer execution and critique, not additional redundant owner-run consumer tests.
