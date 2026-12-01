@@ -58,11 +58,18 @@ The owner completed the Virtuals web-console setup and supplied screenshots conf
 
 - Separate buyer/client agent **FALSUM Buyer** created successfully; agent ID: `01a22f5e-2b30-7bcc-b355-ca48018a5625`.
 - Provisioned agent email: `falsum_buyer@agents.world`.
-- New embedded wallet provisioned. The owner supplied the full public EVM address `0x811b2fc84d52683716973790f8470aadba44b9da`, which matches the dashboard's abbreviated `0x811b...b9da`. This is a 20-byte EVM address; the address format itself does not prove which EVM chain is selected. The screenshot also shows a Solana wallet, which is not needed for the immediate Base/EVM ACP test.
-- An EC P-256 key pair was generated and the console confirmed **“Public key added successfully”**. One signer is visible in the wallet panel.
-- The EVM signer row displays **VIRTUALS-ONLY**. The Solana signer policy displays **SET POLICY**. Leave Solana policy unchanged unless Solana signing becomes part of scope; do not widen the EVM policy.
+- New embedded wallet provisioned. The owner supplied the full public EVM address `0x811b2fc84d52683716973790f8470aadba44b9da`, matching the dashboard's abbreviated `0x811b...b9da`.
+- An EC P-256 key pair was generated; the console confirmed **“Public key added successfully”** and shows one signer.
+- The owner explicitly confirmed that the private key was saved securely. The private key must never be requested, pasted into chat, committed, or added to project artifacts.
+- The EVM signer row displays **VIRTUALS-ONLY** (the official CLI documentation calls the preset `ACP_ONLY` / “Virtuals Only”). The Solana signer policy displays **SET POLICY**. Leave Solana policy unchanged for the Base/EVM test; do not widen the EVM signer policy.
 - Agent token was skipped, hosted Console was not enabled, Agent Card was left off, wallet balance remains `$0.00`, and no jobs or activity are shown.
 
-**Still unverified:** the owner has not yet explicitly confirmed that the one-time private key was safely saved. Do not ask them to transmit it. Confirm only that they retained it securely. The buyer address is now recorded, but the same-chain preflight still needs a fresh read-only check of the buyer's selected chain and the provider's current registration before any deposit, job creation or funding.
+## Network and execution preflight — outstanding
 
-**No transaction has been executed.** No funds have been deposited, no Telegraph payment made, no ACP job created, no deliverable submitted, and no job completed or settled. The signer-registration screenshot proves only that the public key was registered; it does not prove a successful on-chain signing operation.
+Current official ACP v2 documentation describes multi-chain support: select the chain per job. The official Quickstart and CLI documentation identify Base mainnet as chain ID `8453`; Base Sepolia is a distinct testnet (`84532`). An EVM address is chain-agnostic and does not, by itself, prove which network will be used. The buyer must explicitly use Base mainnet for this test, and the provider's current offering/registration must be freshly read and confirmed on the same chain.
+
+The existing FALSUM provider record was last authenticated/read back on 26 November with Base mainnet chain ID `8453`; that is historical evidence, not a fresh 1 December read. Before funding or job creation, perform fresh read-only checks of the active buyer identity/address, buyer wallet balance on chain `8453`, the provider's identity/offering and chain, and the current signer policy. If these checks cannot be performed with an authorized Virtuals CLI/session, stop and ask the owner to provide the relevant non-secret CLI output or dashboard screenshots. Do not infer a network from the address prefix or the UI abbreviation.
+
+## Financial and mutation boundary
+
+No funds have been deposited, no Telegraph payment made, no ACP job created, no deliverable submitted, and no job completed or settled. The signer-registration screenshot proves public-key registration, not a successful on-chain signing operation. The local `0.01 USDC` cap is a software guard, not spending authority. Obtain explicit approval for the exact chain, provider, job budget, expiry and any Telegraph fee before any paid or on-chain mutation.
