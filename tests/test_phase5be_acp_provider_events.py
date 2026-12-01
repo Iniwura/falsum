@@ -125,6 +125,14 @@ class ProviderEventTests(unittest.TestCase):
                                    advisory_bytes=self.raw)
         self.assertTrue(plans[0]["reason"].startswith("INVALID_JOB_PARTICIPANT:"))
 
+        raw_events, history, trusted = self.bundle()
+        raw_events[0]["entry"]["event"]["client"] = "0x" + "0" * 40
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertTrue(plans[0]["reason"].startswith("INVALID_JOB_PARTICIPANT:"))
+
     def test_budget_and_funding_amounts_must_match(self):
         raw_events, history, trusted = self.bundle()
         raw_events[2]["entry"]["event"]["amount"] = 0.02
@@ -186,6 +194,33 @@ class ProviderEventTests(unittest.TestCase):
         self.assertTrue(plans[0]["reason"].startswith(
             "INVALID_EVENT:entry job id mismatch"))
 
+        raw_events, history, trusted = self.bundle()
+        del raw_events[0]["entry"]["chainId"]
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertTrue(plans[0]["reason"].startswith(
+            "INVALID_EVENT:entry chain id mismatch"))
+
+        raw_events, history, trusted = self.bundle()
+        del raw_events[0]["entry"]["onChainJobId"]
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertTrue(plans[0]["reason"].startswith(
+            "INVALID_EVENT:entry job id mismatch"))
+
+        raw_events, history, trusted = self.bundle()
+        del raw_events[0]["entry"]["event"]["jobId"]
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertTrue(plans[0]["reason"].startswith(
+            "INVALID_EVENT:event job id mismatch"))
+
     def test_buyer_must_be_distinct_from_provider(self):
         raw_events, history, trusted = self.bundle()
         raw_events[0]["entry"]["event"]["client"] = self.wallet
@@ -195,6 +230,15 @@ class ProviderEventTests(unittest.TestCase):
                                    advisory_bytes=self.raw)
         self.assertEqual(plans[0]["reason"],
                          "BUYER_AND_PROVIDER_MUST_BE_DISTINCT")
+
+        raw_events, history, trusted = self.bundle()
+        raw_events[0]["entry"]["event"]["evaluator"] = self.wallet
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[0]["reason"],
+                         "EVALUATOR_AND_PROVIDER_MUST_BE_DISTINCT")
 
     def test_set_budget_tool_must_be_authorized(self):
         raw_events, history, trusted = self.bundle()
@@ -276,6 +320,44 @@ class ProviderEventTests(unittest.TestCase):
                                    custodies={(84532, "42"): trusted},
                                    advisory_bytes=self.raw)
         self.assertEqual(plans[-1]["reason"], "COMPLETED_BEFORE_SUBMISSION")
+
+    def test_submission_requires_successful_preparation(self):
+        raw_events, history, trusted = self.bundle()
+        submitted = {"jobId": "42", "chainId": 84532, "status": "submitted",
+                     "roles": ["provider"], "availableTools": [],
+                     "entry": {"kind": "system", "onChainJobId": "42", "chainId": 84532,
+                               "event": {"type": "job.submitted", "jobId": "42",
+                                         "provider": self.wallet}}}
+        plans = events.plan_events(raw_events + [submitted],
+                                   provider_wallet=self.wallet,
+                                   histories={},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[3]["reason"], "AUTHENTICATED_HISTORY_REQUIRED")
+        self.assertEqual(plans[4]["reason"], "SUBMITTED_BEFORE_PREPARATION")
+
+    def test_designated_evaluator_can_reject(self):
+        raw_events, history, trusted = self.bundle()
+        evaluator = "0x" + "3" * 40
+        raw_events[0]["entry"]["event"]["evaluator"] = evaluator
+        history["entries"][0]["event"]["evaluator"] = evaluator
+        submitted = {"jobId": "42", "chainId": 84532, "status": "submitted",
+                     "roles": ["provider"], "availableTools": [],
+                     "entry": {"kind": "system", "onChainJobId": "42", "chainId": 84532,
+                               "event": {"type": "job.submitted", "jobId": "42",
+                                         "provider": self.wallet}}}
+        rejected = {"jobId": "42", "chainId": 84532, "status": "rejected",
+                    "roles": ["provider"], "availableTools": [],
+                    "entry": {"kind": "system", "onChainJobId": "42", "chainId": 84532,
+                              "event": {"type": "job.rejected", "jobId": "42",
+                                        "rejector": evaluator}}}
+        plans = events.plan_events(raw_events + [submitted, rejected],
+                                   provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[4]["action"], "WAIT_FOR_OUTCOME")
+        self.assertEqual(plans[5]["action"], "CLOSE")
 
     def test_no_mutation_is_executed(self):
         for plan in self.execute():
