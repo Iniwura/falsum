@@ -45,7 +45,7 @@
 ### Reproducible integration and current CI
 
 - [PR #212](https://github.com/Iniwura/falsum/pull/212) passed 13/13 PR workflows, including an owner-run composite-action consumer and isolated remote-consumer component. This is compatibility evidence, not third-party adoption or a full external agent runtime.
-- [PR #246](https://github.com/Iniwura/falsum/pull/246), containing this refreshed judge guide, final entry draft and current handoff, passed **12/12 workflows** on its latest inspected head. This verifies the documentation/evidence pipeline, not model quality.
+- The immediately preceding [PR #246](https://github.com/Iniwura/falsum/pull/246) head `d367021a83bee03db6f174eb394845b3f36cbc41` passed **12/12 workflows**. This judge-guide refresh is a documentation-only follow-up; its exact-head checks are pending. Neither result measures model quality.
 - [PR #245](https://github.com/Iniwura/falsum/pull/245) passed 9/9 workflows. Its benchmark result remains negative as described above.
 
 ## Official rubric, internal score and outstanding gates
