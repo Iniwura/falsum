@@ -36,3 +36,14 @@
 ## Evidence boundaries / next steps
 
 This is a transcript-derived checkpoint, not original raw event bytes. Original history saved on owner machine as falsum-acp-83120-history.json; evidence folder falsum-telegraph-evidence-2026-12-01T04-09-16-145Z. Console history contains mojibake in Anchor hyphen; preserve original UTF-8 and check before asserting byte equality. Archive sanitized original bytes and corroborate mainnet settlement transfer/transaction and hashes; exclude private credentials and signatures. No new payments needed. No independent buyer, generalized semantic accuracy, autonomous end-to-end provider, or competition acceptance claimed. No score increase claimed. 
+
+
+## December 1 — independently recomputed owner-transcript byte bindings
+
+The original owner-supplied ACP CLI transcript (SHA-256 `85ef172d24645e59e2f4e072d8f8b55153985fd47232e2109d38fd2179144d7b`) contains the actual serialized successful submit response and six-entry history. The exact UTF-8 deliverable bytes recovered from the successful submit record and history are identical (1,879 bytes), SHA-256 `fff642bd6ff908e2deaf7f3adda960777f4eced398ad692db3e94c0cf2da8d38`. OpenSSL Keccak-256 was used after a known empty-input vector self-test, not NIST SHA3-256.
+
+- Computed deliverable Keccak-256: `0x839e9cd4efbf68c43fd8d7911d6192b21b8ff6915025bd2bf086b8c2dfe29ceb` — exact match to submitted-history hash.
+- Computed completion reason Keccak-256 from 107 UTF-8 bytes: `0x2398c2cb4c4cf92e5a8d8e31aab0c1b44422ff3bbe34a0243ead31abc0a7b149` — exact match to completed-history reason hash; repeated completion responses have identical reason text.
+- All six history entries have the expected job and chain identifiers, ordered timestamps, participant consistency, and equal 0.01 budget/funded amounts. Altered deliverable text, altered reason hash, and wrong-chain transcript controls were rejected by the local verifier.
+- [Settlement verifier hardening](https://github.com/Iniwura/falsum/commit/81787dfce75d06fc46337bc6641a2a26a2363653): now hashes the raw byte buffer, fails closed on a mismatch before RPC calls, offers an offline `--verify-deliverable-only` mode, and orders events by block and log index. The patched JS verifier itself has not yet been executed against the owner file or RPC; local verification used an independent Python/OpenSSL script.
+- Original transcript and recovered deliverable are not published by this checkpoint. The local result proves byte-to-transcript-hash consistency, not independent receipt retrieval, chain settlement, miner mapping, or independent adoption. The original delivered flags remain unchanged. Blockscout and RPC access from the current container were unavailable; actual funded/submit/complete receipt verification and provider payout/fee attribution remain pending. No paid call or wallet operation was made.
