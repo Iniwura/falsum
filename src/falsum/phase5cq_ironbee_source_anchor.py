@@ -386,6 +386,8 @@ def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
     current_repositories = {
         row["source_repository"] for row in protocol["inclusion"]["source_identities"]
     }
+    need(current_repositories == set(protocol["source_disjointness"]["current_repositories"]),
+         "Phase5CQ source-disjointness repository roster differs from the frozen inclusion roster")
     need(len(current_repositories) == 5
          and not (prior_repositories & current_repositories),
          "Phase5CQ repository identities overlap the prior ReviewBench cohort")
