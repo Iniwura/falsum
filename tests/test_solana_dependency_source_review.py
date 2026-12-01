@@ -30,6 +30,30 @@ class SourceReviewTests(unittest.TestCase):
                     {"vulns":[{**self.record,"affected":[{"package":{"ecosystem":"npm","name":"different"}}]}]}):
             self.check(self.reg,osv,"HOLD")
 
+    def test_npm_history_exact_identity_and_time(self):
+        osv={"vulns":[{**self.record,"affected":[{"package":{"ecosystem":"npm","name":"example"},"ranges":[]}]}]}
+        history={"_id":"example","name":"example","time":{"1.2.3":"2021-06-01T12:00:00Z"}}
+        r=assess_snapshot(self.target,None,osv,history)
+        self.assertEqual(r["decision"],"ADVISORIES_LISTED")
+        self.assertTrue(r["npm_publication_history"])
+        self.assertFalse(r["registry_exact_version"])
+        self.assertFalse(r["install_authorized"])
+        self.assertEqual(assess_snapshot(self.target,None,{},history)["decision"],"HOLD")
+        for bad in (
+            {"name":"different","time":history["time"]},
+            {**history,"_id":"different"},
+            {"name":"example","time":{"1.2.4":"2021-06-01T12:00:00Z"}},
+            {"name":"example","time":{"1.2.3":"not-a-date"}},
+            {"name":"example","time":{"1.2.3":"2021-06-01"}},
+            {"name":"example","time":{"1.2.3":"9999-01-01T00:00:00Z"}},
+        ):
+            self.assertEqual(assess_snapshot(self.target,None,osv,bad)["decision"],"HOLD")
+
+    def test_history_never_overrides_source_failure(self):
+        history={"name":"example","time":{"1.2.3":"2021-06-01T12:00:00Z"}}
+        for osv in (None,{"next_page_token":"next"},{"vulns":[{**self.record,"withdrawn":"2026-01-01"}]}):
+            self.assertEqual(assess_snapshot(self.target,None,osv,history)["decision"],"HOLD")
+
     def test_target_validation(self):
         for target in ("pkg:npm/../a@1","pkg:cargo/a/b@1","pkg:pypi/a@1","pkg:npm/a@1?x"):
             with self.assertRaises(ValueError):parse_target(target)
