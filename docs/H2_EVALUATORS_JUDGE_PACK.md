@@ -14,8 +14,8 @@
 
 ### Evaluator contribution and Telegraph status
 
-- The latest read-only run [46546128644](https://github.com/Iniwura/falsum/actions/runs/46546128644) returned **20/20 Eligible rows** for the address in the public `/submit` comment on `SECURITY_REVIEW_GENERAL`. Aggregate-only artifact [15438607758](https://github.com/Iniwura/falsum/actions/runs/46546128644/artifacts/15438607758), SHA-256 `674cec839f0a55fb29807ce72dde63f0e6e15f4d31761b397c24be7e5b72e010`.
-- The separate Intent-wide readback showed **1,379 eligible rows, 11 eligible submitters, current epoch 90, active snapshot epoch 11**, and the runtime minimum of three submitters met. The published guide's threshold is five; 11 exceeds both.
+- The last successful read-only run [46546128644](https://github.com/Iniwura/falsum/actions/runs/46546128644) at 00:33 UTC returned **20/20 Eligible rows** for the address in the public `/submit` comment on `SECURITY_REVIEW_GENERAL`. Aggregate-only artifact [15438607758](https://github.com/Iniwura/falsum/actions/runs/46546128644/artifacts/15438607758), SHA-256 `674cec839f0a55fb29807ce72dde63f0e6e15f4d31761b397c24be7e5b72e010`. A later 00:41 UTC contributor-endpoint attempt [46547211109](https://github.com/Iniwura/falsum/actions/runs/46547211109) returned HTTPError; this is unavailable/unknown, not zero.
+- The separate Intent-wide readback on that later run still showed **1,379 eligible rows, 11 eligible submitters, current epoch 90, active snapshot epoch 11**, and the runtime minimum of three submitters met. The published guide's threshold is five; 11 exceeds both.
 - The contributor endpoint proves address-level row status only. The aggregate endpoint does not identify contributors or rows. These results do **not** prove cryptographic wallet ownership, that FALSUM's 20 rows are in the active snapshot, maintainer acceptance, independent expert validation, a registered adapter, or ranking impact.
 
 ### Measurement and baseline evidence
