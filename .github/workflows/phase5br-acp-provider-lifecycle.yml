@@ -1,0 +1,38 @@
+name: Phase5BR - ACP provider lifecycle contract
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/falsum/phase5be_acp_provider_events.py'
+      - 'tests/test_phase5be_acp_provider_events.py'
+      - 'src/falsum/phase5bb_acp_security_acceptance.py'
+      - 'src/falsum/phase5bd_acp_provider_prepare.py'
+      - 'src/falsum/phase5bg_telegraph_acp_binding.py'
+      - 'tests/test_phase5bb_acp_security_acceptance.py'
+      - 'tests/test_phase5bd_acp_provider_prepare.py'
+      - 'tests/test_phase5bg_telegraph_acp_binding.py'
+      - '.github/workflows/phase5br-acp-provider-lifecycle.yml'
+permissions:
+  contents: read
+jobs:
+  provider-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install project and declared dependencies
+        run: python -m pip install -e .
+      - name: Run ACP security acceptance and lifecycle regressions
+        env:
+          PYTHONPATH: src
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_phase5bb_acp_security_acceptance.py' -v
+          python -m unittest discover -s tests -p 'test_phase5bd_acp_provider_prepare.py' -v
+          python -m unittest discover -s tests -p 'test_phase5be_acp_provider_events.py' -v
+          python -m unittest discover -s tests -p 'test_phase5bg_telegraph_acp_binding.py' -v

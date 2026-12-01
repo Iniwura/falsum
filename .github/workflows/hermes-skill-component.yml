@@ -1,0 +1,45 @@
+name: Hermes skill component compatibility - pinned upstream
+on:
+  pull_request:
+    paths:
+      - 'scripts/check_hermes_skill_component.py'
+      - 'data/hermes-skill-component-contract.json'
+      - 'integrations/skills/falsum-evidence-review/**'
+      - 'src/falsum/agent_evidence_heartbeat.py'
+      - '.github/workflows/hermes-skill-component.yml'
+permissions:
+  contents: read
+jobs:
+  component:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          ref: cb4c3f9aa9f1f99314abd6b540c20edf8d64214c
+          path: upstream-hermes
+          persist-credentials: false
+          sparse-checkout: |
+            agent/skill_utils.py
+            hermes_constants.py
+            hermes_yaml.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'packaging==26.4' 'ruamel.yaml==0.18.16'
+      - name: Authenticate and execute original component
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p hermes-component-evidence
+          python scripts/check_hermes_skill_component.py --hermes-checkout upstream-hermes | tee hermes-component-evidence/result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hermes-skill-component-aggregate
+          path: hermes-component-evidence/result.json
+          if-no-files-found: error

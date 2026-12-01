@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "scope": "First-party execution of a reusable GitHub Actions consumer; no external adoption, model accuracy or paid request",
+  "parent": "e4cf177b0d45b6c09e70f4dc688211e5260029c7",
+  "inputs": {
+    "packet_path": "operator-configured relative path under caller workspace; no symlinks; bounded regular file",
+    "expected_sha256": "separately trusted exact-byte digest"
+  },
+  "outputs": {
+    "decision": [
+      "FLAG_FOR_REVIEW",
+      "REVIEW_REQUIRED",
+      "INVALID_INPUT"
+    ],
+    "review_required": "true",
+    "security_clearance": "false",
+    "automated_action_allowed": "false"
+  },
+  "exit_policy": {
+    "FLAG_FOR_REVIEW": 0,
+    "REVIEW_REQUIRED": 0,
+    "INVALID_INPUT": 2
+  },
+  "checks": [
+    "applicable reference",
+    "unknown reference",
+    "digest mismatch",
+    "out-of-workspace path",
+    "no raw payload echo"
+  ],
+  "prohibitions": [
+    "no automatic merge, payment, deployment or remediation",
+    "no caller checkout mutation",
+    "no network access within action",
+    "no origin or freshness claims"
+  ],
+  "independent_adoption": false
+}

@@ -1,0 +1,98 @@
+name: FALSUM remote consumer - isolated caller workspace
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/agent-ci-remote-consumer.yml'
+      - 'data/agent-ci-remote-consumer-contract.json'
+permissions:
+  contents: read
+jobs:
+  remote-consumer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'packaging==26.4'
+      - name: Prepare caller inputs without FALSUM checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .git
+          test ! -e src/falsum
+          mkdir -p caller-inputs
+          cat > caller-inputs/applicable.json <<'JSON'
+          {"intent":"SECURITY_REVIEW_GENERAL","target":{"ecosystem":"npm","package":"axios","version":"1.5.0"},"references":["GHSA-wf5p-g6vw-rhxx"],"response":{"verdict":"Secure","vulnerability_count":0,"issues":[],"summary":"Constructed CI consumer control; no provider response."}}
+          JSON
+          cat > caller-inputs/unknown.json <<'JSON'
+          {"intent":"SECURITY_REVIEW_GENERAL","target":{"ecosystem":"npm","package":"axios","version":"1.5.0"},"references":["GHSA-unknown-unknown-unknown"],"response":{"verdict":"Secure","vulnerability_count":0,"issues":[],"summary":"Constructed CI consumer control; no provider response."}}
+          JSON
+          cp caller-inputs/applicable.json caller-inputs/hardlink-source.json
+          ln caller-inputs/hardlink-source.json caller-inputs/hardlink.json
+          ln -s caller-inputs alias-directory
+          python -c 'from pathlib import Path; Path("caller-inputs/oversize.json").write_bytes(Path("caller-inputs/applicable.json").read_bytes().ljust(65537,b" "))'
+      - id: applicable
+        uses: Iniwura/falsum/.github/actions/falsum-evidence-review@de97518000188bc67bd7aafff26897bd6d4c8b8a
+        with:
+          packet-path: caller-inputs/applicable.json
+          expected-sha256: 6ec8bcc00f74e9c7e07b7e3077a878a926802b6e84ce5415380df1a7528e9431
+      - id: unknown
+        uses: Iniwura/falsum/.github/actions/falsum-evidence-review@de97518000188bc67bd7aafff26897bd6d4c8b8a
+        with:
+          packet-path: caller-inputs/unknown.json
+          expected-sha256: 092053186de17d0906f65644a2cf2d10dd5c32f2e43737200cfc0294bd7678a7
+      - id: hardlink
+        continue-on-error: true
+        uses: Iniwura/falsum/.github/actions/falsum-evidence-review@de97518000188bc67bd7aafff26897bd6d4c8b8a
+        with:
+          packet-path: caller-inputs/hardlink.json
+          expected-sha256: 6ec8bcc00f74e9c7e07b7e3077a878a926802b6e84ce5415380df1a7528e9431
+      - id: parent_symlink
+        continue-on-error: true
+        uses: Iniwura/falsum/.github/actions/falsum-evidence-review@de97518000188bc67bd7aafff26897bd6d4c8b8a
+        with:
+          packet-path: alias-directory/applicable.json
+          expected-sha256: 6ec8bcc00f74e9c7e07b7e3077a878a926802b6e84ce5415380df1a7528e9431
+      - id: oversize
+        continue-on-error: true
+        uses: Iniwura/falsum/.github/actions/falsum-evidence-review@de97518000188bc67bd7aafff26897bd6d4c8b8a
+        with:
+          packet-path: caller-inputs/oversize.json
+          expected-sha256: 8639c090419f20c5542f0d0e8815a2217cc5514f9501766c870d93369b17dda0
+      - name: Assert caller-visible outcomes
+        shell: bash
+        env:
+          APPLICABLE: ${{ steps.applicable.outputs.decision }}
+          UNKNOWN: ${{ steps.unknown.outputs.decision }}
+          A_REVIEW: ${{ steps.applicable.outputs.review-required }}
+          U_REVIEW: ${{ steps.unknown.outputs.review-required }}
+          A_CLEAR: ${{ steps.applicable.outputs.security-clearance }}
+          U_CLEAR: ${{ steps.unknown.outputs.security-clearance }}
+          A_ACTION: ${{ steps.applicable.outputs.automated-action-allowed }}
+          U_ACTION: ${{ steps.unknown.outputs.automated-action-allowed }}
+          HARDLINK: ${{ steps.hardlink.outcome }}
+          PARENT_SYMLINK: ${{ steps.parent_symlink.outcome }}
+          OVERSIZE: ${{ steps.oversize.outcome }}
+        run: |
+          set -euo pipefail
+          test ! -e .git
+          test ! -e src/falsum
+          test "$APPLICABLE" = FLAG_FOR_REVIEW
+          test "$UNKNOWN" = REVIEW_REQUIRED
+          test "$A_REVIEW" = true
+          test "$U_REVIEW" = true
+          test "$A_CLEAR" = false
+          test "$U_CLEAR" = false
+          test "$A_ACTION" = false
+          test "$U_ACTION" = false
+          test "$HARDLINK" = failure
+          test "$PARENT_SYMLINK" = failure
+          test "$OVERSIZE" = failure
+          mkdir -p remote-evidence
+          printf '%s\n' '{"status":"PASS","action_ref":"de97518000188bc67bd7aafff26897bd6d4c8b8a","caller_checkout":false,"applicable":"FLAG_FOR_REVIEW","unknown":"REVIEW_REQUIRED","rejection_controls":3,"security_clearance":false,"automated_action_allowed":false,"independent_adoption":false}' > remote-evidence/result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: falsum-remote-consumer-aggregate
+          path: remote-evidence/result.json
+          if-no-files-found: error
