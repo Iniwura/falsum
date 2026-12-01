@@ -1,0 +1,39 @@
+name: Phase5 stable crate multi-advisory cohort
+on:
+  pull_request:
+    paths:
+      - 'src/falsum/osv.py'
+      - 'scripts/phase5_stable_crate_cohort.py'
+      - 'data/phase5-stable-crate-cohort-protocol.json'
+      - '.github/workflows/phase5-stable-crate-cohort.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cohort:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -e .
+      - name: Install independent version comparison library
+        run: npm install --prefix "$RUNNER_TEMP/crate-reference" --ignore-scripts --no-audit --no-fund --save-exact semver@7.8.6
+      - name: Run frozen cohort
+        run: |
+          export FALSUM_SEMVER_PATH="$RUNNER_TEMP/crate-reference/node_modules/semver"
+          export FALSUM_COHORT_REPORT="$RUNNER_TEMP/crate-cohort-result.json"
+          python scripts/phase5_stable_crate_cohort.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stable-crate-cohort-result
+          path: ${{ runner.temp }}/crate-cohort-result.json
+          if-no-files-found: warn

@@ -1,0 +1,52 @@
+name: OpenClaw shared frontmatter parser - pinned upstream
+on:
+  pull_request:
+    paths:
+      - 'scripts/check_openclaw_frontmatter.mjs'
+      - 'data/openclaw-frontmatter-contract.json'
+      - 'integrations/skills/falsum-evidence-review/**'
+      - 'src/falsum/agent_evidence_heartbeat.py'
+      - '.github/workflows/openclaw-frontmatter.yml'
+permissions:
+  contents: read
+jobs:
+  parser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: openclaw/openclaw
+          ref: 9e4e5fa6811cf2c47f3b3f4d08454f5643fc9519
+          path: upstream-openclaw
+          persist-credentials: false
+          sparse-checkout: |
+            packages/markdown-core/src/frontmatter.ts
+            packages/normalization-core/src/record-coerce.ts
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install bounded parser dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/openclaw-parser-deps"
+          npm install --prefix "$RUNNER_TEMP/openclaw-parser-deps" --ignore-scripts --no-audit --no-fund --save-exact json5@2.2.3 yaml@2.9.1 esbuild@0.25.12
+      - name: Authenticate and execute original parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p openclaw-parser-evidence
+          node scripts/check_openclaw_frontmatter.mjs upstream-openclaw "$RUNNER_TEMP/openclaw-parser-deps" | tee openclaw-parser-evidence/result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openclaw-parser-aggregate
+          path: openclaw-parser-evidence/result.json
+          if-no-files-found: error

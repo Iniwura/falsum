@@ -1,0 +1,71 @@
+{
+  "schema": "falsum.crate.range.replay.v1",
+  "selection": "First 15 returned GitHub code-search results for crates.io ECOSYSTEM fixed, frozen in returned order, all records retained. Search ranking not reproducible, roster pinned. No candidate decisions inspected before selection. Excludes Anchor calibration by roster identity only; overlap with older projects not established.",
+  "advisory_commit": "7dc1309ea532d4b209723ce3672be48f797719c0",
+  "baseline": "b14e09dcb27d39397379a05c2a7638c4e38029d6^",
+  "reference": "semver@7.8.6; independently implemented conservative interval projection for stable queries; explicit positives override unknown ranges, unsupported bounds prevent negative claims",
+  "query_rule": "For every crates.io package in each frozen advisory, deduplicate 0.0.1, every stable introduced/fixed bound, patch+1 and patch-1 where patch>0, and stable explicit affected versions. Keep nonstable and abbreviated bounds as unsupported controls. Count cases per advisory-package-version; overlapping projects and intervals retained, not independent observations.",
+  "acceptance": "Report all matches, mismatches, unknowns and baseline/candidate decision coverage; no candidate tuning on this roster; no release existence, human gold, semantic accuracy, score or ranking claim.",
+  "rows": [
+    {
+      "path": "advisories/github-reviewed/2026/01/GHSA-x5m4-43jf-hh65/GHSA-x5m4-43jf-hh65.json",
+      "blob": "98a517735149437b3463ed6deb061e63dab0337a"
+    },
+    {
+      "path": "advisories/github-reviewed/2023/02/GHSA-5x36-7567-3cw6/GHSA-5x36-7567-3cw6.json",
+      "blob": "ce9719705f768daa8abeb132f28e9e873a6c174d"
+    },
+    {
+      "path": "advisories/github-reviewed/2025/10/GHSA-jqq4-c7wq-36h7/GHSA-jqq4-c7wq-36h7.json",
+      "blob": "6118b6a4027a9ab159ef9346c029ab444b14a54a"
+    },
+    {
+      "path": "advisories/github-reviewed/2024/04/GHSA-98p4-xjmm-8mfh/GHSA-98p4-xjmm-8mfh.json",
+      "blob": "d3dba66452836ad0e834baf958ad027c261c2fc6"
+    },
+    {
+      "path": "advisories/github-reviewed/2025/04/GHSA-3633-g6mg-p6qq/GHSA-3633-g6mg-p6qq.json",
+      "blob": "c1274edd7c327df5fceb6dde022ff6ac31cbeb0c"
+    },
+    {
+      "path": "advisories/github-reviewed/2022/11/GHSA-wh6w-3828-g9qf/GHSA-wh6w-3828-g9qf.json",
+      "blob": "9d22ada73713d7f9313a51fb545f25d69b9877c7"
+    },
+    {
+      "path": "advisories/github-reviewed/2021/08/GHSA-vc2p-r46x-m3vx/GHSA-vc2p-r46x-m3vx.json",
+      "blob": "431715481904612b1b432fffd0b05bc731200ef2"
+    },
+    {
+      "path": "advisories/github-reviewed/2026/01/GHSA-3v2x-9xcv-2v2v/GHSA-3v2x-9xcv-2v2v.json",
+      "blob": "5004bd1a4f1107ddf3b49b73b7dc2f632491098f"
+    },
+    {
+      "path": "advisories/github-reviewed/2025/04/GHSA-ccj3-5p93-8p42/GHSA-ccj3-5p93-8p42.json",
+      "blob": "6ef48932a0af29d576beb7c99edf9d5524da74bd"
+    },
+    {
+      "path": "advisories/github-reviewed/2022/01/GHSA-fg7r-2g4j-5cgr/GHSA-fg7r-2g4j-5cgr.json",
+      "blob": "adb14bb60dd213d3f7efc4a2336fd790d2ad7607"
+    },
+    {
+      "path": "advisories/github-reviewed/2026/05/GHSA-vj64-rjf3-w3v7/GHSA-vj64-rjf3-w3v7.json",
+      "blob": "be53e2dae121e10c5c036b7439c743e1311d776e"
+    },
+    {
+      "path": "advisories/github-reviewed/2023/09/GHSA-j7hp-h8jx-5ppr/GHSA-j7hp-h8jx-5ppr.json",
+      "blob": "ef95efa7473904596ad7cfa177a1975eafac0f4f"
+    },
+    {
+      "path": "advisories/github-reviewed/2025/06/GHSA-xqxc-x6p3-w683/GHSA-xqxc-x6p3-w683.json",
+      "blob": "607b8e5dc383d1b0903ebb0a7cda2068b25860d8"
+    },
+    {
+      "path": "advisories/github-reviewed/2024/12/GHSA-4fg7-vxc8-qx5w/GHSA-4fg7-vxc8-qx5w.json",
+      "blob": "7345b107fbd39bbf77ba545ab99174a5a566b932"
+    },
+    {
+      "path": "advisories/github-reviewed/2026/05/GHSA-g6ww-w5j2-r7x3/GHSA-g6ww-w5j2-r7x3.json",
+      "blob": "6901560c1afa00ef9c2396bced7ec07084fc45bf"
+    }
+  ]
+}

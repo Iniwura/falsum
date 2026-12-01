@@ -1,18 +1,20 @@
-"""Plan a FALSUM provider response from authenticated ACP event evidence.
+"""Plan a FALSUM provider response from caller-supplied ACP event envelopes.
 
-This module is deliberately prepare-only.  It consumes the JSON envelopes
+This module is deliberately prepare-only. It consumes the JSON envelopes
 produced by ``acp events drain`` (or equivalent SDK event envelopes), binds
 the buyer requirement to the provider job, and delegates funded-job
 preparation to :mod:`phase5bd_acp_provider_prepare`.
 
-It never calls an ACP mutation.  In particular, the returned budget and
-submission commands are plans for an authorized operator, not instructions
-that this module executes.  A live caller must still obtain the authenticated
-history and independently verified Telegraph purchase custody.
+It never authenticates the event stream or calls an ACP mutation. The caller
+must independently authenticate and retain the source events, job history,
+and Telegraph purchase custody before treating a plan as operational evidence.
+Returned budget and submission commands are proposals for a separately
+authorized operator, not instructions that this module executes.
 """
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal, InvalidOperation
 import json
 from pathlib import Path
 import re
@@ -34,6 +36,19 @@ EVENT_TYPES = {
     "job.completed", "job.rejected", "job.expired",
 }
 TERMINAL = {"job.completed", "job.rejected", "job.expired"}
+SESSION_STATUS_BY_EVENT = {
+    "job.created": "open",
+    "budget.set": "budget_set",
+    "job.funded": "funded",
+    "job.submitted": "submitted",
+    "job.completed": "completed",
+    "job.rejected": "rejected",
+    "job.expired": "expired",
+}
+# Matches the currently registered verifySecurityReport price and the
+# proposed first-job ceiling in PHASE5BF. This is a local safety cap, not
+# authorization to create, fund, submit, or complete an ACP job.
+PROPOSED_BUDGET_CAP_USDC = Decimal("0.01")
 
 
 def protocol() -> dict[str, Any]:
@@ -54,6 +69,7 @@ def _as_events(raw: Any) -> list[dict[str, Any]]:
 def _identity(value: Any, field: str) -> str:
     require(isinstance(value, str), f"{field} must be a string")
     require(ADDRESS.fullmatch(value) is not None, f"{field} must be an EVM address")
+    require(value.lower() != "0x" + "0" * 40, f"{field} must not be the zero address")
     return value
 
 
@@ -67,6 +83,20 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
     job_id = raw.get("jobId", entry.get("onChainJobId"))
     require(type(chain_id) is int and chain_id > 0, "invalid event chain id")
     require(isinstance(job_id, str) and JOB_ID.fullmatch(job_id), "invalid event job id")
+    # The CLI wraps the original SDK entry in a session envelope. Bind both
+    # identity layers so a mismatched nested entry cannot be replayed under a
+    # different job or chain.
+    entry_chain_id = entry.get("chainId")
+    require(type(entry_chain_id) is int and entry_chain_id == chain_id,
+            "entry chain id mismatch")
+    entry_job_id = entry.get("onChainJobId")
+    require(isinstance(entry_job_id, str) and entry_job_id == job_id,
+            "entry job id mismatch")
+    require(raw.get("legacy") is not True, "legacy event envelopes are unsupported")
+    session_status = raw.get("status")
+    require(isinstance(session_status, str), "missing ACP session status")
+    if kind == "message" and entry.get("contentType") == "requirement":
+        require(session_status == "open", "requirement message outside open job status")
     roles = raw.get("roles", [])
     tools = raw.get("availableTools", [])
     require(isinstance(roles, list) and all(isinstance(x, str) for x in roles), "invalid roles")
@@ -85,9 +115,13 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
         require(isinstance(event, dict), "system event must be an object")
         event_type = event.get("type")
         require(event_type in EVENT_TYPES, "unknown ACP system event")
-        reported_job_id = event.get("jobId", job_id)
-        require(reported_job_id == job_id, "event job id mismatch")
+        reported_job_id = event.get("jobId")
+        require(isinstance(reported_job_id, str) and reported_job_id == job_id,
+                "event job id mismatch")
+        require(session_status == SESSION_STATUS_BY_EVENT[event_type],
+                f"session status mismatch for {event_type}")
         out["event_type"] = event_type
+        out["status"] = session_status
         out["event"] = event
     else:
         content_type = entry.get("contentType")
@@ -120,6 +154,17 @@ def _refuse(base: dict[str, Any], reason: str) -> dict[str, Any]:
 
 def _history_key(chain_id: int, job_id: str) -> tuple[int, str]:
     return chain_id, job_id
+
+
+def _positive_amount(value: Any) -> Decimal | None:
+    """Parse a positive finite ACP event amount without assuming token units."""
+    if type(value) not in (int, float):
+        return None
+    try:
+        amount = Decimal(str(value))
+    except (InvalidOperation, ValueError):
+        return None
+    return amount if amount.is_finite() and amount > 0 else None
 
 
 def plan_events(
@@ -158,10 +203,15 @@ def plan_events(
         key = _history_key(event["chain_id"], event["job_id"])
         base = event
         state = states.setdefault(key, {"created": False, "budget": False,
-                                        "funded": False, "terminal": False,
+                                        "funded": False, "prepared": False,
+                                        "submitted": False, "terminal": False,
                                         "requirement": None, "buyer": None,
-                                        "provider": None})
-        if "provider" not in event["roles"] and event.get("kind") == "system":
+                                        "provider": None, "evaluator": None,
+                                        "budget_amount": None})
+        if state["terminal"]:
+            plans.append(_refuse(base, "EVENT_AFTER_TERMINAL"))
+            continue
+        if "provider" not in event["roles"]:
             plans.append(_refuse(base, "PROVIDER_ROLE_NOT_PRESENT"))
             continue
 
@@ -169,13 +219,19 @@ def plan_events(
             if event["content_type"] != "requirement":
                 plans.append(_plan(base, "WAIT", "NON_REQUIREMENT_MESSAGE"))
                 continue
+            if not state["created"]:
+                plans.append(_refuse(base, "REQUIREMENT_BEFORE_JOB_CREATED"))
+                continue
             try:
                 sender = _identity(event["sender"], "requirement sender")
                 requirement = parse(str(event["content"]).encode("utf-8"))
             except (TypeError, ValueError, KeyError, UnicodeError, RecursionError) as exc:
                 plans.append(_refuse(base, f"MALFORMED_REQUIREMENT:{exc}"))
                 continue
-            if state["buyer"] is not None and sender.lower() != state["buyer"].lower():
+            if state["buyer"] is None:
+                plans.append(_refuse(base, "BUYER_NOT_BOUND_BY_JOB_CREATED"))
+                continue
+            if sender.lower() != state["buyer"].lower():
                 plans.append(_refuse(base, "BUYER_CHANGED_MID_JOB"))
                 continue
             if state["requirement"] is not None:
@@ -191,11 +247,14 @@ def plan_events(
             if supported_v2 and key not in bindings:
                 plans.append(_refuse(base, "TELEGRAPH_BINDING_MANIFEST_REQUIRED"))
                 continue
-            state["requirement"] = requirement
-            state["buyer"] = sender
             if requirement.get("offering") != provider.OFFERING:
                 plans.append(_refuse(base, "WRONG_OFFERING"))
                 continue
+            if "setBudget" not in event["available_tools"]:
+                plans.append(_refuse(base, "SET_BUDGET_TOOL_NOT_AUTHORIZED_BY_EVENT"))
+                continue
+            state["requirement"] = requirement
+            state["buyer"] = sender
             plans.append(_plan(base, "READY_FOR_BUDGET", "SUPPORTED_REQUIREMENT",
                                buyer=sender, offering=provider.OFFERING,
                                amount="0.01", requirement_digest=gate.digest(requirement),
@@ -220,8 +279,26 @@ def plan_events(
             if state["created"]:
                 plans.append(_refuse(base, "DUPLICATE_JOB_CREATED"))
                 continue
+            try:
+                buyer = _identity(system.get("client"), "job client")
+                observed_provider = _identity(system.get("provider"), "job provider")
+                evaluator = _identity(system.get("evaluator"), "job evaluator")
+            except (TypeError, ValueError, KeyError) as exc:
+                plans.append(_refuse(base, f"INVALID_JOB_PARTICIPANT:{exc}"))
+                continue
+            if observed_provider.lower() != provider_wallet.lower():
+                plans.append(_refuse(base, "PROVIDER_IDENTITY_MISMATCH"))
+                continue
+            if buyer.lower() == observed_provider.lower():
+                plans.append(_refuse(base, "BUYER_AND_PROVIDER_MUST_BE_DISTINCT"))
+                continue
+            if evaluator.lower() == observed_provider.lower():
+                plans.append(_refuse(base, "EVALUATOR_AND_PROVIDER_MUST_BE_DISTINCT"))
+                continue
             state["created"] = True
-            state["buyer"] = system.get("client") or state["buyer"]
+            state["buyer"] = buyer
+            state["provider"] = observed_provider
+            state["evaluator"] = evaluator
             plans.append(_plan(base, "WAIT_FOR_REQUIREMENT", "JOB_CREATED"))
         elif event_type == "budget.set":
             if not state["created"] or state["requirement"] is None:
@@ -230,12 +307,38 @@ def plan_events(
             if state["budget"]:
                 plans.append(_refuse(base, "DUPLICATE_BUDGET"))
                 continue
+            budget_amount = _positive_amount(system.get("amount"))
+            if budget_amount is None:
+                plans.append(_refuse(base, "BUDGET_AMOUNT_INVALID"))
+                continue
+            if budget_amount != PROPOSED_BUDGET_CAP_USDC:
+                plans.append(_refuse(base, "BUDGET_AMOUNT_OUTSIDE_APPROVED_CAP"))
+                continue
+            state["budget_amount"] = budget_amount
             state["budget"] = True
             plans.append(_plan(base, "WAIT_FOR_FUNDING", "BUDGET_SET"))
         elif event_type == "job.funded":
             if (not state["created"] or state["requirement"] is None
                     or not state["budget"] or state["funded"]):
                 plans.append(_refuse(base, "FUNDED_BEFORE_EXACT_LIFECYCLE"))
+                continue
+            try:
+                funded_buyer = _identity(system.get("client"), "funded job client")
+            except (TypeError, ValueError, KeyError) as exc:
+                plans.append(_refuse(base, f"INVALID_FUNDED_BUYER:{exc}"))
+                continue
+            if state["buyer"] is None or funded_buyer.lower() != state["buyer"].lower():
+                plans.append(_refuse(base, "FUNDED_BUYER_MISMATCH"))
+                continue
+            funded_amount = _positive_amount(system.get("amount"))
+            if funded_amount is None or state["budget_amount"] is None:
+                plans.append(_refuse(base, "FUNDED_AMOUNT_INVALID"))
+                continue
+            if funded_amount != PROPOSED_BUDGET_CAP_USDC:
+                plans.append(_refuse(base, "FUNDED_AMOUNT_OUTSIDE_APPROVED_CAP"))
+                continue
+            if funded_amount != state["budget_amount"]:
+                plans.append(_refuse(base, "FUNDED_AMOUNT_MISMATCH"))
                 continue
             if "submit" not in event["available_tools"]:
                 plans.append(_refuse(base, "SUBMIT_TOOL_NOT_AUTHORIZED_BY_EVENT"))
@@ -284,6 +387,7 @@ def plan_events(
                 plans.append(_refuse(base, prepared.get("reason", "PREPARATION_REFUSED")))
                 continue
             deliverable = prepared["deliverable"]
+            state["prepared"] = True
             plans.append(_plan(base, "READY_TO_SUBMIT", "FUNDED_JOB_PREPARED",
                                recommendation=deliverable["report_evaluation"]["recommendation"],
                                deliverable=deliverable,
@@ -291,8 +395,53 @@ def plan_events(
                                + " --deliverable <prepared-json> --chain-id " + str(event["chain_id"])
                                + " --json"))
         elif event_type == "job.submitted":
+            if not state["funded"]:
+                plans.append(_refuse(base, "SUBMITTED_BEFORE_FUNDING"))
+                continue
+            if not state["prepared"]:
+                plans.append(_refuse(base, "SUBMITTED_BEFORE_PREPARATION"))
+                continue
+            if state["submitted"]:
+                plans.append(_refuse(base, "DUPLICATE_SUBMISSION"))
+                continue
+            try:
+                submitted_provider = _identity(system.get("provider"), "submitted provider")
+            except (TypeError, ValueError, KeyError) as exc:
+                plans.append(_refuse(base, f"INVALID_SUBMITTED_PROVIDER:{exc}"))
+                continue
+            if submitted_provider.lower() != provider_wallet.lower():
+                plans.append(_refuse(base, "SUBMITTED_PROVIDER_MISMATCH"))
+                continue
+            state["submitted"] = True
             plans.append(_plan(base, "WAIT_FOR_OUTCOME", "DELIVERABLE_SUBMITTED"))
         elif event_type in TERMINAL:
+            if not state["created"]:
+                plans.append(_refuse(base, "TERMINAL_BEFORE_JOB_CREATED"))
+                continue
+            if event_type == "job.completed":
+                try:
+                    evaluator = _identity(system.get("evaluator"), "completion evaluator")
+                except (TypeError, ValueError, KeyError) as exc:
+                    plans.append(_refuse(base, f"INVALID_COMPLETION_EVALUATOR:{exc}"))
+                    continue
+                if not state["submitted"] or state["evaluator"] is None:
+                    plans.append(_refuse(base, "COMPLETED_BEFORE_SUBMISSION"))
+                    continue
+                if evaluator.lower() != state["evaluator"].lower():
+                    plans.append(_refuse(base, "COMPLETION_EVALUATOR_MISMATCH"))
+                    continue
+            if event_type == "job.rejected":
+                try:
+                    rejector = _identity(system.get("rejector"), "job rejector")
+                except (TypeError, ValueError, KeyError) as exc:
+                    plans.append(_refuse(base, f"INVALID_REJECTOR:{exc}"))
+                    continue
+                if rejector.lower() not in {
+                    state["buyer"].lower(), provider_wallet.lower(),
+                    state["evaluator"].lower(),
+                }:
+                    plans.append(_refuse(base, "REJECTOR_NOT_A_JOB_PARTICIPANT"))
+                    continue
             state["terminal"] = True
             plans.append(_plan(base, "CLOSE", "TERMINAL_EVENT"))
     return plans

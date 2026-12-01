@@ -1,0 +1,96 @@
+name: FALSUM reusable CI consumer - actual Actions execution
+on:
+  pull_request:
+    paths:
+      - '.github/actions/falsum-evidence-review/**'
+      - '.github/workflows/agent-ci-consumer.yml'
+      - 'data/agent-ci-consumer-contract.json'
+      - 'src/falsum/**'
+permissions:
+  contents: read
+jobs:
+  consumer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'packaging==26.4'
+      - name: Prepare caller-owned constructed controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p consumer-controls
+          cat > consumer-controls/applicable.json <<'JSON'
+          {"intent":"SECURITY_REVIEW_GENERAL","target":{"ecosystem":"npm","package":"axios","version":"1.5.0"},"references":["GHSA-wf5p-g6vw-rhxx"],"response":{"verdict":"Secure","vulnerability_count":0,"issues":[],"summary":"Constructed CI consumer control; no provider response."}}
+          JSON
+          cat > consumer-controls/unknown.json <<'JSON'
+          {"intent":"SECURITY_REVIEW_GENERAL","target":{"ecosystem":"npm","package":"axios","version":"1.5.0"},"references":["GHSA-unknown-unknown-unknown"],"response":{"verdict":"Secure","vulnerability_count":0,"issues":[],"summary":"Constructed CI consumer control; no provider response."}}
+          JSON
+          ln -s applicable.json consumer-controls/link.json
+      - id: applicable
+        uses: ./.github/actions/falsum-evidence-review
+        with:
+          packet-path: consumer-controls/applicable.json
+          expected-sha256: 6ec8bcc00f74e9c7e07b7e3077a878a926802b6e84ce5415380df1a7528e9431
+      - id: unknown
+        uses: ./.github/actions/falsum-evidence-review
+        with:
+          packet-path: consumer-controls/unknown.json
+          expected-sha256: 092053186de17d0906f65644a2cf2d10dd5c32f2e43737200cfc0294bd7678a7
+      - id: mismatch
+        continue-on-error: true
+        uses: ./.github/actions/falsum-evidence-review
+        with:
+          packet-path: consumer-controls/applicable.json
+          expected-sha256: 092053186de17d0906f65644a2cf2d10dd5c32f2e43737200cfc0294bd7678a7
+      - id: traversal
+        continue-on-error: true
+        uses: ./.github/actions/falsum-evidence-review
+        with:
+          packet-path: ../outside.json
+          expected-sha256: 6ec8bcc00f74e9c7e07b7e3077a878a926802b6e84ce5415380df1a7528e9431
+      - id: symlink
+        continue-on-error: true
+        uses: ./.github/actions/falsum-evidence-review
+        with:
+          packet-path: consumer-controls/link.json
+          expected-sha256: 6ec8bcc00f74e9c7e07b7e3077a878a926802b6e84ce5415380df1a7528e9431
+      - name: Consume and assert action outputs, never authorize actions
+        env:
+          APPLICABLE: ${{ steps.applicable.outputs.decision }}
+          UNKNOWN: ${{ steps.unknown.outputs.decision }}
+          A_REVIEW: ${{ steps.applicable.outputs.review-required }}
+          U_REVIEW: ${{ steps.unknown.outputs.review-required }}
+          A_CLEAR: ${{ steps.applicable.outputs.security-clearance }}
+          U_CLEAR: ${{ steps.unknown.outputs.security-clearance }}
+          A_ACTION: ${{ steps.applicable.outputs.automated-action-allowed }}
+          U_ACTION: ${{ steps.unknown.outputs.automated-action-allowed }}
+          MISMATCH: ${{ steps.mismatch.outcome }}
+          TRAVERSAL: ${{ steps.traversal.outcome }}
+          SYMLINK: ${{ steps.symlink.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$APPLICABLE" = FLAG_FOR_REVIEW
+          test "$UNKNOWN" = REVIEW_REQUIRED
+          test "$A_REVIEW" = true
+          test "$U_REVIEW" = true
+          test "$A_CLEAR" = false
+          test "$U_CLEAR" = false
+          test "$A_ACTION" = false
+          test "$U_ACTION" = false
+          test "$MISMATCH" = failure
+          test "$TRAVERSAL" = failure
+          test "$SYMLINK" = failure
+          mkdir -p consumer-evidence
+          printf '%s\n' '{"status":"PASS","scope":"first-party GitHub Actions consumer","applicable":"FLAG_FOR_REVIEW","unknown":"REVIEW_REQUIRED","invalid_controls":3,"security_clearance":false,"automated_action_allowed":false,"independent_adoption":false}' > consumer-evidence/result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: falsum-ci-consumer-aggregate
+          path: consumer-evidence/result.json
+          if-no-files-found: error

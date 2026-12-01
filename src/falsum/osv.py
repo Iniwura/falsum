@@ -17,7 +17,7 @@ except ImportError:  # pragma: no cover - packaging is a declared runtime depend
 
 ADVISORY = re.compile(r"^(?:CVE-\d{4}-\d{4,}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})$", re.I)
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$")
-STABLE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+STABLE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 GHSA_SOURCE = re.compile(r"^https://raw\.githubusercontent\.com/github/advisory-database/([a-f0-9]{40})/advisories/github-reviewed/(\d{4})/(\d{2})/(GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})/\4\.json$", re.I)
 MAX_BYTES = 3_000_000
 
@@ -179,7 +179,8 @@ def parse_osv(raw: bytes, advisory_id: str) -> dict:
 def version_status(record: dict, ecosystem: str, package: str, version: str) -> str:
     """Return affected/unaffected/unknown for one advisory, never for the deployment.
 
-    ECOSYSTEM ranges use strict SemVer for npm and PEP 440 for PyPI.  Exact
+    ECOSYSTEM ranges use strict SemVer for npm, stable SemVer bounds for crates.io,
+    and PEP 440 for PyPI. Exact
     enumerated versions may establish ``affected`` for other formats, but a
     missing version never establishes ``unaffected`` without complete range
     support.
@@ -222,6 +223,20 @@ def version_status(record: dict, ecosystem: str, package: str, version: str) -> 
                 try:
                     _semver(version)
                     matched = _in_events(version, item, _cmp)
+                except SourceError:
+                    undecidable = True
+                    continue
+            elif kind == 'ECOSYSTEM' and ecosystem.casefold() == 'crates.io':
+                # Rust prerelease requirements need ecosystem-specific handling.
+                # Accept only stable triples for both queried version and bounds;
+                # OSV's zero introduction sentinel is handled by _event_intervals.
+                def stable_crate_cmp(left, right):
+                    if not STABLE.fullmatch(left) or not STABLE.fullmatch(right):
+                        raise SourceError('unsupported non-stable crates.io bound')
+                    return _cmp(left, right)
+                try:
+                    stable_crate_cmp(version, version)
+                    matched = _in_events(version, item, stable_crate_cmp)
                 except SourceError:
                     undecidable = True
                     continue

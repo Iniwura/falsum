@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "scope": "Upstream Hermes skill discovery/parser component compatibility; not full agent runtime, model invocation, scheduled heartbeat, provider acquisition, independent adoption or commercial mission completion.",
+  "hermes_repository": "NousResearch/hermes-agent",
+  "hermes_commit": "cb4c3f9aa9f1f99314abd6b540c20edf8d64214c",
+  "files": {
+    "agent/skill_utils.py": "0ea41f12d073d9351737cc0dd4620bc62aa5aaca",
+    "hermes_constants.py": "92f28f5161b93394c1f82e6b25659c2bbcae1cd6",
+    "hermes_yaml.py": "4cd43d3cbda1f22974c29fc59dbabef50455f892"
+  },
+  "skill": "integrations/skills/falsum-evidence-review/SKILL.md",
+  "expected_name": "falsum-evidence-review",
+  "expected_decisions": [
+    "FLAG_FOR_REVIEW",
+    "REVIEW_REQUIRED",
+    "INVALID_INPUT"
+  ],
+  "test_protocol": [
+    "Authenticate source Git commit and three imported module blobs before execution.",
+    "Use the original Hermes iter_skill_index_files and parse_frontmatter on an isolated copy of the FALSUM skill.",
+    "Require normal safe YAML parse without fallback; verify metadata and platform eligibility.",
+    "Invoke documented FALSUM CLI on locally constructed applicable, unknown and invalid-digest projections; check exit codes and no automated action, freshness or receipt claims.",
+    "Report component compatibility only; no full runtime or external adoption claim."
+  ]
+}
