@@ -39,3 +39,7 @@ The external connector is read-only; prior attempted comment returned 403. Do no
 4. Assemble actual 2–5 minute demonstration and protected proof only under owner approval; preserve 90-point gate until owner explicitly changes it. Official deadline is unchanged.
 
 No new synthetic regression cycle was undertaken in this batch. No points awarded.
+
+## 1 December — fresh owner dashboard confirmation
+
+The owner supplied a screenshot of the signed-in Anjoman Evaluators dashboard at anjoman.ai/dashboard/eval on 1 December 2026. It displays SECURITY_REVIEW_GENERAL, masked contributor address 0xD2F5…E4E6, aggregate `Eligible · 20`, ten visible eligible entries and `Showing the newest 10 of 20`. This is current owner-provided UI evidence corroborating the 28 November network readback, not an independent fresh API query. Screenshot retained by owner/in conversation; raw account screenshot and private evaluation contents not uploaded. No duplicate material is required. Organizer confirmation of qualification, actual per-row Ranking use and independent adjudication remain outstanding. Next: obtain organizer confirmation via authorized channel. No external write, new submission, payment, score increase or registration.
