@@ -92,5 +92,48 @@ class NarrativeTests(unittest.TestCase):
         self.assertEqual(self.run_review({})["decision"],"HOLD")
 
 
+
+class NarrativeCLITests(unittest.TestCase):
+    def invoke(self, alter_review=False, alter_source=False):
+        import contextlib
+        import io
+        import tempfile
+        from pathlib import Path
+        from falsum.narrative_review import main
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            report, source, review = (root / name for name in ("report.txt", "source.json", "review.json"))
+            report.write_bytes(REPORT)
+            source.write_bytes(SOURCE + (b" " if alter_source else b""))
+            submission = fixture()
+            if alter_review:
+                submission["claims"] = []
+            review.write_text(json.dumps(submission), encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                status = main(["--report", str(report), "--source", str(source),
+                    "--review", str(review), "--source-sha256", sha256(SOURCE),
+                    "--advisory", ID, "--ecosystem", "crates.io",
+                    "--package", "fixture-crate", "--version", "1.0.1"])
+            return status, json.loads(output.getvalue())
+
+    def test_valid_accounting_is_review_not_clearance(self):
+        code, result = self.invoke()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["decision"], "REVIEW")
+        self.assertFalse(result["security_clearance"])
+
+    def test_empty_inventory_fails_closed(self):
+        code, result = self.invoke(alter_review=True)
+        self.assertEqual(code, 2)
+        self.assertEqual(result["decision"], "HOLD")
+
+    def test_source_tamper_fails_closed(self):
+        code, result = self.invoke(alter_source=True)
+        self.assertEqual(code, 2)
+        self.assertIn("SOURCE_DIGEST_MISMATCH", result["reasons"])
+
+
 if __name__ == "__main__":
     unittest.main()
