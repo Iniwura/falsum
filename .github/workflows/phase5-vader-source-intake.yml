@@ -1,6 +1,11 @@
 name: Phase5 VADER independent graded-response intake
 
 on:
+  push:
+    branches:
+      - docs/2026-11-30-verified-checkpoint
+    paths:
+      - '.github/workflows/phase5-vader-source-intake.yml'
   pull_request:
     paths:
       - '.github/workflows/phase5-vader-source-intake.yml'
