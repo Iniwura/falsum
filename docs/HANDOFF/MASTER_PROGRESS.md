@@ -526,3 +526,8 @@ The owner completed the Virtuals web-console setup and supplied screenshots conf
 **Still unverified:** the owner has not yet explicitly confirmed that the one-time private key was safely saved. Do not ask them to transmit it. Confirm only that they retained it securely. The public EVM address must be copied from the console and checked against the existing FALSUM provider's Base mainnet chain (previous provider record: Base chain ID `8453`) before any deposit, job creation or funding.
 
 **No transaction has been executed.** No funds have been deposited, no Telegraph payment made, no ACP job created, no deliverable submitted, and no job completed or settled. The signer-registration screenshot proves only that the public key was registered; it does not prove a successful on-chain signing operation.
+
+
+### Buyer public EVM address received — 1 December 2026
+
+The owner supplied the full FALSUM Buyer EVM address `0x811b2fc84d52683716973790f8470aadba44b9da`, matching the dashboard's abbreviated `0x811b...b9da`. It is a valid 20-byte EVM address format. Address format alone does not establish chain selection; the same address can be used on multiple EVM chains. Existing FALSUM provider registration was last read back on 26 November with Base mainnet chain ID `8453`; a fresh read-only same-chain preflight is still required. No BaseScan activity/balance was verified in this step, and no funds or ACP job have been created. Private-key safe-storage confirmation remains outstanding.
