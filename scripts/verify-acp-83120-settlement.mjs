@@ -20,12 +20,25 @@ const deliverable='0x839e9cd4efbf68c43fd8d7911d6192b21b8ff6915025bd2bf086b8c2dfe
 const topics={funded:keccak256(stringToHex('JobFunded(uint256,address,uint256)')),submitted:keccak256(stringToHex('JobSubmitted(uint256,address,bytes32)')),completed:keccak256(stringToHex('JobCompleted(uint256,address,bytes32)')),released:keccak256(stringToHex('PaymentReleased(uint256,address,uint256)')),transfer:keccak256(stringToHex('Transfer(address,address,uint256)'))};
 const rpcUrl='https://mainnet.base.org';
 let requestId=0;
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function rpc(method,params=[]){
- const id=++requestId;
- const response=await fetch(rpcUrl,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id,method,params}),redirect:'error',signal:AbortSignal.timeout(20000)});
- assert(response.ok,'RPC HTTP '+response.status);
- const body=await response.json();assert.equal(body.id,id);
- assert(!body.error,JSON.stringify(body.error));assert(body.result!==null&&body.result!==undefined,'missing RPC result');return body.result;
+ for(let attempt=0;attempt<4;attempt++){
+  const id=++requestId;
+  const response=await fetch(rpcUrl,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id,method,params}),redirect:'error',signal:AbortSignal.timeout(20000)});
+  if(response.status===429&&attempt<3){
+   const header=response.headers.get('retry-after');
+   const seconds=header===null?NaN:Number(header);
+   const delay=Number.isFinite(seconds)?Math.max(2,seconds)*1000:2000*2**attempt;
+   assert(delay<=60000,'RPC requests cooldown longer than replay limit');
+   await response.arrayBuffer();
+   console.error('RPC rate limit; honoring cooldown '+delay+' ms');
+   await sleep(delay);continue;
+  }
+  assert(response.ok,'RPC HTTP '+response.status);
+  const body=await response.json();assert.equal(body.id,id);
+  assert(!body.error,JSON.stringify(body.error));assert(body.result!==null&&body.result!==undefined,'missing RPC result');return body.result;
+ }
+ throw Error('RPC retry limit reached');
 }
 async function block(n){const b=await rpc('eth_getBlockByNumber',[typeof n==='string'?n:hex(n),false]);assert(b.hash&&b.number&&b.timestamp,'missing block fields');return b}
 async function atOrAfter(seconds,head){
@@ -49,25 +62,26 @@ async function receiptOf(event){
 async function main(){
  const dir=process.argv[2];assert(dir,'Pass original Telegraph evidence directory');
  assert.equal(BigInt(await rpc('eth_chainId')),8453n);
- const latest=await block('latest'),head=BigInt(latest.number);
- // Fixed UTC window around the observed event timestamps; not an arbitrary scan.
+ // Previously observed boundary block numbers, rechecked rather than trusting a new binary search.
  const start=1796113400n,end=1796114600n;
- assert(BigInt(latest.timestamp)>end,'chain has not reached end of evidence window');
- const from=await atOrAfter(start,head),to=await atOrAfter(end,head);
- const [first,last,preceding]=await Promise.all([block(from),block(to),block(from-1n)]);
- console.error(JSON.stringify({fromBlock:from.toString(),toBlock:to.toString(),blockSpan:(to-from).toString(),firstTimestamp:first.timestamp,lastTimestamp:last.timestamp,precedingTimestamp:preceding.timestamp}));
- assert(BigInt(first.timestamp)>=start&&BigInt(preceding.timestamp)<start&&BigInt(last.timestamp)>=end,'RPC block timestamp boundary mismatch');
- assert(to>=from&&to-from<=12000n,'unexpected block range; bounded scan refused');
+ const from=64615122n,to=64621122n;
+ const first=await block(from);const last=await block(to);const preceding=await block(from-1n);
+ assert.equal(BigInt(first.number),from);assert.equal(BigInt(last.number),to);
+ assert.equal(BigInt(first.timestamp),start);assert.equal(BigInt(last.timestamp),end);
+ assert(BigInt(preceding.timestamp)<start,'RPC block timestamp boundary mismatch');
  const logs=[];
- for(let lo=from;lo<=to;lo+=200n){
-   const hi=lo+199n<to?lo+199n:to;
+ // Seven bounded queries rather than 31 plus a binary search. Pace public RPC calls.
+ for(let lo=from;lo<=to;lo+=1000n){
+   const hi=lo+999n<to?lo+999n:to;
+   await sleep(1200);
    logs.push(...await rpc('eth_getLogs',[{address:acp,fromBlock:hex(lo),toBlock:hex(hi),topics:[null,word(job)]}]));
  }
+ console.error(JSON.stringify({fromBlock:from.toString(),toBlock:to.toString(),jobLogCount:logs.length}));
  const unique=(type,who,data)=>{const m=logs.filter(l=>sameEvent(l,type,who,data));assert.equal(m.length,1,'expected exactly one '+type+' event; check deployed ABI if absent');return m[0]};
  const f=unique('funded',buyer,word(10000n)),s=unique('submitted',provider,deliverable),c=unique('completed',buyer,reason),p=unique('released',provider,word(9000n));
  assert.equal(c.transactionHash,p.transactionHash,'release not in completion transaction');
  assert(BigInt(f.blockNumber)<=BigInt(s.blockNumber)&&BigInt(s.blockNumber)<=BigInt(c.blockNumber),'wrong event chronology');
- const [fund,submit,complete]=await Promise.all([receiptOf(f),receiptOf(s),receiptOf(c)]);
+ const fund=await receiptOf(f);await sleep(1200);const submit=await receiptOf(s);await sleep(1200);const complete=await receiptOf(c);
  assert(complete.logs.some(l=>sameEvent(l,'released',provider,word(9000n))),'missing release log in receipt');
  assert.equal(transfers(fund,buyer,acp,10000n).length,1,'funding transfer mismatch');
  assert.equal(transfers(complete,acp,provider,9000n).length,1,'provider payout mismatch');
