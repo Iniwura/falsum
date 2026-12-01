@@ -57,17 +57,34 @@ class CurrentPublicJudgeEvidenceAuditTests(unittest.TestCase):
             with self.subTest(marker=marker):
                 self.assertIn(marker.casefold(), self.audit.casefold())
 
-    def test_judge_guide_current_summary_precedes_archived_64_case_story(self):
-        self.assertIn("Current evidence — use this first (November 20)", self.judge)
-        summary, old_body = self.judge.split("## What is FALSUM?", 1)
-        self.assertIn(REAL_LIVE_RUN, summary)
-        self.assertIn(REAL_MAIN, summary)
-        self.assertIn(REAL_DEPLOYMENT, summary)
-        self.assertIn("80 deterministic constructed browser decisions", summary)
-        self.assertIn("historical four-case figures", summary)
-        self.assertIn("not trained-model accuracy", summary)
-        self.assertIn("NOT filed", summary)
-        self.assertIn("64 deterministic", old_body)
+    def test_judge_guide_current_summary_precedes_archived_research_chronology(self):
+        # The current one-page evidence summary must lead the preserved historical
+        # chronology. Do not require obsolete November 20 headings or stale metrics.
+        marker = "## Current judge-facing evidence — use this section first"
+        archive_marker = "## Historical research chronology (preserved; not current form answers)"
+        self.assertIn(marker, self.judge)
+        self.assertIn(archive_marker, self.judge)
+        summary, archived = self.judge.split(archive_marker, 1)
+        self.assertLess(summary.index(marker), summary.index("## Official rubric, internal score and outstanding gates"))
+        for current_claim in (
+            "20/20 Eligible rows",
+            "46546128644",
+            "46547211109",
+            "1,379 eligible rows",
+            "Phase5DR matched published-adapter comparison",
+            "8/8",
+            "22/24",
+            "no measured benefit",
+            "34/34 expected cases",
+            "39-finding SolSec queue",
+            "Four original technical updates",
+            "78/100",
+            "NOT SUBMITTED",
+            "not trained-model accuracy",
+        ):
+            with self.subTest(current_claim=current_claim):
+                self.assertIn(current_claim.casefold(), summary.casefold())
+        self.assertIn("64 deterministic", archived)
 
     def test_historical_submissions_gate_is_explicitly_not_todays_release_state(self):
         start = self.old.split("## What is actually verified", 1)[0]
