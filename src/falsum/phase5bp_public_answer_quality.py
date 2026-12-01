@@ -134,6 +134,64 @@ def _answer_text(answer: object) -> str:
     return ""
 
 
+
+# Bounded phrase-level polarity, not a general natural-language judge.
+# Structured finding IDs remain authoritative for the structured surface.
+_RULE_PHRASES = {
+    SQL_RULE: re.compile(r"\bsql[- ]injection\b", re.I),
+    SHELL_RULE: re.compile(r"\b(?:command[- ]injection|shell command)\b", re.I),
+    EVAL_RULE: re.compile(r"\b(?:dynamic code|remote code execution|eval\s*\()", re.I),
+}
+_DENIAL_PREFIX = re.compile(
+    r"(?:\b(?:no|without)\s+(?:evidence\s+of\s+)?|"
+    r"\bnot\s+(?:vulnerable\s+to\s+)?|"
+    r"\b(?:eliminates|eliminating|eliminated)\s+(?:the\s+)?|"
+    r"\b(?:does|do|did|can|could|will)\s+not\s+(?:permit|allow|enable|cause|contain|have)\s+|"
+    r"\b(?:cannot|can't)\s+(?:permit|allow|enable|cause|contain|have)\s+)$",
+    re.I,
+)
+_DENIAL_SUFFIX = re.compile(
+    r"^\s+(?:(?:is|are|was|were|has been|have been)\s+)?"
+    r"(?:not\s+(?:found|detected|present|possible|observed|identified)|absent)\b",
+    re.I,
+)
+_UNCERTAIN_PREFIX = re.compile(
+    r"(?:\b(?:cannot|can't|could not)\s+rule\s+out|\buncertain\s+whether|"
+    r"\bnot\s+sure\s+(?:whether|about))\s+$", re.I,
+)
+
+
+def _free_text_rule_polarity(text: str) -> tuple[set[str], set[str], set[str]]:
+    claimed, denied, uncertain = set(), set(), set()
+    for rule, pattern in _RULE_PHRASES.items():
+        for mention in pattern.finditer(text):
+            # Only contiguous nearby wording binds polarity. A global "secure"
+            # verdict may not suppress positive findings elsewhere in the answer.
+            before = text[max(0, mention.start() - 100):mention.start()]
+            after = text[mention.end():mention.end() + 80]
+            if _UNCERTAIN_PREFIX.search(before):
+                uncertain.add(rule)
+            elif _DENIAL_PREFIX.search(before) or _DENIAL_SUFFIX.match(after):
+                denied.add(rule)
+            else:
+                claimed.add(rule)
+    uncertain.update(claimed & denied)
+    return claimed, denied, uncertain
+
+
+def _verdict_control(answer: str) -> str:
+    lower = answer.casefold()
+    if re.search(r"\b(?:not\s+(?:secure|safe)|insecure)\b", lower):
+        return "FLAG"
+    if re.search(r"\b(?:not\s+vulnerable|no\s+vulnerabilities)\b", lower):
+        # Don't turn a negated mention into a positive vulnerable verdict.
+        lower = re.sub(r"\b(?:not\s+vulnerable|no\s+vulnerabilities)\b", "", lower)
+    if re.search(r"\b(?:vulnerable|insecure|likely)\b", lower):
+        return "FLAG"
+    if re.search(r"\bsecure\b", lower):
+        return "CLEAN"
+    return "HOLD"
+
 def _extract_claims(result: Mapping[str, Any], code: str) -> dict[str, Any]:
     answer = result.get("answer")
     text = _answer_text(answer)
@@ -148,16 +206,11 @@ def _extract_claims(result: Mapping[str, Any], code: str) -> dict[str, Any]:
         rule_id = finding.get("rule_id")
         if isinstance(rule_id, str):
             claimed.add(rule_id)
-    lower = text.casefold()
-    negative_verdict = bool(re.search(r"\bsecure\b|no security vulnerabilities|none found", lower)) \
-        and not bool(re.search(r"\bvulnerable\b|\binsecure\b", lower))
-    if not negative_verdict:
-        if "sql injection" in lower or "sql-injection" in lower:
-            claimed.add(SQL_RULE)
-        if "command injection" in lower or "shell command" in lower:
-            claimed.add(SHELL_RULE)
-        if "dynamic code" in lower or "remote code execution" in lower or "eval(" in lower:
-            claimed.add(EVAL_RULE)
+    denied: set[str] = set()
+    uncertain_rules: set[str] = set()
+    if not structured:
+        positive, denied, uncertain_rules = _free_text_rule_polarity(text)
+        claimed.update(positive)
 
     evidence = result.get("evidence") if isinstance(result.get("evidence"), list) else []
     evidence_records: list[dict[str, Any]] = []
@@ -259,6 +312,9 @@ def _extract_claims(result: Mapping[str, Any], code: str) -> dict[str, Any]:
         "surface": "structured" if structured else "free_text",
         "verdict": result.get("verdict") if isinstance(result.get("verdict"), str) else None,
         "claimed_rules": sorted(claimed),
+        "denied_rules": sorted(denied),
+        "uncertain_rules": sorted(uncertain_rules),
+        "claim_policy_version": "phase5bp.v2.phrase-polarity",
         "finding_count": len(findings),
         "exact_target_evidence_count": sum(exact_evidence),
         "evidence_count": len(exact_evidence),
@@ -300,7 +356,7 @@ def _provider_capture(path: str, expected_blob: str, raw: bytes) -> dict[str, An
             else claims["exact_target_evidence_count"] >= len(reference_rules)
         )
     )
-    claims_match = claimed_rules == reference_rules and (
+    claims_match = not claims["uncertain_rules"] and claimed_rules == reference_rules and (
         claims["surface"] != "structured" or claims["all_claimed_findings_bound"]
     )
     structured_remediation_complete = bool(reference_rules) and claims["all_claimed_findings_bound"] and all(
@@ -322,13 +378,11 @@ def _provider_capture(path: str, expected_blob: str, raw: bytes) -> dict[str, An
     }
     quality_passed = sum(quality_checks.values())
     falsum_action = "BLOCK_OR_REMEDIATE" if reference_rules and all(quality_checks.values()) else "HOLD_FOR_REVIEW"
-    answer_lower = _answer_text(result.get("answer")).casefold()
-    verdict_action = (
-        "FLAG" if any(term in answer_lower for term in ("vulnerable", "insecure", "likely"))
-        else "CLEAN" if "secure" in answer_lower
-        else "HOLD"
+    verdict_action = _verdict_control(_answer_text(result.get("answer")))
+    finding_action = (
+        "HOLD" if claims["uncertain_rules"] else
+        "FLAG" if claims["claimed_rules"] else "CLEAN"
     )
-    finding_action = "FLAG" if claims["claimed_rules"] else "CLEAN"
     return {
         "path": path,
         "provider_blob_sha1": expected_blob,
@@ -367,6 +421,7 @@ def audit(root: Path = ROOT, *, fetcher=_fetch) -> dict[str, Any]:
     return {
         "schema_version": 1,
         "status": STATUS,
+        "claim_policy_version": "phase5bp.v2.phrase-polarity",
         "protocol": {"path": str(PROTOCOL).replace("\\", "/"), "status": FROZEN_STATUS},
         "provider_source": {"repository": REPOSITORY, "commit": COMMIT},
         "cases": rows,
@@ -381,7 +436,7 @@ def audit(root: Path = ROOT, *, fetcher=_fetch) -> dict[str, Any]:
             "verdict_only_actions": {action: sum(row["comparisons"]["verdict_only"]["action"] == action for row in rows)
                                      for action in ("FLAG", "CLEAN", "HOLD")},
             "finding_presence_actions": {action: sum(row["comparisons"]["finding_presence_only"]["action"] == action for row in rows)
-                                          for action in ("FLAG", "CLEAN")},
+                                          for action in ("FLAG", "CLEAN", "HOLD")},
         },
         "interpretation": {
             "measurement_improvement_claimed": False,

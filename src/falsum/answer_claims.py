@@ -133,6 +133,47 @@ def extract_version_claims(text: str) -> list[VersionClaim]:
     ]
 
 
+
+# This is deliberately not a package-name recognizer for unrestricted prose.
+# Require the known target at the head of a version-bearing clause, or an
+# unambiguous continuation within the same sentence. Unknown grammar abstains.
+def _target_bound(text: str, package: str) -> bool:
+    if not isinstance(package, str) or not package or not package.strip() == package:
+        return False
+    anchor = re.compile(r"(?:\x60" + re.escape(package) + r"\x60|" + re.escape(package) +
+                        r")(?:\s+(?i:versions?))?\s*@?\s*")
+    continuation = re.compile(r"(?i:(?:versions?\s*)?)")
+    list_join = re.compile(r"\s*(?:,\s*(?:and\s+)?|and\s+)", re.I)
+    for sentence in SENTENCE_SPLIT.split(text):
+        anchored = False
+        for clause in _split_independent_clauses(sentence.strip()):
+            matches = list(VERSION_TOKEN.finditer(clause))
+            if not matches:
+                continue
+            prefix = clause[:matches[0].start()].strip()
+            explicit = anchor.fullmatch(prefix) is not None
+            if explicit:
+                anchored = True
+            if not (explicit or (anchored and continuation.fullmatch(prefix))):
+                if _has_status(clause):
+                    return False
+                anchored = False
+                continue
+            # Additional version tokens must be in a shared-predicate list.
+            # A second package or unrelated version must not inherit the anchor.
+            if any(not list_join.fullmatch(clause[left.end():right.start()])
+                   for left, right in zip(matches, matches[1:])):
+                return False
+    return True
+
+
+NON_VERSION_ASSERTION = re.compile(
+    r"\b(?:rce|remote(?:ly)?\s+(?:code\s+execution|exploit\w*)|"
+    r"exploit(?:able|ability|ed|ation|s)?|reachab(?:le|ility)|"
+    r"production|safe|security\s+clearance|root\s+cause)\b",
+    re.I,
+)
+
 def verify_version_claims(
     text: str,
     record: dict[str, Any],
@@ -164,8 +205,15 @@ def verify_version_claims(
         if identifier not in allowed_ids
     ]
     claims = extract_version_claims(text)
+    scope = {
+        "verification_scope": "EXPLICIT_VERSION_CLAIMS_ONLY",
+        "semantic_correctness_verified": False,
+        "security_clearance": False,
+        "non_version_assertion_detected": bool(NON_VERSION_ASSERTION.search(text)),
+    }
     if unresolved_ids:
         return {
+            **scope,
             "status": "unknown",
             "reason": "unresolved_or_unmatched_advisory_id",
             "cited_advisory_ids": cited_ids,
@@ -181,11 +229,25 @@ def verify_version_claims(
         }
     if not claims:
         return {
+            **scope,
             "status": "unknown",
             "reason": "no_explicit_version_claims",
             "cited_advisory_ids": cited_ids,
             "unresolved_advisory_ids": [],
             "claims": [],
+        }
+
+    if not _target_bound(text, package):
+        return {
+            **scope,
+            "status": "unknown",
+            "reason": "explicit_target_binding_missing_or_ambiguous",
+            "cited_advisory_ids": cited_ids,
+            "unresolved_advisory_ids": [],
+            "claims": [
+                {**asdict(claim), "source_status": "not_checked", "result": "unknown"}
+                for claim in claims
+            ],
         }
 
     results = []
@@ -227,7 +289,13 @@ def verify_version_claims(
         "contradicted": "at_least_one_explicit_version_claim_conflicts_with_pinned_source",
         "unknown": "one_or_more_claims_are_ambiguous_or_unsupported",
     }[status]
+    # A narrow range match must not make a compound exploitability or safety
+    # assertion appear confirmed. Preserve actual version contradictions.
+    if status == "consistent" and scope["non_version_assertion_detected"]:
+        status = "unknown"
+        reason = "non_version_assertion_requires_separate_review"
     return {
+        **scope,
         "status": status,
         "reason": reason,
         "cited_advisory_ids": cited_ids,

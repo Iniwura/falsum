@@ -208,5 +208,52 @@ class AnswerClaimTests(unittest.TestCase):
                 )
 
 
+    def test_independent_review_wrong_package_never_inherits_axios(self):
+        for answer in (
+            "requests 1.7.2 is affected by GHSA-8hc4-vh64-cxmj",
+            "axios 1.7.2 is affected; requests 1.7.2 is affected",
+            "axios 1.7.2 is affected and requests 1.7.3 is affected",
+            "axios 1.7.2 and requests 1.7.3 are affected",
+            "1.7.2 is affected",
+        ):
+            with self.subTest(answer=answer):
+                result = verify_version_claims(answer, RECORD, "npm", "axios")
+                self.assertEqual(result["status"], "unknown")
+                self.assertEqual(result["reason"], "explicit_target_binding_missing_or_ambiguous")
+                self.assertTrue(all(x["source_status"] == "not_checked" for x in result["claims"]))
+                self.assertFalse(result["security_clearance"])
+
+    def test_independent_review_exploitability_claim_abstains(self):
+        result = verify_version_claims(
+            "axios 1.7.2 is affected and this is a confirmed remotely exploitable RCE",
+            RECORD, "npm", "axios",
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertEqual(result["reason"], "non_version_assertion_requires_separate_review")
+        self.assertTrue(result["non_version_assertion_detected"])
+        self.assertEqual(result["claims"][0]["result"], "consistent")
+        self.assertFalse(result["semantic_correctness_verified"])
+        self.assertFalse(result["security_clearance"])
+        self.assertEqual(result["verification_scope"], "EXPLICIT_VERSION_CLAIMS_ONLY")
+
+    def test_version_only_scope_is_explicit_and_bound_continuation_survives(self):
+        result = verify_version_claims(
+            "axios versions 1.7.2 and 1.7.3 are affected",
+            RECORD, "npm", "axios",
+        )
+        self.assertEqual(result["status"], "consistent")
+        self.assertEqual(result["verification_scope"], "EXPLICIT_VERSION_CLAIMS_ONLY")
+        self.assertFalse(result["semantic_correctness_verified"])
+        self.assertFalse(result["security_clearance"])
+
+    def test_non_version_claim_cannot_mask_version_contradiction(self):
+        result = verify_version_claims(
+            "axios 1.7.4 is affected and confirmed remotely exploitable",
+            RECORD, "npm", "axios",
+        )
+        self.assertEqual(result["status"], "contradicted")
+        self.assertFalse(result["security_clearance"])
+
+
 if __name__ == "__main__":
     unittest.main()

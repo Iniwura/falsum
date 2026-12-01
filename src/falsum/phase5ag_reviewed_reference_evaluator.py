@@ -224,13 +224,23 @@ def package_status(source: dict, target: Mapping[str, object]) -> tuple[str, str
     version = numbers(target.get("version"))
     if not isinstance(ecosystem, str) or not ecosystem.strip() or not isinstance(package, str) or not package.strip():
         return INSUFFICIENT, "MISSING_PACKAGE_CONTEXT"
+    if ecosystem != ecosystem.strip() or package != package.strip():
+        return INSUFFICIENT, "NONCANONICAL_TARGET_IDENTIFIER"
     selected = []
     for row in source["data"]["affected"]:
         if not isinstance(row, dict) or not isinstance(row.get("package"), dict):
             return INSUFFICIENT, "MALFORMED_AFFECTED_PACKAGE_RECORD"
         pkg = row["package"]
-        if pkg.get("ecosystem") == ecosystem and pkg.get("name") == package:
-            selected.append(row)
+        source_ecosystem = pkg.get("ecosystem")
+        source_package = pkg.get("name")
+        if not isinstance(source_ecosystem, str) or not isinstance(source_package, str):
+            return INSUFFICIENT, "MALFORMED_AFFECTED_PACKAGE_RECORD"
+        if source_ecosystem.casefold() == ecosystem.casefold():
+            if source_package == package:
+                selected.append(row)
+            elif source_package.casefold() == package.casefold():
+                # Do not assume case equivalence across package registries.
+                return INSUFFICIENT, "NONCANONICAL_PACKAGE_CASING"
     if not selected:
         return INAPPLICABLE, "SOURCE_TARGET_PACKAGE_MISMATCH_NOT_SECURITY_CLEARANCE"
     if version is None:

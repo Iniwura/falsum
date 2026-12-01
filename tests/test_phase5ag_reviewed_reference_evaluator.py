@@ -186,5 +186,21 @@ class MultiEcosystemReviewedSourceContract(unittest.TestCase):
                 e.reviewed_sources(root)
 
 
+    def test_independent_review_ecosystem_case_preserves_pinned_results(self):
+        refs = ["GHSA-xj5v-6v4g-jfw6", "GHSA-7mqq-6cf9-v2qp"]
+        canonical = e.evaluate({"ecosystem": "RubyGems", "package": "rack", "version": "3.2.5"}, refs)
+        lower = e.evaluate({"ecosystem": "rubygems", "package": "rack", "version": "3.2.5"}, refs)
+        self.assertEqual(canonical["reference_decisions"], lower["reference_decisions"])
+        self.assertEqual([x["decision"] for x in lower["reference_decisions"]], [e.INAPPLICABLE, e.APPLICABLE])
+        self.assertFalse(lower["security_clearance_granted"])
+
+    def test_noncanonical_package_casing_and_spaces_are_uncertain(self):
+        for ecosystem, package in (("RubyGems", "Rack"), (" RubyGems", "rack"), ("RubyGems", "rack ")):
+            with self.subTest(ecosystem=ecosystem, package=package):
+                result = e.evaluate({"ecosystem": ecosystem, "package": package, "version": "3.2.5"},
+                                    ["GHSA-7mqq-6cf9-v2qp"])
+                self.assertEqual(result["reference_decisions"][0]["decision"], e.INSUFFICIENT)
+
+
 if __name__ == "__main__":
     unittest.main()
