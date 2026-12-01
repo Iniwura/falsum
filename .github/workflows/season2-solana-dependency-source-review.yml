@@ -1,0 +1,40 @@
+name: Solana dependency source-only commercial diagnostic
+on:
+  pull_request:
+    paths:
+      - 'src/falsum/solana_dependency_source_review.py'
+      - 'tests/test_solana_dependency_source_review.py'
+      - 'scripts/season2_solana_dependency_source_replay.py'
+      - 'data/season2-solana-dependency-source-review-protocol.json'
+      - '.github/workflows/season2-solana-dependency-source-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: Ritapossible/AdversarialEval
+          ref: 5966140f14d02b1db601e6967e66a19ab1774b52
+          path: adversarial-eval
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s tests -p test_solana_dependency_source_review.py -v
+      - run: python scripts/season2_solana_dependency_source_replay.py --source-root adversarial-eval --out dependency-evidence/result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solana-dependency-source-review
+          path: dependency-evidence/result.json
+          if-no-files-found: warn
