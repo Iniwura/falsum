@@ -76,8 +76,11 @@ def line_in_ranges(line: int, ranges: list[tuple[int, int]]) -> bool:
 def safe_relative_path(value: object) -> str | None:
     if type(value) is not str or not value or "\\" in value:
         return None
+    raw_parts = value.split("/")
+    if value.startswith("/") or any(part in {"", ".", ".."} for part in raw_parts):
+        return None
     path = PurePosixPath(value)
-    if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+    if path.is_absolute():
         return None
     return path.as_posix()
 
