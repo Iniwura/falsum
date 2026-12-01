@@ -196,3 +196,8 @@ Next safe step is read-only network preflight. Current ACP v2 is multi-chain and
 Owner ran `acp agent list --json` under CLI 1.0.40. Exactly two agents are returned: FALSUM Buyer (ID `01a22f5e-2b30-7bcc-b355-ca48018a5625`, EVM `0x811b2fc84d52683716973790f8470aadba44b9da`, role HYBRID, no offerings) and existing FALSUM provider (ID `01a21868-850b-7c91-80de-65e2add32087`, EVM `0x012501f623e8a45c0de5716d1228d2b61f1b3a0c`, role HYBRID, offering `verifySecurityReport` at 0.01 USDC, 30-minute SLA). Provider's active chain records include Base mainnet 8453.
 
 Important interpretation: buyer's `chains: []` does not alone prove ACP jobs cannot run on Base. The current CLI docs describe per-agent chain entries as token/ERC-8004 status and specify the client selects the job network with `--chain-id`. First run `acp chain list --json`; then select buyer locally using `acp agent use --agent-id 01a22f5e-2b30-7bcc-b355-ca48018a5625` and inspect `whoami`, `wallet address`, `wallet balance --chain-id 8453`, and `signer-policy`. All are read-only except the local active-agent context selection. No top-up, job creation, funding, submission or settlement is approved yet.
+
+
+### Mainnet and Base support verified through CLI — 1 December 2026
+
+Owner ran `acp chain list --json` on ACP CLI v1.0.40. Output: `environment: mainnet`; Base `8453`, Robinhood Chain `4663`, Arc `5042`, Solana `501` supported. Mainnet environment and Base support are confirmed. Next: set local active agent to FALSUM Buyer, inspect buyer identity and signer policy, and read Base 8453 wallet balance. No top-up, ACP job, funding, submission or settlement has been run.
