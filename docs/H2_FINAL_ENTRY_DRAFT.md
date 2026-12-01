@@ -1,49 +1,74 @@
-# FALSUM — Telegraph Season II final entry (form-ready draft)
+# FALSUM — Telegraph Season II final entry (current form-ready draft)
 
-**STATUS: NOT SUBMITTED.** Current concise form answers are below; the older dated evidence is preserved further down for provenance only.
+**STATUS: NOT SUBMITTED.** This is a current, evidence-bounded draft for the Evaluators track. It is not an official entry receipt, accepted submission, registered adapter, or published demo.
 
-## Current form answers — verified November 26, 2026
-
+**Evidence checkpoint:** 1 December 2026  
+**Official deadline:** 1 December 2026, 23:59 UTC (2 December, 00:59 Europe/Zurich)  
 **Project:** FALSUM  
 **Track:** Evaluators  
-**Intent:** SECURITY_REVIEW_GENERAL  
-**Deadline:** December 1, 2026, 23:59 UTC  
+**Intent:** `SECURITY_REVIEW_GENERAL` (official family: `SECURITY_REVIEW`, Judgment)  
 **Repository:** https://github.com/Iniwura/falsum  
-**Live application evidence:** https://falsum-evidence-lab.vercel.app/applications/  
-**Judge guide:** https://github.com/Iniwura/falsum/blob/main/docs/H2_NOV24_JUDGE_START.md
+**Judge guide:** [H2 Evaluators Judge Pack](H2_EVALUATORS_JUDGE_PACK.md)  
+**Current handoff:** [1 December pre-demo handoff](FALSUM_PREDEMO_HANDOFF_2026-12-01.md)
 
-### Short project description
+## Current short project description
 
-FALSUM builds reproducible evaluation material for AI security-review intelligence. It checks whether security conclusions follow authenticated source evidence, exact dependency versions and recorded request/receipt context. It includes historical application replays, original upstream security regression execution, explicit uncertainty controls and portable integrity checks for applications consuming Telegraph responses.
+FALSUM builds reproducible evaluation material and source-bound evidence checks for AI security-review intelligence. It verifies whether cited advisories, package versions, code locations, source identities and response context support the claims being made. When evidence is missing, contradictory or outside the checker’s narrow contract, FALSUM abstains rather than issuing security clearance. The project combines real upstream regression execution, Solana/Anchor source replay, response-integrity checks and Telegraph integration research. It does not claim that its quarantined models are improved or that an adapter is registered and affecting live rankings.
 
-### What was built and measured
+## What is actually verified
 
-- **ACP provider integration (read-only verified on 26 November):** the installed official ACP CLI `1.0.40` and Node SDK `0.1.15` authenticated a direct `GET /agents/wallet/{walletAddress}` lookup for FALSUM and returned the live `verifySecurityReport` offering at `$0.01` with a 30-minute SLA. A prepare-only event handler now binds ordered ACP `job.created → requirement → budget.set → job.funded` evidence to the existing source-bound engine and reproducibly emits `ACCEPT`, `REJECT` or `HOLD`; it executes no budget, submit, settlement or purchase mutation. The ACP dashboard sandbox remains unverified and is not conflated with the CLI's separate testnet environment. [Read-only probe evidence](../evidence/phase5be-2026-11-26-acp-readonly-probe.json) · [Provider event contract](PHASE5BE_ACP_PROVIDER_EVENTS.md). **This is not a live ACP job, completed commercial execution or independent adoption.**
-- **ACP live-execution preparation:** [Phase 5BF](PHASE5BF_ACP_LIVE_EXECUTION_PREP.md) records the current direct provider lookup with active EVM chains `4663`, `5042` and `8453`, authenticated SSE readiness, the distinct-agent sandbox route, the current Telegraph Base Sepolia quote and the two honest cost floors. No ACP job, Telegraph payment, signer change or wallet approval was executed.
-- **Fresh Anchor approval packet:** [Phase 5BG](PHASE5BG_ACP_FRESH_ANCHOR_APPROVAL_PACKET.md) pins the Virtuals Sandbox/Sandbox Butler route, Base mainnet ACP recipients, Base Sepolia Telegraph quote, separate buyer setup, zero-native-gas ceiling and the unresolved cross-digest binding gate. A self-controlled buyer run would be labelled self-evaluation, not independent customer adoption; no transaction is authorized.
-- **Real Telegraph contribution:** 20/20 material rows are Eligible for the entrant-reported Privy address in the [November 24 live read-only recheck](https://github.com/Iniwura/falsum/actions/runs/45490538616). This is material status, not organizer acceptance, cryptographic account ownership or an approved scoring adapter.
-- **Application failure coverage:** [129 historical contract cases](https://github.com/Iniwura/falsum/actions/runs/45356819921), 158 recorded decision events and 202 purchase records. Eight count-only vulnerable-label PASS predictions are avoided by FALSUM, which ties verdict-only on this population. Labels are externally published, not independently adjudicated expert gold.
-- **Developer-confirmed response integrity:** [Original nine-fixture replay](https://github.com/Iniwura/falsum/actions/runs/45476259143) finds three documented missing-code cases: verdict-only admits 3/3 unsupported clean candidates, Secure plus zero count admits 2/3, FALSUM admits 0/3. Two fixtures were confirmed by the original maintainer. These are bounded retrospective outcomes, not nine unique paid requests.
-- **Solana / Anchor coverage:** [Source-verified advisory replay](https://github.com/Iniwura/falsum/actions/runs/45489641572) matches 12/12 constructed dependency queries versus 3/12 for citation-only. A correct range-aware baseline is equivalent. [Actual original Rust regression](https://github.com/Iniwura/falsum/actions/runs/45490186795): affected revision 3/4 tests passed with the expected security assertion failure; fixed revision 4/4 passed. No live Solana deployment or provider-ranking improvement is claimed.
-- **Caller context:** [17/17 constructed controls](https://github.com/Iniwura/falsum/actions/runs/45477939270) matched the precommitted policy expectations, with 9/9 to 0/9 unsupported clean candidates and 4/4 clean controls preserved. The new gate uses extra caller information, so this is coverage, not a learned accuracy gain.
+- **Real source-bound version claim:** An external developer, Femtech-web, supplied a same-Intent Axios version-boundary counterexample: 1.7.2 is affected by GHSA-8hc4-vh64-cxmj while 1.7.4 is the first fixed release. FALSUM froze the case and added exact advisory/version checks, fail-closed handling for unresolved IDs and parser regressions. [PR #219](https://github.com/Iniwura/falsum/pull/219) passed 28/28 workflows on its recorded exact head. This is one independently supplied counterexample and a narrow source-verification control, not broad answer-level accuracy or expert gold.
+- **ResQ Solana/Anchor reproduction:** [PR #234](https://github.com/Iniwura/falsum/pull/234) is merged. On pinned ResQ source commit `76ac2d3765b7d5defa403c1b141e898782b4c923`, the owner-run workflow executed 34/34 expected ProgramTest cases (31 pinned upstream tests plus three FALSUM behavior probes), with 45 host tests and 42/42 original-ID SBF runtime tests reported passing. The probes characterize a README/implementation geofence mismatch and two route/delivery contract questions. They are not an independent fork reproduction, confirmed exploit, maintainer acceptance or security clearance.
+- **ResQ scanner finding queue:** [PR #217](https://github.com/Iniwura/falsum/pull/217) passed 9/9 workflows. Its pointer-only queue contains 39 SolSec findings across 14 source files. A separate owner-side static triage records 35 contradicted and four insufficient-evidence decisions; zero are labelled supported. All 39 remain unadjudicated by an independent reviewer. This does not establish scanner precision, recall or security clearance.
+- **PR Guard response-integrity replay:** [PR #240](https://github.com/Iniwura/falsum/pull/240) and [report](PHASE5EG_PR_GUARD_FIXTURE_REPLAY.md) reproduce two historical routed-response cases and the app’s fallback path. FALSUM withheld clearance on both raw routes; PR Guard’s own app pipeline used direct fallback and returned BLOCK. This is a two-case retrospective compatibility replay, not FALSUM adoption or a held-out accuracy result.
+- **External benchmark impact:** The RealVuln maintainer merged FALSUM’s deterministic maximum-matching correction after [issue #68](https://github.com/kolega-ai/Real-Vuln-Benchmark/issues/68) and [PR #70](https://github.com/kolega-ai/Real-Vuln-Benchmark/pull/70). This is genuine upstream benchmark impact, not Telegraph ranking impact.
+- **External maintainer checks:** Truvian’s maintainer checked two stored memo fixtures field-for-field in [discussion #97](https://github.com/Iniwura/falsum/issues/97); Swiftbot Labs reconciled original ledger counts. These are specific confirmations, not general adoption or independent AppSec gold.
+- **Telegraph contribution status:** The 28 November read-only Anjoman record shows 20/20 rows Eligible for the operator-reported Privy address. See [Phase5CF current readback](PHASE5CF_ANJOMAN_CURRENT_READBACK_2026-11-28.md). Eligibility is not maintainer acceptance, cryptographic ownership proof, active-snapshot row-level use or evidence that the rows affected Ranking.
+- **Agent integration:** [PR #212](https://github.com/Iniwura/falsum/pull/212) passed 13/13 PR workflows, including an actual owner-run reusable GitHub Actions consumer and isolated remote-consumer component. This is integration compatibility evidence, not third-party adoption, a live agent heartbeat or paid use.
 
-### Reproduction and developer evidence
+## Negative results that must remain visible
 
-The [five-minute judge route](H2_NOV24_JUDGE_START.md) links live evidence, the no-key reviewer workflow and original test results. [Public maintainer feedback and four dated progress-update days](H2_VERIFIED_GROWTH_EVIDENCE.md) document real Gig Guard and Truvian Shield feedback. [Solana reproduction invitation](https://github.com/Iniwura/falsum/issues/113) is open; no response or independent integration confirmed.
+- **Phase5CQ source-anchor benchmark:** [PR #245](https://github.com/Iniwura/falsum/pull/245), exact benchmark run [46543229272](https://github.com/Iniwura/falsum/actions/runs/46543229272), passed 12/12 focused tests. On the same 46 IronBee candidates, the exact source-line baseline and FALSUM diff-hunk gate both accepted 46/46 and produced the same 23 panel-relative false accepts and zero false rejects. The stricter FALSUM gate added no measured benefit on this cohort. The reference comparison is a published three-model panel, not independent human AppSec gold or a blind model-selection holdout.
+- **Published Qwen models:** The original Qwen2.5-0.5B and 1.5B inference experiments abstained on all 24 prompts and failed the source-present cases. They did not demonstrate source-sensitive security-review capability.
+- **Phase5DI v1:** The original NVD raw-response replay remains failed closed at 0/15 authenticated raw digests; zero VulnRank comparisons ran. Phase5DI v2 capture is a separate, not-yet-complete source snapshot and does not repair v1.
+- **ResQ source review:** Owner-side triage is not independent adjudication. The three behavior probes identify contract/design questions, not confirmed exploitable vulnerabilities.
 
-### Current verified production release
+## Reproduction and public evidence
 
-[PR #112](https://github.com/Iniwura/falsum/pull/112) passed 16 PR workflows and Vercel preview. Production deployment [dpl_DCUspCvDULXLiJXeb3kEZm8cGBbW](https://vercel.com/iniwura-akurus-projects/falsum-evidence-lab/DCUspCvDULXLiJXeb3kEZm8cGBbW) was READY on exact main commit `dd89602940cd2a900af33c85edd19e549999feda`. [Chromium verification](https://github.com/Iniwura/falsum/actions/runs/45490538700) passed 1440/768/390/320px with no page errors. This is a dated release checkpoint, not a permanent current SHA or an independent live HTTP attestation.
+- [FALSUM repository](https://github.com/Iniwura/falsum)
+- [H2 Evaluators Judge Pack](H2_EVALUATORS_JUDGE_PACK.md)
+- [Phase5EG PR Guard replay](PHASE5EG_PR_GUARD_FIXTURE_REPLAY.md)
+- [Phase5EA ResQ runtime reproduction](PHASE5DY_RESQ_PROGRAMTEST_RUNTIME.md)
+- [Phase5CQ benchmark result](PHASE5CQ_IRONBEE_SOURCE_ANCHOR_RESULTS_2026-12-01.md)
+- [Phase5CF Anjoman readback](PHASE5CF_ANJOMAN_CURRENT_READBACK_2026-11-28.md)
+- [RealVuln upstream correction](https://github.com/kolega-ai/Real-Vuln-Benchmark/pull/70)
+- [Femtech-web’s Axios boundary case](https://github.com/Iniwura/falsum/issues/113)
 
-### Remaining form fields and permissions (do not invent)
+The repository contains reproducible source, tests and CI workflows. A judge should use the linked run artifacts and pinned source revisions rather than treating a passing CI badge as proof of model accuracy.
 
-- Entrant contact and account details: complete through signed-in official portal.
-- Required bounties repository star: previously entrant-reported, not authenticated in this audit.
-- Demo link or approved accessible equivalent: not supplied or published.
-- Showcase permissions: entrant must decide.
-- Official submission receipt: absent. Do not mark submitted until actual portal confirmation.
+## Score and remaining limitations
 
-**Limitations:** No independently verified generalization, qualified expert gold, accepted outside integration, registered improved model, or paid customer adoption. Negative model findings are retained; no claim of a 90+ organizer score.
+**Internal readiness score: 78/100. The user's pre-demo gate is 90/100, so it is not met.** Official organizer scoring is unknown and separate; no official score is assigned here.
+
+Outstanding evidence:
+1. Licensed, independently authored same-Intent `SECURITY_REVIEW_GENERAL` response pairs with human reference answers. The current six-pair packet fails preflight and the 498-row Sireadell lead is excluded because reuse rights were not established; a permission request was blocked by GitHub HTTP 403.
+2. Qualified independent AppSec adjudication of the frozen packet and/or 39 ResQ findings.
+3. Independent ResQ fork reproduction.
+4. Authoritative resolution and upstream adoption of the official Judgment versus pinned offline adapter-kit Hybrid class mismatch. The official bounties catalogue classifies the Intent as Judgment; a local patch proposal passed validation, but the offline kit has not been upstream corrected and FALSUM has no registered adapter.
+5. Evidence that FALSUM material was used in an active Ranking snapshot or changed network ranking. Public aggregate endpoints do not expose row-level use.
+6. A final 2–5 minute real-screen demo, verified bounties-repository star, confirmed official registration, showcase permissions and an actual H2 submission receipt.
+
+## Owner-controlled submission fields — do not invent
+
+- Entrant contact/account details: owner must complete in the official portal.
+- GitHub username that starred `telegraphprotocol/bounties`: not authenticated in this audit.
+- Public demo/video URL: not uploaded or verified.
+- Showcase and buyer-introduction permissions: owner decision required.
+- Official H2 registration and final submission receipt: not verified; entry remains NOT SUBMITTED.
+
+## Submission decision
+
+Do not claim a 90+ internal score, independent gold, model improvement, accepted adapter, Ranking impact or a completed demo. Do not submit or publish on the owner's behalf. The official form should only be completed by the owner after reviewing the evidence and explicitly authorizing submission. If the 90/100 internal gate remains unmet, report that honestly rather than disguising the shortfall.
 
 ---
 
