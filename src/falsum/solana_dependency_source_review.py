@@ -4,6 +4,7 @@ No install approval, package execution or reliance on provider answer text.
 The empty-query result is bounded to the observed advisory snapshot.
 """
 from __future__ import annotations
+from datetime import datetime, timezone
 import hashlib
 import json
 import re
@@ -34,12 +35,28 @@ def retrieve(url,data=None):
     except HTTPError as e:return None,{"http":e.code}
     except (OSError,ValueError,TypeError) as e:return None,{"error":type(e).__name__}
 
-def assess_snapshot(target,registry,osv):
+def npm_publication_history(name, version, doc):
+    """Registry timestamps corroborate historical publication, not availability."""
+    if not isinstance(doc,dict) or doc.get("name",doc.get("_id"))!=name:
+        return False
+    if "_id" in doc and doc["_id"]!=name:
+        return False
+    times=doc.get("time")
+    timestamp=times.get(version) if isinstance(times,dict) else None
+    if not isinstance(timestamp,str):
+        return False
+    try:
+        parsed=datetime.fromisoformat(timestamp.replace("Z","+00:00"))
+        return parsed.tzinfo is not None and parsed <= datetime.now(timezone.utc)
+    except ValueError:
+        return False
+
+def assess_snapshot(target,registry,osv,history=None):
     """Pure decision contract: never authorizes install or payment."""
     system,name,version=parse_target(target)
     eco,ds=SYSTEMS[system]
     out={"decision":"HOLD","reason":"source_unavailable","install_authorized":False,"security_clearance":False,"payment_release_authorized":False,
-         "registry_exact_version":False,"explicit_historical_version":False,"advisory_ids":[]}
+         "registry_exact_version":False,"explicit_historical_version":False,"npm_publication_history":False,"advisory_ids":[]}
     key=registry.get("versionKey") if isinstance(registry,dict) else None
     out["registry_exact_version"]=isinstance(key,dict) and key.get("system")==ds and key.get("name")==name and key.get("version")==version
     if not isinstance(osv,dict) or set(osv)-{"vulns","next_page_token","nextPageToken"} or osv.get("next_page_token") or osv.get("nextPageToken"):return {**out,"reason":"incomplete_or_invalid_query"}
@@ -59,7 +76,8 @@ def assess_snapshot(target,registry,osv):
         ids.add(record["id"])
     out["advisory_ids"]=sorted(ids)
     out["explicit_historical_version"]=explicit
-    if ids and (out["registry_exact_version"] or explicit):
+    out["npm_publication_history"]=system=="npm" and npm_publication_history(name,version,history)
+    if ids and (out["registry_exact_version"] or explicit or out["npm_publication_history"]):
         return {**out,"decision":"ADVISORIES_LISTED","reason":"exact_release_with_listed_advisories"}
     if not ids and out["registry_exact_version"]:
         return {**out,"decision":"NO_LISTED_ADVISORIES","reason":"exact_release_empty_query"}
@@ -71,4 +89,9 @@ def review(target):
     registry,rm=retrieve("https://api.deps.dev/v3/systems/"+ds+"/packages/"+quote(name,safe="")+"/versions/"+quote(version,safe=""))
     body=json.dumps({"package":{"name":name,"ecosystem":eco},"version":version},separators=(",",":")).encode()
     osv,om=retrieve("https://api.osv.dev/v1/query",body)
-    return {**assess_snapshot(target,registry,osv),"deps_dev":rm,"osv":om}
+    history=None
+    hm={"status":"not_needed"}
+    baseline=assess_snapshot(target,registry,osv)
+    if system=="npm" and baseline["decision"]=="HOLD" and baseline["advisory_ids"]:
+        history,hm=retrieve("https://registry.npmjs.org/"+quote(name,safe="@"))
+    return {**assess_snapshot(target,registry,osv,history),"deps_dev":rm,"osv":om,"npm_history_source":hm,"prior_policy_decision":baseline["decision"]}
