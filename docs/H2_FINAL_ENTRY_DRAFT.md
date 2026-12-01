@@ -49,6 +49,7 @@ These records support the existence of public updates, technical discussion and 
 ## Reproduction and public evidence
 
 - [FALSUM repository](https://github.com/Iniwura/falsum)
+- [No-key independent reviewer guide](INDEPENDENT_REVIEWER_START_HERE.md) — five-minute route, GitHub Actions fork workflow, Python 3.11+ local reproduction, public-safe artifact and structured contradiction report; no wallet, API key, payment or model download. The author's own CI is not independent adoption.
 - [H2 Evaluators Judge Pack](H2_EVALUATORS_JUDGE_PACK.md)
 - [Phase5EG PR Guard replay](PHASE5EG_PR_GUARD_FIXTURE_REPLAY.md)
 - [Phase5EA ResQ runtime reproduction](PHASE5DY_RESQ_PROGRAMTEST_RUNTIME.md)
