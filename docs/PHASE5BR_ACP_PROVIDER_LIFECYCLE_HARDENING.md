@@ -44,3 +44,23 @@ PYTHONPATH=src python -m unittest discover -s tests -p 'test_phase5bg_telegraph_
 This hardens local event interpretation only. It does not authenticate event envelopes, verify on-chain amounts/receipts, confirm that a platform sandbox is accessible, provide a distinct buyer agent, prove independent Virtuals collaboration, or complete Discord showcase use case #08. The authenticated caller remains responsible for supplying original ACP history and caller-verified Telegraph custody. Live execution remains explicitly owner-approved and budget-capped in [Phase5BF](PHASE5BF_ACP_LIVE_EXECUTION_PREP.md).
 
 **Status: additional fail-closed hardening committed to the existing draft PR.** Latest exact code/test head `d1340474c750e2c14c0f36dc45ed86bb30a7df63` passed the dedicated Phase5BR suite (33 tests); full PR-wide checks remain pending.
+
+
+## 1 December 2026 — second-pass lifecycle review
+
+A second review of the exact pinned ACP v2 event contract added four further fail-closed conditions:
+
+- The nested SDK entry must carry its own `chainId` and `onChainJobId`, and the system event must carry an explicit matching `jobId`; missing identifiers are no longer silently filled from the outer CLI session envelope.
+- Zero-address identities are rejected. The designated evaluator must be distinct from the provider, preventing the seller from approving its own delivery.
+- A `job.submitted` event is accepted only after the provider has successfully prepared a deliverable from the funded event. Observing `job.funded` alone is not proof that FALSUM prepared a result; missing history or failed binding leaves the preparation flag false.
+- A `job.rejected` event may be issued by the designated evaluator as well as the buyer/provider participants, consistent with the pinned ACP v2 evaluator tool matrix.
+
+New regressions cover zero addresses, missing nested/event job identifiers, evaluator/provider separation, a submission arriving after failed preparation, and a rejection by a distinct designated evaluator. These changes remain prepare-only and do not authenticate external event streams or execute ACP mutations.
+
+**Latest code commit:** `4b51b3a837009bfe12aa56aa10889ab5cd48e94a`  
+**Latest test commit:** `36b0b248f2b3f3e86855b4632d0d8e4e0802f15c`  
+**Status:** exact-head GitHub checks not yet observed at time of this documentation update. The previous exact head `879d585df63ad7c9d95fb2c397cb1884ac07cb10` passed all 11 listed workflows; its Phase5BR test suite had 33 passing tests.
+
+## Buyer identity status
+
+The owner confirmed on 1 December that no separate buyer agent has been registered. The existing FALSUM provider remains registered and is not to be recreated. A distinct buyer/requestor identity and its restricted smart-wallet setup are still required for the self-evaluation workflow. No buyer registration, wallet creation, signer permission change, funding, paid Telegraph request, ACP job, submission, completion or settlement has been performed.
