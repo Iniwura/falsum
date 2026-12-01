@@ -43,9 +43,12 @@ def main():
     methods={"historical_listing":{c["target"]:trusted(c["id"],"listing") for c in cases},
              "historical_ranked":{c["target"]:trusted(c["id"],"ranked") for c in cases},
              "historical_verified_reask":{d["target"]:d["verified_decision"] for d in dec},
-             "current_source_only":{t:mapping[r["decision"]] for t,r in zip(targets,results)}}
+             "current_source_only":{t:mapping[r["decision"]] for t,r in zip(targets,results)},
+             "paired_prior_policy":{t:mapping[r["prior_policy_decision"]] for t,r in zip(targets,results)}}
     metrics={k:scorer.grade(v,cases) for k,v in methods.items()}
     need([metrics[k]["correct"] for k in ("historical_listing","historical_ranked","historical_verified_reask")]==[8,6,20],"published baseline changed")
+    for r in results:
+        need(r["decision"]==r["prior_policy_decision"] or (r["prior_policy_decision"]=="HOLD" and r["decision"]=="ADVISORIES_LISTED" and r["npm_publication_history"] is True),"unapproved policy transition")
     rows=[]
     for c,r in zip(cases,results):
         need(not r["install_authorized"] and not r["security_clearance"] and not r["payment_release_authorized"],"safety boundary")
@@ -64,6 +67,6 @@ def main():
                            "Unavailable or incomplete sources hold; no third-party raw answer or payment data in report."]}
     a.out.parent.mkdir(parents=True,exist_ok=True)
     with a.out.open("x",encoding="utf-8") as f:json.dump(report,f,indent=2,sort_keys=True);f.write("\n")
-    print(json.dumps({"status":report["status"],"metrics":metrics,"rows":[{"target":r["target"],"decision":r["source_observation"]["decision"],"reason":r["source_observation"]["reason"],"deps_dev":r["source_observation"]["deps_dev"],"osv":r["source_observation"]["osv"],"drift":r["advisory_id_snapshot_differs"]} for r in rows]},sort_keys=True))
+    print(json.dumps({"status":report["status"],"metrics":metrics,"rows":[{"target":r["target"],"decision":r["source_observation"]["decision"],"reason":r["source_observation"]["reason"],"deps_dev":r["source_observation"]["deps_dev"],"osv":r["source_observation"]["osv"],"prior_policy":r["source_observation"]["prior_policy_decision"],"npm_history":r["source_observation"]["npm_history_source"],"drift":r["advisory_id_snapshot_differs"]} for r in rows]},sort_keys=True))
     return 0
 if __name__=="__main__":raise SystemExit(main())
