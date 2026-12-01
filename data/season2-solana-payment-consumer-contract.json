@@ -1,0 +1,50 @@
+{
+  "schema": "falsum.solana.payment.consumer.v1",
+  "base": "93afdcb0648b6cebda7c69d425b54bcb34bfbde3",
+  "public_replay": "https://github.com/Iniwura/falsum/actions/runs/46732431941",
+  "source": "previously verified public transaction; no invoice or ownership claim",
+  "claim": {
+    "genesis_hash": "5eykt4UsFv8P8NJdTREpY1vzqKZKvdpKuc147dw2N9d",
+    "signature": "4sr2NrbVWYGdigW9BCYDSavCv586cAwVvmrLKZJ5matRGTXbsxcYXdDdptBmzwTeV2eXtjAEUCSKFx2sXZbPFuNf",
+    "slot": 476291831,
+    "source": "295Avbam4qGShBYK7E9H5Ldew4B3WyJGmgmXfiWdeeyV",
+    "destination": "3zSXforjHgb3Jaw2C7kZ4sLvXpXDMKt3KjF93Hcgs2Gm",
+    "lamports": 295000
+  },
+  "controls": [
+    {
+      "id": "exact",
+      "expected": "MATCHED_TRANSFER_EVIDENCE"
+    },
+    {
+      "id": "wrong_amount",
+      "lamports": 295001,
+      "expected": "REJECT_CLAIM_MISMATCH"
+    },
+    {
+      "id": "wrong_cluster",
+      "genesis_hash": "devnet",
+      "expected": "HOLD_UNVERIFIED"
+    },
+    {
+      "id": "malformed_amount",
+      "lamports": "1e3",
+      "expected": "HOLD_UNVERIFIED"
+    }
+  ],
+  "required": {
+    "remote_action_resolution": true,
+    "caller_checkout": false,
+    "review_required": true,
+    "payment_release_authorized": false,
+    "security_clearance": false,
+    "invoice_ownership_verified": false,
+    "replay_prevention_performed": false,
+    "external_adoption": false
+  },
+  "limits": [
+    "Caller-controlled workflow inputs only; not secrets or invoice ownership proof",
+    "Remote action uses existing read-only public RPC verifier; no automatic payment, transaction or release",
+    "Existing public transaction selected retrospectively; not a new benchmark or adoption"
+  ]
+}
