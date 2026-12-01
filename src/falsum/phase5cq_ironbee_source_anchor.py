@@ -18,7 +18,7 @@ from . import phase5cp_ironbee_prompt_reconstruction as cp
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "data/phase5cq-ironbee-source-anchor-protocol.json"
-PROTOCOL_BLOB = "8cdf9d3f1697f99acb71ea141ac94609b116a152"
+PROTOCOL_BLOB = "bd8a03d84619fbaa8f9e577d4d64a463be0cc753"
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
 
 
@@ -315,10 +315,80 @@ def _gate_metrics(
     }
 
 
+def _per_pr_gate_metrics(
+    pr_id: str,
+    name: str,
+    accepted: set[tuple[str, int]],
+    labels: dict[str, Any],
+) -> dict[str, Any]:
+    local_candidates = {
+        key for key in labels["all_candidates"] if key[0] == pr_id
+    }
+    local_tp = labels["panel_security_tp"] & local_candidates
+    local_nonsecurity_tp = labels["panel_nonsecurity_tp"] & local_candidates
+    local_fp = labels["panel_fp"] & local_candidates
+    local_gold_by_candidate = {
+        key: labels["security_gold_by_candidate"][key]
+        for key in local_tp
+    }
+    local_tp_gold = set().union(*local_gold_by_candidate.values()) if local_gold_by_candidate else set()
+    local_fn_gold = {
+        gold_id for gold_id in labels["panel_security_fn_gold"]
+        if gold_id.rsplit("#", 1)[0] == pr_id
+    }
+    local_labels = {
+        "all_candidates": local_candidates,
+        "panel_security_tp": local_tp,
+        "panel_nonsecurity_tp": local_nonsecurity_tp,
+        "panel_fp": local_fp,
+        "security_gold_by_candidate": local_gold_by_candidate,
+        "panel_security_tp_gold": local_tp_gold,
+        "panel_security_fn_gold": local_fn_gold,
+    }
+    return _gate_metrics(
+        name, accepted & local_candidates, local_labels, len(local_candidates)
+    )
+
+
 def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
     need(bool(token.strip()), "GITHUB_TOKEN is required for pinned source-mirror reads")
     phase5co = co.load_protocol()
     phase5cp = cp.load_protocol()
+    need(co.git_blob_sha(co.PROTOCOL_PATH.read_bytes()) ==
+         protocol["dataset"]["phase5co_protocol_blob"],
+         "Phase5CQ Phase5CO prerequisite blob changed")
+    need(co.git_blob_sha(cp.PROTOCOL_PATH.read_bytes()) ==
+         protocol["dataset"]["phase5cp_protocol_blob"],
+         "Phase5CQ Phase5CP prerequisite blob changed")
+    need(phase5co["dataset"]["commit"] == protocol["dataset"]["commit"]
+         and phase5cp["dataset"]["commit"] == protocol["dataset"]["commit"],
+         "Phase5CQ dataset commit differs from a prerequisite")
+    need(phase5co["selection"]["candidate_config"] == {
+        "model_id": protocol["dataset"]["candidate_model"],
+        "tier": protocol["dataset"]["candidate_tier"],
+        "repeat": protocol["dataset"]["candidate_repeat"],
+    }, "candidate model configuration changed")
+    frozen_runs = {row["pr_id"]: row for row in phase5co["selection"]["candidate_runs"]}
+    frozen_sources = {row["pr_id"]: row for row in protocol["inclusion"]["source_identities"]}
+    need(set(frozen_runs) == set(frozen_sources),
+         "Phase5CQ source roster differs from Phase5CO candidate roster")
+    for identity in phase5co["selection"]["source_identities"]:
+        frozen = frozen_sources[identity["pr_id"]]
+        mirror = re.fullmatch(
+            r"https://github\\.com/([^/]+/[^/]+)/pull/(\\d+)",
+            identity["mirror_pr_url"],
+        )
+        run_spec = frozen_runs[identity["pr_id"]]
+        need(mirror is not None, f"invalid Phase5CO mirror PR URL: {identity['pr_id']}")
+        need(identity["repo"].removeprefix("https://github.com/") == frozen["source_repository"]
+             and mirror.group(1) == frozen["mirror_repository"]
+             and int(mirror.group(2)) == frozen["mirror_pr_number"]
+             and identity["base"] == frozen["base"]
+             and identity["head"] == frozen["head"]
+             and run_spec["prompt_sha"] == frozen["prompt_sha"]
+             and run_spec["path"] == frozen["candidate_path"]
+             and run_spec["blob"] == frozen["candidate_blob"],
+             f"Phase5CQ frozen source identity differs from Phase5CO: {identity['pr_id']}")
 
     # Re-run both prerequisite gates on the exact frozen inputs.
     ingestion = co.run_ingestion(phase5co)
@@ -417,9 +487,6 @@ def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
                 falsum_accepted.add(key)
                 pr_falsum.add(key)
 
-        def pr_gate(name: str, accepted: set[tuple[str, int]]) -> dict[str, Any]:
-            return _gate_metrics(name, accepted, labels, len(labels["all_candidates"]))
-
         per_pr.append({
             "pr_id": pr_id,
             "source_repository": identity["source_repository"],
@@ -441,6 +508,17 @@ def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
             "falsum_diff_hunk_anchor": {
                 "accepted": len(pr_falsum),
                 "abstained": len(pr_all - pr_falsum),
+            },
+            "panel_relative": {
+                "verdict_only": _per_pr_gate_metrics(
+                    pr_id, "verdict_only", verdict_only_accepted, labels
+                ),
+                "source_line_exists": _per_pr_gate_metrics(
+                    pr_id, "source_line_exists", source_line_accepted, labels
+                ),
+                "falsum_diff_hunk_anchor": _per_pr_gate_metrics(
+                    pr_id, "falsum_diff_hunk_anchor", falsum_accepted, labels
+                ),
             },
         })
 
