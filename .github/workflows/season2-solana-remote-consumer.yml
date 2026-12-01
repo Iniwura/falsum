@@ -1,0 +1,134 @@
+name: Solana payment remote consumer
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/season2-solana-remote-consumer.yml'
+      - '.github/actions/falsum-solana-payment-review/**'
+      - 'src/falsum/solana_payment_evidence.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  remote-consumer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify isolated caller workspace
+        run: test ! -e .git && test ! -e src/falsum
+      - id: exact
+        uses: Iniwura/falsum/.github/actions/falsum-solana-payment-review@4d5bb8fca84e09605d1926d16777a4c301390cbe
+        with:
+          genesis-hash: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
+          signature: '4sr2NrbVWYGdigW9BCYDSavCv586cAwVvmrLKZJ5matRGTXbsxcYXdDdptBmzwTeV2eXtjAEUCSKFx2sXZbPFuNf'
+          slot: '476291831'
+          source: '295Avbam4qGShBYK7E9H5Ldew4B3WyJGmgmXfiWdeeyV'
+          destination: '3zSXforjHgb3Jaw2C7kZ4sLvXpXDMKt3KjF93Hcgs2Gm'
+          lamports: '295000'
+      - id: wrong_amount
+        uses: Iniwura/falsum/.github/actions/falsum-solana-payment-review@4d5bb8fca84e09605d1926d16777a4c301390cbe
+        with:
+          genesis-hash: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
+          signature: '4sr2NrbVWYGdigW9BCYDSavCv586cAwVvmrLKZJ5matRGTXbsxcYXdDdptBmzwTeV2eXtjAEUCSKFx2sXZbPFuNf'
+          slot: '476291831'
+          source: '295Avbam4qGShBYK7E9H5Ldew4B3WyJGmgmXfiWdeeyV'
+          destination: '3zSXforjHgb3Jaw2C7kZ4sLvXpXDMKt3KjF93Hcgs2Gm'
+          lamports: '295001'
+      - id: wrong_cluster
+        uses: Iniwura/falsum/.github/actions/falsum-solana-payment-review@4d5bb8fca84e09605d1926d16777a4c301390cbe
+        with:
+          genesis-hash: 'devnet'
+          signature: '4sr2NrbVWYGdigW9BCYDSavCv586cAwVvmrLKZJ5matRGTXbsxcYXdDdptBmzwTeV2eXtjAEUCSKFx2sXZbPFuNf'
+          slot: '476291831'
+          source: '295Avbam4qGShBYK7E9H5Ldew4B3WyJGmgmXfiWdeeyV'
+          destination: '3zSXforjHgb3Jaw2C7kZ4sLvXpXDMKt3KjF93Hcgs2Gm'
+          lamports: '295000'
+      - id: malformed
+        uses: Iniwura/falsum/.github/actions/falsum-solana-payment-review@4d5bb8fca84e09605d1926d16777a4c301390cbe
+        with:
+          genesis-hash: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
+          signature: '4sr2NrbVWYGdigW9BCYDSavCv586cAwVvmrLKZJ5matRGTXbsxcYXdDdptBmzwTeV2eXtjAEUCSKFx2sXZbPFuNf'
+          slot: '476291831'
+          source: '295Avbam4qGShBYK7E9H5Ldew4B3WyJGmgmXfiWdeeyV'
+          destination: '3zSXforjHgb3Jaw2C7kZ4sLvXpXDMKt3KjF93Hcgs2Gm'
+          lamports: '1e3'
+      - name: Assert caller-visible decisions and safety fields
+        shell: bash
+        env:
+          EXACT_DECISION: ${{ steps.exact.outputs.decision }}
+          EXACT_REVIEW_REQUIRED: ${{ steps.exact.outputs.review-required }}
+          EXACT_PAYMENT_RELEASE_AUTHORIZED: ${{ steps.exact.outputs.payment-release-authorized }}
+          EXACT_SECURITY_CLEARANCE: ${{ steps.exact.outputs.security-clearance }}
+          EXACT_INVOICE_OWNERSHIP_VERIFIED: ${{ steps.exact.outputs.invoice-ownership-verified }}
+          EXACT_REPLAY_PREVENTION_PERFORMED: ${{ steps.exact.outputs.replay-prevention-performed }}
+          EXACT_TELEGRAPH_RECEIPT_VERIFIED: ${{ steps.exact.outputs.telegraph-receipt-verified }}
+          EXACT_AUTOMATED_ACTION_ALLOWED: ${{ steps.exact.outputs.automated-action-allowed }}
+          WRONG_AMOUNT_DECISION: ${{ steps.wrong_amount.outputs.decision }}
+          WRONG_AMOUNT_REVIEW_REQUIRED: ${{ steps.wrong_amount.outputs.review-required }}
+          WRONG_AMOUNT_PAYMENT_RELEASE_AUTHORIZED: ${{ steps.wrong_amount.outputs.payment-release-authorized }}
+          WRONG_AMOUNT_SECURITY_CLEARANCE: ${{ steps.wrong_amount.outputs.security-clearance }}
+          WRONG_AMOUNT_INVOICE_OWNERSHIP_VERIFIED: ${{ steps.wrong_amount.outputs.invoice-ownership-verified }}
+          WRONG_AMOUNT_REPLAY_PREVENTION_PERFORMED: ${{ steps.wrong_amount.outputs.replay-prevention-performed }}
+          WRONG_AMOUNT_TELEGRAPH_RECEIPT_VERIFIED: ${{ steps.wrong_amount.outputs.telegraph-receipt-verified }}
+          WRONG_AMOUNT_AUTOMATED_ACTION_ALLOWED: ${{ steps.wrong_amount.outputs.automated-action-allowed }}
+          WRONG_CLUSTER_DECISION: ${{ steps.wrong_cluster.outputs.decision }}
+          WRONG_CLUSTER_REVIEW_REQUIRED: ${{ steps.wrong_cluster.outputs.review-required }}
+          WRONG_CLUSTER_PAYMENT_RELEASE_AUTHORIZED: ${{ steps.wrong_cluster.outputs.payment-release-authorized }}
+          WRONG_CLUSTER_SECURITY_CLEARANCE: ${{ steps.wrong_cluster.outputs.security-clearance }}
+          WRONG_CLUSTER_INVOICE_OWNERSHIP_VERIFIED: ${{ steps.wrong_cluster.outputs.invoice-ownership-verified }}
+          WRONG_CLUSTER_REPLAY_PREVENTION_PERFORMED: ${{ steps.wrong_cluster.outputs.replay-prevention-performed }}
+          WRONG_CLUSTER_TELEGRAPH_RECEIPT_VERIFIED: ${{ steps.wrong_cluster.outputs.telegraph-receipt-verified }}
+          WRONG_CLUSTER_AUTOMATED_ACTION_ALLOWED: ${{ steps.wrong_cluster.outputs.automated-action-allowed }}
+          MALFORMED_DECISION: ${{ steps.malformed.outputs.decision }}
+          MALFORMED_REVIEW_REQUIRED: ${{ steps.malformed.outputs.review-required }}
+          MALFORMED_PAYMENT_RELEASE_AUTHORIZED: ${{ steps.malformed.outputs.payment-release-authorized }}
+          MALFORMED_SECURITY_CLEARANCE: ${{ steps.malformed.outputs.security-clearance }}
+          MALFORMED_INVOICE_OWNERSHIP_VERIFIED: ${{ steps.malformed.outputs.invoice-ownership-verified }}
+          MALFORMED_REPLAY_PREVENTION_PERFORMED: ${{ steps.malformed.outputs.replay-prevention-performed }}
+          MALFORMED_TELEGRAPH_RECEIPT_VERIFIED: ${{ steps.malformed.outputs.telegraph-receipt-verified }}
+          MALFORMED_AUTOMATED_ACTION_ALLOWED: ${{ steps.malformed.outputs.automated-action-allowed }}
+        run: |
+          set -euo pipefail
+          test ! -e .git
+          test ! -e src/falsum
+          test "$EXACT_DECISION" = MATCHED_TRANSFER_EVIDENCE
+          test "$EXACT_REVIEW_REQUIRED" = true
+          test "$EXACT_PAYMENT_RELEASE_AUTHORIZED" = false
+          test "$EXACT_SECURITY_CLEARANCE" = false
+          test "$EXACT_INVOICE_OWNERSHIP_VERIFIED" = false
+          test "$EXACT_REPLAY_PREVENTION_PERFORMED" = false
+          test "$EXACT_TELEGRAPH_RECEIPT_VERIFIED" = false
+          test "$EXACT_AUTOMATED_ACTION_ALLOWED" = false
+          test "$WRONG_AMOUNT_DECISION" = REJECT_CLAIM_MISMATCH
+          test "$WRONG_AMOUNT_REVIEW_REQUIRED" = true
+          test "$WRONG_AMOUNT_PAYMENT_RELEASE_AUTHORIZED" = false
+          test "$WRONG_AMOUNT_SECURITY_CLEARANCE" = false
+          test "$WRONG_AMOUNT_INVOICE_OWNERSHIP_VERIFIED" = false
+          test "$WRONG_AMOUNT_REPLAY_PREVENTION_PERFORMED" = false
+          test "$WRONG_AMOUNT_TELEGRAPH_RECEIPT_VERIFIED" = false
+          test "$WRONG_AMOUNT_AUTOMATED_ACTION_ALLOWED" = false
+          test "$WRONG_CLUSTER_DECISION" = HOLD_UNVERIFIED
+          test "$WRONG_CLUSTER_REVIEW_REQUIRED" = true
+          test "$WRONG_CLUSTER_PAYMENT_RELEASE_AUTHORIZED" = false
+          test "$WRONG_CLUSTER_SECURITY_CLEARANCE" = false
+          test "$WRONG_CLUSTER_INVOICE_OWNERSHIP_VERIFIED" = false
+          test "$WRONG_CLUSTER_REPLAY_PREVENTION_PERFORMED" = false
+          test "$WRONG_CLUSTER_TELEGRAPH_RECEIPT_VERIFIED" = false
+          test "$WRONG_CLUSTER_AUTOMATED_ACTION_ALLOWED" = false
+          test "$MALFORMED_DECISION" = HOLD_UNVERIFIED
+          test "$MALFORMED_REVIEW_REQUIRED" = true
+          test "$MALFORMED_PAYMENT_RELEASE_AUTHORIZED" = false
+          test "$MALFORMED_SECURITY_CLEARANCE" = false
+          test "$MALFORMED_INVOICE_OWNERSHIP_VERIFIED" = false
+          test "$MALFORMED_REPLAY_PREVENTION_PERFORMED" = false
+          test "$MALFORMED_TELEGRAPH_RECEIPT_VERIFIED" = false
+          test "$MALFORMED_AUTOMATED_ACTION_ALLOWED" = false
+          mkdir -p remote-evidence
+          printf '%s\n' '{"status":"PASS","action_ref":"4d5bb8fca84e09605d1926d16777a4c301390cbe","caller_checkout":false,"exact":"MATCHED_TRANSFER_EVIDENCE","wrong_amount":"REJECT_CLAIM_MISMATCH","wrong_cluster":"HOLD_UNVERIFIED","malformed":"HOLD_UNVERIFIED","payment_release_authorized":false,"independent_adoption":false}' > remote-evidence/result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: falsum-solana-remote-consumer
+          path: remote-evidence/result.json
+          if-no-files-found: error
