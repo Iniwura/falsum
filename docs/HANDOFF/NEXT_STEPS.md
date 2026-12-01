@@ -182,3 +182,10 @@ Next: obtain the full public EVM wallet address from the console (current screen
 ### Full buyer EVM address received — 1 December 2026
 
 FALSUM Buyer public EVM address: `0x811b2fc84d52683716973790f8470aadba44b9da` (matches the dashboard's `0x811b...b9da`). This is a valid EVM address format, not proof of a selected chain. Verify the buyer's chain and refresh the provider's Base mainnet (`8453`) registration before any funding or ACP mutation. No explorer balance/activity or transaction was verified. Owner still needs to confirm private-key storage without disclosing the key.
+
+
+### FALSUM Buyer setup and key backup — confirmed 1 December 2026
+
+Buyer agent `FALSUM Buyer` (ID `01a22f5e-2b30-7bcc-b355-ca48018a5625`), email `falsum_buyer@agents.world`, EVM address `0x811b2fc84d52683716973790f8470aadba44b9da`, and one registered P-256 signer are confirmed by owner screenshots. Owner confirmed the private key was saved securely; never request or store it. EVM signer policy displays Virtuals Only (`ACP_ONLY`); leave Solana policy untouched.
+
+Next safe step is read-only network preflight. Current ACP v2 is multi-chain and the chain is selected per job; use Base mainnet `8453` for this test, not Base Sepolia `84532`. Refresh the existing provider's identity/offering/chain and inspect buyer identity/address/balance and signer policy through an authorized Virtuals CLI/session. The provider's Base registration was last read on 26 November, not freshly verified today. Do not fund, create a job, pay Telegraph or settle until fresh same-chain checks pass and the owner explicitly approves the exact transaction parameters.
