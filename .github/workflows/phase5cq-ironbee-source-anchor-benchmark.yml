@@ -46,7 +46,7 @@ jobs:
 
       - name: Reconstruct exact prompts, revalidate pinned traces, and run source-anchor comparison
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python -m falsum.phase5cq_ironbee_source_anchor \
             --out /tmp/PHASE5CQ-IRONBEE-SOURCE-ANCHOR.json
