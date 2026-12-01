@@ -145,6 +145,7 @@ _RULE_PHRASES = {
 _DENIAL_PREFIX = re.compile(
     r"(?:\b(?:no|without)\s+(?:evidence\s+of\s+)?|"
     r"\bnot\s+(?:vulnerable\s+to\s+)?|"
+    r"\b(?:eliminates|eliminating|eliminated)\s+(?:the\s+)?|"
     r"\b(?:does|do|did|can|could|will)\s+not\s+(?:permit|allow|enable|cause|contain|have)\s+|"
     r"\b(?:cannot|can't)\s+(?:permit|allow|enable|cause|contain|have)\s+)$",
     re.I,
