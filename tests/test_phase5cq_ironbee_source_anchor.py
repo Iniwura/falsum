@@ -1,5 +1,6 @@
 import unittest
 
+from falsum import phase5co_ironbee_security_ingestion as co
 from falsum.phase5cq_ironbee_source_anchor import (
     _gate_metrics,
     _per_pr_gate_metrics,
@@ -20,6 +21,25 @@ class Phase5CQSourceAnchorTests(unittest.TestCase):
         self.assertEqual(protocol["source_disjointness"]["exact_repository_identity_overlap"], 0)
         self.assertEqual(protocol["inclusion"]["source_identities"][0]["source_repository"], "calcom/cal.com")
         self.assertIn("protocol_amendment", protocol)
+
+    def test_phase5co_source_roster_matches_frozen_phase5cq_identities(self):
+        protocol = load_protocol()
+        phase5co = co.load_protocol()
+        frozen = {row["pr_id"]: row for row in protocol["inclusion"]["source_identities"]}
+        runs = {row["pr_id"]: row for row in phase5co["selection"]["candidate_runs"]}
+        self.assertEqual(set(frozen), set(runs))
+        for identity in phase5co["selection"]["source_identities"]:
+            row = frozen[identity["pr_id"]]
+            self.assertEqual(identity["repo"].removeprefix("https://github.com/"), row["source_repository"])
+            self.assertEqual(identity["base"], row["base"])
+            self.assertEqual(identity["head"], row["head"])
+            self.assertEqual(
+                identity["mirror_pr_url"],
+                f"https://github.com/{row['mirror_repository']}/pull/{row['mirror_pr_number']}",
+            )
+            self.assertEqual(runs[identity["pr_id"]]["path"], row["candidate_path"])
+            self.assertEqual(runs[identity["pr_id"]]["blob"], row["candidate_blob"])
+            self.assertEqual(runs[identity["pr_id"]]["prompt_sha"], row["prompt_sha"])
 
     def test_new_side_hunks_parse_multiple_ranges_and_omitted_counts(self):
         patch = (
