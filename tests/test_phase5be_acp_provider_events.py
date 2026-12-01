@@ -132,7 +132,24 @@ class ProviderEventTests(unittest.TestCase):
                                    histories={(84532, "42"): history},
                                    custodies={(84532, "42"): trusted},
                                    advisory_bytes=self.raw)
-        self.assertEqual(plans[3]["reason"], "FUNDED_AMOUNT_MISMATCH")
+        self.assertEqual(plans[2]["reason"], "BUDGET_AMOUNT_OUTSIDE_APPROVED_CAP")
+
+        raw_events, history, trusted = self.bundle()
+        raw_events[3]["entry"]["event"]["amount"] = 0.02
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[3]["reason"], "FUNDED_AMOUNT_OUTSIDE_APPROVED_CAP")
+
+        raw_events, history, trusted = self.bundle()
+        raw_events[2]["entry"]["event"]["amount"] = 0.01
+        raw_events[3]["entry"]["event"]["amount"] = 0.02
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[3]["reason"], "FUNDED_AMOUNT_OUTSIDE_APPROVED_CAP")
 
         raw_events, history, trusted = self.bundle()
         raw_events[3]["entry"]["event"]["client"] = "0x" + "8" * 40
@@ -149,6 +166,55 @@ class ProviderEventTests(unittest.TestCase):
                                    custodies={(84532, "42"): trusted},
                                    advisory_bytes=self.raw)
         self.assertEqual(plans[2]["reason"], "BUDGET_AMOUNT_INVALID")
+
+    def test_nested_event_identity_must_match_session_envelope(self):
+        raw_events, history, trusted = self.bundle()
+        raw_events[0]["entry"]["chainId"] = 1
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertTrue(plans[0]["reason"].startswith(
+            "INVALID_EVENT:entry chain id mismatch"))
+
+        raw_events, history, trusted = self.bundle()
+        raw_events[0]["entry"]["onChainJobId"] = "43"
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertTrue(plans[0]["reason"].startswith(
+            "INVALID_EVENT:entry job id mismatch"))
+
+    def test_buyer_must_be_distinct_from_provider(self):
+        raw_events, history, trusted = self.bundle()
+        raw_events[0]["entry"]["event"]["client"] = self.wallet
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[0]["reason"],
+                         "BUYER_AND_PROVIDER_MUST_BE_DISTINCT")
+
+    def test_set_budget_tool_must_be_authorized(self):
+        raw_events, history, trusted = self.bundle()
+        raw_events[1]["availableTools"] = []
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertEqual(plans[1]["reason"],
+                         "SET_BUDGET_TOOL_NOT_AUTHORIZED_BY_EVENT")
+
+    def test_legacy_event_envelopes_are_rejected(self):
+        raw_events, history, trusted = self.bundle()
+        raw_events[0]["legacy"] = True
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertTrue(plans[0]["reason"].startswith(
+            "INVALID_EVENT:legacy event envelopes are unsupported"))
 
     def test_non_provider_message_role_is_held(self):
         raw_events, history, trusted = self.bundle()
