@@ -531,3 +531,8 @@ The owner completed the Virtuals web-console setup and supplied screenshots conf
 ### Buyer public EVM address received — 1 December 2026
 
 The owner supplied the full FALSUM Buyer EVM address `0x811b2fc84d52683716973790f8470aadba44b9da`, matching the dashboard's abbreviated `0x811b...b9da`. It is a valid 20-byte EVM address format. Address format alone does not establish chain selection; the same address can be used on multiple EVM chains. Existing FALSUM provider registration was last read back on 26 November with Base mainnet chain ID `8453`; a fresh read-only same-chain preflight is still required. No BaseScan activity/balance was verified in this step, and no funds or ACP job have been created. Private-key safe-storage confirmation remains outstanding.
+
+
+### FALSUM Buyer private-key backup confirmed — 1 December 2026
+
+The owner explicitly confirmed the newly generated P-256 private key has been saved securely. No secret material was requested, received, or stored. The buyer identity, email, EVM address and public signer registration are documented in Phase5BI. Official ACP v2 supports multi-chain jobs; Base mainnet is chain ID `8453`, and the chain must be selected per job. The EVM address alone does not prove chain selection. The provider's Base chain record was last read on 26 November and requires a fresh read-only verification before funding or job creation. No funds, Telegraph request, ACP job or settlement have been executed.
