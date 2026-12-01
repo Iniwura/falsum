@@ -1,0 +1,45 @@
+# Phase5BI — current ACP v2 environment and buyer prerequisite reconciliation
+
+**Date:** 1 December 2026  
+**Status:** read-only documentation reconciliation; no Virtuals account or wallet changes performed.
+
+## Why this reconciliation is required
+
+The 26–27 November Phase5BF/Phase5BG preparation packet describes the older ACP developer-Sandbox self-evaluation route and treats a platform-designated Sandbox as a required preflight. Current official EconomyOS documentation now describes the production ACP as the result of the earlier sandbox research project, with an event-driven v2 protocol and a production Base-mainnet contract. The old Python SDK README still contains sandbox testing instructions. These are version/environment-specific instructions and must not be conflated.
+
+## Current official v2 documentation checked on 1 December
+
+1. [What is ACP?](https://os.virtuals.io/acp/overview) says ACP began as a sandbox research project and became the current production release. It describes the current event-driven architecture, client/provider/evaluator roles and the Base-mainnet ACP Core contract.
+2. [Current CLI Quickstart](https://os.virtuals.io/quickstart) uses browser OAuth via `acp configure`, creates an agent with `acp agent create`, and describes `acp agent add-signer` as a browser-approved P256 signing step required for on-chain signing. It describes `acp client create-job` for hiring and `acp offering create` for selling.
+3. [Current client workflow](https://os.virtuals.io/acp/cli/client-workflow) requires the client to start `acp events listen` before creating a job, then uses create-job, fund, complete/reject for the live lifecycle. Funding must match the provider's `budget.set` amount exactly.
+4. [Current ACP concepts](https://os.virtuals.io/acp/concepts) defines Client, Provider and optional Evaluator roles per job. It says registered agents are `HYBRID`, so one agent can act as Client or Provider in different jobs. This does not establish that one agent can safely be both parties to the same job.
+5. The [older ACP Python SDK README](https://github.com/Virtual-Protocol/acp-python/blob/main/README.md#testing-flow) still documents a Sandbox self-evaluation recipe with two distinct agents, smart-wallet/developer-wallet setup and buyer USDC funding. Treat that as guidance for that SDK/environment, not proof that the current v2 CLI's production path is a platform Sandbox.
+
+## FALSUM-specific state
+
+- Existing FALSUM provider registration is retained: agent ID `01a21868-850b-7c91-80de-65e2add32087`, wallet `0x012501f623e8a45c0de5716d1228d2b61f1b3a0c`, role `HYBRID`, offering `verifySecurityReport`, fixed price `0.01` USDC and 30-minute SLA. This was authenticated and read back on 26 November; it is not a fresh 1 December live API read.
+- The owner confirmed on 1 December that no separate buyer agent has been registered.
+- Do not create a duplicate FALSUM provider. A separate buyer/client agent is required for the planned self-evaluation of the existing provider's offering.
+- The FALSUM provider's current authenticated chain record included Base mainnet `8453`. Do not assume a testnet buyer can call a mainnet-only provider job. The buyer and seller must use the same verified ACP chain for the job.
+- The CLI npm package currently reports version `1.0.40`; the fetched repository `main` SKILL.md frontmatter still reports `1.0.28`. Before using a locally installed CLI, check its bundled skill against the installed version and reload the bundled `SKILL.md`; do not rely on a stale copy.
+
+## Approval and execution boundary
+
+The old Phase5BG packet's proposed $0.02 principal ceiling (one $0.01 ACP service job plus one $0.01 Telegraph request) is a proposal, not a spending authorization. Current v2 production docs do not by themselves establish that the older Sandbox gas-sponsorship promise applies to this production job. No native gas amount, sponsored user-operation, buyer funding requirement, or production fee should be assumed without a fresh read-only quote/preflight.
+
+Before any live run, the owner must explicitly approve each of the following against the current authenticated environment:
+
+- creation of one separate buyer/client agent (agent identity and wallet creation);
+- the buyer's P256 signer approval and exact signer policy;
+- any USDC top-up/funding amount and the chain;
+- any paid Telegraph request and its exact quote;
+- one ACP job creation, the exact service budget, provider, chain and expiry;
+- submission and buyer completion/rejection, including the exact settlement outcome.
+
+A generic instruction to continue FALSUM engineering is not approval for these account, signer, wallet, funding, payment or settlement actions. The local `PROPOSED_BUDGET_CAP_USDC=0.01` is a software guard only, not transaction authority.
+
+## Current blocker and next safe action
+
+Mission 08's provider implementation is prepared and locally tested. The remaining external prerequisite is the separate buyer/client agent and a current, authenticated same-chain route. This ChatGPT session has GitHub repository access but no Virtuals account-write connector, no ACP CLI execution environment, and no connected browser-control context; therefore it cannot truthfully claim to create the buyer or approve its signer here. Continue read-only code, source and test work. When the owner completes the buyer setup or connects an authorized Virtuals execution environment, perform fresh read-only verification first and stop at every approval gate.
+
+No agent was created, no signer was added, no wallet was funded, no transaction was signed or broadcast, no Telegraph payment was made, and no ACP job was created or settled in this phase.
