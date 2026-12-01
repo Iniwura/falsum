@@ -197,5 +197,15 @@ class PublicAnswerQualityTests(unittest.TestCase):
         self.assertEqual(row["comparisons"]["finding_presence_only"]["action"], "FLAG")
 
 
+    def test_elimination_claim_does_not_count_as_positive_finding(self):
+        row = raw_capture("db.query('SELECT * FROM users WHERE id = $1', [req.params.id])",
+                          "Verdict: secure; parameterized query, eliminating SQL injection risk.",
+                          verdict="secure")
+        self.assertEqual(row["answer_claims"]["claimed_rules"], [])
+        self.assertEqual(row["answer_claims"]["denied_rules"], [m.SQL_RULE])
+        self.assertEqual(row["comparisons"]["finding_presence_only"]["action"], "CLEAN")
+        self.assertEqual(row["comparisons"]["falsum_source_bound"]["action"], "HOLD_FOR_REVIEW")
+
+
 if __name__ == "__main__":
     unittest.main()
