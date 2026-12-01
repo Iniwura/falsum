@@ -98,3 +98,10 @@ The owner ran `acp agent list --json` using ACP CLI `1.0.40` after confirming th
 4. Confirm provider details and offering again under the provider context, then stop for owner approval of exact job/funding terms.
 
 The `chains: []` field is not itself a blocker until these CLI checks establish the active environment, supported chain and wallet status. No funding, paid request or ACP job was created during this inventory.
+
+
+## Mainnet chain-list verification — 1 December 2026
+
+The owner ran `acp chain list --json` with CLI v1.0.40. Output confirmed `environment: mainnet` and supported chains Base `8453`, Robinhood Chain `4663`, Arc `5042`, and Solana `501`. This establishes that the CLI is configured for mainnet and Base is supported in this environment. It does not yet establish the active buyer context, the buyer's Base balance, or a fresh provider-side ACP job preflight.
+
+Next safe checks: select the buyer as the local active CLI agent with `acp agent use --agent-id 01a22f5e-2b30-7bcc-b355-ca48018a5625`; inspect `acp agent whoami --json`, `acp agent signer-policy --agent-id 01a22f5e-2b30-7bcc-b355-ca48018a5625 --json`, and `acp wallet balance --chain-id 8453 --json`. Do not run any top-up, create-job, fund, submit, complete, or reject command yet.
