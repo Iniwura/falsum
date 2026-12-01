@@ -177,3 +177,8 @@ Remaining Solana acceptance: independent reviewer adjudication of the 39 scanner
 The owner created the separate buyer/client agent `FALSUM Buyer` (agent ID `01a22f5e-2b30-7bcc-b355-ca48018a5625`, email `falsum_buyer@agents.world`) and the console confirmed that an EC P-256 public key was added successfully. One signer is visible and its EVM policy reads `VIRTUALS-ONLY`. The Solana policy is unconfigured; leave it alone for the Base/EVM scope. Tokenization, hosted Console, Agent Card and funding were not enabled; balance is `$0.00`.
 
 Next: obtain the full public EVM wallet address from the console (current screenshot only shows `0x811b...b9da`), compare it with the existing FALSUM provider's verified Base mainnet chain ID `8453`, and confirm privately that the owner saved the one-time private key securely. Never request or transmit the private key. Then perform read-only provider/buyer capability and chain checks. No deposit, paid Telegraph call, ACP job, submission, completion or settlement has occurred; stop for explicit approval before any financial/on-chain mutation.
+
+
+### Full buyer EVM address received — 1 December 2026
+
+FALSUM Buyer public EVM address: `0x811b2fc84d52683716973790f8470aadba44b9da` (matches the dashboard's `0x811b...b9da`). This is a valid EVM address format, not proof of a selected chain. Verify the buyer's chain and refresh the provider's Base mainnet (`8453`) registration before any funding or ACP mutation. No explorer balance/activity or transaction was verified. Owner still needs to confirm private-key storage without disclosing the key.
