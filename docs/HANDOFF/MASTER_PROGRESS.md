@@ -474,3 +474,9 @@ The implementation and local test sequence are materially complete. Remaining So
 - Current docs define Client, Provider and optional Evaluator roles per job; registered agents are `HYBRID` and can act as Client or Provider in different jobs. The planned self-evaluation still requires a distinct buyer/client counterparty for the same FALSUM provider job. The owner confirmed no such buyer agent has been registered.
 - Added [Phase5BI ACP v2 environment reconciliation](https://github.com/Iniwura/falsum/blob/phase5be-acp-lifecycle-hardening/docs/PHASE5BI_ACP_V2_ENVIRONMENT_RECONCILIATION.md) to PR #215. It distinguishes the older Python SDK Sandbox recipe from current v2 production, preserves FALSUM's existing provider registration, and enumerates all remaining approval gates.
 - No Virtuals account-write connector, ACP CLI execution environment, or connected browser-control context is available in this ChatGPT session. Buyer creation, P256 signer approval, USDC funding, Telegraph payment and ACP job/settlement cannot be truthfully claimed as completed here. The earlier proposed $0.02 principal ceiling remains a proposal, not authorization; production gas sponsorship has not been freshly verified.
+
+
+### Buyer-agent creation path cost check — 1 December 2026
+
+- Current no-code Agent Console docs say Console launch automatically tokenizes the agent, costs 3 USDC one-time, includes a 7-day hosting trial and then costs 20 USDC/month. This is not appropriate for a minimal ACP buyer unless explicitly approved; do not enable Console/hosted launch or tokenization merely to create a counterparty.
+- The current CLI `acp agent create` path provisions wallet/email, with tokenization as a separate optional command. It still requires agent creation and a browser-approved signer for on-chain actions. No CLI execution, account creation or signer approval is available in this session. See the cost warning in Phase5BI.
