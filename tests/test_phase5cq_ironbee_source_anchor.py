@@ -180,6 +180,7 @@ class Phase5CQSourceAnchorTests(unittest.TestCase):
         self.assertEqual(result["abstained_candidates"], 1)
         self.assertEqual(result["panel_unmatched_security_gold_by_judges"], 1)
         self.assertEqual(result["panel_relative_false_accepts"], 1)
+        self.assertEqual(result["security_category_nonmatch_candidates_retained"], 1)
         self.assertEqual(result["panel_relative_false_rejects"], 1)
 
 
