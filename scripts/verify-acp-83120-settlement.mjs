@@ -61,6 +61,17 @@ async function receiptOf(event){
 }
 async function main(){
  const dir=process.argv[2];assert(dir,'Pass original Telegraph evidence directory');
+ const raw=await fs.readFile(path.join(dir,'live-evaluation.json'));
+ assert(raw.length>0&&raw.length<=100000,'unexpected deliverable size');
+ const evaluation=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));assert.equal(evaluation.classification,'LIVE_SELF_CONTROLLED');assert.equal(evaluation.decision,'REJECT');assert.equal(evaluation.signal_hash,'0xc6001731a0bc4b02d9c65e1f61a7b71228f07d2eab3dfa1f15c63572e94d4ee6');
+ const localKeccak=keccak256(new Uint8Array(raw));
+ assert.equal(localKeccak,deliverable,'original deliverable bytes do not match the recorded hash');
+ const localDeliverableSha256=createHash('sha256').update(raw).digest('hex');
+ if(process.argv[3]==='--verify-deliverable-only'){
+  console.log(JSON.stringify({schema:'falsum.acp.deliverable-only.v1',classification:'LIVE_SELF_CONTROLLED',jobId:job.toString(),localDeliverableKeccak:localKeccak,localDeliverableSha256,localDeliverableHashMatches:true,chainSettlementVerified:false,securityClearance:false},null,2));
+  return;
+ }
+ assert(process.argv.length===3,'unexpected command arguments');
  assert.equal(BigInt(await rpc('eth_chainId')),8453n);
  // Previously observed boundary block numbers, rechecked rather than trusting a new binary search.
  const start=1796113400n,end=1796114600n;
@@ -80,18 +91,15 @@ async function main(){
  const unique=(type,who,data)=>{const m=logs.filter(l=>sameEvent(l,type,who,data));assert.equal(m.length,1,'expected exactly one '+type+' event; check deployed ABI if absent');return m[0]};
  const f=unique('funded',buyer,word(10000n)),s=unique('submitted',provider,deliverable),c=unique('completed',buyer,reason),p=unique('released',provider,word(9000n));
  assert.equal(c.transactionHash,p.transactionHash,'release not in completion transaction');
- assert(BigInt(f.blockNumber)<=BigInt(s.blockNumber)&&BigInt(s.blockNumber)<=BigInt(c.blockNumber),'wrong event chronology');
+ const earlier=(a,b)=>BigInt(a.blockNumber)<BigInt(b.blockNumber)||(BigInt(a.blockNumber)===BigInt(b.blockNumber)&&BigInt(a.logIndex)<BigInt(b.logIndex));
+ assert(earlier(f,s)&&earlier(s,c),'wrong event chronology');
  const fund=await receiptOf(f);await sleep(1200);const submit=await receiptOf(s);await sleep(1200);const complete=await receiptOf(c);
  assert(complete.logs.some(l=>sameEvent(l,'released',provider,word(9000n))),'missing release log in receipt');
  assert.equal(transfers(fund,buyer,acp,10000n).length,1,'funding transfer mismatch');
  assert.equal(transfers(complete,acp,provider,9000n).length,1,'provider payout mismatch');
  const payouts=complete.logs.filter(l=>normalize(l.address)===usdc&&!l.removed&&l.topics.length===3&&normalize(l.topics[0])===topics.transfer&&normalize(l.topics[1])===addr(acp)).map(l=>({to:'0x'+l.topics[2].slice(-40).toLowerCase(),raw:BigInt(l.data).toString()}));
  assert.equal(payouts.reduce((sum,l)=>sum+BigInt(l.raw),0n),10000n,'escrow outflow mismatch');
- const raw=await fs.readFile(path.join(dir,'live-evaluation.json'));
- assert(raw.length<=100000,'unexpected deliverable size');
- const evaluation=JSON.parse(raw.toString('utf8'));assert.equal(evaluation.classification,'LIVE_SELF_CONTROLLED');assert.equal(evaluation.decision,'REJECT');assert.equal(evaluation.signal_hash,'0xc6001731a0bc4b02d9c65e1f61a7b71228f07d2eab3dfa1f15c63572e94d4ee6');
- const localKeccak=keccak256(stringToHex(raw.toString('utf8')));
- const report={schema:'falsum.acp.settlement-replay.v1',classification:'LIVE_SELF_CONTROLLED',chainId:8453,jobId:job.toString(),contract:acp,provider,buyer,evaluator:buyer,source:rpcUrl,fundedRaw:'10000',paidProviderRaw:'9000',otherOutflows:payouts.filter(l=>l.to!==provider),fundTransaction:fund.transactionHash,submitTransaction:submit.transactionHash,completeTransaction:complete.transactionHash,deliverableHashOnChain:deliverable,localDeliverableKeccak:localKeccak,localDeliverableHashMatches:localKeccak===deliverable,localDeliverableSha256:createHash('sha256').update(raw).digest('hex'),finalityNotIndependentlyCorroborated:true,independentAdoption:false,securityClearance:false};
+ const report={schema:'falsum.acp.settlement-replay.v1',classification:'LIVE_SELF_CONTROLLED',chainId:8453,jobId:job.toString(),contract:acp,provider,buyer,evaluator:buyer,source:rpcUrl,fundedRaw:'10000',paidProviderRaw:'9000',otherOutflows:payouts.filter(l=>l.to!==provider),fundTransaction:fund.transactionHash,submitTransaction:submit.transactionHash,completeTransaction:complete.transactionHash,deliverableHashOnChain:deliverable,localDeliverableKeccak:localKeccak,localDeliverableHashMatches:localKeccak===deliverable,localDeliverableSha256,finalityNotIndependentlyCorroborated:true,independentAdoption:false,securityClearance:false};
  const out=path.join(dir,'acp-83120-settlement-replay.json');
  await fs.writeFile(out,JSON.stringify({report,receipts:{fund,submit,complete}},null,2),{flag:'wx'});
  console.log(JSON.stringify(report,null,2));
