@@ -83,3 +83,27 @@ Live main was rechecked at `2fd8c366f1aa418b3382a4e6b3ccb335a3fb5217`. The autho
 - No licensed, source-disjoint same-Intent cohort with independent human reference answers is available.
 
 Keep all previous negative evidence and stop conditions. No secret, private key, wallet credential, signature, payment or transaction may be added to the repository.
+
+
+## 1 December 2026 — continuation after ACP and ResQ hardening
+
+### 1. ACP / Virtuals showcase #08
+- PR #215 code/test head `d1340474c750e2c14c0f36dc45ed86bb30a7df63`; docs head `879d585df63ad7c9d95fb2c397cb1884ac07cb10`. Dedicated Phase5BR/BE/BD workflows passed on the code/test head (33 lifecycle/adjacent tests in Phase5BR). Latest docs-head Foundation, Phase5DG and Playwright checks were still running at the last recorded snapshot; check exact PR head before declaring the full PR green.
+- The handler is prepare-only. It now cross-binds envelope and nested job/chain IDs, rejects legacy envelopes, binds session status to the pinned ACP v2 event-derived status, requires a distinct buyer, requires `setBudget` authorization, and caps budget/funding at 0.01 USDC.
+- Next safe step: continue read-only platform Sandbox route verification and prepare the operator packet. Do not create a buyer agent, change signers, approve wallet prompts, pay Telegraph, fund or submit a job, or release escrow without explicit approval for each exact mutation and amount. `IS_TESTNET=true` is not accepted as proof of official Sandbox designation.
+
+### 2. Solana / ResQ
+- PR #234 merged; 34 expected tests and 45 aggregate ProgramTest tests passed on pinned source. PR #228 contains the behavior review memo and remediation options. The latest remediation-doc commit must pass its exact-head checks.
+- Keep three behavioral results separated: geofence README/implementation mismatch; route-root contract question; delivery policy/CPI contract ambiguity. No severity or exploitability is assigned.
+- Next safe step: preserve the blind independent reviewer packet and wait for an actual independent Solana developer reproduction and ResQ maintainer clarification. Do not reclassify the owner-run probes as independent review.
+
+### 3. Evaluator and final gate
+- Phase5CQ remains negative; no accuracy improvement and no score increase. Internal score 78/100; owner demo gate 90/100; official score unknown.
+- Continue only licensed, source-disjoint, same-Intent evidence with independent human reference answers. Do not tune against the frozen cohort or inflate the score.
+- Do not demo or submit below the 90/100 owner gate. No external submission or deployment is recorded.
+
+### Explicit external blockers
+- No authenticated platform-designated ACP Sandbox/buyer session is connected.
+- No independent Solana reviewer or ResQ maintainer response is recorded.
+- No independent human gold corpus is available for a valid same-Intent benchmark improvement.
+- No live ACP job, Telegraph purchase, escrow settlement, or independent Virtuals collaboration is verified.
