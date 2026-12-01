@@ -1,5 +1,14 @@
 # FALSUM continuation handoff — 30 November 2026 (latest live batch)
 
+## CURRENT OPERATING PRIORITIES — 1 December 2026 (supersedes earlier next steps below)
+
+1. ACP showcase #08: job 83120 completed, 0.01 USDC funded, 0.009 USDC provider balance; CLI history includes all six events. Telegraph purchase was Base Sepolia; ACP was Base Mainnet. Same owner, distinct agents, buyer/evaluator same wallet. [Live evidence checkpoint](https://github.com/Iniwura/falsum/blob/4bd0ad2e99c9e1fff258f18ecee51abdd6d20ac1/docs/PHASE5BS_ACP_LIVE_JOB_83120.md); exact checkpoint head all 11 PR workflows passed. No repeat payment, registration, tokenization, wallet changes or job. [Read-only on-chain replay script](https://github.com/Iniwura/falsum/blob/d0ddc93390ce9cd5b14840f22f3809f7f8b49560/scripts/verify-acp-83120-settlement.mjs) implemented, not yet run. It binds job-specific events and actual USDC transfer receipts; strict failure is HOLD, not proof of failure to settle. Original captures remain on the owner machine; no raw bytes have been archived in GitHub. The runner environment cannot resolve mainnet.base.org; use public RPC from the owner's existing CLI environment. No claim of independent adoption or autonomy.
+2. Solana / ResQ: PR #234 merged; 34/34 named observations, 45 aggregate passed. Rechecked issue #113: existing independent Axios version-boundary counterexample is already covered in #219; no fresh independent ResQ replay found. Keep #217's 39 items unreviewed; #224's 35/4 static triage is not independent. Do not manufacture maintainer acceptance. Use the existing reviewer discussion and public evidence; independent reviewer and maintainer response remain external gates.
+3. Evaluators: fixed score 78/100, owner gate 90/100. Official mission #202 and #198 distinguish an app workflow from a qualifying evaluator entry. Live paid response provides a concrete failure case, not a statistically valid benchmark or independent reference set. Negative prior benchmark retained. Need independently adjudicated, licensed same-Intent evidence or authorized evaluation-material contribution. No adapter registration or official submission absent passing gates.
+4. Deadline: 1 December 2026, 23:59 UTC. Preserve original raw evidence, independent validation, honest qualification boundaries; no score increase, merge, deployment or submission claimed.
+
+Historical notes below are retained for audit; earlier no-buyer, no-job, no-payment blockers are superseded for job 83120.
+
 Read first:
 - [Master completion plan](MASTER_COMPLETION_PLAN.md)
 - [Master progress ledger](MASTER_PROGRESS.md)
