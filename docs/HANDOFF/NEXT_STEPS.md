@@ -153,3 +153,10 @@ Do not use the hosted Agent Console path for the minimal ACP buyer without separ
 PR #215 code/test head `df598cbb44aac3770fc5a3bc5591782cca2f7b43` passed all 11 unique PR-triggered workflows. Phase5BR ran 35 tests across four suites; Phase5BE v2 event + Telegraph binding, Phase5BD preparation, Foundation across Python 3.11–3.13, Windows LF replay, Phase5AG, Phase5DG, public replay, Playwright/accessibility, counterfactual and Telegraph diagnostics passed. The PR remains draft/unmerged. Later commits only update documentation and do not change that code/test tree.
 
 The remaining ACP blocker is external buyer identity and signer setup, not the local lifecycle tests. Do not call Mission 08 live-complete until an actual same-chain job has been created, funded, submitted, evaluated and settled with receipts. No second buyer exists; no account or financial mutation has been performed.
+
+
+### Solana / ResQ current exact-head results
+
+PR #217's 39-finding source-pointer queue passed all 9 listed workflows; the queue still marks all 39 `UNREVIEWED`. PR #224's owner-side triage passed all 8 listed workflows and records 35 contradicted / 4 insufficient-evidence; it is not independent review. PR #228's ResQ build/source replay passed all 5 listed workflows. PR #234 remains merged with 34/34 expected ProgramTest observations and 45 aggregate tests passing. Do not treat any of these owner-run checks as independent developer reproduction or maintainer acceptance. PRs #217, #224 and #228 remain drafts.
+
+Remaining Solana acceptance: independent reviewer adjudication of the 39 scanner findings, one outside developer reproduction of the three behavior probes, and maintainer clarification of route-root and delivery-policy semantics. Keep the 78/100 internal score unchanged.
