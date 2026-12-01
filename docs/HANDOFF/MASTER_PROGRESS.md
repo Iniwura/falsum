@@ -426,3 +426,15 @@ The implementation and local test sequence are materially complete. Remaining So
 - PR #228's source-linked behavior memo is updated at `6c35e9528b0c192853caf4bc4c8a8a456aac40de`. It records: (1) `record_crossing` has no polygon-membership check despite the README geofence claim; (2) `route_root` is stored but not consumed by `submit_attestation`; (3) `record_delivery` writes a drone-signed record without enforcing referenced policy/polygon/altitude/permit, while README diagram and prose conflict. The memo classifies one as a confirmed documentation/implementation gap and two as contract/design questions, assigns no severity, and includes alternative remediation paths without modifying upstream.
 - Exact-head checks on earlier PR #228 docs head `9d466fbf81837a1c4163a228a25dd96773892c1a` all passed. The newer remediation-options-only docs head `6c35e9528b0c192853caf4bc4c8a8a456aac40de` requires its own checks before calling the update verified.
 - No independent Solana developer reproduction, ResQ maintainer clarification, security clearance or upstream adoption is established. The 39-item SolSec pointer queue remains `UNREVIEWED`; the 35 contradicted / 4 insufficient-evidence owner-side static triage is not independent adjudication.
+
+
+### ACP PR #215 exact-head completion — 1 December 2026
+
+- Latest PR head `879d585df63ad7c9d95fb2c397cb1884ac07cb10` now has all 11 distinct PR workflows completed successfully: Foundation, Windows LF, Phase5DG, public Playwright/accessibility, public original-source replay, Phase5AG, PR counterfactual, Telegraph diagnostic, Phase5BE, Phase5BD and Phase5BR.
+- Exact Phase5BR run [46553463983](https://github.com/Iniwura/falsum/actions/runs/46553463983) passed the 33-test lifecycle/adjacent suite. Phase5BE [46553464331], Phase5BD [46553464037], Foundation [46553463957], Windows [46553464010], Phase5DG [46553464134], public replay [46553464527], Playwright [46553464335], Phase5AG [46553464147], counterfactual [46553464072] and Telegraph diagnostic [46553464015] also passed.
+- PR #215 remains draft and unmerged. This closes the local PR verification gate only. It does not establish event-source authentication, live Sandbox access, buyer-agent registration, signer setup, payment, a real ACP job, settlement, external collaboration or official Mission 08 completion.
+
+### ResQ PR #228 latest documentation checks — 1 December 2026
+
+- Latest memo/remediation head `6c35e9528b0c192853caf4bc4c8a8a456aac40de` passed Foundation [46553584262], Phase5DG [46553584157], Playwright/accessibility [46553584323], PR counterfactual [46553584450] and Telegraph diagnostic [46553584159] checks. The exact-head result set was rechecked; all completed successfully.
+- The memo remains a source-level owner-side assessment with no severity assigned. Independent Solana developer reproduction and ResQ maintainer clarification are still outstanding.
