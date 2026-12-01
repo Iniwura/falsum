@@ -179,7 +179,8 @@ def parse_osv(raw: bytes, advisory_id: str) -> dict:
 def version_status(record: dict, ecosystem: str, package: str, version: str) -> str:
     """Return affected/unaffected/unknown for one advisory, never for the deployment.
 
-    ECOSYSTEM ranges use strict SemVer for npm and PEP 440 for PyPI.  Exact
+    ECOSYSTEM ranges use strict SemVer for npm, stable SemVer bounds for crates.io,
+    and PEP 440 for PyPI. Exact
     enumerated versions may establish ``affected`` for other formats, but a
     missing version never establishes ``unaffected`` without complete range
     support.
@@ -222,6 +223,20 @@ def version_status(record: dict, ecosystem: str, package: str, version: str) -> 
                 try:
                     _semver(version)
                     matched = _in_events(version, item, _cmp)
+                except SourceError:
+                    undecidable = True
+                    continue
+            elif kind == 'ECOSYSTEM' and ecosystem.casefold() == 'crates.io':
+                # Rust prerelease requirements need ecosystem-specific handling.
+                # Accept only stable triples for both queried version and bounds;
+                # OSV's zero introduction sentinel is handled by _event_intervals.
+                def stable_crate_cmp(left, right):
+                    if not STABLE.fullmatch(left) or not STABLE.fullmatch(right):
+                        raise SourceError('unsupported non-stable crates.io bound')
+                    return _cmp(left, right)
+                try:
+                    stable_crate_cmp(version, version)
+                    matched = _in_events(version, item, stable_crate_cmp)
                 except SourceError:
                     undecidable = True
                     continue
