@@ -170,6 +170,7 @@ class Phase5CQSourceAnchorTests(unittest.TestCase):
             "panel_security_tp": {a, b},
             "panel_nonsecurity_tp": {c},
             "panel_fp": {d},
+            "security_category_nonmatch": {d},
             "security_gold_by_candidate": {a: {"g1"}, b: {"g2"}},
             "panel_security_tp_gold": {"g1", "g2"},
             "panel_security_fn_gold": {"pr-a#g3", "pr-b#g4"},
