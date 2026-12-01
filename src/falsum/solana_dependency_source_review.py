@@ -1,0 +1,74 @@
+"""Exact-release source-only advisory review for npm and Cargo.
+
+No install approval, package execution or reliance on provider answer text.
+The empty-query result is bounded to the observed advisory snapshot.
+"""
+from __future__ import annotations
+import hashlib
+import json
+import re
+from urllib.error import HTTPError
+from urllib.parse import quote
+from urllib.request import Request,urlopen
+
+SYSTEMS={"npm":("npm","NPM"),"cargo":("crates.io","CARGO")}
+
+def parse_target(target):
+    m=re.fullmatch(r"pkg:(npm|cargo)/([A-Za-z0-9@_./-]+)@([A-Za-z0-9.+-]+)",target)
+    if not m:raise ValueError("unsupported target")
+    system,name,version=m.groups()
+    if system=="cargo" and not re.fullmatch(r"[A-Za-z0-9_-]+",name):raise ValueError("invalid cargo name")
+    if system=="npm" and not re.fullmatch(r"(?:@[a-z0-9_.-]+/)?[a-z0-9_.-]+",name):raise ValueError("invalid npm name")
+    if any(x in {".",".."} for x in name.split("/")):raise ValueError("invalid name")
+    return system,name,version
+
+def retrieve(url,data=None):
+    try:
+        req=Request(url,data=data,headers={"Accept":"application/json","Content-Type":"application/json","User-Agent":"FALSUM-source-review/1.0"})
+        with urlopen(req,timeout=18) as r:
+            if r.status!=200 or r.geturl()!=url:raise ValueError("unexpected HTTP response")
+            raw=r.read(8_000_001)
+        if len(raw)>8_000_000:raise ValueError("response exceeds bound")
+        doc=json.loads(raw.decode("utf-8","strict"))
+        return doc,{"http":200,"sha256":hashlib.sha256(raw).hexdigest()}
+    except HTTPError as e:return None,{"http":e.code}
+    except (OSError,ValueError,TypeError) as e:return None,{"error":type(e).__name__}
+
+def assess_snapshot(target,registry,osv):
+    """Pure decision contract: never authorizes install or payment."""
+    system,name,version=parse_target(target)
+    eco,ds=SYSTEMS[system]
+    out={"decision":"HOLD","reason":"source_unavailable","install_authorized":False,"security_clearance":False,"payment_release_authorized":False,
+         "registry_exact_version":False,"explicit_historical_version":False,"advisory_ids":[]}
+    key=registry.get("versionKey") if isinstance(registry,dict) else None
+    out["registry_exact_version"]=isinstance(key,dict) and key.get("system")==ds and key.get("name")==name and key.get("version")==version
+    if not isinstance(osv,dict) or set(osv)-{"vulns","next_page_token","nextPageToken"} or osv.get("next_page_token") or osv.get("nextPageToken"):return {**out,"reason":"incomplete_or_invalid_query"}
+    records=osv.get("vulns",[])
+    if not isinstance(records,list):return {**out,"reason":"invalid_query_records"}
+    ids=set()
+    explicit=False
+    for record in records:
+        if not isinstance(record,dict) or not isinstance(record.get("id"),str) or not record["id"] or record.get("withdrawn"):
+            return {**out,"reason":"invalid_or_withdrawn_advisory"}
+        if record["id"] in ids:return {**out,"reason":"duplicate_advisory"}
+        affected=record.get("affected")
+        if not isinstance(affected,list):return {**out,"reason":"missing_affected"}
+        matches=[a for a in affected if isinstance(a,dict) and isinstance(a.get("package"),dict) and a["package"].get("ecosystem")==eco and a["package"].get("name")==name]
+        if not matches:return {**out,"reason":"advisory_target_unbound"}
+        explicit=explicit or any(isinstance(a.get("versions"),list) and version in a["versions"] for a in matches)
+        ids.add(record["id"])
+    out["advisory_ids"]=sorted(ids)
+    out["explicit_historical_version"]=explicit
+    if ids and (out["registry_exact_version"] or explicit):
+        return {**out,"decision":"ADVISORIES_LISTED","reason":"exact_release_with_listed_advisories"}
+    if not ids and out["registry_exact_version"]:
+        return {**out,"decision":"NO_LISTED_ADVISORIES","reason":"exact_release_empty_query"}
+    return {**out,"reason":"release_existence_unconfirmed"}
+
+def review(target):
+    system,name,version=parse_target(target)
+    eco,ds=SYSTEMS[system]
+    registry,rm=retrieve("https://api.deps.dev/v3/systems/"+ds+"/packages/"+quote(name,safe="")+"/versions/"+quote(version,safe=""))
+    body=json.dumps({"package":{"name":name,"ecosystem":eco},"version":version},separators=(",",":")).encode()
+    osv,om=retrieve("https://api.osv.dev/v1/query",body)
+    return {**assess_snapshot(target,registry,osv),"deps_dev":rm,"osv":om}
