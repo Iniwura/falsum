@@ -1,5 +1,5 @@
 # FALSUM | Season II final competition package
-**Prepared December 1, 2026. DRAFT — NOT SUBMITTED.** Track: Evaluators. Intent: SECURITY_REVIEW_GENERAL (family SECURITY_REVIEW). Deadline recorded in project rules: December 1, 23:59 UTC. Owner's internal pre-demo gate remains 90/100; current 78/100. This is preparation, not authorization to publish or submit.
+**Updated December 1, 2026. Code release merged; submission draft — NOT SUBMITTED.** Track: Evaluators. Intent: SECURITY_REVIEW_GENERAL (family SECURITY_REVIEW). Deadline recorded in project rules: December 1, 23:59 UTC. Owner's internal pre-demo gate remains 90/100; current 78/100. This is preparation, not authorization to publish or submit.
 
 ## 1. Form-ready entry
 
@@ -19,18 +19,18 @@
 
 **Solana evidence:** Original-ID local SBF builds/runtime and 31 pinned upstream integration tests were verified in PR #213. PR #234 adds three local ResQ behavior probes; 34 expected observations, 45 aggregate passing tests. One probe identifies a README/implementation geofence mismatch; two are design-contract questions, not confirmed exploits. No live Solana deployment or independent reviewer reproduction.
 
-**Links:** Repository https://github.com/Iniwura/falsum ; public evidence lab https://falsum-evidence-lab.vercel.app/applications/ (historically verified deployment; current availability not rechecked here); judge package this document on PR #211; private evaluation status at https://anjoman.ai/dashboard/eval (signed-in owner only).
+**Links:** Repository https://github.com/Iniwura/falsum ; public evidence lab https://falsum-evidence-lab.vercel.app/applications/ (historically verified deployment; current availability not rechecked here); [merged release](https://github.com/Iniwura/falsum/commit/4a049b3fba4fdd96fc616ddef8e4f8fc019065de); judge package this document on PR #211; private evaluation status at https://anjoman.ai/dashboard/eval (signed-in owner only).
 
 ## 2. Evidence index: inspect in this order
 
 | Claim | Reproducible evidence | Limit |
 |---|---|---|
 | 20 eligible material rows | [Nov 28 report](https://github.com/Iniwura/falsum/blob/da02ec00ee50a5e31a7bbecbbfc65909262a68ff/docs/PHASE5CF_ANJOMAN_CURRENT_READBACK_2026-11-28.md), [run](https://github.com/Iniwura/falsum/actions/runs/44311491808), [Dec 1 UI summary](https://github.com/Iniwura/falsum/commit/be62d6c2a58d1097860f55a466d9f48d1088f915) | Eligible, not ranking use or organizer acceptance; protected content withheld |
-| Rust interval improvement | [Frozen cohort run](https://github.com/Iniwura/falsum/actions/runs/46616586078), [PR #247](https://github.com/Iniwura/falsum/pull/247), [latest code](https://github.com/Iniwura/falsum/commit/54dcd006caf1bd3d3de1192b8cbe93bbad657948) | Draft; exact latest code 13/13 workflows; retrospective reference comparison |
-| Independent developer critique | [Original Axios case](https://github.com/Iniwura/falsum/issues/113#issuecomment-7278465789), [PR #219](https://github.com/Iniwura/falsum/pull/219) | One external counterexample; no endorsement or gold corpus |
+| Rust interval improvement | [Frozen cohort run](https://github.com/Iniwura/falsum/actions/runs/46616586078), [merged release #248](https://github.com/Iniwura/falsum/pull/248), [combined cohort run](https://github.com/Iniwura/falsum/actions/runs/46629140614) | Merged; combined candidate 22/22 visible PR workflows; retrospective reference comparison |
+| Independent developer critique | [Original Axios discussion](https://github.com/Iniwura/falsum/issues/113), [PR #219](https://github.com/Iniwura/falsum/pull/219) | One external counterexample; no endorsement or gold corpus |
 | Response integrity | [Truvian feedback](https://github.com/Iniwura/falsum/issues/97#issuecomment-7132041935), [original replay](https://github.com/Iniwura/falsum/actions/runs/45476259143) | Three missing-code controls; two maintainer-confirmed |
 | Solana build and runtime | [PR #213](https://github.com/Iniwura/falsum/pull/213), [original build/runtime run](https://github.com/Iniwura/falsum/actions/runs/46418403208), [merged PR #234](https://github.com/Iniwura/falsum/pull/234), [behavior replay](https://github.com/Iniwura/falsum/actions/runs/46475902523) | Local original-source tests, not external audit or deployment |
-| ACP paid workflow | [job 83120 evidence](https://github.com/Iniwura/falsum/blob/4bd0ad2e99c9e1fff258f18ecee51abdd6d20ac1/docs/PHASE5BS_ACP_LIVE_JOB_83120.md), [corrected report head](https://github.com/Iniwura/falsum/commit/52ecdb28896d418181f959e9c1118885dede2ded), [Telegraph testnet tx](https://sepolia.basescan.org/tx/0x3e452d79b21e116daf3612458cdd61ed756b23a3337db057201f798e01161611) | Same owner, mixed networks, transcript-derived history; no independent mainnet settlement proof |
+| ACP paid workflow | [merged job 83120 evidence](https://github.com/Iniwura/falsum/blob/4a049b3fba4fdd96fc616ddef8e4f8fc019065de/docs/PHASE5BS_ACP_LIVE_JOB_83120.md), [ACP lifecycle tests](https://github.com/Iniwura/falsum/actions/runs/46629140501), [Telegraph testnet tx](https://sepolia.basescan.org/tx/0x3e452d79b21e116daf3612458cdd61ed756b23a3337db057201f798e01161611) | Same owner, mixed networks, transcript-derived history; no independent mainnet settlement proof |
 | Adapter compatibility | [Pinned class patch](https://github.com/Iniwura/falsum/blob/b1488cf2b6fc8ff7bce942d5073b493718ffc745/docs/PHASE5DP_TELEGRAPH_KIT_CLASS_PATCH.md) | 18/31 class conflicts fixed locally; upstream adoption not established |
 | Negative results | [Model gate #192](https://github.com/Iniwura/falsum/pull/192), [Data gate #193](https://github.com/Iniwura/falsum/pull/193), [VADER intake](https://github.com/Iniwura/falsum/commit/80b227913f5a608ad030c2a4ba47a86cf7cb47f3) | 1/8 failed model gate; 66.7% surface probe vs 65%; VADER feasibility split 19/8/2, inadequate |
 | Community | [Dated growth evidence](https://github.com/Iniwura/falsum/blob/main/docs/H2_VERIFIED_GROWTH_EVIDENCE.md) | Do not infer actual external application adoption from feedback |
@@ -38,7 +38,7 @@
 ## 3. Five-minute no-key judge route (written accessible-equivalent draft)
 
 1. Open the eligibility report and its aggregate Actions artifact. Confirm 20 eligible rows; do not request hidden evaluation contents in public.
-2. Open cohort run 46616586078. In its cohort job logs inspect 15 advisories, 23 packages, 188 cases; compare baseline and candidate counts. Confirm 86 affected, 97 unaffected, five unknown, zero determinate conflicts. Inspect exact code on draft #247.
+2. Open cohort run 46616586078. In its cohort job logs inspect 15 advisories, 23 packages, 188 cases; compare baseline and candidate counts. Confirm 86 affected, 97 unaffected, five unknown, zero determinate conflicts. Inspect exact code on merged release #248.
 3. Read the independent Axios critique and PR #219. Confirm exact-version applicability is the failure mode, not just citation existence.
 4. Open PR #234 and its linked ProgramTest evidence. Distinguish the 31 upstream tests and three FALSUM probes; read the limitations before assessing the result.
 5. Read ACP job history report and open the Base Sepolia purchase transaction. The Mainnet ACP CLI history is owner-provided; do not label the testnet receipt as Mainnet or the self-controlled buyer as external adoption. Check original evidence privately if authorized.
@@ -64,7 +64,8 @@ Do not expose raw Anjoman questions, answers, credentials, row identifiers or pr
 - [x] Material route identified; 20 eligible observed.
 - [x] Public-safe form copy, evidence index, judge route and storyboard assembled.
 - [x] Negative results and limitations disclosed.
-- [ ] Organizer confirmation of material-only acceptance and reviewer-only evidence requirements.
+- [x] Material-only route clarified in owner-relayed Discord reply; formal acceptance/reviewer requirements remain unverified.
+- [x] Consolidated code release merged and post-merge file comparison verified.
 - [ ] Current signed-in competition registration and required repository star confirmed by owner.
 - [ ] Actual demo video or organizer-approved accessible equivalent; reviewer access and showcase consent.
 - [ ] Independent semantic adjudication, active-ranking evidence, and internal 90/100 gate; current 78/100.
@@ -72,7 +73,7 @@ Do not expose raw Anjoman questions, answers, credentials, row identifiers or pr
 
 Current official rubric was pinned in [Nov 27 audit](https://github.com/Iniwura/falsum/blob/main/docs/H2_EVALUATORS_RUBRIC_2026-11-27.md): measurement 40 (technical minimum 28), integrity 15, reproducibility 10, coverage 10, documentation 5, organic growth 20. Fresh rules fetch in this continuation timed out; do not claim reverified current rules or official score.
 
-If the owner's 90-point gate remains unmet, do not demo or submit automatically. Material-only eligibility is a possible route, not guaranteed competition acceptance. No further synthetic test cycle, expenditure, uploads, registration, external messages, merges, deployment or official submission performed.
+If the owner's 90-point gate remains unmet, do not demo or submit automatically. Material-only eligibility is a possible route, not guaranteed competition acceptance. No further synthetic test cycle, expenditure, uploads, registration, external messages, manual deployment or official submission performed. The authorized code merge is recorded below.
 
 ## 6. Final release evidence verification addendum — December 1
 
@@ -86,3 +87,9 @@ If the owner's 90-point gate remains unmet, do not demo or submit automatically.
 ## 7. Material-only route clarification — December 1
 
 Owner relayed a Discord reply to the material-only eligibility inquiry: "hey, yes, you surely can. you can do it on anjoman.ai". Treat this as user-reported confirmation that the material-only contribution route is available via Anjoman, consistent with the published rules. Speaker identity/role, message permalink, specific acceptance of FALSUM's rows, and any additional reviewer requirements were not independently verified. Existing dashboard evidence already shows 20 Eligible SECURITY_REVIEW_GENERAL submissions. Do not duplicate those submissions or claim a registered adapter. Prioritize the material-only entry; adapter development is no longer on the critical path. Check the signed-in dashboard for any required remaining entry step, and complete the separate competition submission requirements. No new registration, payment, external message, publication or official submission occurred. Internal 90/100 restriction is not an official eligibility requirement; no automatic score increase or authorization to publish is inferred from the relayed reply.
+
+## 8. Final merged release — December 1
+
+- [PR #248](https://github.com/Iniwura/falsum/pull/248) merged following the owner's instruction to finish. [Pinned release commit](https://github.com/Iniwura/falsum/commit/4a049b3fba4fdd96fc616ddef8e4f8fc019065de). The tested head was `31d1360968b13c4da7b5bd6b775cf091a31e9dd7` on main base `2fd8c366f1aa418b3382a4e6b3ccb335a3fb5217`. All 22 visible PR-triggered workflows passed on that exact head. Post-merge GitHub comparison shows main one commit ahead of the tested candidate, zero behind, and **no file differences**. The connector exposes PR-triggered workflow runs only; a new post-merge push run is not verified. No separate deployment was initiated or production deployment status verified.
+- Consolidated evidence: [Rust cohort](https://github.com/Iniwura/falsum/actions/runs/46629140614), [narrative accounting](https://github.com/Iniwura/falsum/actions/runs/46629140429), [ACP lifecycle](https://github.com/Iniwura/falsum/actions/runs/46629140501), [reusable CI consumer](https://github.com/Iniwura/falsum/actions/runs/46629140617), [isolated remote consumer](https://github.com/Iniwura/falsum/actions/runs/46629140311). These are owner-run, not independent adoption. ACP byte-to-transcript hash verification is recorded in the merged report, but actual mainnet payout/receipt and Telegraph miner mapping are not verified.
+- Stop expanding the code for this deadline unless a concrete release defect is identified. Use the immutable release and evidence links for the competition presentation. Internal estimate remains 78/100; no official score or qualification guarantee. Demo, account-specific registration/star, permissions, final submission, and receipt are not completed or verified.
