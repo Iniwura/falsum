@@ -95,7 +95,7 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
     require(raw.get("legacy") is not True, "legacy event envelopes are unsupported")
     session_status = raw.get("status")
     require(isinstance(session_status, str), "missing ACP session status")
-    if kind == "message":
+    if kind == "message" and entry.get("contentType") == "requirement":
         require(session_status == "open", "requirement message outside open job status")
     roles = raw.get("roles", [])
     tools = raw.get("availableTools", [])
