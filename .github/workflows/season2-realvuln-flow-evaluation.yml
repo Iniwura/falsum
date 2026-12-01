@@ -1,0 +1,36 @@
+name: External RealVuln source-flow evaluation
+on:
+  pull_request:
+    paths:
+      - 'src/falsum/python_flow_evidence.py'
+      - 'tests/test_python_flow_evidence.py'
+      - 'scripts/season2_realvuln_flow_benchmark.py'
+      - '.github/workflows/season2-realvuln-flow-evaluation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Bounded flow contract tests
+        run: python -m unittest discover -s tests -p test_python_flow_evidence.py -v
+      - name: External archived scanner comparison
+        run: python scripts/season2_realvuln_flow_benchmark.py --out realvuln-flow-result/aggregate.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: realvuln-source-flow-comparison
+          path: realvuln-flow-result/aggregate.json
+          if-no-files-found: warn
+          retention-days: 90
