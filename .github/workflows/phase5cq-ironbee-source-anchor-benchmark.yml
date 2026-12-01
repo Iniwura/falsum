@@ -1,0 +1,86 @@
+name: Phase 5CQ IronBee source-anchor benchmark
+
+on:
+  pull_request:
+    paths:
+      - "data/phase5cq-ironbee-source-anchor-protocol.json"
+      - "src/falsum/phase5cq_ironbee_source_anchor.py"
+      - "tests/test_phase5cq_ironbee_source_anchor.py"
+      - "docs/PHASE5CQ_IRONBEE_SOURCE_ANCHOR_BENCHMARK.md"
+      - ".github/workflows/phase5cq-ironbee-source-anchor-benchmark.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "data/phase5cq-ironbee-source-anchor-protocol.json"
+      - "src/falsum/phase5cq_ironbee_source_anchor.py"
+      - "tests/test_phase5cq_ironbee_source_anchor.py"
+      - "docs/PHASE5CQ_IRONBEE_SOURCE_ANCHOR_BENCHMARK.md"
+      - ".github/workflows/phase5cq-ironbee-source-anchor-benchmark.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  source-anchor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile source and test frozen anchor policy
+        run: |
+          python -m compileall -q src tests
+          python -m unittest discover -s tests -p "test_phase5cq_ironbee_source_anchor.py" -v
+
+      - name: Reconstruct exact prompts, revalidate pinned traces, and run source-anchor comparison
+        env:
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -m falsum.phase5cq_ironbee_source_anchor \
+            --out /tmp/PHASE5CQ-IRONBEE-SOURCE-ANCHOR.json
+
+      - name: Publish aggregate-only benchmark summary
+        if: always()
+        run: |
+          if [ -f /tmp/PHASE5CQ-IRONBEE-SOURCE-ANCHOR.json ]; then
+            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          p=json.load(open("/tmp/PHASE5CQ-IRONBEE-SOURCE-ANCHOR.json", encoding="utf-8"))
+          print("# Phase 5CQ — IronBee source-anchor comparison")
+          print()
+          print("| Measure | Result |")
+          print("|---|---:|")
+          print(f"| Source PRs / repositories | {p['dataset']['source_pr_count']} / {p['dataset']['source_repository_count']} |")
+          print(f"| Changed files | {p['dataset']['changed_file_count']} |")
+          print(f"| Exact prompts | {p['dataset']['exact_prompt_reconstruction_count']}/{p['dataset']['source_pr_count']} |")
+          print(f"| Candidate findings | {p['dataset']['candidate_finding_count']} |")
+          print(f"| Security reference comments | {p['dataset']['security_gold_comment_count']} |")
+          print()
+          print("| Gate | Accepted | Abstained | Panel-relative false accepts | Panel-relative false rejects |")
+          print("|---|---:|---:|---:|---:|")
+          for name, result in p["baselines"].items():
+              print(f"| {name} | {result['accepted_candidates']} | {result['abstained_candidates']} | {result['panel_relative_false_accepts']} | {result['panel_relative_false_rejects']} |")
+          print()
+          print("False accepts/rejects are relative to the published three-model panel, not independent human AppSec gold. The gate never emits Secure/Insecure.")
+          PY
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5cq-ironbee-source-anchor-aggregate
+          path: /tmp/PHASE5CQ-IRONBEE-SOURCE-ANCHOR.json
+          if-no-files-found: ignore
+          retention-days: 90
