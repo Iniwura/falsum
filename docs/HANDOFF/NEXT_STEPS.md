@@ -170,3 +170,10 @@ Remaining Solana acceptance: independent reviewer adjudication of the 39 scanner
 4. Solana/ResQ: preserve the existing three behavior probes and 39-item queue. Wait for independent developer reproduction and maintainer clarification. Do not alter polygon semantics or publish a security-severity claim without confirmation.
 5. ACP PR #215's latest documentation head `1b54a437eaca25a81582f8673d049cc904b25374` has 11/11 workflows green, but remains draft. It is prepare-only; no buyer or signer exists. No Console tokenization/hosting, wallet, funding, Telegraph payment or live job is authorized.
 6. Fixed internal score remains **78/100**. The official Evaluators rubric and common Section 5 eligibility bar remain separate; official organizer score is unknown. At **1 December 2026, 23:59 UTC**, stop hackathon-specific work if still below the user's 90/100 gate unless new permission is given.
+
+
+## FALSUM Buyer setup now completed — 1 December 2026
+
+The owner created the separate buyer/client agent `FALSUM Buyer` (agent ID `01a22f5e-2b30-7bcc-b355-ca48018a5625`, email `falsum_buyer@agents.world`) and the console confirmed that an EC P-256 public key was added successfully. One signer is visible and its EVM policy reads `VIRTUALS-ONLY`. The Solana policy is unconfigured; leave it alone for the Base/EVM scope. Tokenization, hosted Console, Agent Card and funding were not enabled; balance is `$0.00`.
+
+Next: obtain the full public EVM wallet address from the console (current screenshot only shows `0x811b...b9da`), compare it with the existing FALSUM provider's verified Base mainnet chain ID `8453`, and confirm privately that the owner saved the one-time private key securely. Never request or transmit the private key. Then perform read-only provider/buyer capability and chain checks. No deposit, paid Telegraph call, ACP job, submission, completion or settlement has occurred; stop for explicit approval before any financial/on-chain mutation.
