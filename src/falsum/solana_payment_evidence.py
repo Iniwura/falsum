@@ -64,15 +64,16 @@ def normalized_claim(claim: object) -> dict:
 
 def rpc(url: str, method: str, params: list) -> Any:
     require(url in RPC_SOURCES, "unapproved RPC endpoint")
-    require(method in {"getGenesisHash","getTransaction","getSignatureStatuses","getSignaturesForAddress","getSlot"}, "unapproved RPC method")
+    require(method in {"getGenesisHash","getTransaction","getSignatureStatuses","getSignaturesForAddress","getSlot","getBlock"}, "unapproved RPC method")
     payload = json.dumps({"jsonrpc":"2.0","id":1,"method":method,"params":params}).encode()
     for attempt in range(2):
         try:
             req = Request(url,data=payload,headers={"Content-Type":"application/json","User-Agent":"FALSUM-solana-evidence/1.0"})
             with urlopen(req,timeout=18) as response:
                 require(response.status==200 and response.geturl()==url,"unexpected RPC HTTP response")
-                raw = response.read(MAX_RESPONSE+1)
-            require(len(raw)<=MAX_RESPONSE,"oversized RPC response")
+                limit = 16_000_000 if method == "getBlock" else MAX_RESPONSE
+                raw = response.read(limit+1)
+            require(len(raw)<=limit,"oversized RPC response")
             body = json.loads(raw)
             require(isinstance(body,dict) and body.get("jsonrpc")=="2.0" and body.get("id")==1 and not body.get("error") and "result" in body,
                     "RPC returned error or malformed response")
