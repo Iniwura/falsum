@@ -215,3 +215,7 @@ Owner ran `acp chain list --json` on ACP CLI v1.0.40. Output: `environment: main
 ## Testnet is active — verify agent inventory before proceeding
 
 CLI v1.0.40 now reports `environment: testnet` with Base Sepolia `84532` supported after the owner set `$env:IS_TESTNET = "true"`. Next run `acp agent list --json` in the same PowerShell session. This must establish whether the existing FALSUM Buyer and FALSUM provider are available in the testnet environment. Mainnet agent records may be isolated; do not create duplicate agents, add signers, top up or create a job if either identity is missing. If identities are absent, inspect the official testnet onboarding requirements and cost first.
+
+
+### Settlement replay stop decision — 1 December 2026
+Owner execution confirmed Base block boundaries 64615122–64621122, but public RPC returned HTTP 429 on both bounded attempts, including optimized commit 18edd5fd961505e9b07215c2d3c2af3dee6adc14 with 2/4/8-second cooldowns. Stop repeated scans for this session. ACP CLI completed history and provider USDC balance remain valid owner-reported evidence; exact settlement transaction and fee allocation are not independently corroborated. No new payment or job. Prioritize remaining Solana independent reproduction and Evaluators evidence gates. Original capture remains local.
