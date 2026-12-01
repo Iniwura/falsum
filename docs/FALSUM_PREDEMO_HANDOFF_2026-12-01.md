@@ -57,3 +57,8 @@ Official Evaluators scoring is separate. The official client-bundle extraction r
 ## Safety and demo
 
 No official submission, external demo publication, deployment, payment, paid call, wallet action, signature, transaction, secret exposure or external account-setting change is authorized. No demo below 90/100. Recording has not been attempted because the threshold is unmet. If the threshold is later met but recording is unavailable, disclose that and provide a runnable 2–5 minute demo plan.
+
+
+## Official evaluation-material intake boundary (1 December 2026)
+
+The current [Telegraph Evaluation Material guidance](https://docs.telegraphprotocol.com/docs/bounties/evaluation-material) says to start with an open issue labelled `work:evaluator`; that issue defines public category, permitted scope, acceptance evidence and authorized submission channel. It also prohibits publishing hidden qualification prompts, expected answers, evaluation distributions, private node diagnostics, customer inputs or source credentials. A read-only query of the official bounties repository for open issues carrying `work:evaluator` returned zero results at this checkpoint. Therefore there is no currently discoverable issue-specific acceptance channel for a new FALSUM material contribution. Do not repurpose Mission 14 or another unrelated issue, upload material, or publish protected examples as a workaround. This is an external governance blocker, not evidence of material rejection.
