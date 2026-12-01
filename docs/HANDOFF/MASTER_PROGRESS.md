@@ -536,3 +536,11 @@ The owner supplied the full FALSUM Buyer EVM address `0x811b2fc84d52683716973790
 ### FALSUM Buyer private-key backup confirmed — 1 December 2026
 
 The owner explicitly confirmed the newly generated P-256 private key has been saved securely. No secret material was requested, received, or stored. The buyer identity, email, EVM address and public signer registration are documented in Phase5BI. Official ACP v2 supports multi-chain jobs; Base mainnet is chain ID `8453`, and the chain must be selected per job. The EVM address alone does not prove chain selection. The provider's Base chain record was last read on 26 November and requires a fresh read-only verification before funding or job creation. No funds, Telegraph request, ACP job or settlement have been executed.
+
+
+### Virtuals CLI confirms both FALSUM agents — 1 December 2026
+
+- CLI v1.0.40 skill check returned `upToDate: true` (hash `375ba85d555ca3b0`).
+- `acp agent list --json` returned exactly two agents. Buyer: `FALSUM Buyer`, ID `01a22f5e-2b30-7bcc-b355-ca48018a5625`, EVM wallet `0x811b2fc84d52683716973790f8470aadba44b9da`, role HYBRID, no offerings. Provider: `FALSUM`, ID `01a21868-850b-7c91-80de-65e2add32087`, EVM wallet `0x012501f623e8a45c0de5716d1228d2b61f1b3a0c`, role HYBRID, offering `verifySecurityReport` at 0.01 USDC, 30-minute SLA, requiredFunds false.
+- Provider's active per-agent chain records include 8453 (Base mainnet), 4663 and 5042. Buyer returns `chains: []`; this is not enough to infer a client-network restriction. CLI reference says per-agent chain entries reflect per-chain token/ERC-8004 status and the client chooses the ACP job chain explicitly with `--chain-id`.
+- Next: inspect global chain/environment via `acp chain list --json`; switch local active CLI context to buyer and read `whoami`, wallet address, Base 8453 balance and signer policy. Do not top up or create/fund a job until fresh preflight and explicit transaction approval.
