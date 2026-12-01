@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -35,7 +36,7 @@ class InvoiceEvidenceTests(unittest.TestCase):
         self.assert_safe(m.bind_for_review(self.db,"invoice-A",c),"ALREADY_RECORDED_FOR_REVIEW")
         self.assert_safe(m.bind_for_review(self.db,"invoice-B",c),"REJECT_TRANSACTION_REUSE")
         self.assertEqual(verify.call_count,3)
-        with sqlite3.connect(self.db) as con:
+        with closing(sqlite3.connect(self.db)) as con:
             self.assertEqual(con.execute("SELECT COUNT(*) FROM payment_review_v1").fetchone()[0],1)
             self.assertNotEqual(con.execute("SELECT invoice_hash FROM payment_review_v1").fetchone()[0],"invoice-A")
 
