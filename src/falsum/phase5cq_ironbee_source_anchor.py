@@ -372,10 +372,23 @@ def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
     frozen_sources = {row["pr_id"]: row for row in protocol["inclusion"]["source_identities"]}
     need(set(frozen_runs) == set(frozen_sources),
          "Phase5CQ source roster differs from Phase5CO candidate roster")
+    need(len(frozen_sources) == protocol["inclusion"]["source_pr_count"] == 7
+         and phase5co["selection"]["source_repository_count"] ==
+         protocol["inclusion"]["source_repository_count"] == 5
+         and len(phase5co["selection"]["security_gold_ids"]) ==
+         protocol["inclusion"]["security_gold_comment_count"] == 11,
+         "Phase5CQ frozen source/gold counts differ from Phase5CO")
+    prior_repositories = set(protocol["source_disjointness"]["prior_reviewbench_repositories"])
+    current_repositories = {
+        row["source_repository"] for row in protocol["inclusion"]["source_identities"]
+    }
+    need(len(current_repositories) == 5
+         and not (prior_repositories & current_repositories),
+         "Phase5CQ repository identities overlap the prior ReviewBench cohort")
     for identity in phase5co["selection"]["source_identities"]:
         frozen = frozen_sources[identity["pr_id"]]
         mirror = re.fullmatch(
-            r"https://github\\.com/([^/]+/[^/]+)/pull/(\\d+)",
+            r"https://github\.com/([^/]+/[^/]+)/pull/(\d+)",
             identity["mirror_pr_url"],
         )
         run_spec = frozen_runs[identity["pr_id"]]
