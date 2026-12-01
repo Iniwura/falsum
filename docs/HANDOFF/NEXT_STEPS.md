@@ -127,3 +127,10 @@ Keep all previous negative evidence and stop conditions. No secret, private key,
 The owner confirmed on 1 December 2026 that no separate buyer agent was registered. Reuse the already registered FALSUM provider; do not register it again. The remaining external setup is a distinct buyer/requestor agent and its restricted smart wallet. The assistant cannot complete this through the currently available GitHub-only connector; no browser-control or Virtuals account-write integration is available in this session. Continue code/tests and read-only preparation, then have the owner complete or explicitly authorize the buyer setup. No signer changes, funding, Telegraph payment, ACP job, submission, completion, or settlement are authorized by the general instruction to continue.
 
 PR #215 second-pass hardening is on code commit `4b51b3a837009bfe12aa56aa10889ab5cd48e94a` and test commit `36b0b248f2b3f3e86855b4632d0d8e4e0802f15c`; wait for exact-head checks before marking those regressions verified. The previous head `879d585df63ad7c9d95fb2c397cb1884ac07cb10` passed 11 workflows.
+
+
+### Latest ACP lifecycle safety changes — 1 December 2026
+
+PR #215 now also requires explicit matching outer-session, nested-entry and system-event job/chain identifiers; rejects zero addresses and an evaluator equal to the provider; prevents submission unless local funded-job preparation succeeded; and permits the designated evaluator to issue a rejection. The 0.01 USDC constant is a proposed local safety cap, not permission to spend. Exact-head checks are still required before calling these latest changes verified.
+
+Because the owner confirmed no separate buyer exists, the next external step is buyer/requestor registration in the platform-designated ACP Sandbox. The existing FALSUM provider must be reused. The current session has GitHub read/write only, no Virtuals account-write or browser-control integration; do not claim to create the buyer here. No signer setup, wallet approval, funding, Telegraph purchase or ACP transaction has authorization.
