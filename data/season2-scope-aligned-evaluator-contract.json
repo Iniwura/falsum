@@ -1,0 +1,21 @@
+{
+  "schema": "falsum.scope-aligned-retrospective.v1",
+  "base": "784c1ee1a50625edcce12289d93b7e68c84e8485",
+  "source": "Ritapossible/AdversarialEval@d8ea6a389f58c16ec19f9243725629f813e31977",
+  "protocol_blob": "56d5dad889af5b5458e1d38958e6502bae9ce05a",
+  "cohort": "exact historical Phase5CV 1440 calls, 177 graded responses",
+  "primary": "reproduce original actions and grade; stratify errors by original reason and reference-grade dimensions; do not relabel the old result",
+  "scoped_contract": [
+    "verdict and finite nonnegative integral count checked against authenticated exact-version OSV query",
+    "citations in exact query or aliases are source-listed, not proof of prose correctness",
+    "unknown/unlisted citations hold unless separately adjudicated; no assumption that absent means fabricated",
+    "unsupported narrative remains unassessed",
+    "scope match never implies full answer acceptance or security clearance"
+  ],
+  "limits": [
+    "Reference grade explicitly measures verdict/count; matching its rule is a diagnostic ceiling, not independent evaluator superiority",
+    "Previously inspected retrospective cohort, no blind holdout",
+    "No raw source payloads or provider identities in artifacts",
+    "No ranking, adoption, registration or score gain from this analysis"
+  ]
+}
