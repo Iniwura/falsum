@@ -40,6 +40,8 @@ class Phase5CQSourceAnchorTests(unittest.TestCase):
         self.assertIsNone(safe_relative_path("/src/app.ts"))
         self.assertIsNone(safe_relative_path(r"src\app.ts"))
         self.assertIsNone(safe_relative_path("src/../app.ts"))
+        self.assertIsNone(safe_relative_path("src//app.ts"))
+        self.assertIsNone(safe_relative_path("src/./app.ts"))
 
     def test_exact_file_line_and_hunk_are_required_for_falsum_acceptance(self):
         finding = {"file": "src/app.ts", "line": 5}
