@@ -33,6 +33,19 @@ FALSUM builds reproducible evaluation material and source-bound evidence checks 
 - **Phase5DI v1:** The original NVD raw-response replay remains failed closed at 0/15 authenticated raw digests; zero VulnRank comparisons ran. Phase5DI v2 capture is a separate, not-yet-complete source snapshot and does not repair v1.
 - **ResQ source review:** Owner-side triage is not independent adjudication. The three behavior probes identify contract/design questions, not confirmed exploitable vulnerabilities.
 
+## Public updates and independent developer activation
+
+Four original public technical updates are documented on four distinct dates during the competition period. GitHub is an expressly permitted public developer channel in the official rules:
+
+- **2 November:** [Official bounties progress update](https://github.com/telegraphprotocol/bounties/issues/96#issuecomment-6571915113) — source-backed questions, reproducible workflow, CI and explicit limitations.
+- **17 November:** [Phase 4L public source-bound release update](https://github.com/Iniwura/falsum/issues/38#issuecomment-6954101327) — pinned third-party response fixtures, exact provenance and limitations.
+- **21 November:** [Raw-code reproduction update](https://github.com/Iniwura/falsum/issues/25#issuecomment-7055532404) — actual source revisions, real model negative result and public reproduction instructions. A second same-day comment publishes the no-key independent-fork workflow: [reviewer invitation](https://github.com/Iniwura/falsum/issues/25#issuecomment-7064054758).
+- **24 November:** [Gig Guard technical follow-up](https://github.com/Iniwura/falsum/issues/97#issuecomment-7126449742) and [Truvian technical follow-up](https://github.com/Iniwura/falsum/issues/97#issuecomment-7142958950) — responses to external maintainer feedback, source-ledger reconciliation and bounded response-integrity results.
+
+Independent developer actions include the Gig Guard and Truvian maintainer checks above, plus Femtech-web's same-Intent Axios version-boundary counterexample on [FALSUM issue #113](https://github.com/Iniwura/falsum/issues/113). The RealVuln maintainer also merged the deterministic matching correction in [upstream PR #70](https://github.com/kolega-ai/Real-Vuln-Benchmark/pull/70).
+
+These records support the existence of public updates, technical discussion and substantive external feedback. They do not guarantee organizer points, prove a live Telegraph ranking effect, or establish customer adoption. No engagement counts or unverified third-party actions are claimed.
+
 ## Reproduction and public evidence
 
 - [FALSUM repository](https://github.com/Iniwura/falsum)
