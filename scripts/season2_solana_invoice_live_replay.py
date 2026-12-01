@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 import tempfile
 from falsum.solana_invoice_evidence import bind_for_review
 
@@ -18,7 +19,7 @@ def main():
         rows=[bind_for_review(db,invoice,CLAIM) for invoice in ("synthetic-A","synthetic-A","synthetic-B")]
         count=0
         if db.exists():
-            with sqlite3.connect(db) as c:
+            with closing(sqlite3.connect(db)) as c:
                 count=c.execute("SELECT COUNT(*) FROM payment_review_v1").fetchone()[0]
         success=([x["decision"] for x in rows]==["RECORDED_FOR_REVIEW","ALREADY_RECORDED_FOR_REVIEW","REJECT_TRANSACTION_REUSE"]
                  and count==1 and sum(x["new_binding_recorded"] for x in rows)==1
