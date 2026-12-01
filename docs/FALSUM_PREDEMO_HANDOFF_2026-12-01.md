@@ -62,3 +62,8 @@ No official submission, external demo publication, deployment, payment, paid cal
 ## Official evaluation-material intake boundary (1 December 2026)
 
 The current [Telegraph Evaluation Material guidance](https://docs.telegraphprotocol.com/docs/bounties/evaluation-material) says to start with an open issue labelled `work:evaluator`; that issue defines public category, permitted scope, acceptance evidence and authorized submission channel. It also prohibits publishing hidden qualification prompts, expected answers, evaluation distributions, private node diagnostics, customer inputs or source credentials. A read-only query of the official bounties repository for open issues carrying `work:evaluator` returned zero results at this checkpoint. Therefore there is no currently discoverable issue-specific acceptance channel for a new FALSUM material contribution. Do not repurpose Mission 14 or another unrelated issue, upload material, or publish protected examples as a workaround. This is an external governance blocker, not evidence of material rejection.
+
+
+## Growth evidence correction — 1 December 2026
+
+Four original public technical updates are verified on four distinct dates (2, 17, 21 and 24 November) in [H2_VERIFIED_GROWTH_EVIDENCE.md](H2_VERIFIED_GROWTH_EVIDENCE.md). The official rules permit GitHub as a public developer channel. This supports the update/distribution evidence; it does not assign organizer points or prove adoption by itself.
