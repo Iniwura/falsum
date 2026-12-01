@@ -62,3 +62,24 @@ Owner-approved request sent to Femtech-web in [issue #113 comment #7282227530](h
 - Phase5DI's original 15-case replay remains failed closed. The latest code correction ensures the returned NVD CVE ID must match the frozen query ID; wait for exact-head CI.
 - Femtech-web has not replied to the owner-approved issue #113 follow-up yet.
 - Score remains 78/100; official score unknown.
+
+
+## 1 December 2026 — current continuation point
+
+Live main was rechecked at `2fd8c366f1aa418b3382a4e6b3ccb335a3fb5217`. The authoritative master ledger now includes the current Mission 08 and Solana state: [MASTER_PROGRESS.md](MASTER_PROGRESS.md).
+
+### Immediate order
+
+1. **Discord showcase use case #08 — Virtuals ACP:** continue read-only readiness checks and prepare the exact sandbox buyer/provider packet. The existing prepare-only provider handler is at PR #215, head `b1173870fdc181bd9fe0669c430ad1841a62d17f`; its 11 listed GitHub Actions workflows passed. Verify the current platform-designated Sandbox and distinct buyer before any job creation. Do not treat the CLI testnet switch as Sandbox. The owner has authorized continuation of non-mutating work, not buyer creation, signer changes, wallet approvals, funding, Telegraph payment, submission, completion or escrow release. Obtain explicit approval for each required mutation and exact capped amount before proceeding.
+2. **Solana / Anchor:** local implementation and SBF/ProgramTest evidence are substantially complete. PR #234 is merged. Do not repeat owner-run CI for points. Prepare the independent reviewer packet from `docs/PHASE5DZ_INDEPENDENT_REPLAY_CHECKLIST.md`, seek one genuine independent Solana replay through the existing discussion only, and preserve the three ResQ behavior probes as one geofence mismatch plus two contract/design questions. No exploit severity or maintainer acceptance is established.
+3. **Evaluator delivery:** preserve the Phase5CQ negative result (46/46 accepted by both FALSUM and the exact source-line baseline; 23 panel-relative false accepts; no incremental improvement). Keep score at 78/100; the 90/100 owner demo gate remains. Secure genuinely independent same-Intent evidence only if licensed and human-adjudicated.
+4. **Final-day gate:** deadline is 1 December 2026, 23:59 UTC. If the fixed score is still below 90/100, do not demo or submit under the owner-set gate. Report the shortfall honestly. Do not continue hackathon-specific work beyond the deadline without new permission.
+
+### Current external blockers
+
+- No distinct authorized ACP buyer or platform Sandbox identity/access is available in the current session.
+- No live ACP job, Telegraph purchase, settlement receipt or independent Virtuals collaboration is verified.
+- No independent Solana developer reproduction or ResQ maintainer confirmation is recorded; issue #113 has no external reproduction response and ResQ issue #105 currently contains only the owner's evidence comment.
+- No licensed, source-disjoint same-Intent cohort with independent human reference answers is available.
+
+Keep all previous negative evidence and stop conditions. No secret, private key, wallet credential, signature, payment or transaction may be added to the repository.
