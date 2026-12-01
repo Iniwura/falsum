@@ -105,3 +105,12 @@ The `chains: []` field is not itself a blocker until these CLI checks establish 
 The owner ran `acp chain list --json` with CLI v1.0.40. Output confirmed `environment: mainnet` and supported chains Base `8453`, Robinhood Chain `4663`, Arc `5042`, and Solana `501`. This establishes that the CLI is configured for mainnet and Base is supported in this environment. It does not yet establish the active buyer context, the buyer's Base balance, or a fresh provider-side ACP job preflight.
 
 Next safe checks: select the buyer as the local active CLI agent with `acp agent use --agent-id 01a22f5e-2b30-7bcc-b355-ca48018a5625`; inspect `acp agent whoami --json`, `acp agent signer-policy --agent-id 01a22f5e-2b30-7bcc-b355-ca48018a5625 --json`, and `acp wallet balance --chain-id 8453 --json`. Do not run any top-up, create-job, fund, submit, complete, or reject command yet.
+
+
+## Testnet environment activation — 1 December 2026
+
+The owner set PowerShell process environment variable `IS_TESTNET=true` and ran `acp chain list --json`. The CLI returned `environment: testnet` and supported chains: Base Sepolia `84532`, BNB Smart Chain Testnet `97`, Robinhood Chain Testnet `46630`, Arc Testnet `5042002`, and Solana Devnet `500`. This verifies testnet environment activation and Base Sepolia support.
+
+**Important:** The existing FALSUM provider and FALSUM Buyer identities were previously inventoried in the mainnet environment. Do not assume they are present or registered in the isolated testnet configuration. Next run `acp agent list --json` while `IS_TESTNET=true` remains set. If the list is empty or omits either agent, stop: do not create duplicate agents, add signers, or fund anything until the separate testnet identity requirements and cost are understood. A testnet lifecycle needs a provider offering and buyer identity in the same testnet environment, not merely a supported chain ID.
+
+No agent was created, no signer changed, no testnet token requested, no funds deposited, and no ACP job created during this step.
