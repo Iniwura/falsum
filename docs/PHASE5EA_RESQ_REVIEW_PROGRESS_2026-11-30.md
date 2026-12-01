@@ -93,3 +93,14 @@ PR #234 merged at [`60f243b27fb693d35043ab84ccf1d5575ad24aaf`](https://github.co
 - No upstream ResQ source was modified. The tests run only in FALSUM's disposable clone of the pinned commit.
 - PR #217's 39 SolSec source-pointer findings remain `UNREVIEWED`; the 35/4 owner-side static triage in PR #224 is a separate assistant-assisted review and is not converted into independent adjudication by these probes.
 - Outstanding: one genuinely independent Solana developer replay, plus maintainer clarification for route-root and delivery-policy expectations. Do not count the local replay as independent adoption or security clearance.
+
+
+### Remediation options for maintainer discussion (not implemented)
+
+| Area | If enforcement is intended | If enforcement is not intended |
+|---|---|---|
+| Airspace polygon | Add a fixed-point point-in-polygon check to `record_crossing` before emitting `CrossingRecorded`; validate `vertex_count` and polygon geometry, define edge/boundary behavior, and test inside/outside/on-edge, antimeridian and arithmetic boundaries. Preserve the existing Permit/Auction checks separately. | Correct README claims and label coordinates as drone-reported rather than on-chain geofence-validated. |
+| Route root | Define a versioned, domain-separated leaf schema (at minimum permit ID + waypoint index + canonical waypoint data), pass a Merkle proof, verify against `permit.route_root`, and advance the waypoint only after proof verification. Specify root update/rotation and replay semantics. | Rename or document `route_root` as informational/future metadata; do not imply that an attestation proves route membership. |
+| Delivery policy | Decide whether delivery recording must be policy-compliant. If yes, pass a valid Permit PDA and check owner/airspace/drone/expiry plus polygon and altitude; preferably coordinate the policy check and immutable delivery write atomically via CPI or a shared audited validator. | State explicitly that `record_delivery` is an evidence-recording primitive only. Remove or qualify the diagram's CPI claim and explain that an off-chain/aggregator flow must separately establish policy compliance. |
+
+These are design alternatives for maintainers, not a recommendation to deploy an unreviewed patch. Any code change should be accompanied by negative and positive ProgramTest cases, a migration/compatibility assessment, and independent review. No remediation is applied to the upstream repository.
