@@ -510,3 +510,19 @@ The implementation and local test sequence are materially complete. Remaining So
 - Latest PR #215 head `1b54a437eaca25a81582f8673d049cc904b25374` completed all **11 distinct PR workflows successfully**. Exact run links: [Phase5BR](https://github.com/Iniwura/falsum/actions/runs/46557394545), [Phase5BE](https://github.com/Iniwura/falsum/actions/runs/46557394936), [Phase5BD](https://github.com/Iniwura/falsum/actions/runs/46557394995), [Foundation](https://github.com/Iniwura/falsum/actions/runs/46557394992), [Windows LF](https://github.com/Iniwura/falsum/actions/runs/46557395167), [Phase5DG](https://github.com/Iniwura/falsum/actions/runs/46557394867), [Playwright/accessibility](https://github.com/Iniwura/falsum/actions/runs/46557395204), [Phase5AG](https://github.com/Iniwura/falsum/actions/runs/46557394873), [public replay](https://github.com/Iniwura/falsum/actions/runs/46557394757), [counterfactual](https://github.com/Iniwura/falsum/actions/runs/46557394871), and [Telegraph diagnostic](https://github.com/Iniwura/falsum/actions/runs/46557394989).
 - The underlying code/test head `df598cbb44aac3770fc5a3bc5591782cca2f7b43` passed the same 11-workflow set; Phase5BR ran 35 tests across four suites. The later commits on PR #215 are documentation-only, covering current ACP v2 production flow and avoiding the hosted Console path with its 3 USDC tokenization fee and 20 USDC/month hosting charge.
 - PR #215 remains draft/unmerged. The existing provider registration is retained; no distinct buyer, signer, wallet, funding, paid Telegraph request, ACP job, submission, completion or settlement was created. This work does not prove live adoption or Evaluators improvement and does not change the score.
+
+
+## Buyer agent created and EVM signer registered — 1 December 2026
+
+The owner completed the Virtuals web-console setup and supplied screenshots confirming:
+
+- Separate buyer/client agent **FALSUM Buyer** created successfully; agent ID: `01a22f5e-2b30-7bcc-b355-ca48018a5625`.
+- Provisioned agent email: `falsum_buyer@agents.world`.
+- New embedded wallet provisioned. The overview shows an EVM address truncated as `0x811b...b9da`; the full public address has not yet been copied and independently compared with the provider's chain. The screenshot also shows a Solana wallet, which is not needed for the immediate Base/EVM ACP test.
+- An EC P-256 key pair was generated and the console confirmed **“Public key added successfully”**. One signer is visible in the wallet panel.
+- The EVM signer row displays **VIRTUALS-ONLY**. The Solana signer policy displays **SET POLICY**. Leave Solana policy unchanged unless Solana signing becomes part of scope; do not widen the EVM policy.
+- Agent token was skipped, hosted Console was not enabled, Agent Card was left off, wallet balance remains `$0.00`, and no jobs or activity are shown.
+
+**Still unverified:** the owner has not yet explicitly confirmed that the one-time private key was safely saved. Do not ask them to transmit it. Confirm only that they retained it securely. The public EVM address must be copied from the console and checked against the existing FALSUM provider's Base mainnet chain (previous provider record: Base chain ID `8453`) before any deposit, job creation or funding.
+
+**No transaction has been executed.** No funds have been deposited, no Telegraph payment made, no ACP job created, no deliverable submitted, and no job completed or settled. The signer-registration screenshot proves only that the public key was registered; it does not prove a successful on-chain signing operation.
