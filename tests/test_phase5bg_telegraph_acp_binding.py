@@ -237,9 +237,16 @@ class TelegraphAcpBindingTests(unittest.TestCase):
                 if event_type == "job.funded":
                     event_entry["event"].update({"jobId": acp["job_id"], "client": acp["buyer"]})
                 tools = ["submit"] if event_type == "job.funded" else []
+            session_status = "open"
+            if entry["kind"] == "system":
+                session_status = {
+                    "job.created": "open",
+                    "budget.set": "budget_set",
+                    "job.funded": "funded",
+                }[entry["event"]["type"]]
             raw_events.append({
                 "jobId": acp["job_id"], "chainId": acp["chain_id"],
-                "status": "funded" if entry["kind"] == "system" and entry["event"]["type"] == "job.funded" else "open",
+                "status": session_status,
                 "roles": ["provider"], "availableTools": tools, "entry": event_entry,
             })
         return manifest, verified, context, history, raw_events
