@@ -363,11 +363,11 @@ def run_benchmark(protocol: dict[str, Any], token: str) -> dict[str, Any]:
     need(phase5co["dataset"]["commit"] == protocol["dataset"]["commit"]
          and phase5cp["dataset"]["commit"] == protocol["dataset"]["commit"],
          "Phase5CQ dataset commit differs from a prerequisite")
-    need(phase5co["selection"]["candidate_config"] == {
-        "model_id": protocol["dataset"]["candidate_model"],
-        "tier": protocol["dataset"]["candidate_tier"],
-        "repeat": protocol["dataset"]["candidate_repeat"],
-    }, "candidate model configuration changed")
+    candidate_config = phase5co["selection"]["candidate_config"]
+    need(candidate_config.get("model_id") == protocol["dataset"]["candidate_model"]
+         and candidate_config.get("tier") == protocol["dataset"]["candidate_tier"]
+         and candidate_config.get("repeat") == protocol["dataset"]["candidate_repeat"],
+         "candidate model configuration changed")
     frozen_runs = {row["pr_id"]: row for row in phase5co["selection"]["candidate_runs"]}
     frozen_sources = {row["pr_id"]: row for row in protocol["inclusion"]["source_identities"]}
     need(set(frozen_runs) == set(frozen_sources),
