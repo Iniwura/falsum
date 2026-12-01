@@ -68,10 +68,10 @@ jobs:
           print(f"| Candidate findings | {p['dataset']['candidate_finding_count']} |")
           print(f"| Security reference comments | {p['dataset']['security_gold_comment_count']} |")
           print()
-          print("| Gate | Accepted | Abstained | Panel-relative false accepts | Panel-relative false rejects |")
-          print("|---|---:|---:|---:|---:|")
+          print("| Gate | Accepted | Abstained | Security-category nonmatch retained | Panel false accepts | Panel false rejects |")
+          print("|---|---:|---:|---:|---:|---:|")
           for name, result in p["baselines"].items():
-              print(f"| {name} | {result['accepted_candidates']} | {result['abstained_candidates']} | {result['panel_relative_false_accepts']} | {result['panel_relative_false_rejects']} |")
+              print(f"| {name} | {result['accepted_candidates']} | {result['abstained_candidates']} | {result['security_category_nonmatch_candidates_retained']} | {result['panel_relative_false_accepts']} | {result['panel_relative_false_rejects']} |")
           print()
           print("False accepts/rejects are relative to the published three-model panel, not independent human AppSec gold. The gate never emits Secure/Insecure.")
           PY
