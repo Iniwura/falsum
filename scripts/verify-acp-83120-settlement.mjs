@@ -54,7 +54,10 @@ async function main(){
  const start=1796113400n,end=1796114600n;
  assert(BigInt(latest.timestamp)>end,'chain has not reached end of evidence window');
  const from=await atOrAfter(start,head),to=await atOrAfter(end,head);
- assert(to>=from&&to-from<=2000n,'unexpected block range');
+ const [first,last,preceding]=await Promise.all([block(from),block(to),block(from-1n)]);
+ console.error(JSON.stringify({fromBlock:from.toString(),toBlock:to.toString(),blockSpan:(to-from).toString(),firstTimestamp:first.timestamp,lastTimestamp:last.timestamp,precedingTimestamp:preceding.timestamp}));
+ assert(BigInt(first.timestamp)>=start&&BigInt(preceding.timestamp)<start&&BigInt(last.timestamp)>=end,'RPC block timestamp boundary mismatch');
+ assert(to>=from&&to-from<=12000n,'unexpected block range; bounded scan refused');
  const logs=[];
  for(let lo=from;lo<=to;lo+=200n){
    const hi=lo+199n<to?lo+199n:to;
