@@ -39,6 +39,18 @@ class StableCrateTests(unittest.TestCase):
         for version in ("1.0.2-rc.1", "1.0.2+build.1", "v1.0.2", "01.0.2"):
             self.assertEqual(self.status(version), "unknown")
 
+    def test_non_ascii_version_digits_abstain(self):
+        # Python's Unicode digit matching/int conversion must not turn a
+        # non-SemVer spelling into a determinate crate version verdict.
+        for version in ("1.0.1\u0661", "1.0.2\uff11", "1\u0661.0.0"):
+            with self.subTest(version=version):
+                self.assertEqual(self.status(version), "unknown")
+
+    def test_non_ascii_range_bound_abstains(self):
+        r = record()
+        r["affected"][0]["ranges"][0]["events"][1]["fixed"] = "1.0.2\u0661"
+        self.assertEqual(self.status("1.0.2", r), "unknown")
+
     def test_nonstable_bound_abstains(self):
         r = record()
         r["affected"][0]["ranges"][0]["events"][1]["fixed"] = "1.0.2-rc.1"
