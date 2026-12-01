@@ -206,6 +206,25 @@ class ProviderEventTests(unittest.TestCase):
         self.assertEqual(plans[1]["reason"],
                          "SET_BUDGET_TOOL_NOT_AUTHORIZED_BY_EVENT")
 
+    def test_session_status_must_match_event_lifecycle(self):
+        raw_events, history, trusted = self.bundle()
+        raw_events[2]["status"] = "funded"
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertTrue(plans[2]["reason"].startswith(
+            "INVALID_EVENT:session status mismatch for budget.set"))
+
+        raw_events, history, trusted = self.bundle()
+        raw_events[1]["status"] = "funded"
+        plans = events.plan_events(raw_events, provider_wallet=self.wallet,
+                                   histories={(84532, "42"): history},
+                                   custodies={(84532, "42"): trusted},
+                                   advisory_bytes=self.raw)
+        self.assertTrue(plans[1]["reason"].startswith(
+            "INVALID_EVENT:requirement message outside open job status"))
+
     def test_legacy_event_envelopes_are_rejected(self):
         raw_events, history, trusted = self.bundle()
         raw_events[0]["legacy"] = True
