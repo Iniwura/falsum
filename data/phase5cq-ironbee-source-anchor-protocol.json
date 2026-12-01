@@ -29,7 +29,7 @@
     "source_identities": [
       {
         "pr_id": "cal.com__14740",
-        "source_repository": "cal.com/cal.com",
+        "source_repository": "calcom/cal.com",
         "mirror_repository": "code-review-benchmark/cal_dot_com__cal.com__claude__PR14740__20260127",
         "mirror_pr_number": 1,
         "base": "b004587262e8221083bafbe9a0c515e7becaa7b3",
@@ -243,5 +243,9 @@
     "official_submission_performed": false,
     "demo_publication_performed": false
   },
-  "score_policy": "No internal score increase is pre-authorized. Any change requires the measured result, sample sizes and limitations to justify a fixed-rubric category change."
+  "score_policy": "No internal score increase is pre-authorized. Any change requires the measured result, sample sizes and limitations to justify a fixed-rubric category change.",
+  "protocol_amendment": {
+    "date_utc": "2026-12-01",
+    "reason": "Correct the source repository owner for cal.com #14740 to match the frozen Phase5CO source URL https://github.com/calcom/cal.com. The mirror repository, PR number, base/head SHAs, prompt hash, candidate trace path/blob, inclusion rule, baselines and all sample counts are unchanged. This is a source-identity transcription correction before benchmark execution, not a cohort or outcome change."
+  }
 }
