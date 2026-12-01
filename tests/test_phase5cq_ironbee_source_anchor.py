@@ -145,6 +145,7 @@ class Phase5CQSourceAnchorTests(unittest.TestCase):
             "panel_security_tp": {a, b},
             "panel_nonsecurity_tp": {c},
             "panel_fp": {d},
+            "security_category_nonmatch": {d},
             "security_gold_by_candidate": {a: {"g1"}, b: {"g2"}},
             "panel_security_tp_gold": {"g1", "g2"},
             "panel_security_fn_gold": {"g3"},
@@ -156,6 +157,7 @@ class Phase5CQSourceAnchorTests(unittest.TestCase):
         self.assertEqual(result["panel_security_tp_candidates_abstained"], 1)
         self.assertEqual(result["panel_false_positive_candidates_retained"], 1)
         self.assertEqual(result["panel_relative_false_accepts"], 1)
+        self.assertEqual(result["security_category_nonmatch_candidates_retained"], 1)
         self.assertEqual(result["panel_relative_false_rejects"], 1)
         self.assertEqual(result["panel_matched_security_gold_retained"], 1)
         self.assertEqual(result["panel_unmatched_security_gold_by_judges"], 1)
