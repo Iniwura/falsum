@@ -62,3 +62,34 @@ This phase is not complete until:
 3. Broader implementation findings are separated into confirmed, conditional, and unresolved categories.
 4. Every proposed remediation has a reproducible test and an explicit upstream-acceptance status.
 5. The final report states exactly what was and was not verified.
+
+
+## 6. Pinned behavioral characterization — PR #234 (1 December checkpoint)
+
+PR #234 merged at [`60f243b27fb693d35043ab84ccf1d5575ad24aaf`](https://github.com/Iniwura/falsum/commit/60f243b27fb693d35043ab84ccf1d5575ad24aaf). Its exact-head runtime workflow [46475902523](https://github.com/Iniwura/falsum/actions/runs/46475902523) completed successfully on the pinned ResQ source. The runner reported `ALL_PINNED_AND_FALSUM_PROBES_PASSED`, 34/34 expected tests observed and passed (31 upstream tests plus 3 FALSUM-owned probes), 45 aggregate tests passed, zero failed and zero ignored. These are owner-run local ProgramTest results, not independent reviewer reproduction.
+
+### RQ-BEH-01 — airspace polygon is not checked by `record_crossing`
+
+- Pinned implementation: [`record_crossing.rs:71-146`](https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-airspace/src/instructions/record_crossing.rs#L71-L146). The handler rejects `Deny`, validates timestamp, global latitude/longitude ranges and altitude bounds, and applies permit/fee policy. No point-in-polygon test reads `AirspaceAccount.poly` or `vertex_count` before emitting `CrossingRecorded`.
+- Runtime probe: [`phase5ea_resq_geofence_probe.rs`](https://github.com/Iniwura/falsum/blob/main/tests/fixtures/phase5ea_resq_geofence_probe.rs) initializes a non-degenerate polygon around (0,0), then submits a globally valid New York coordinate under `Open` policy; the pinned implementation accepts the transaction.
+- Documentation comparison: [README.md:37](https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/README.md#L37) says geofencing is enforced on-chain. This is a confirmed implementation/documentation behavior gap. The runtime probe specifically establishes the `Open` case; source inspection shows the handler has no polygon check in any policy arm. No severity or exploit classification is assigned.
+
+### RQ-BEH-02 — stored route root is not enforced by attestation submission
+
+- Pinned implementation: [`resq-gating/src/lib.rs:96-103`](https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L96-L103) accepts and stores `route_root`. [`submit_attestation` begins at line 109](https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-gating/src/lib.rs#L109); its payload reconstruction and verification at lines 237-269 bind the permit ID, waypoint index, signed coordinates, altitude and timestamp, then store the attestation and advance the index. The `route_root` field is not read in that submission path, and no Merkle proof or route leaf is supplied.
+- Runtime probe: [`phase5ea_resq_route_root_probe.rs`](https://github.com/Iniwura/falsum/blob/main/tests/fixtures/phase5ea_resq_route_root_probe.rs) initializes a nonzero arbitrary root and submits a valid drone-signed telemetry payload without route-membership evidence; the attestation is accepted and stored.
+- Classification: confirmed current behavior, but intended contract unresolved. If `route_root` is intended to enforce route membership, a proof-validation path is absent. If it is only stored metadata or a future extension, the field's semantics and UI/README expectations need clarification. No vulnerability severity is assigned.
+
+### RQ-BEH-03 — delivery record does not itself enforce referenced airspace policy
+
+- Pinned account context: [`record_delivery.rs:29-50`](https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-delivery/src/instructions/record_delivery.rs#L29-L50) requires a drone signer and a typed `AirspaceAccount` reference, but no Permit account or CPI account is declared. The handler at [`record_delivery.rs:64-103`](https://github.com/resq-software/programs/blob/76ac2d3765b7d5defa403c1b141e898782b4c923/resq-delivery/src/instructions/record_delivery.rs#L64-L103) validates CID, timestamp and global latitude/longitude bounds, then records the supplied altitude and coordinates. It does not compare coordinates or altitude to the airspace polygon/bounds or inspect the access policy.
+- Runtime probe: [`phase5ea_resq_delivery_policy_probe.rs`](https://github.com/Iniwura/falsum/blob/main/tests/fixtures/phase5ea_resq_delivery_policy_probe.rs) supplies a Permit-policy airspace around (0,0) with a 100–200 m altitude band, then submits a New York delivery at 5,000 m without a Permit account; the delivery record is accepted.
+- Documentation comparison: README architecture diagram line 57 depicts delivery verifying a Permit via CPI, while README prose at lines 266-269 says delivery does not directly invoke airspace and an off-chain/aggregator component coordinates the calls. This is a real design/documentation ambiguity. The current `record_delivery` instruction is a signed immutable record writer, not a self-contained proof that the delivery complied with airspace policy. Whether that is a defect depends on the intended trust boundary and downstream workflow. No severity is assigned.
+
+### Review boundary and next decision
+
+- These three probes are characterization tests, not assertions that the behavior is necessarily exploitable or that a specific severity applies.
+- The first is the clearest README/implementation mismatch. The second and third need an explicit maintainer statement of intended semantics before vulnerability classification.
+- No upstream ResQ source was modified. The tests run only in FALSUM's disposable clone of the pinned commit.
+- PR #217's 39 SolSec source-pointer findings remain `UNREVIEWED`; the 35/4 owner-side static triage in PR #224 is a separate assistant-assisted review and is not converted into independent adjudication by these probes.
+- Outstanding: one genuinely independent Solana developer replay, plus maintainer clarification for route-root and delivery-policy expectations. Do not count the local replay as independent adoption or security clearance.
