@@ -1,0 +1,75 @@
+# FALSUM | Season II final competition package
+**Prepared December 1, 2026. DRAFT — NOT SUBMITTED.** Track: Evaluators. Intent: SECURITY_REVIEW_GENERAL (family SECURITY_REVIEW). Deadline recorded in project rules: December 1, 23:59 UTC. Owner's internal pre-demo gate remains 90/100; current 78/100. This is preparation, not authorization to publish or submit.
+
+## 1. Form-ready entry
+
+**Project name:** FALSUM — Evidence-bound security intelligence evaluation
+
+**Short description:** FALSUM evaluates AI security reports against authenticated evidence, exact dependency versions and request/receipt context, flagging unsupported findings and preserving uncertainty.
+
+**Problem:** A valid vulnerability identifier, plausible remediation and confident model verdict do not establish that a report applies to the target. Applications need to distinguish verified evidence, contradictory evidence and insufficient evidence before acting on paid AI intelligence.
+
+**Solution:** FALSUM contributes question-preference evaluation material to Telegraph's SECURITY_REVIEW_GENERAL Intent and builds a reproducible, fail-closed evidence-review layer. It checks source identity, version applicability, reported references and request/receipt binding, and supports explicit human review of narrative claims. No automatic security clearance is implied.
+
+**Contribution:** Twenty evaluation-material rows were confirmed eligible by contributor-specific readback on November 28 and again in the owner's December 1 dashboard. FALSUM is pursuing a material-only entry; no scoring adapter is registered. Organizer acceptance and actual per-row Ranking use are not verified.
+
+**Technical results:** On a pinned retrospective Rust advisory interval cohort, the improved resolver matched a separate SemVer-based reference on 188/188 cases, compared with 13/188 for the earlier implementation. It resolved 175 additional cases and retained five unknowns; zero determinate conflicts. This is an interval-coverage result, not general semantic accuracy. In a separate, developer-confirmed response-integrity replay, the gate admitted zero of three unsupported clean candidates, versus three of three for verdict-only and two of three for Secure-plus-zero-count. These are bounded retrospective fixtures, not independent expert gold.
+
+**Real application demonstration:** Owner-operated Virtuals ACP job 83120 completed on Base Mainnet using distinct buyer and provider agents controlled by the same owner; 0.010 USDC funded and provider CLI balance increased to 0.009 USDC. The associated paid Telegraph request used Base Sepolia test USDC, not Mainnet Telegraph settlement. FALSUM's source comparison flagged a root-cause mismatch despite the dependency being affected. The buyer also served as evaluator; no independent customer or autonomous provider execution is claimed. Exact ACP settlement transfer/fee attribution awaits independent receipt corroboration.
+
+**Solana evidence:** Original-ID local SBF builds/runtime and 31 pinned upstream integration tests were verified in PR #213. PR #234 adds three local ResQ behavior probes; 34 expected observations, 45 aggregate passing tests. One probe identifies a README/implementation geofence mismatch; two are design-contract questions, not confirmed exploits. No live Solana deployment or independent reviewer reproduction.
+
+**Links:** Repository https://github.com/Iniwura/falsum ; public evidence lab https://falsum-evidence-lab.vercel.app/applications/ (historically verified deployment; current availability not rechecked here); judge package this document on PR #211; private evaluation status at https://anjoman.ai/dashboard/eval (signed-in owner only).
+
+## 2. Evidence index: inspect in this order
+
+| Claim | Reproducible evidence | Limit |
+|---|---|---|
+| 20 eligible material rows | [Nov 28 report](https://github.com/Iniwura/falsum/blob/da02ec00ee50a5e31a7bbecbbfc65909262a68ff/docs/PHASE5CF_ANJOMAN_CURRENT_READBACK_2026-11-28.md), [run](https://github.com/Iniwura/falsum/actions/runs/44311491808), [Dec 1 UI summary](https://github.com/Iniwura/falsum/commit/be62d6c2a58d1097860f55a466d9f48d1088f915) | Eligible, not ranking use or organizer acceptance; protected content withheld |
+| Rust interval improvement | [Frozen cohort run](https://github.com/Iniwura/falsum/actions/runs/46616586078), [PR #247](https://github.com/Iniwura/falsum/pull/247), [latest code](https://github.com/Iniwura/falsum/commit/54dcd006caf1bd3d3de1192b8cbe93bbad657948) | Draft; exact latest code 13/13 workflows; retrospective reference comparison |
+| Independent developer critique | [Original Axios case](https://github.com/Iniwura/falsum/issues/113#issuecomment-7278465789), [PR #219](https://github.com/Iniwura/falsum/pull/219) | One external counterexample; no endorsement or gold corpus |
+| Response integrity | [Truvian feedback](https://github.com/Iniwura/falsum/issues/97#issuecomment-7132041935), [original replay](https://github.com/Iniwura/falsum/actions/runs/45476259143) | Three missing-code controls; two maintainer-confirmed |
+| Solana build and runtime | [PR #213](https://github.com/Iniwura/falsum/pull/213), [original build/runtime run](https://github.com/Iniwura/falsum/actions/runs/46418403208), [merged PR #234](https://github.com/Iniwura/falsum/pull/234), [behavior replay](https://github.com/Iniwura/falsum/actions/runs/46465682937) | Local original-source tests, not external audit or deployment |
+| ACP paid workflow | [job 83120 evidence](https://github.com/Iniwura/falsum/blob/4bd0ad2e99c9e1fff258f18ecee51abdd6d20ac1/docs/PHASE5BS_ACP_LIVE_JOB_83120.md), [corrected report head](https://github.com/Iniwura/falsum/commit/52ecdb28896d418181f959e9c1118885dede2ded), [Telegraph testnet tx](https://sepolia.basescan.org/tx/0x3e452d79b21e116daf3612458cdd61ed756b23a3337db057201f798e01161611) | Same owner, mixed networks, transcript-derived history; no independent mainnet settlement proof |
+| Adapter compatibility | [Pinned class patch](https://github.com/Iniwura/falsum/blob/b1488cf2b6fc8ff7bce942d5073b493718ffc745/docs/PHASE5DP_TELEGRAPH_KIT_CLASS_PATCH.md) | 18/31 class conflicts fixed locally; upstream adoption not established |
+| Negative results | [Model gate #192](https://github.com/Iniwura/falsum/pull/192), [Data gate #193](https://github.com/Iniwura/falsum/pull/193), [VADER intake](https://github.com/Iniwura/falsum/commit/80b227913f5a608ad030c2a4ba47a86cf7cb47f3) | 1/8 failed model gate; 66.7% surface probe vs 65%; VADER feasibility split 19/8/2, inadequate |
+| Community | [Dated growth evidence](https://github.com/Iniwura/falsum/blob/main/docs/H2_VERIFIED_GROWTH_EVIDENCE.md) | Do not infer actual external application adoption from feedback |
+
+## 3. Five-minute no-key judge route (written accessible-equivalent draft)
+
+1. Open the eligibility report and its aggregate Actions artifact. Confirm 20 eligible rows; do not request hidden evaluation contents in public.
+2. Open cohort run 46616586078. In its cohort job logs inspect 15 advisories, 23 packages, 188 cases; compare baseline and candidate counts. Confirm 86 affected, 97 unaffected, five unknown, zero determinate conflicts. Inspect exact code on draft #247.
+3. Read the independent Axios critique and PR #219. Confirm exact-version applicability is the failure mode, not just citation existence.
+4. Open PR #234 and its linked ProgramTest evidence. Distinguish the 31 upstream tests and three FALSUM probes; read the limitations before assessing the result.
+5. Read ACP job history report and open the Base Sepolia purchase transaction. The Mainnet ACP CLI history is owner-provided; do not label the testnet receipt as Mainnet or the self-controlled buyer as external adoption. Check original evidence privately if authorized.
+
+For reproducibility, use the exact commit links and existing workflows, not an arbitrary latest branch. No wallet, API credential, paid request, deployment or access to hidden evaluation questions is needed for the public review. For source-bound code re-execution see each PR's workflow and exact pinned protocol. The written route is a draft accessible equivalent, not a recorded video or organizer-approved substitute.
+
+## 4. Recording storyboard (target 3:45; not recorded)
+
+| Time | Visual / action | Spoken narration |
+|---|---|---|
+| 0:00–0:30 | FALSUM name, real application evidence lab if reachable | A confident AI security report can cite a real vulnerability and still be wrong about the code. FALSUM is built to verify the evidence behind those conclusions instead of trusting the verdict alone. |
+| 0:30–1:00 | Anjoman dashboard, mask address and row identifiers | Our contribution to the Security Review Intent has twenty eligible evaluation-material submissions. This is a material contribution, not a registered scoring adapter, and eligibility does not prove ranking impact. |
+| 1:00–1:45 | Cohort Actions result, reference/baseline numbers | In a frozen Rust advisory comparison, the earlier resolver matched thirteen of 188 cases. The improved resolver matched all 188, resolving 175 additional decisions and preserving five unknowns. This measures version-range agreement, not general AI security accuracy. |
+| 1:45–2:15 | Independent Axios comment and response-integrity evidence | An outside developer supplied an exact-version counterexample. Our evidence checks address that failure mode. Separate historical application fixtures also demonstrate why a clean verdict without the required source evidence should not be accepted. |
+| 2:15–2:55 | Solana PR #234, SBF/ProgramTest evidence | The Solana work verifies real pinned source and local execution. We reproduced an inconsistency with documented geofencing and recorded two behavior questions that need maintainer clarification. We do not call these an independent audit. |
+| 2:55–3:30 | ACP job report, six lifecycle events, testnet transaction | We completed a self-controlled paid ACP job on Base Mainnet. The separate Telegraph purchase was on Base Sepolia. The source comparison flagged a narrative mismatch even though the dependency was affected. This demonstrates the workflow without claiming independent demand. |
+| 3:30–3:45 | Evidence index and limitations | Every result links to reproducible evidence. We retain failed model experiments and do not claim a registered adapter. FALSUM's contribution is evidence-driven evaluation, with uncertainty explicit. |
+
+Do not expose raw Anjoman questions, answers, credentials, row identifiers or private captures. Use existing screenshots only where provenance and permission are clear. Do not simulate live payment or show unverified transactions as settled. No repeat payment required.
+
+## 5. Submission checklist and stop conditions
+
+- [x] Material route identified; 20 eligible observed.
+- [x] Public-safe form copy, evidence index, judge route and storyboard assembled.
+- [x] Negative results and limitations disclosed.
+- [ ] Organizer confirmation of material-only acceptance and reviewer-only evidence requirements.
+- [ ] Current signed-in competition registration and required repository star confirmed by owner.
+- [ ] Actual demo video or organizer-approved accessible equivalent; reviewer access and showcase consent.
+- [ ] Independent semantic adjudication, active-ranking evidence, and internal 90/100 gate; current 78/100.
+- [ ] Official form submitted by authorized owner and receipt recorded.
+
+Current official rubric was pinned in [Nov 27 audit](https://github.com/Iniwura/falsum/blob/main/docs/H2_EVALUATORS_RUBRIC_2026-11-27.md): measurement 40 (technical minimum 28), integrity 15, reproducibility 10, coverage 10, documentation 5, organic growth 20. Fresh rules fetch in this continuation timed out; do not claim reverified current rules or official score.
+
+If the owner's 90-point gate remains unmet, do not demo or submit automatically. Material-only eligibility is a possible route, not guaranteed competition acceptance. No further synthetic test cycle, expenditure, uploads, registration, external messages, merges, deployment or official submission performed.
