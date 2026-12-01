@@ -50,3 +50,19 @@ No agent was created, no signer was added, no wallet was funded, no transaction 
 The current [Agent Console documentation](https://os.virtuals.io/console) describes a different hosted launch path: it provisions hosting and a wallet, automatically creates an agent token with liquidity pairing, charges a 3 USDC one-time tokenization fee, provides a 7-day hosting trial, and then charges 20 USDC/month from the agent wallet. Do **not** enable the Console/hosted launch path for this buyer merely to create an ACP counterparty. It would add tokenization and recurring hosting costs outside the proposed $0.02 test ceiling.
 
 The current CLI Quickstart instead describes `acp agent create` as provisioning an agent wallet and email inbox; tokenization is a separate optional command. If the owner elects to create the buyer, use the current CLI agent-identity path rather than the hosted Console path, and inspect the exact signer-approval URL and policy before approving. This ChatGPT session cannot run the CLI or click/approve the signer URL.
+
+
+## Buyer agent created and EVM signer registered — 1 December 2026
+
+The owner completed the Virtuals web-console setup and supplied screenshots confirming:
+
+- Separate buyer/client agent **FALSUM Buyer** created successfully; agent ID: `01a22f5e-2b30-7bcc-b355-ca48018a5625`.
+- Provisioned agent email: `falsum_buyer@agents.world`.
+- New embedded wallet provisioned. The overview shows an EVM address truncated as `0x811b...b9da`; the full public address has not yet been copied and independently compared with the provider's chain. The screenshot also shows a Solana wallet, which is not needed for the immediate Base/EVM ACP test.
+- An EC P-256 key pair was generated and the console confirmed **“Public key added successfully”**. One signer is visible in the wallet panel.
+- The EVM signer row displays **VIRTUALS-ONLY**. The Solana signer policy displays **SET POLICY**. Leave Solana policy unchanged unless Solana signing becomes part of scope; do not widen the EVM policy.
+- Agent token was skipped, hosted Console was not enabled, Agent Card was left off, wallet balance remains `$0.00`, and no jobs or activity are shown.
+
+**Still unverified:** the owner has not yet explicitly confirmed that the one-time private key was safely saved. Do not ask them to transmit it. Confirm only that they retained it securely. The public EVM address must be copied from the console and checked against the existing FALSUM provider's Base mainnet chain (previous provider record: Base chain ID `8453`) before any deposit, job creation or funding.
+
+**No transaction has been executed.** No funds have been deposited, no Telegraph payment made, no ACP job created, no deliverable submitted, and no job completed or settled. The signer-registration screenshot proves only that the public key was registered; it does not prove a successful on-chain signing operation.
