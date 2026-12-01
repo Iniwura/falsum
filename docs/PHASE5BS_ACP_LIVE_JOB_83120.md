@@ -22,7 +22,7 @@
 
 - Paid x402 purchase on Base Sepolia (84532), 10000 test-USDC units. Not a mainnet Telegraph purchase.
 - Transaction: https://sepolia.basescan.org/tx/0x3e452d79b21e116daf3612458cdd61ed756b23a3337db057201f798e01161611
-- Receipt hash: 0x6e7bd620a4289fcf8080fc3aa788f45caf719ec1926d8496c92bba1c19831177
+- Receipt hash: 0x6e7bd620a4289fcf8080f63aa788f45caf719ec1926d8496c92bba1c19831177
 - Public signal: https://devnode.telegraphprotocol.com/engine/v1/signal/0xc6001731a0bc4b02d9c65e1f61a7b71228f07d2eab3dfa1f15c63572e94d4ee6
 - Result ID: 44e27ae2-c49c-4e38-bfb8-9b6f02d4a1db
 - Request SHA256: 27fec1e82b8a4aab3a930a0092f33f9e63d07e604474fe4526408ec57d750386
