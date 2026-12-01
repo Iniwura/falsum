@@ -8,11 +8,11 @@
 - External dataset: [ironbee-ai/code-review-benchmarks](https://github.com/ironbee-ai/code-review-benchmarks), MIT-licensed repository, exact commit [d7300e86b568dad527f501f50510ab5bdbff3bb5](https://github.com/ironbee-ai/code-review-benchmarks/commit/d7300e86b568dad527f501f50510ab5bdbff3bb5).
 - Selection protocol: [Phase5CO](../data/phase5co-ironbee-security-ingestion-protocol.json), Git blob df4ba0236043f16da25e3cb976764124ac9fb662.
 - Exact prompt protocol: [Phase5CP](../data/phase5cp-ironbee-prompt-reconstruction-protocol.json), Git blob 0b29f29adec3a78d1d72261e8c93de690723f6c9.
-- New comparison protocol: [Phase5CQ](../data/phase5cq-ironbee-source-anchor-protocol.json), Git blob 8cdf9d3f1697f99acb71ea141ac94609b116a152.
+- New comparison protocol: [Phase5CQ](../data/phase5cq-ironbee-source-anchor-protocol.json), Git blob bd8a03d84619fbaa8f9e577d4d64a463be0cc753.
 - Candidate configuration: Claude Sonnet 5.5 / low / repeat 1.
 - Exact prompt reconstruction was previously verified 7/7 across 144 changed files in [run 46195626407](https://github.com/Iniwura/falsum/actions/runs/46195626407).
 
-The frozen cohort contains seven PRs across five repositories, 11 human-checked security-category reference comments, and 46 published candidate findings. All seven source PR identities, base/head SHAs, candidate trace blob hashes and prompt SHA prefixes are copied into the Phase5CQ protocol. No PR or finding is added or removed after inspecting FALSUM results.
+The frozen cohort contains seven PRs across five repositories, 11 human-checked security-category reference comments, and 46 published candidate findings. All seven source PR identities, base/head SHAs, candidate trace blob hashes and prompt SHA prefixes are copied into the Phase5CQ protocol. No PR or finding is added or removed after inspecting FALSUM results. The protocol includes an explicit 1 December correction of the cal.com source owner to calcom/cal.com, matching the frozen Phase5CO source URL; no cohort, commit, prompt, candidate trace or metric changed.
 
 ## Source-disjointness boundary
 
