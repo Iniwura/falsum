@@ -437,4 +437,5 @@ The implementation and local test sequence are materially complete. Remaining So
 ### ResQ PR #228 latest documentation checks — 1 December 2026
 
 - Latest memo/remediation head `6c35e9528b0c192853caf4bc4c8a8a456aac40de` passed Foundation [46553584262], Phase5DG [46553584157], Playwright/accessibility [46553584323], PR counterfactual [46553584450] and Telegraph diagnostic [46553584159] checks. The exact-head result set was rechecked; all completed successfully.
+- On the latest memo/remediation head, Foundation [46553584262], Playwright/accessibility [46553584323], PR counterfactual [46553584450] and Telegraph diagnostic [46553584159] completed successfully. Phase5DG source audit [46553584157] was still running at the latest status check; do not call the full PR check set green until it completes.
 - The memo remains a source-level owner-side assessment with no severity assigned. Independent Solana developer reproduction and ResQ maintainer clarification are still outstanding.
