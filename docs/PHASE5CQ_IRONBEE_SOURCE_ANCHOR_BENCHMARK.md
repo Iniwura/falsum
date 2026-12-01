@@ -12,7 +12,7 @@
 - Candidate configuration: Claude Sonnet 5.5 / low / repeat 1.
 - Exact prompt reconstruction was previously verified 7/7 across 144 changed files in [run 46195626407](https://github.com/Iniwura/falsum/actions/runs/46195626407).
 
-The frozen cohort contains seven PRs across five repositories, 11 human-checked security-category reference comments, and 46 published candidate findings. All seven source PR identities, base/head SHAs, candidate trace blob hashes and prompt SHA prefixes are copied into the Phase5CQ protocol. No PR or finding is added or removed after inspecting FALSUM results. The protocol includes an explicit 1 December correction of the cal.com source owner to calcom/cal.com, matching the frozen Phase5CO source URL; no cohort, commit, prompt, candidate trace or metric changed.
+The frozen cohort contains seven PRs across five repositories, 11 human-checked security-category reference comments, and 46 published candidate findings. It is adjacent source-level code-review material, **not** same-intent SECURITY_REVIEW_GENERAL miner responses or a substitute for actual Telegraph evaluation-pool pairs. All seven source PR identities, base/head SHAs, candidate trace blob hashes and prompt SHA prefixes are copied into the Phase5CQ protocol. No PR or finding is added or removed after inspecting FALSUM results. The protocol includes an explicit 1 December correction of the cal.com source owner to calcom/cal.com, matching the frozen Phase5CO source URL; no cohort, commit, prompt, candidate trace or metric changed.
 
 ## Source-disjointness boundary
 
