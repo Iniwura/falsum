@@ -80,7 +80,7 @@ class CurrentPublicJudgeEvidenceAuditTests(unittest.TestCase):
             "Four original technical updates",
             "78/100",
             "NOT SUBMITTED",
-            "not trained-model accuracy",
+            "not model accuracy",
         ):
             with self.subTest(current_claim=current_claim):
                 self.assertIn(current_claim.casefold(), summary.casefold())
