@@ -36,6 +36,15 @@ EVENT_TYPES = {
     "job.completed", "job.rejected", "job.expired",
 }
 TERMINAL = {"job.completed", "job.rejected", "job.expired"}
+SESSION_STATUS_BY_EVENT = {
+    "job.created": "open",
+    "budget.set": "budget_set",
+    "job.funded": "funded",
+    "job.submitted": "submitted",
+    "job.completed": "completed",
+    "job.rejected": "rejected",
+    "job.expired": "expired",
+}
 # Matches the currently registered verifySecurityReport price and the approved
 # first-job cap in PHASE5BF. Any price change requires an explicit review.
 APPROVED_BUDGET_USDC = Decimal("0.01")
@@ -84,6 +93,10 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
         require(isinstance(entry_job_id, str) and entry_job_id == job_id,
                 "entry job id mismatch")
     require(raw.get("legacy") is not True, "legacy event envelopes are unsupported")
+    session_status = raw.get("status")
+    require(isinstance(session_status, str), "missing ACP session status")
+    if kind == "message":
+        require(session_status == "open", "requirement message outside open job status")
     roles = raw.get("roles", [])
     tools = raw.get("availableTools", [])
     require(isinstance(roles, list) and all(isinstance(x, str) for x in roles), "invalid roles")
@@ -104,7 +117,10 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
         require(event_type in EVENT_TYPES, "unknown ACP system event")
         reported_job_id = event.get("jobId", job_id)
         require(reported_job_id == job_id, "event job id mismatch")
+        require(session_status == SESSION_STATUS_BY_EVENT[event_type],
+                f"session status mismatch for {event_type}")
         out["event_type"] = event_type
+        out["status"] = session_status
         out["event"] = event
     else:
         content_type = entry.get("contentType")
