@@ -68,6 +68,7 @@ def _as_events(raw: Any) -> list[dict[str, Any]]:
 def _identity(value: Any, field: str) -> str:
     require(isinstance(value, str), f"{field} must be a string")
     require(ADDRESS.fullmatch(value) is not None, f"{field} must be an EVM address")
+    require(value.lower() != "0x" + "0" * 40, f"{field} must not be the zero address")
     return value
 
 
@@ -85,13 +86,11 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
     # identity layers so a mismatched nested entry cannot be replayed under a
     # different job or chain.
     entry_chain_id = entry.get("chainId")
-    if entry_chain_id is not None:
-        require(type(entry_chain_id) is int and entry_chain_id == chain_id,
-                "entry chain id mismatch")
+    require(type(entry_chain_id) is int and entry_chain_id == chain_id,
+            "entry chain id mismatch")
     entry_job_id = entry.get("onChainJobId")
-    if entry_job_id is not None:
-        require(isinstance(entry_job_id, str) and entry_job_id == job_id,
-                "entry job id mismatch")
+    require(isinstance(entry_job_id, str) and entry_job_id == job_id,
+            "entry job id mismatch")
     require(raw.get("legacy") is not True, "legacy event envelopes are unsupported")
     session_status = raw.get("status")
     require(isinstance(session_status, str), "missing ACP session status")
@@ -115,8 +114,9 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
         require(isinstance(event, dict), "system event must be an object")
         event_type = event.get("type")
         require(event_type in EVENT_TYPES, "unknown ACP system event")
-        reported_job_id = event.get("jobId", job_id)
-        require(reported_job_id == job_id, "event job id mismatch")
+        reported_job_id = event.get("jobId")
+        require(isinstance(reported_job_id, str) and reported_job_id == job_id,
+                "event job id mismatch")
         require(session_status == SESSION_STATUS_BY_EVENT[event_type],
                 f"session status mismatch for {event_type}")
         out["event_type"] = event_type
@@ -202,10 +202,10 @@ def plan_events(
         key = _history_key(event["chain_id"], event["job_id"])
         base = event
         state = states.setdefault(key, {"created": False, "budget": False,
-                                        "funded": False, "submitted": False,
-                                        "terminal": False, "requirement": None,
-                                        "buyer": None, "provider": None,
-                                        "evaluator": None,
+                                        "funded": False, "prepared": False,
+                                        "submitted": False, "terminal": False,
+                                        "requirement": None, "buyer": None,
+                                        "provider": None, "evaluator": None,
                                         "budget_amount": None})
         if state["terminal"]:
             plans.append(_refuse(base, "EVENT_AFTER_TERMINAL"))
@@ -290,6 +290,9 @@ def plan_events(
                 continue
             if buyer.lower() == observed_provider.lower():
                 plans.append(_refuse(base, "BUYER_AND_PROVIDER_MUST_BE_DISTINCT"))
+                continue
+            if evaluator.lower() == observed_provider.lower():
+                plans.append(_refuse(base, "EVALUATOR_AND_PROVIDER_MUST_BE_DISTINCT"))
                 continue
             state["created"] = True
             state["buyer"] = buyer
@@ -383,6 +386,7 @@ def plan_events(
                 plans.append(_refuse(base, prepared.get("reason", "PREPARATION_REFUSED")))
                 continue
             deliverable = prepared["deliverable"]
+            state["prepared"] = True
             plans.append(_plan(base, "READY_TO_SUBMIT", "FUNDED_JOB_PREPARED",
                                recommendation=deliverable["report_evaluation"]["recommendation"],
                                deliverable=deliverable,
@@ -390,8 +394,14 @@ def plan_events(
                                + " --deliverable <prepared-json> --chain-id " + str(event["chain_id"])
                                + " --json"))
         elif event_type == "job.submitted":
-            if not state["funded"] or state["submitted"]:
-                plans.append(_refuse(base, "SUBMITTED_BEFORE_FUNDING_OR_DUPLICATE"))
+            if not state["funded"]:
+                plans.append(_refuse(base, "SUBMITTED_BEFORE_FUNDING"))
+                continue
+            if not state["prepared"]:
+                plans.append(_refuse(base, "SUBMITTED_BEFORE_PREPARATION"))
+                continue
+            if state["submitted"]:
+                plans.append(_refuse(base, "DUPLICATE_SUBMISSION"))
                 continue
             try:
                 submitted_provider = _identity(system.get("provider"), "submitted provider")
@@ -425,7 +435,10 @@ def plan_events(
                 except (TypeError, ValueError, KeyError) as exc:
                     plans.append(_refuse(base, f"INVALID_REJECTOR:{exc}"))
                     continue
-                if rejector.lower() not in {state["buyer"].lower(), provider_wallet.lower()}:
+                if rejector.lower() not in {
+                    state["buyer"].lower(), provider_wallet.lower(),
+                    state["evaluator"].lower(),
+                }:
                     plans.append(_refuse(base, "REJECTOR_NOT_A_JOB_PARTICIPANT"))
                     continue
             state["terminal"] = True
