@@ -114,3 +114,9 @@ Keep all previous negative evidence and stop conditions. No secret, private key,
 - ACP PR #215 exact latest head `879d585df63ad7c9d95fb2c397cb1884ac07cb10`: all 11 distinct PR workflows now passed, including Phase5BR 33-test lifecycle suite, Phase5BE, Phase5BD, Foundation, Windows LF, Phase5DG, Playwright/accessibility, Phase5AG, public replay, counterfactual and Telegraph diagnostic. PR remains draft; no live ACP mutation is claimed.
 - ResQ PR #228 latest docs head `6c35e9528b0c192853caf4bc4c8a8a456aac40de`: Foundation, Playwright/accessibility, PR counterfactual and Telegraph diagnostic passed; Phase5DG source audit was still running at the latest status check. Wait for that exact-head audit before calling all PR checks green.
 - The ResQ behavior memo and remediation matrix are saved in PR #228. No source patch was applied upstream. Independent reviewer and maintainer clarification remain blockers.
+
+
+### ResQ documentation gate completion — 1 December 2026
+
+- PR #228 latest head `6c35e9528b0c192853caf4bc4c8a8a456aac40de` now has all five distinct workflows green, including the Phase5DG source audit [46553584157]. The memo/remediation document is verified at the GitHub CI level.
+- The remaining ResQ work is external: independent Solana developer reproduction and maintainer clarification of route-root and delivery-policy semantics. Do not treat local ProgramTest or owner-side static triage as independent review.
