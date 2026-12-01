@@ -255,5 +255,52 @@ class AnswerClaimTests(unittest.TestCase):
         self.assertFalse(result["security_clearance"])
 
 
+    def test_independent_retest_compound_claims_require_separate_review(self):
+        for suffix in (
+            " and this confirms a SQL injection vulnerability",
+            " and this confirms XSS",
+            " and this is a critical vulnerability",
+            " and this proves an invented property",
+            ". An unrelated assertion follows",
+            "; All systems are compromised",
+            " with additional unsupported claims",
+            " (unverified commentary)",
+        ):
+            with self.subTest(suffix=suffix):
+                result = verify_version_claims("axios 1.7.2 is affected" + suffix, RECORD, "npm", "axios")
+                self.assertEqual(result["status"], "unknown")
+                self.assertEqual(result["reason"], "non_version_assertion_requires_separate_review")
+                self.assertEqual(result["claims"][0]["result"], "consistent")
+                self.assertFalse(result["version_only_grammar_matched"])
+                self.assertEqual(result["answer_validation"], "NOT_PERFORMED")
+                self.assertFalse(result["security_clearance"])
+
+    def test_bounded_whole_text_grammar_preserves_pure_claims(self):
+        for answer in (
+            "axios 1.7.2 is affected.",
+            "axios 1.7.4 is fixed.",
+            "axios 1.7.2 is affected by GHSA-8hc4-vh64-cxmj",
+            "axios versions 1.7.2 and 1.7.3 are affected",
+            "Correct answer: No. axios 1.7.4 is the first fixed release, and 1.7.2 is affected (GHSA-8hc4-vh64-cxmj).",
+        ):
+            with self.subTest(answer=answer):
+                result = verify_version_claims(answer, RECORD, "npm", "axios")
+                self.assertEqual(result["status"], "consistent")
+                self.assertTrue(result["version_only_grammar_matched"])
+                self.assertEqual(result["answer_validation"], "NOT_PERFORMED")
+                self.assertFalse(result["semantic_correctness_verified"])
+
+    def test_unrecognized_prefix_and_intervening_clause_do_not_pass(self):
+        for answer in (
+            "The entire application is compromised. axios 1.7.2 is affected",
+            "axios 1.7.2 is affected; an unsupported assertion; axios 1.7.4 is fixed",
+            "axios 1.7.2 is affected (GHSA-8hc4-vh64-cxmj) and extra text",
+        ):
+            with self.subTest(answer=answer):
+                result = verify_version_claims(answer, RECORD, "npm", "axios")
+                self.assertEqual(result["status"], "unknown")
+                self.assertFalse(result["version_only_grammar_matched"])
+
+
 if __name__ == "__main__":
     unittest.main()

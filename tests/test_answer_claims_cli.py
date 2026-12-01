@@ -89,5 +89,17 @@ class CheckOSVClaimsCliTests(unittest.TestCase):
         self.assertEqual(result["status"], "contradicted")
 
 
+    def test_cli_compound_claims_are_nonzero_even_with_matching_version(self):
+        for extra in ("this confirms XSS", "this is a critical vulnerability", "an arbitrary claim"):
+            with self.subTest(extra=extra):
+                code, result = self.run_cli("axios 1.7.2 is affected and " + extra)
+                self.assertEqual(code, 2)
+                self.assertEqual(result["status"], "unknown")
+                self.assertEqual(result["claims"][0]["result"], "consistent")
+                self.assertEqual(result["verification_scope"], "EXPLICIT_VERSION_CLAIMS_ONLY")
+                self.assertEqual(result["answer_validation"], "NOT_PERFORMED")
+                self.assertFalse(result["security_clearance"])
+
+
 if __name__ == "__main__":
     unittest.main()

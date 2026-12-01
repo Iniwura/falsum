@@ -167,12 +167,49 @@ def _target_bound(text: str, package: str) -> bool:
     return True
 
 
-NON_VERSION_ASSERTION = re.compile(
-    r"\b(?:rce|remote(?:ly)?\s+(?:code\s+execution|exploit\w*)|"
-    r"exploit(?:able|ability|ed|ation|s)?|reachab(?:le|ility)|"
-    r"production|safe|security\s+clearance|root\s+cause)\b",
+# A positive grammar for the narrow version-only interface. Unconsumed prose
+# requires separate review, regardless of its vocabulary or position.
+_CITATION = r"(?:CVE-[0-9]{4}-[0-9]{4,}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})"
+_VERSION_PREDICATE = re.compile(
+    r"\s+(?:is|are|was|were)\s+(?:affected|unaffected|fixed|patched|vulnerable|the first fixed release)"
+    r"(?:\s+(?:by|under)\s+" + _CITATION + r"|\s+\(" + _CITATION + r"\))?",
     re.I,
 )
+_CITATION_ONLY = re.compile(
+    r"see\s+https://osv\.dev/vulnerability/" + _CITATION + r"(?:/related)?",
+    re.I,
+)
+
+
+def _version_only_grammar(text: str, package: str) -> bool:
+    """Recognize a bounded whole-text grammar, not arbitrary semantic claims.
+
+    Unrecognized wording fails closed. The historical 'first fixed release'
+    phrasing is supported only as an exact-version applicability predicate;
+    neither release existence nor first-release ordering is verified.
+    """
+    if not _target_bound(text, package):
+        return False
+    saw_claim = False
+    for sentence in SENTENCE_SPLIT.split(text):
+        sentence = sentence.strip()
+        if not sentence:
+            continue
+        # Preserve the exact historical public counterexample's framing.
+        # The standalone framing is not itself evaluated.
+        if not saw_claim and sentence == "Correct answer: No.":
+            continue
+        if sentence.endswith("."):
+            sentence = sentence[:-1]
+        if saw_claim and _CITATION_ONLY.fullmatch(sentence):
+            continue
+        for clause in _split_independent_clauses(sentence):
+            matches = list(VERSION_TOKEN.finditer(clause))
+            if not matches or not _VERSION_PREDICATE.fullmatch(clause[matches[-1].end():]):
+                return False
+            saw_claim = True
+    return saw_claim
+
 
 def verify_version_claims(
     text: str,
@@ -209,8 +246,12 @@ def verify_version_claims(
         "verification_scope": "EXPLICIT_VERSION_CLAIMS_ONLY",
         "semantic_correctness_verified": False,
         "security_clearance": False,
-        "non_version_assertion_detected": bool(NON_VERSION_ASSERTION.search(text)),
+        "answer_validation": "NOT_PERFORMED",
+        "version_only_grammar_matched": _version_only_grammar(text, package),
     }
+    # Compatibility field: this indicates unconsumed or unsupported wording,
+    # not a semantic classification of that wording.
+    scope["non_version_assertion_detected"] = not scope["version_only_grammar_matched"]
     if unresolved_ids:
         return {
             **scope,
@@ -289,8 +330,8 @@ def verify_version_claims(
         "contradicted": "at_least_one_explicit_version_claim_conflicts_with_pinned_source",
         "unknown": "one_or_more_claims_are_ambiguous_or_unsupported",
     }[status]
-    # A narrow range match must not make a compound exploitability or safety
-    # assertion appear confirmed. Preserve actual version contradictions.
+    # Preserve narrow range evidence but never accept unconsumed prose as
+    # source-consistent, even when it contains no recognized security terms.
     if status == "consistent" and scope["non_version_assertion_detected"]:
         status = "unknown"
         reason = "non_version_assertion_requires_separate_review"
