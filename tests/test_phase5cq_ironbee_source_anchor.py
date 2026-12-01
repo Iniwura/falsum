@@ -2,6 +2,7 @@ import unittest
 
 from falsum.phase5cq_ironbee_source_anchor import (
     _gate_metrics,
+    _per_pr_gate_metrics,
     classify_finding_anchor,
     line_in_ranges,
     load_protocol,
@@ -17,6 +18,8 @@ class Phase5CQSourceAnchorTests(unittest.TestCase):
         self.assertEqual(protocol["expected_input_counts"]["candidate_findings"], 46)
         self.assertEqual(protocol["reference"]["ids"].__len__(), 11)
         self.assertEqual(protocol["source_disjointness"]["exact_repository_identity_overlap"], 0)
+        self.assertEqual(protocol["inclusion"]["source_identities"][0]["source_repository"], "calcom/cal.com")
+        self.assertIn("protocol_amendment", protocol)
 
     def test_new_side_hunks_parse_multiple_ranges_and_omitted_counts(self):
         patch = (
@@ -136,6 +139,25 @@ class Phase5CQSourceAnchorTests(unittest.TestCase):
         self.assertEqual(result["panel_relative_false_rejects"], 1)
         self.assertEqual(result["panel_matched_security_gold_retained"], 1)
         self.assertEqual(result["panel_unmatched_security_gold_by_judges"], 1)
+
+
+    def test_per_pr_metrics_are_scoped_to_the_requested_source(self):
+        a, b, c, d = ("pr-a", 0), ("pr-a", 1), ("pr-b", 0), ("pr-a", 2)
+        labels = {
+            "all_candidates": {a, b, c, d},
+            "panel_security_tp": {a, b},
+            "panel_nonsecurity_tp": {c},
+            "panel_fp": {d},
+            "security_gold_by_candidate": {a: {"g1"}, b: {"g2"}},
+            "panel_security_tp_gold": {"g1", "g2"},
+            "panel_security_fn_gold": {"pr-a#g3", "pr-b#g4"},
+        }
+        result = _per_pr_gate_metrics("pr-a", "test", {a, d}, labels)
+        self.assertEqual(result["accepted_candidates"], 2)
+        self.assertEqual(result["abstained_candidates"], 1)
+        self.assertEqual(result["panel_unmatched_security_gold_by_judges"], 1)
+        self.assertEqual(result["panel_relative_false_accepts"], 1)
+        self.assertEqual(result["panel_relative_false_rejects"], 1)
 
 
 if __name__ == "__main__":
