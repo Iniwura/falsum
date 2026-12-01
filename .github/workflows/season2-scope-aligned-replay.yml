@@ -1,0 +1,40 @@
+name: Scope-aligned external evaluator diagnostic
+on:
+  pull_request:
+    paths:
+      - 'src/falsum/scoped_package_evidence.py'
+      - 'tests/test_scoped_package_evidence.py'
+      - 'scripts/season2_scope_aligned_replay.py'
+      - '.github/workflows/season2-scope-aligned-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: Ritapossible/AdversarialEval
+          ref: d8ea6a389f58c16ec19f9243725629f813e31977
+          path: adversarial-eval
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --disable-pip-version-check 'packaging==26.4'
+      - run: python -m unittest discover -s tests -p test_scoped_package_evidence.py -v
+      - run: python scripts/season2_scope_aligned_replay.py --source-root adversarial-eval --out scope-evidence/result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scope-aligned-retrospective-diagnostic
+          path: scope-evidence/result.json
+          if-no-files-found: warn
