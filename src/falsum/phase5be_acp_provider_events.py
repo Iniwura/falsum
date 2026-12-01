@@ -45,9 +45,10 @@ SESSION_STATUS_BY_EVENT = {
     "job.rejected": "rejected",
     "job.expired": "expired",
 }
-# Matches the currently registered verifySecurityReport price and the approved
-# first-job cap in PHASE5BF. Any price change requires an explicit review.
-APPROVED_BUDGET_USDC = Decimal("0.01")
+# Matches the currently registered verifySecurityReport price and the
+# proposed first-job ceiling in PHASE5BF. This is a local safety cap, not
+# authorization to create, fund, submit, or complete an ACP job.
+PROPOSED_BUDGET_CAP_USDC = Decimal("0.01")
 
 
 def protocol() -> dict[str, Any]:
@@ -310,7 +311,7 @@ def plan_events(
             if budget_amount is None:
                 plans.append(_refuse(base, "BUDGET_AMOUNT_INVALID"))
                 continue
-            if budget_amount != APPROVED_BUDGET_USDC:
+            if budget_amount != PROPOSED_BUDGET_CAP_USDC:
                 plans.append(_refuse(base, "BUDGET_AMOUNT_OUTSIDE_APPROVED_CAP"))
                 continue
             state["budget_amount"] = budget_amount
@@ -333,7 +334,7 @@ def plan_events(
             if funded_amount is None or state["budget_amount"] is None:
                 plans.append(_refuse(base, "FUNDED_AMOUNT_INVALID"))
                 continue
-            if funded_amount != APPROVED_BUDGET_USDC:
+            if funded_amount != PROPOSED_BUDGET_CAP_USDC:
                 plans.append(_refuse(base, "FUNDED_AMOUNT_OUTSIDE_APPROVED_CAP"))
                 continue
             if funded_amount != state["budget_amount"]:
