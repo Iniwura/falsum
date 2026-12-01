@@ -120,3 +120,10 @@ Keep all previous negative evidence and stop conditions. No secret, private key,
 
 - PR #228 latest head `6c35e9528b0c192853caf4bc4c8a8a456aac40de` now has all five distinct workflows green, including the Phase5DG source audit [46553584157]. The memo/remediation document is verified at the GitHub CI level.
 - The remaining ResQ work is external: independent Solana developer reproduction and maintainer clarification of route-root and delivery-policy semantics. Do not treat local ProgramTest or owner-side static triage as independent review.
+
+
+## Owner confirmation — buyer registration
+
+The owner confirmed on 1 December 2026 that no separate buyer agent was registered. Reuse the already registered FALSUM provider; do not register it again. The remaining external setup is a distinct buyer/requestor agent and its restricted smart wallet. The assistant cannot complete this through the currently available GitHub-only connector; no browser-control or Virtuals account-write integration is available in this session. Continue code/tests and read-only preparation, then have the owner complete or explicitly authorize the buyer setup. No signer changes, funding, Telegraph payment, ACP job, submission, completion, or settlement are authorized by the general instruction to continue.
+
+PR #215 second-pass hardening is on code commit `4b51b3a837009bfe12aa56aa10889ab5cd48e94a` and test commit `36b0b248f2b3f3e86855b4632d0d8e4e0802f15c`; wait for exact-head checks before marking those regressions verified. The previous head `879d585df63ad7c9d95fb2c397cb1884ac07cb10` passed 11 workflows.
