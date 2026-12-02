@@ -1,0 +1,41 @@
+name: Phase5EC production-core retrospective replay
+
+on:
+  pull_request:
+    paths:
+      - "src/falsum/osv.py"
+      - "src/falsum/phase5ec_production_core_replay.py"
+      - "src/falsum/phase5bo_ecosystem_semantics.py"
+      - "tests/test_phase5ec_production_core_replay.py"
+      - "data/phase5bo-ecosystem-semantics-protocol.json"
+      - "data/phase5bo-ecosystem-semantics-result.json"
+      - "data/phase5bo-registry-snapshots/**"
+      - "data/phase5ec-production-core-replay-protocol.json"
+      - ".github/workflows/phase5ec-production-core-replay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-production-core-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FALSUM
+        run: python -m pip install -e .
+      - name: Run Phase5EC focused tests
+        run: python -m unittest discover -s tests -p "test_phase5ec_production_core_replay.py" -v
+      - name: Replay production OSV core against frozen Phase5BO snapshots
+        run: |
+          mkdir -p artifacts
+          python -m falsum.phase5ec_production_core_replay --out artifacts/phase5ec-production-core-retrospective-replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5ec-production-core-retrospective-replay
+          path: artifacts/phase5ec-production-core-retrospective-replay.json
+          if-no-files-found: error

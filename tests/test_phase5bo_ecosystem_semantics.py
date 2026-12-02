@@ -1,6 +1,8 @@
 """Adversarial tests for Phase5BO ecosystem-native semantics."""
 from __future__ import annotations
 
+import copy
+import hashlib
 import json
 from pathlib import Path
 from unittest.mock import patch
@@ -66,7 +68,23 @@ class EcosystemSemanticsTests(unittest.TestCase):
 
     def test_additional_unseen_cases_and_claim_actions_are_scored(self):
         self.assertEqual(self.result["coverage"]["additional_unseen_cases"], 12)
+        # The committed Phase5BO result is historical and must remain byte-for-byte unchanged.
         self.assertEqual(self.result["coverage"]["prerelease_cases"], 4)
+        self.assertNotIn("metadata_correction", self.result)
+
+        # Recompute the corrected metadata from the same frozen source cohort.
+        recomputed = m.audit(ROOT)
+        self.assertEqual(recomputed["coverage"]["prerelease_cases"], 5)
+        self.assertEqual(recomputed["metadata_correction"]["previous_prerelease_cases"], 4)
+        self.assertEqual(recomputed["metadata_correction"]["corrected_prerelease_cases"], 5)
+        self.assertFalse(recomputed["metadata_correction"]["decision_labels_changed"])
+        self.assertFalse(recomputed["metadata_correction"]["case_decisions_changed"])
+        self.assertFalse(recomputed["metadata_correction"]["policy_scores_changed"])
+        self.assertEqual(recomputed["policies"]["improved_candidate"], self.result["policies"]["improved_candidate"])
+        self.assertEqual(
+            recomputed["policies"]["structured_claim_action_selection"],
+            self.result["policies"]["structured_claim_action_selection"],
+        )
         self.assertEqual(self.result["policies"]["structured_claim_action_selection"], {
             "correct": 14, "incorrect": 0, "denominator": 14,
         })
@@ -166,6 +184,37 @@ class EcosystemSemanticsTests(unittest.TestCase):
         advisory = pypi_advisory([{ "introduced": "0" }, {"fixed": "1.0"}])
         with patch.object(m, "_reference_status", side_effect=AssertionError("reference used by candidate")):
             self.assertEqual(m._candidate_status(advisory, "PyPI", "demo", "0.5"), m.APPLICABLE)
+
+    def test_prerelease_coverage_counts_pep440_c_and_pre_aliases(self):
+        self.assertTrue(m._is_prerelease_target({"ecosystem": "PyPI", "version": "0.6c11"}))
+        self.assertTrue(m._is_prerelease_target({"ecosystem": "PyPI", "version": "0.1pre"}))
+        self.assertTrue(m._is_prerelease_target({"ecosystem": "npm", "version": "2.0.0-rc1"}))
+        self.assertTrue(m._is_prerelease_target({"ecosystem": "npm", "version": "0.20.0-0"}))
+        self.assertTrue(m._is_prerelease_target({"ecosystem": "npm", "version": "1.7.0-beta.0"}))
+        self.assertFalse(m._is_prerelease_target({"ecosystem": "PyPI", "version": "0.7.2"}))
+        self.assertFalse(m._is_prerelease_target({"ecosystem": "npm", "version": "1.2.3"}))
+
+    def test_audit_preserves_historical_result_and_reports_prerelease_metadata_correction(self):
+        historical_path = ROOT / "data/phase5bo-ecosystem-semantics-result.json"
+        historical_raw = historical_path.read_bytes()
+        historical = json.loads(historical_raw.decode("utf-8"))
+        actual = m.audit(ROOT)
+        correction = actual["metadata_correction"]
+        historical_blob = hashlib.sha1(
+            b"blob " + str(len(historical_raw)).encode("ascii") + bytes([0]) + historical_raw
+        ).hexdigest()
+
+        self.assertEqual(correction["previous_result_git_blob_sha1"], historical_blob)
+        self.assertEqual(correction["previous_prerelease_cases"], historical["coverage"]["prerelease_cases"])
+        self.assertEqual(correction["corrected_prerelease_cases"], actual["coverage"]["prerelease_cases"])
+        self.assertEqual(actual["coverage"]["prerelease_cases"], 5)
+        self.assertEqual(actual["cases"], historical["cases"])
+        self.assertEqual(actual["policies"], historical["policies"])
+
+        normalized = copy.deepcopy(actual)
+        normalized.pop("metadata_correction")
+        normalized["coverage"]["prerelease_cases"] = historical["coverage"]["prerelease_cases"]
+        self.assertEqual(normalized, historical)
 
     def test_snapshot_manifest_has_hashes_for_every_registry_and_advisory(self):
         self.assertEqual(len(self.protocol["registries"]), 6)

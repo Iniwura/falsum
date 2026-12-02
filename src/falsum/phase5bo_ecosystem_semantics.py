@@ -179,6 +179,23 @@ def _parse_semver(value: object, *, partial: bool = False) -> tuple[tuple[int, i
     return core, tuple(prerelease) if raw_pre is not None else None
 
 
+def _is_prerelease_target(target: dict[str, str]) -> bool:
+    ecosystem = target.get("ecosystem")
+    version = target.get("version", "")
+    if ecosystem == "PyPI":
+        _, Version, InvalidVersion = _load_packaging()
+        try:
+            return Version(version).is_prerelease
+        except InvalidVersion:
+            return False
+    if ecosystem == "npm":
+        try:
+            return _parse_semver(version)[1] is not None
+        except EcosystemSemanticsError:
+            return False
+    return False
+
+
 def _semver_compare(left: tuple[tuple[int, int, int], tuple[tuple[int, object], ...] | None],
                     right: tuple[tuple[int, int, int], tuple[tuple[int, object], ...] | None]) -> int:
     if left[0] != right[0]:
@@ -706,8 +723,18 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
             "coverage": {"total_cases": len(candidate_rows), "regression_cases": 2, "additional_unseen_cases": 12,
                          "ecosystems": {"PyPI": sum(row["target"]["ecosystem"] == "PyPI" for row in candidate_rows),
                                         "npm": sum(row["target"]["ecosystem"] == "npm" for row in candidate_rows)},
-                         "prerelease_cases": sum("-" in row["target"]["version"] or row["target"]["version"].endswith("pre") or "rc" in row["target"]["version"] for row in candidate_rows)},
-            "interpretation": {"all_candidate_cases_resolved": candidate_correct == len(candidate_rows),
+                         "prerelease_cases": sum(_is_prerelease_target(row["target"]) for row in candidate_rows)},
+            "metadata_correction": {
+                 "previous_result_git_blob_sha1": "bd0c7ea214d76b09767deeba89b32401a5874da1",
+                 "previous_prerelease_cases": 4,
+                 "corrected_prerelease_cases": 5,
+                 "reason": "The prior coverage predicate recognized hyphen prereleases, 'pre' suffixes and 'rc' text but missed the PEP 440 'c' alias in setuptools@0.6c11. The source now uses packaging.version.Version.is_prerelease for PyPI and strict SemVer prerelease parsing for npm.",
+                 "decision_labels_changed": False,
+                 "case_decisions_changed": False,
+                 "policy_scores_changed": False,
+                 "historical_candidate_score_preserved": "14/14",
+             },
+             "interpretation": {"all_candidate_cases_resolved": candidate_correct == len(candidate_rows),
                                "structured_claim_actions_resolved": structured_correct == len(candidate_rows),
                                "natural_language_answer_evaluation": {"performed": False, "scored": False,
                                    "reason": "Phase5BO evaluates structured decision/action claims; option prose is display text, not a natural-language model answer."},
