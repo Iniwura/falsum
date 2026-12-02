@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - 'data/phase5ds-minicheck-tokenizer-protocol.json'
+      - 'data/phase5ds-minicheck-tokenizer-release-lock-v2.json'
+      - 'data/phase5ds-minicheck-tokenizer-release-lock-v2.1.json'
+      - 'src/falsum/phase5ds_foundation_release_lock.py'
+      - 'tests/test_phase5ds_foundation_release_lock.py'
       - 'scripts/phase5ds_replay_official_minicheck_tokenizer.sh'
       - 'docs/PHASE5DS_OFFICIAL_MINICHECK_TOKENIZER_REPLAY.md'
       - '.github/workflows/phase5ds-official-minicheck-tokenizer.yml'
@@ -11,8 +15,13 @@ on:
     branches:
       - main
       - feat/phase5ds-minicheck-tokenizer-integration-20261130
+      - fix/phase5ds-release-digest-lock-20261130
     paths:
       - 'data/phase5ds-minicheck-tokenizer-protocol.json'
+      - 'data/phase5ds-minicheck-tokenizer-release-lock-v2.json'
+      - 'data/phase5ds-minicheck-tokenizer-release-lock-v2.1.json'
+      - 'src/falsum/phase5ds_foundation_release_lock.py'
+      - 'tests/test_phase5ds_foundation_release_lock.py'
       - 'scripts/phase5ds_replay_official_minicheck_tokenizer.sh'
       - 'docs/PHASE5DS_OFFICIAL_MINICHECK_TOKENIZER_REPLAY.md'
       - '.github/workflows/phase5ds-official-minicheck-tokenizer.yml'
@@ -37,6 +46,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '${{ matrix.python }}'
+      - name: Test the frozen Foundation release digest lock
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_phase5ds_foundation_release_lock.py' -v
       - name: Replay the pinned official MiniCheck trainer gate
         env:
           PYTHONDONTWRITEBYTECODE: '1'

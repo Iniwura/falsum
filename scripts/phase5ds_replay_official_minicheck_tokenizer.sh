@@ -7,16 +7,41 @@ KIT="$RUNNER_TEMP/telegraph-wasm-baseline-phase5ds"
 WORK="$RUNNER_TEMP/phase5ds-work"
 EVIDENCE="$RUNNER_TEMP/phase5ds-evidence"
 PROTOCOL="$ROOT/data/phase5ds-minicheck-tokenizer-protocol.json"
+RELEASE_LOCK="$ROOT/data/phase5ds-minicheck-tokenizer-release-lock-v2.1.json"
 
 KIT_COMMIT="a2f02cd52bff4e2969d5db01658806a2daa22cf5"
 BASE_MODEL="lytang/MiniCheck-DeBERTa-v3-Large"
 BASE_REVISION="2f2d01a54fa022a7ffadb76260e1ea8bc88c82bb"
-RELEASE_TAG="minicheck-deberta-v3-large-512-v1"
-RELEASE_BASE="https://github.com/telegraphprotocol/telegraph-foundation/releases/download/$RELEASE_TAG"
 
 rm -rf "$KIT" "$WORK" "$EVIDENCE"
 mkdir -p "$WORK" "$EVIDENCE"
 python -m json.tool "$PROTOCOL" >/dev/null
+python -m json.tool "$RELEASE_LOCK" >/dev/null
+
+# The v1 protocol is historical and immutable. Verify its exact Git blob before
+# downloading or using any Foundation release asset.
+PYTHONPATH="$ROOT/src" python - "$RELEASE_LOCK" "$ROOT" <<'PY'
+import sys
+from pathlib import Path
+from falsum.phase5ds_foundation_release_lock import (
+    load_release_lock,
+    verify_parent_protocol_blob,
+    verify_superseded_lock_blob,
+)
+
+lock, _ = load_release_lock(Path(sys.argv[1]))
+verify_parent_protocol_blob(lock, Path(sys.argv[2]))
+verify_superseded_lock_blob(lock, Path(sys.argv[2]))
+print("Phase5DS parent protocol and superseded release-lock Git blobs verified")
+PY
+
+RELEASE_BASE="$(python - "$RELEASE_LOCK" <<'PY'
+import json
+import sys
+with open(sys.argv[1], encoding="utf-8") as stream:
+    print(json.load(stream)["foundation_release"]["download_base"])
+PY
+)"
 
 git init -q "$KIT"
 git -C "$KIT" remote add origin https://github.com/telegraphprotocol/telegraph-wasm-baseline.git
@@ -55,7 +80,7 @@ for file in foundation.json tokenizer.json SHA256SUMS; do
   curl -fL --retry 3 --retry-delay 2 -o "$WORK/$file" "$RELEASE_BASE/$file"
 done
 
-KIT="$KIT" WORK="$WORK" EVIDENCE="$EVIDENCE" BASE_MODEL="$BASE_MODEL" BASE_REVISION="$BASE_REVISION" python - <<'PY'
+ROOT="$ROOT" KIT="$KIT" WORK="$WORK" EVIDENCE="$EVIDENCE" BASE_MODEL="$BASE_MODEL" BASE_REVISION="$BASE_REVISION" RELEASE_LOCK="$RELEASE_LOCK" python - <<'PY'
 from __future__ import annotations
 
 import hashlib
@@ -66,12 +91,16 @@ import sys
 import traceback
 from pathlib import Path
 
+root = Path(os.environ["ROOT"])
 kit = Path(os.environ["KIT"])
 work = Path(os.environ["WORK"])
 evidence = Path(os.environ["EVIDENCE"])
 base_model = os.environ["BASE_MODEL"]
 base_revision = os.environ["BASE_REVISION"]
 report_path = evidence / "PHASE5DS-MINICHECK-TOKENIZER.json"
+release_lock_path = Path(os.environ["RELEASE_LOCK"])
+release_lock_sha256: str | None = None
+failure_stage = "foundation_release_identity"
 
 
 def digest(path: Path) -> str:
@@ -93,6 +122,7 @@ def fail(stage: str, exc: BaseException) -> None:
         "official_kit_commit": "a2f02cd52bff4e2969d5db01658806a2daa22cf5",
         "base_model": base_model,
         "base_revision": base_revision,
+        "release_lock_protocol_sha256": release_lock_sha256,
         "no_training": True,
         "no_package_export": True,
         "no_external_write": True,
@@ -103,31 +133,27 @@ def fail(stage: str, exc: BaseException) -> None:
 
 
 try:
+    sys.path.insert(0, str(root / "src"))
+    from falsum.phase5ds_foundation_release_lock import (
+        load_release_lock,
+        verify_foundation_release_assets,
+    )
+
+    release_lock, release_lock_sha256 = load_release_lock(release_lock_path)
+    release_asset_verification = verify_foundation_release_assets(
+        release_lock,
+        work / "foundation.json",
+        work / "tokenizer.json",
+        work / "SHA256SUMS",
+    )
+    foundation_tokenizer_hash = release_asset_verification["actual_sha256"]["tokenizer.json"]
+    failure_stage = "official_minicheck_tokenizer_replay"
+
     import numpy
     import tokenizers
     import transformers
     from huggingface_hub import hf_hub_download
     from transformers import AutoTokenizer
-
-    sums = (work / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
-    expected = {}
-    for line in sums:
-        parts = line.strip().split()
-        if len(parts) >= 2:
-            name = parts[-1].lstrip("*")
-            if name in {"foundation.json", "tokenizer.json"}:
-                expected[name] = parts[0].lower()
-    if set(expected) != {"foundation.json", "tokenizer.json"}:
-        raise ValueError("release SHA256SUMS does not contain exactly the two required files")
-    for name, wanted in expected.items():
-        actual = digest(work / name)
-        if actual != wanted:
-            raise ValueError(f"Foundation release checksum mismatch for {name}")
-
-    manifest = json.loads((work / "foundation.json").read_text(encoding="utf-8"))
-    foundation_tokenizer_hash = digest(work / "tokenizer.json")
-    if manifest.get("tokenizer_sha256") != foundation_tokenizer_hash:
-        raise ValueError("foundation.json tokenizer_sha256 does not match released tokenizer.json")
 
     sys.path.insert(0, str(kit))
     from float_runtime import train_adapter as trainer
@@ -203,10 +229,25 @@ try:
             "max_length": 512,
         },
         "foundation_release": {
-            "tag": "minicheck-deberta-v3-large-512-v1",
-            "foundation_manifest_sha256": digest(work / "foundation.json"),
+            "tag": release_lock["foundation_release"]["tag"],
+            "foundation_manifest_sha256": release_asset_verification["actual_sha256"]["foundation.json"],
             "tokenizer_sha256": foundation_tokenizer_hash,
+            "expected_sha256": release_asset_verification["expected_sha256"],
+            "actual_sha256": release_asset_verification["actual_sha256"],
+            "sha256sums_matches_frozen_lock": release_asset_verification["sha256sums_matches_frozen_lock"],
+            "manifest_tokenizer_digest_matches_frozen_lock": release_asset_verification["manifest_tokenizer_digest_matches_frozen_lock"],
+            "additional_release_checksum_entries": release_asset_verification["additional_release_checksum_entries"],
             "sha256sums_verified": True,
+        },
+        "release_lock": {
+            "protocol_path": "data/phase5ds-minicheck-tokenizer-release-lock-v2.1.json",
+            "protocol_schema_version": 2,
+            "protocol_amendment_version": 1,
+            "protocol_sha256": release_lock_sha256,
+            "parent_protocol_git_blob_sha1": release_lock["parent_protocol"]["git_blob_sha1"],
+            "parent_protocol_blob_verified": True,
+            "superseded_lock_git_blob_sha1": release_lock["amendment"]["supersedes"]["git_blob_sha1"],
+            "superseded_lock_blob_verified": True,
         },
         "model_tokenizer": {
             "sha256": base_tokenizer_hash,
@@ -271,7 +312,7 @@ try:
 except SystemExit:
     raise
 except BaseException as exc:
-    fail("official_minicheck_tokenizer_replay", exc)
+    fail(failure_stage, exc)
 PY
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then

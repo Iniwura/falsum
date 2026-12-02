@@ -1,6 +1,6 @@
 # Phase5DS — official MiniCheck tokenizer integration replay
 
-**Status: implementation committed; exact-head Actions result pending.** This is a read-only integration against the current official Telegraph adapter kit. It does not train or export an adapter.
+**Status: original v1 integration completed and verified; release-lock v2.1 follow-up also passed exact-head CI.** This is a read-only integration against the current official Telegraph adapter kit. It does not train or export an adapter.
 
 ## Why this replaces the stale ModernBERT reproduction
 
@@ -83,3 +83,97 @@ The three artifacts were downloaded and inspected. Each contains only the aggreg
 No training, model inference, package export, registration, external write, Anjoman material admission, ranking change, independent reproduction or adoption occurred. The historical ModernBERT issue #223 remains distinct; this result validates the current MiniCheck path and does not claim that issue was closed upstream.
 
 **Score impact: none.** Keep the internal score at 78/100. GitHub Actions is owner-run evidence, not an independent developer reproduction.
+
+
+## Follow-up release-byte integrity hardening — 30 November 2026
+
+The original Phase5DS run above remains unchanged historical evidence. A separate follow-up now hardens the Foundation release identity without changing the original experiment or its result.
+
+### Why the amendment exists
+
+The official [Foundation release](https://github.com/telegraphprotocol/telegraph-foundation/releases/tag/minicheck-deberta-v3-large-512-v1) contains additional release assets besides `foundation.json` and `tokenizer.json`, including the ONNX model and engine files. Its `SHA256SUMS` is a release-wide checksum manifest. A parser that rejects every other checksum entry would incorrectly reject a valid complete release manifest.
+
+The original frozen v2 lock was preserved byte-for-byte. A narrow v2.1 amendment was added at [data/phase5ds-minicheck-tokenizer-release-lock-v2.1.json](../data/phase5ds-minicheck-tokenizer-release-lock-v2.1.json). It allows other well-formed, distinct release-asset entries, but requires the exact independently pinned digests for the two files FALSUM consumes. It still rejects malformed lines, unsafe filenames, duplicate filenames, missing required entries, changed checksums, changed assets and a mismatched manifest tokenizer digest.
+
+The amended replay also verifies both ancestry anchors before downloading assets:
+- Original v1 protocol blob: `b7b19c4afe6eb958101c3127841fe7562af22046`.
+- Superseded frozen v2 lock blob: `97fa76dd6dd9d7cf8a123b85a6f9a35e430c3c9f`.
+
+The release repository, tag and canonical download URL are validated together. The replay URL is derived from the validated amendment rather than maintained as a separate unverified string.
+
+### Prior artifact inspection
+
+The three artifacts from original run [46332082346](https://github.com/Iniwura/falsum/actions/runs/46332082346) were downloaded and inspected locally. Each ZIP contains only `PHASE5DS-MINICHECK-TOKENIZER.json`; no raw text, tokenizer file, generated vector file or model weights were uploaded. Locally recomputed archive SHA-256 values matched the GitHub artifact metadata:
+
+| Runtime | Artifact | ZIP SHA-256 |
+|---|---:|---|
+| Python 3.11 | [15338810524](https://github.com/Iniwura/falsum/actions/runs/46332082346/artifacts/15338810524) | `8340a746cf9a4e2cf7a85fca09a6441bd84da3910a68fa08e937cef6816772c1` |
+| Python 3.12 | [15338576105](https://github.com/Iniwura/falsum/actions/runs/46332082346/artifacts/15338576105) | `c59413f1e60c8aa37f2e73f4a95d6610b504d5f3f8e29216de23592d09a9336d` |
+| Python 3.13 | [15338830205](https://github.com/Iniwura/falsum/actions/runs/46332082346/artifacts/15338830205) | `788fb7d3e92a8ba1488fb44c604c42ebb4b2950a106da8f15f9fc1565fb07376` |
+
+### Regression coverage added
+
+`src/falsum/phase5ds_foundation_release_lock.py` and `tests/test_phase5ds_foundation_release_lock.py` add ten regression tests covering:
+- valid pinned assets;
+- allowed additional release checksums;
+- changed manifest and tokenizer assets;
+- attempts to redefine locked digests through `SHA256SUMS`;
+- manifest-to-tokenizer digest consistency;
+- missing, duplicate, unsafe and malformed checksum entries;
+- exact required lock-file set;
+- official repository/tag/download URL pinning;
+- immutable v1 protocol and v2 lock ancestry.
+
+The Phase5DS workflow now runs these tests on Python 3.11, 3.12 and 3.13 before each official tokenizer replay. It uploads only the aggregate report.
+
+**Validation complete — exact head:** `4de14139310d8d0a94e7c554b681f91ce203b3e4`.
+
+- Draft PR: [#221](https://github.com/Iniwura/falsum/pull/221).
+- Exact-head workflow: [run 46432043786](https://github.com/Iniwura/falsum/actions/runs/46432043786) — **3/3 Python matrix jobs passed**.
+- The ten release-lock regression tests passed on Python 3.11, 3.12 and 3.13.
+- Each runtime then completed the pinned official MiniCheck trainer replay and uploaded its aggregate-only report.
+- All three reports show the exact expected and actual release hashes match, the manifest tokenizer digest matches, both immutable ancestry blobs verify, and four additional release-wide checksum entries are accepted.
+- Each runtime again passed 3,040 checked-in trainer vectors and 3,040 Foundation-derived vectors with zero mismatches.
+- The Hugging Face base-model tokenizer remains byte-identical to the Foundation tokenizer.
+
+| Runtime | Artifact | ZIP SHA-256 |
+|---|---:|---|
+| Python 3.11 | [15384859615](https://github.com/Iniwura/falsum/actions/runs/46432043786/artifacts/15384859615) | `1ebcad8687df0ea083f80d136b3fdc29a8cfede2f2066e013d7fee5e915a2c75` |
+| Python 3.12 | [15384264825](https://github.com/Iniwura/falsum/actions/runs/46432043786/artifacts/15384264825) | `2bc9e386cfdf16ae6e23efe07ae15e5a7ba2352336cf20c4c94c3b3440f24fda` |
+| Python 3.13 | [15384868854](https://github.com/Iniwura/falsum/actions/runs/46432043786/artifacts/15384868854) | `39af69ccf460c6f9360ac9c5f2d63ad21afe10d663cca59cd401169710cc3053` |
+
+All three ZIP hashes were recomputed locally and match the GitHub artifact metadata. Each ZIP contains only `PHASE5DS-MINICHECK-TOKENIZER.json`; the uploaded evidence contains no raw text, tokenizer files, generated vectors or model weights.
+
+The separate repository Foundation tests workflow also passed on Python 3.11, 3.12 and 3.13 at the same exact head: [run 46432043634](https://github.com/Iniwura/falsum/actions/runs/46432043634).
+
+**Interpretation:** the additional release-byte identity checks are now exercised successfully on all three supported runtimes. The original v1 result remains unchanged. This is still tokenizer/toolchain compatibility evidence only, not model-quality evidence, security accuracy, universal equivalence, Telegraph material acceptance, ranking change, independent reproduction or adoption.
+
+**Score impact: none.** Keep the internal score at **78/100**. PR #221 remains draft and unmerged; no paid request, wallet action, signature, registration, deployment, demo publication or official submission occurred.
+
+
+## Latest branch-head verification — 30 November 2026
+
+The branch advanced after the earlier exact-head verification. The current head is \`3b60f4abdbeabdb742a79f0af15a76d89256fb8e\`.
+
+- Push workflow [46432331893](https://github.com/Iniwura/falsum/actions/runs/46432331893): **3/3 Python jobs passed**.
+- Pull-request workflow [46432346148](https://github.com/Iniwura/falsum/actions/runs/46432346148): **3/3 Python jobs passed**.
+- The separate Foundation test workflow [46432331689](https://github.com/Iniwura/falsum/actions/runs/46432331689): Python 3.11, 3.12 and 3.13 tests passed.
+- All three Phase5DS jobs passed both the ten release-lock regression tests and the official MiniCheck trainer replay.
+- Each report confirms that the actual and independently frozen SHA-256 values match:
+  - \`foundation.json\`: \`675c4647469e021e184631ad5bf2b68ca518fcdc192100eee439a420a757300c\`.
+  - \`tokenizer.json\`: \`8bfb874b90f3b3ea9481289bf351eef77462f0935f526ea107f53789708cc5d4\`.
+- All reports confirm that the manifest's tokenizer digest matches, four additional valid release-wide checksum entries are accepted, and both the v1 protocol and superseded v2 lock Git blobs verify.
+- Per runtime, the official trainer checked 3,040 checked-in vectors and 3,040 Foundation-derived vectors (3,000 seeded random plus 40 fixed/long probes), with zero mismatches.
+- The pinned Hugging Face base-model tokenizer is byte-identical to the Foundation tokenizer.
+
+### Latest aggregate artifact inspection
+
+All three artifacts from run 46432331893 were downloaded and inspected locally. Each ZIP contains only \`PHASE5DS-MINICHECK-TOKENIZER.json\` (3,306 bytes); no raw text, tokenizer files, generated vectors or model weights are present.
+
+| Runtime | Artifact | Locally computed ZIP SHA-256 |
+|---|---:|---|
+| Python 3.11 | [15385580800](https://github.com/Iniwura/falsum/actions/runs/46432331893/artifacts/15385580800) | \`0f6cbce11e84ec7f667db309bbb8e7d0fe9e43a5c6051c874cc4e601f67cc0d1\` |
+| Python 3.12 | [15384894138](https://github.com/Iniwura/falsum/actions/runs/46432331893/artifacts/15384894138) | \`189cebcfaca00319b94d374f15f01b74ce3d5cb6a008cbde40f3249457cc5ce7\` |
+| Python 3.13 | [15385855443](https://github.com/Iniwura/falsum/actions/runs/46432331893/artifacts/15385855443) | \`fbec1b70afa238872a2a655d6d1d944de504a56d2fed821d07157b3859f10fe8\` |
+
+**Current state:** Phase5DS release-lock v2.1 is implemented, regression-tested, replayed and artifact-inspected on the current branch head. PR [#221](https://github.com/Iniwura/falsum/pull/221) remains draft and unmerged. Internal score remains **78/100**. This is tokenizer/toolchain compatibility evidence only; it does not demonstrate model quality, security-answer accuracy, independent reproduction, Telegraph acceptance, ranking change or adoption.
