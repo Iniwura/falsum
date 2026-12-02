@@ -1,0 +1,40 @@
+name: Final bounded safedeps comparison
+on:
+  pull_request:
+    paths:
+      - 'data/season2-final-safedeps-protocol.json'
+      - 'scripts/season2_final_safedeps_replay.py'
+      - '.github/workflows/season2-final-safedeps.yml'
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: Iniwura/falsum
+          ref: b3b22c1f395e51536401053ac1f599645ec5d859
+          path: pinned-candidate
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: Jeneidi/safedeps
+          ref: 3f4dd8d2315b2a615c7726e20003144660341caf
+          path: external-safedeps
+          persist-credentials: false
+      - name: Run frozen comparison without target package installation
+        env:
+          PYTHONPATH: pinned-candidate/src
+        run: |
+          test "$(git -C pinned-candidate rev-parse HEAD)" = b3b22c1f395e51536401053ac1f599645ec5d859
+          python scripts/season2_final_safedeps_replay.py --external external-safedeps --out final-comparison/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: final-safedeps-comparison
+          path: final-comparison/report.json
+          if-no-files-found: error
