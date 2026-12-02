@@ -1,0 +1,213 @@
+name: Phase5EA - ResQ source pointer review queue
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/phase5ea-resq-review-queue.json'
+      - 'scripts/phase5ea_resq_review_queue.py'
+      - 'tests/test_phase5ea_resq_review_queue.py'
+      - '.github/workflows/phase5ea-resq-review-queue.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resq-solsec-source-replay:
+    name: Generate unadjudicated review queue from pinned ResQ and original SolSec
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      RESQ_COMMIT: 76ac2d3765b7d5defa403c1b141e898782b4c923
+      SOLSEC_COMMIT: 98df9dda6f5c1572c0cb785b3e2048b6a1be52da
+      CARGO_TERM_COLOR: always
+      PYTHONDONTWRITEBYTECODE: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run queue integrity and source adapter tests
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m unittest discover -s tests -p 'test_phase5ea_resq_review_queue.py' -v
+          python -m unittest discover -s tests -p 'test_phase5cy_solsec_telegraph_adapter.py' -v
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Fetch and authenticate exact ResQ source and license
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESQ_DIR="$RUNNER_TEMP/resq-programs"
+          STAGE="$RUNNER_TEMP/phase5dc/resq-source"
+          OUT="$RUNNER_TEMP/phase5dc"
+          git init "$RESQ_DIR"
+          git -C "$RESQ_DIR" remote add origin https://github.com/resq-software/programs.git
+          git -C "$RESQ_DIR" fetch --depth 1 origin "$RESQ_COMMIT"
+          git -C "$RESQ_DIR" checkout --detach FETCH_HEAD
+          test "$(git -C "$RESQ_DIR" rev-parse HEAD)" = "$RESQ_COMMIT"
+          mkdir -p "$STAGE" "$OUT"
+          printf '%s\n' "$RESQ_DIR" > "$OUT/resq-root.txt"
+          printf '%s\n' "$STAGE" > "$OUT/stage-root.txt"
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import shutil
+          import subprocess
+          import tomllib
+          from pathlib import Path
+
+          root = Path((Path(os.environ["RUNNER_TEMP"]) / "phase5dc" / "resq-root.txt").read_text().strip())
+          stage = Path((Path(os.environ["RUNNER_TEMP"]) / "phase5dc" / "stage-root.txt").read_text().strip())
+          protocol = json.loads(Path("data/phase5dc-resq-solsec-source-replay-protocol.json").read_text(encoding="utf-8"))
+          source = protocol["source"]
+
+          def git_blob(path):
+              return subprocess.run(
+                  ["git", "rev-parse", f"HEAD:{path}"],
+                  cwd=root, check=True, capture_output=True, text=True
+              ).stdout.strip()
+
+          for path, expected in (
+              ("LICENSE", source["license_blob_sha"]),
+              ("Cargo.toml", source["workspace_manifest_blob_sha"]),
+              ("Anchor.toml", source["anchor_config_blob_sha"]),
+              ("README.md", source["readme_blob_sha"]),
+          ):
+              actual = git_blob(path)
+              assert actual == expected, {"path": path, "expected": expected, "actual": actual}
+
+          workspace = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
+          assert workspace["workspace"]["members"] == source["workspace_members"]
+          anchor = tomllib.loads((root / "Anchor.toml").read_text(encoding="utf-8"))
+          assert set(anchor["programs"]["localnet"]) == set(source["program_entrypoints"])
+          assert set(anchor["programs"]["devnet"]) == set(source["program_entrypoints"])
+
+          alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+          def base58_decoded_length(value):
+              number = 0
+              for char in value:
+                  if char not in alphabet:
+                      return None
+                  number = number * 58 + alphabet.index(char)
+              payload_length = (number.bit_length() + 7) // 8
+              leading_zero_bytes = len(value) - len(value.lstrip("1"))
+              return payload_length + leading_zero_bytes
+
+          config_ids = {}
+          for program, rel in source["program_entrypoints"].items():
+              text = (root / rel).read_text(encoding="utf-8")
+              matches = re.findall(r'declare_id!\("([^"]+)"\)', text)
+              assert len(matches) == 1, {"program": program, "declare_id_matches": matches}
+              source_id = matches[0]
+              localnet_id = anchor["programs"]["localnet"][program]
+              devnet_id = anchor["programs"]["devnet"][program]
+              config_ids[program] = {
+                  "source_id_exact_match_localnet": source_id == localnet_id,
+                  "source_id_exact_match_devnet": source_id == devnet_id,
+                  "source_id_decoded_bytes": base58_decoded_length(source_id),
+                  "localnet_id_decoded_bytes": base58_decoded_length(localnet_id),
+                  "devnet_id_decoded_bytes": base58_decoded_length(devnet_id),
+                  "localnet_equals_devnet": localnet_id == devnet_id,
+              }
+
+          tracked = subprocess.run(
+              ["git", "ls-tree", "-r", "--name-only", "HEAD"],
+              cwd=root, check=True, capture_output=True, text=True
+          ).stdout.splitlines()
+          include_roots = tuple(source["include_roots"])
+          paths = sorted(
+              path for path in tracked
+              if path.endswith(".rs") and any(path.startswith(prefix + "/") for prefix in include_roots)
+          )
+          assert paths, "no Rust source files found beneath the frozen program roots"
+
+          fixture_hashes = set(protocol["source_disjointness"]["solsec_fixture_sha256"].values())
+          roster = []
+          for rel in paths:
+              blob = git_blob(rel)
+              path = root / rel
+              raw = path.read_bytes()
+              text = raw.decode("utf-8")
+              assert "SPDX-License-Identifier: Apache-2.0" in text[:700], rel
+              digest = hashlib.sha256(raw).hexdigest()
+              assert digest not in fixture_hashes, {"source_fixture_overlap": rel, "sha256": digest}
+              target = stage / rel
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(path, target)
+              roster.append({
+                  "path": rel,
+                  "git_blob_sha": blob,
+                  "sha256": digest,
+                  "bytes": len(raw),
+              })
+
+          assert len({item["sha256"] for item in roster}) == len(roster)
+          assert all((stage / item["path"]).is_file() for item in roster)
+          output = Path(os.environ["RUNNER_TEMP"]) / "phase5dc" / "source-roster.json"
+          output.write_text(json.dumps({
+              "repository": source["repository"],
+              "commit": source["commit"],
+              "license": source["license"],
+              "sample_count": len(roster),
+              "include_roots": list(include_roots),
+              "program_id_preflight": config_ids,
+              "solsec_fixture_source_disjoint": True,
+              "samples": roster,
+          }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+
+      - name: Fetch and authenticate pinned SolSec
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOLSEC_DIR="$RUNNER_TEMP/solsec"
+          git init "$SOLSEC_DIR"
+          git -C "$SOLSEC_DIR" remote add origin https://github.com/hasip-timurtas/solsec.git
+          git -C "$SOLSEC_DIR" fetch --depth 1 origin "$SOLSEC_COMMIT"
+          git -C "$SOLSEC_DIR" checkout --detach FETCH_HEAD
+          test "$(git -C "$SOLSEC_DIR" rev-parse HEAD)" = "$SOLSEC_COMMIT"
+          grep -q '^MIT License' "$SOLSEC_DIR/LICENSE"
+          printf '%s\n' "$SOLSEC_DIR" > "$RUNNER_TEMP/phase5dc/solsec-root.txt"
+
+      - name: Run original SolSec and validate its Telegraph response
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="$(cat "$RUNNER_TEMP/phase5dc/stage-root.txt")"
+          SOLSEC_DIR="$(cat "$RUNNER_TEMP/phase5dc/solsec-root.txt")"
+          OUT="$RUNNER_TEMP/phase5dc"
+          set +e
+          cargo run --locked --manifest-path "$SOLSEC_DIR/Cargo.toml" -- \
+            scan "$STAGE" --json-only --output "$OUT/baseline-report.json" --no-open \
+            > "$OUT/baseline-scan.log" 2>&1
+          status=$?
+          set -e
+          if [[ "$status" -gt 1 ]]; then
+            cat "$OUT/baseline-scan.log"
+            exit "$status"
+          fi
+          PYTHONPATH=src python -m falsum.phase5cy_solsec_telegraph_adapter \
+            --report "$OUT/baseline-report.json" \
+            --source-root "$STAGE" \
+            --source-commit "$RESQ_COMMIT" \
+            --output "$OUT/baseline-telegraph-response.json"
+
+      - name: Create pointer-only unadjudicated review queue
+        run: |
+          python scripts/phase5ea_resq_review_queue.py --response "$RUNNER_TEMP/phase5dc/baseline-telegraph-response.json" --roster "$RUNNER_TEMP/phase5dc/source-roster.json" --output "$RUNNER_TEMP/phase5dc/review-queue.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5ea-review-queue
+          path: ${{ runner.temp }}/phase5dc/review-queue.json
+          if-no-files-found: error
+          retention-days: 30
