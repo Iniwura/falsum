@@ -1,0 +1,22 @@
+{
+  "schema": "falsum.solana.invoice-evidence.v1",
+  "base": "484737b0a92afa9ca25882093e67ed2b6824f93f",
+  "scope": "trusted caller invoice identifier and exact expected native SOL payment claim; shared trusted local SQLite database",
+  "expected": {
+    "new_verified_pair": "RECORDED_FOR_REVIEW",
+    "same_invoice_same_claim": "ALREADY_RECORDED_FOR_REVIEW",
+    "same_signature_different_invoice": "REJECT_TRANSACTION_REUSE",
+    "same_invoice_different_verified_signature_or_claim": "REJECT_INVOICE_REBIND",
+    "unverified_or_missing_rpc": "HOLD_UNVERIFIED",
+    "invalid_invoice_or_database_error": "HOLD_UNVERIFIED",
+    "concurrent_distinct_invoices_same_signature": "exactly one recorded, other rejected"
+  },
+  "rules": [
+    "Live two-RPC verification before any state mutation",
+    "Unique (genesis, signature) and opaque invoice digest constraints, BEGIN IMMEDIATE",
+    "Idempotence is never a new payment confirmation",
+    "No invoice ownership authentication, cross-database protection, payment release, transaction, or external adoption claim",
+    "Use trusted persistent caller storage, not disposable CI state in production",
+    "Live replay uses one previously corroborated public transaction, synthetic invoice identifiers; no payment"
+  ]
+}

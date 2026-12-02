@@ -1,0 +1,50 @@
+name: Solana commercial payment evidence - read-only
+on:
+  pull_request:
+    paths:
+      - 'src/falsum/solana_payment_evidence.py'
+      - 'tests/test_solana_payment_evidence.py'
+      - 'scripts/season2_solana_payment_live_replay.py'
+      - '.github/workflows/season2-solana-payment-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s tests -p test_solana_payment_evidence.py -v
+  public-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: contracts
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Replay bounded discovery and exact payment claims
+        run: python scripts/season2_solana_payment_live_replay.py --out solana-payment-evidence/result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solana-payment-evidence-public-replay
+          path: solana-payment-evidence/result.json
+          if-no-files-found: warn
+          retention-days: 90

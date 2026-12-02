@@ -1,0 +1,21 @@
+{
+  "schema": "falsum.solana.dependency.source-review.v1",
+  "source_commit": "5966140f14d02b1db601e6967e66a19ab1774b52",
+  "source_repo": "Ritapossible/AdversarialEval",
+  "blobs": {
+    "mind/solana-test-v2/cases.json": "79ed2481c288c48183f9921982a66b0d8bcdfd8e",
+    "mind/solana-test-v2/RULE.md": "76b71209ad754d688b609c2f7c7537d3c2bae20f",
+    "bench/out/solana-v2/decisions.json": "69ee6695cfef6a8c2eb2d872ea79bdd9d1ea182a",
+    "bench/out/solana-v2/calls.ndjson": "4f72aaf7492c1a3bd03fc1b3edf33434df5952f8",
+    "mind/solana-test-v2/score.py": "9dd8a6fc2b6a7c3eb841ac514aa9156d744a0289"
+  },
+  "cohort": "All 21 published hard Solana dependency targets. No exclusion based on label or result. Source-only diagnostic; not a new paid-response evaluator test.",
+  "rules": [
+    "Candidate receives exact npm or cargo package/version only; no reference grades, paid answers or baseline decisions during candidate execution.",
+    "Fresh OSV exact-version response, fully retrieved, validate shape and named package on each advisory; positive only with exact release evidence from deps.dev or explicit versions in relevant advisory. Empty query plus exact version identity on deps.dev yields NO_LISTED_ADVISORIES; otherwise HOLD.",
+    "Compare scoped ADVISORIES_LISTED / NO_LISTED_ADVISORIES / HOLD to historical BLOCK / PASS / FLAG labels after candidate decisions, using unchanged upstream grade. Mapping is scoring only: no install, security or payment approval.",
+    "Record source digests, UTC fetch time and unavailable sources, snapshot drift and target overlap. Historical labels not treated as present-day truth; preserve unfavorable results.",
+    "No paid requests, installing packages, target execution, third-party payload redistribution, ranking or adoption inference."
+  ],
+  "exposure": "Published benchmark report and case manifest inspected; overlapping targets with earlier work (including tokio), no blind holdout. Source lookup shares OSV reference authority."
+}

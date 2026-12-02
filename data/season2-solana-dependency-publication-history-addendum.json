@@ -1,0 +1,11 @@
+{
+  "schema": "falsum.npm-history-followup.v1",
+  "parent": "cd00979041f864d046e6e5c73644060f3621668f",
+  "prior_result": {
+    "correct": 17,
+    "held_affected": 4
+  },
+  "scope": "Retrospective follow-up after observing the four withdrawn-release holds; all 21 original targets retained. Upstream comparator already uses npm history.",
+  "rule": "For npm only, if the original policy holds an advisory-listed exact-version query for lack of release-existence evidence, query the official npm registry package document. Require exact package identity and an exact version key in time with a valid, nonfuture publication timestamp. Historical publication never establishes current availability. Do not change empty-query decisions or relax OSV validation.",
+  "measure": "Run both original and revised policy on the same fresh source responses; report changed decisions and original historical score separately. No blind holdout, full security clearance, paid request, or superiority claim."
+}
