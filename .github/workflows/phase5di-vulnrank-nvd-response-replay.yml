@@ -1,0 +1,97 @@
+name: Phase5DI exact NVD response replay
+
+on:
+  push:
+    branches:
+      - phase5di-vulnrank-nvd-response-replay-20261129
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "data/phase5di-vulnrank-nvd-response-protocol.json"
+      - "src/falsum/phase5di_vulnrank_nvd_replay.py"
+      - "tests/test_phase5di_vulnrank_nvd_replay.py"
+      - "docs/PHASE5DI_VULNRANK_NVD_RESPONSE_REPLAY.md"
+      - ".github/workflows/phase5di-vulnrank-nvd-response-replay.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  source-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout FALSUM
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Checkout exact public VulnRank source
+        env:
+          VULNRANK_COMMIT: eca43a1e4e260cd4a4bbb985b7606caaf97f6848
+          VULNRANK_REPO: ${{ runner.temp }}/vulnrank
+        run: |
+          git clone --quiet https://github.com/Sujal-das-00/vulnrank.git "$VULNRANK_REPO"
+          git -C "$VULNRANK_REPO" checkout --quiet --detach "$VULNRANK_COMMIT"
+          echo "VULNRANK_REPO=$VULNRANK_REPO" >> "$GITHUB_ENV"
+
+      - name: Validate the frozen protocol
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m unittest discover -s tests -p "test_phase5di_vulnrank_nvd_replay.py" -v
+
+      - name: Re-fetch and replay exact NVD source responses
+        env:
+          PYTHONPATH: src
+          VULNRANK_REPO: ${{ runner.temp }}/vulnrank
+        run: |
+          python -m falsum.phase5di_vulnrank_nvd_replay \
+            --protocol data/phase5di-vulnrank-nvd-response-protocol.json \
+            --repository "$VULNRANK_REPO" \
+            --output "$RUNNER_TEMP/phase5di-vulnrank-nvd-response-replay.json"
+
+      - name: Add sanitized replay summary
+        if: always()
+        env:
+          REPORT: ${{ runner.temp }}/phase5di-vulnrank-nvd-response-replay.json
+        run: |
+          if [ -f "$REPORT" ]; then
+            python - "$REPORT" <<'PY'
+          import json
+          import os
+          import sys
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("## Phase5DI exact NVD response replay")
+          print()
+          print("Status:", report.get("status"))
+          print("Decision:", report.get("decision"))
+          print("Summary:", report.get("summary"))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write("## Phase5DI exact NVD response replay\n\n")
+              stream.write(f"Status: **{report.get('status')}**\n\n")
+              stream.write(f"Decision: **{report.get('decision')}**\n\n")
+              for key, value in report.get("summary", {}).items():
+                  stream.write(f"- {key}: {value}\n")
+              if report.get("error"):
+                  stream.write(f"\nSource/replay limitation: {report['error_type']}: {report['error']}\n")
+          PY
+          else
+            echo "No report was produced; inspect the replay step." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload aggregate-only replay report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5di-vulnrank-nvd-response-replay
+          path: ${{ runner.temp }}/phase5di-vulnrank-nvd-response-replay.json
+          if-no-files-found: warn
+          retention-days: 14
