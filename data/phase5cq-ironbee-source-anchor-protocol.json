@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5CQ_SOURCE_ANCHOR_BENCHMARK_FROZEN",
+  "frozen_at_utc": "2026-11-30",
+  "purpose": "Apply a pre-existing FALSUM source-bound file/line/diff-hunk gate to an independently authored, previously unused, MIT-licensed external code-review response cohort. Compare a verdict-only category filter, a source-file/line existence baseline, the published three-model semantic-judge baseline, and FALSUM's stricter changed-hunk anchor. This is a bounded retrospective component evaluation, not a blind model holdout or Telegraph ranking claim.",
+  "dataset": {
+    "repository": "ironbee-ai/code-review-benchmarks",
+    "commit": "d7300e86b568dad527f501f50510ab5bdbff3bb5",
+    "repository_license": "MIT",
+    "phase5co_protocol_path": "data/phase5co-ironbee-security-ingestion-protocol.json",
+    "phase5co_protocol_blob": "df4ba0236043f16da25e3cb976764124ac9fb662",
+    "phase5cp_protocol_path": "data/phase5cp-ironbee-prompt-reconstruction-protocol.json",
+    "phase5cp_protocol_blob": "0b29f29adec3a78d1d72261e8c93de690723f6c9",
+    "goldens_path": "results/dataset/goldens.csv",
+    "goldens_blob": "a8794b44384a33e121626098c9c676932e21ecc9",
+    "judge_path": "results/judged/claude-sonnet-5.5__low__r1.json",
+    "judge_blob": "9430fc4f696a97aa25b25ad79ff6bef2c23c4861",
+    "candidate_model": "claude-sonnet-5.5",
+    "candidate_tier": "low",
+    "candidate_repeat": 1
+  },
+  "inclusion": {
+    "rule": "Reuse exactly every source PR in the frozen Phase5CO roster. Do not add/remove PRs or findings, filter by candidate outcome, or inspect FALSUM results when selecting inputs.",
+    "source_pr_count": 7,
+    "source_repository_count": 5,
+    "security_gold_comment_count": 11,
+    "candidate_finding_count": 46,
+    "expected_prompt_reconstruction": "7/7 exact prompts from Phase5CP, 144 changed files",
+    "source_identities": [
+      {
+        "pr_id": "cal.com__14740",
+        "source_repository": "calcom/cal.com",
+        "mirror_repository": "code-review-benchmark/cal_dot_com__cal.com__claude__PR14740__20260127",
+        "mirror_pr_number": 1,
+        "base": "b004587262e8221083bafbe9a0c515e7becaa7b3",
+        "head": "92f44dcea7ff19e9123a30c63c167a2938df5a55",
+        "prompt_sha": "737127e6dd2f1ce2",
+        "candidate_path": "results/runs/claude-sonnet-5.5/low/cal.com__14740__r1.json",
+        "candidate_blob": "251c7bcd4c1048759b787d50e7847f92b828f65d"
+      },
+      {
+        "pr_id": "discourse-graphite__10",
+        "source_repository": "ai-code-review-evaluation/discourse-graphite",
+        "mirror_repository": "code-review-benchmark/discourse__discourse-graphite__claude__PR10__20260127",
+        "mirror_pr_number": 1,
+        "base": "913c3d6f636d02b3dd6c2c022ca1af2bec95d752",
+        "head": "d1c69189f3c90ecf56013a8da904da9bff9a8e19",
+        "prompt_sha": "8f11679c6ebf320c",
+        "candidate_path": "results/runs/claude-sonnet-5.5/low/discourse-graphite__10__r1.json",
+        "candidate_blob": "f2abf346bf073aeae20ec38d466225b7fcd5afec"
+      },
+      {
+        "pr_id": "discourse-graphite__3",
+        "source_repository": "ai-code-review-evaluation/discourse-graphite",
+        "mirror_repository": "code-review-benchmark/discourse__discourse-graphite__claude__PR3__20260127",
+        "mirror_pr_number": 1,
+        "base": "e25638dab0d4b98f99c8fe8976ccaae8f4fb9db3",
+        "head": "5f8a130277dbddc95d133cd2832be639baf89213",
+        "prompt_sha": "69d79387ebe62f53",
+        "candidate_path": "results/runs/claude-sonnet-5.5/low/discourse-graphite__3__r1.json",
+        "candidate_blob": "81cad73b27423d13349980b963557cd6e6c3af7b"
+      },
+      {
+        "pr_id": "discourse-graphite__4",
+        "source_repository": "ai-code-review-evaluation/discourse-graphite",
+        "mirror_repository": "code-review-benchmark/discourse__discourse-graphite__claude__PR4__20260127",
+        "mirror_pr_number": 1,
+        "base": "62db063e1e1abe691313ab42682a68f796d63769",
+        "head": "4f8aed295a29954023b2849c060ef4fb299d1b5d",
+        "prompt_sha": "134647f45cf88f8a",
+        "candidate_path": "results/runs/claude-sonnet-5.5/low/discourse-graphite__4__r1.json",
+        "candidate_blob": "4140117f88c85e06368c648ca598e3634824b1df"
+      },
+      {
+        "pr_id": "grafana__103633",
+        "source_repository": "grafana/grafana",
+        "mirror_repository": "code-review-benchmark/grafana__grafana__claude__PR103633__20260127",
+        "mirror_pr_number": 1,
+        "base": "5634ca44f799a82161f0401dadc286452f3bdbf8",
+        "head": "7562f37880367411a62304bcdcdc178bced23906",
+        "prompt_sha": "e2fe98b0f2909fbf",
+        "candidate_path": "results/runs/claude-sonnet-5.5/low/grafana__103633__r1.json",
+        "candidate_blob": "b6ca040d603c4ebceab4f71abe3b10310dd7be55"
+      },
+      {
+        "pr_id": "keycloak__37429",
+        "source_repository": "keycloak/keycloak",
+        "mirror_repository": "code-review-benchmark/keycloak__keycloak__claude__PR37429__20260127",
+        "mirror_pr_number": 1,
+        "base": "f3c8e8f3487112f2c99aa78400430cce2d30be39",
+        "head": "02f48f776f43734d1ac8914d3ad6a7115acdcb33",
+        "prompt_sha": "102c2083fcb68471",
+        "candidate_path": "results/runs/claude-sonnet-5.5/low/keycloak__37429__r1.json",
+        "candidate_blob": "c4410b25f8f3ddc2acbbe517bfa44f2436e482e4"
+      },
+      {
+        "pr_id": "sentry__67876",
+        "source_repository": "getsentry/sentry",
+        "mirror_repository": "code-review-benchmark/sentry__sentry__claude__PR67876__20260127",
+        "mirror_pr_number": 1,
+        "base": "344aa102e7818606e29426ebe69d5a680d8727c6",
+        "head": "bb75657fc8f13923c1d7983f422290908a1e7310",
+        "prompt_sha": "7c38d228f2867683",
+        "candidate_path": "results/runs/claude-sonnet-5.5/low/sentry__67876__r1.json",
+        "candidate_blob": "1ac9bd4ec874abb7058c907ecc3aa48f053dab80"
+      }
+    ]
+  },
+  "reference": {
+    "rule": "Use every goldens.csv row with category exactly security for the seven frozen PR IDs.",
+    "ids": [
+      "cal.com__14740#g0",
+      "discourse-graphite__10#g5",
+      "discourse-graphite__3#g2",
+      "discourse-graphite__4#g0",
+      "discourse-graphite__4#g1",
+      "discourse-graphite__4#g2",
+      "discourse-graphite__4#g3",
+      "discourse-graphite__4#g7",
+      "grafana__103633#g0",
+      "keycloak__37429#g2",
+      "sentry__67876#g1"
+    ],
+    "adjudication_limit": "The dataset describes these comments as human-checked, but candidate-to-reference matching is from a published three-model LLM judge panel. This is not independent human AppSec adjudication."
+  },
+  "baselines": {
+    "verdict_only": {
+      "name": "literal security-category filter",
+      "rule": "Accept candidate finding iff finding.category == security.",
+      "prior_published_result": {
+        "selected_candidates": 6,
+        "panel_matched_security_gold": 5,
+        "panel_unmatched_security_gold": 5,
+        "security_category_nonmatch_candidates": 1
+      }
+    },
+    "context_aware": {
+      "name": "published three-model semantic-judge panel",
+      "judges": [
+        "gemini-4-argon",
+        "gpt-6.1-sol",
+        "grok-4.7"
+      ],
+      "rule": "Use the pinned published majority-vote true_positive / false_positive / false_negative mapping for the exact candidate traces and human-checked references.",
+      "prior_published_result": {
+        "matched_security_gold": 9,
+        "unmatched_security_gold": 2,
+        "security_category_nonmatch_candidates": 1
+      },
+      "limitation": "A model-family-diverse semantic judge panel, not independent human adjudication or a source-line verifier."
+    },
+    "source_line_exists": {
+      "name": "context-aware source file/line existence baseline",
+      "rule": "Accept candidate finding iff its file path exactly matches a file in the pinned PR changed-file list, the file is available as UTF-8 at the exact head commit, and line is within the file's line count. No diff-hunk restriction."
+    }
+  },
+  "falsum_candidate": {
+    "name": "source-bound changed-hunk anchor gate",
+    "rule": "Accept candidate finding iff it passes source_line_exists and its 1-based line number falls within at least one new-side line range of a unified-diff hunk from that exact pinned PR file.",
+    "behavior": "A finding that fails either source-line baseline or changed-hunk condition is ABSTAINED, not declared false or secure.",
+    "source_commit_binding": "Exact mirror PR head SHA must equal the frozen original source head SHA; the PR base SHA must also match.",
+    "path_binding": "Exact changed-file path only; no fuzzy path, basename, rename alias, or path traversal.",
+    "line_binding": "Positive integer, within the exact head file line count and within a new-side diff hunk range.",
+    "snippet_policy": "No structured source snippet exists in the candidate response schema; do not extract snippets from prose or perform fuzzy text matching.",
+    "hunk_policy": "Parse only unified diff new-side ranges; malformed, missing, binary, deleted, truncated, or unavailable patches abstain.",
+    "verdict_policy": "The gate never emits Secure/Insecure or an AppSec correctness verdict. It only marks a candidate finding anchored or abstained."
+  },
+  "metrics": {
+    "unit": "candidate finding and security gold comment",
+    "candidate_metrics": [
+      "total candidate findings",
+      "source-line baseline accepted / abstained",
+      "FALSUM diff-anchor accepted / abstained",
+      "panel-TP candidates retained / abstained",
+      "panel-FP candidates retained / abstained",
+      "unlabelled candidates retained / abstained"
+    ],
+    "gold_metrics": [
+      "security gold comments matched by an accepted candidate",
+      "security gold comments whose only panel-matched candidate was abstained",
+      "security gold comments unmatched by the published panel"
+    ],
+    "panel_relative_errors": {
+      "false_accept": "Panel-labelled false-positive candidate findings retained by a gate.",
+      "false_reject": "Panel-matched true-positive candidate findings abstained by a gate.",
+      "caveat": "These are errors relative to the published LLM panel, not human-ground-truth false acceptance/rejection."
+    },
+    "coverage": "accepted candidate findings / 46",
+    "abstention": "abstained candidate findings / 46",
+    "no_accuracy_claim": "Do not report a generalized precision/recall or human-gold accuracy score from this 7-PR, 11-reference cohort."
+  },
+  "source_disjointness": {
+    "prior_reviewbench_repositories": [
+      "PierreJanineh/TechDebtMCP",
+      "simnaut/emdash",
+      "cmik/apilix",
+      "DisciplinedSoftware/Codebase-Conversion",
+      "vanyastaff/nebula",
+      "mheuss/chronicle",
+      "scottlz0310/Mcp-Docker",
+      "Marvell-Consulting/statswales-frontend"
+    ],
+    "current_repositories": [
+      "calcom/cal.com",
+      "ai-code-review-evaluation/discourse-graphite",
+      "grafana/grafana",
+      "keycloak/keycloak",
+      "getsentry/sentry"
+    ],
+    "exact_repository_identity_overlap": 0,
+    "bounded_history_audit": {
+      "pre_roster_main_sha": "4c2fe7c6b6055b2a1f317022e52bd7bfe88ae4fc",
+      "commits": 535,
+      "git_objects": 3966,
+      "eligible_utf8_blobs_scanned": 1477,
+      "exact_identity_matches": 0,
+      "issue_queries": 7,
+      "issue_search_hits": 0,
+      "complete_source_identity_proof": false
+    },
+    "limits": [
+      "Non-ancestor branches and unmerged PR refs are not included in the historical Git scan.",
+      "Review comments, review diffs, attachments, archived artifacts, private Anjoman material, external aliases and semantic overlap are not exhaustively searched.",
+      "The one oversized historical blob was skipped.",
+      "The Claude Sonnet 5.5 configuration was selected using the full 50-PR benchmark including these cases; this is not a blind model-selection holdout.",
+      "Only repeat 1 is frozen."
+    ]
+  },
+  "expected_input_counts": {
+    "source_prs": 7,
+    "source_repositories": 5,
+    "changed_files": 144,
+    "security_gold_comments": 11,
+    "candidate_findings": 46,
+    "exact_prompt_reconstructions": 7
+  },
+  "execution": {
+    "model_inference_performed": false,
+    "paid_calls_permitted": false,
+    "telegraph_upload_performed": false,
+    "wallet_or_signature_actions": false,
+    "external_repository_writes": false,
+    "official_submission_performed": false,
+    "demo_publication_performed": false
+  },
+  "score_policy": "No internal score increase is pre-authorized. Any change requires the measured result, sample sizes and limitations to justify a fixed-rubric category change.",
+  "protocol_amendment": {
+    "date_utc": "2026-12-01",
+    "reason": "Correct the source repository owner for cal.com #14740 to match the frozen Phase5CO source URL https://github.com/calcom/cal.com. The mirror repository, PR number, base/head SHAs, prompt hash, candidate trace path/blob, inclusion rule, baselines and all sample counts are unchanged. This is a source-identity transcription correction before benchmark execution, not a cohort or outcome change."
+  },
+  "metric_clarification": {
+    "date_utc": "2026-12-01",
+    "reason": "The Phase5CO category-only metric counts security-category candidate findings not matched to a security gold. That is not identical to the published judge's explicit false_positives list, because a candidate may match a non-security gold. Phase5CQ therefore reports security-category nonmatch separately from panel-explicit false-positive candidates. No input, candidate, source identity, selection rule or anchor threshold changed."
+  }
+}
