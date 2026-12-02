@@ -1,0 +1,23 @@
+name: Phase5EA ResQ timestamp predicate regression
+on:
+  pull_request:
+    paths:
+      - 'scripts/phase5ea_resq_timestamp_proposal.py'
+      - '.github/workflows/phase5ea-resq-timestamp-proposal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pinned-predicate-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Verify pinned source and compile extracted predicates
+        env:
+          RUSTUP_TOOLCHAIN: '1.100.1'
+        run: |
+          rustc --version
+          python3 scripts/phase5ea_resq_timestamp_proposal.py
