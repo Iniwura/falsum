@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_BEFORE_CANDIDATE_OUTCOMES",
+  "candidate_revision": "b3b22c1f395e51536401053ac1f599645ec5d859",
+  "previous_intake": {
+    "run": 46881308940,
+    "result": "authenticated 1000 reference rows; no raw individual scanner findings, only aggregate results and stats. Original matched scanner comparison unavailable; retained, no inference."
+  },
+  "source": {
+    "repo": "Jeneidi/safedeps",
+    "revision": "3f4dd8d2315b2a615c7726e20003144660341caf",
+    "license": "MIT, Mohammad Jeneidi, 2026",
+    "corpus": {
+      "path": "bench/cve_corpus.py",
+      "blob": "239e1fd8df6b922a10b169e247196d549d8409e6"
+    },
+    "baseline": {
+      "path": "check_deps.py",
+      "blob": "02520f56c69943b574496e62cb72a0e9722bc773"
+    },
+    "labels": "External maintainer-curated June 29 2026 OSV labels, not independently adjudicated security gold. Safe means no listed advisories at label snapshot."
+  },
+  "cohort": {
+    "all": 25,
+    "primary_npm": 13,
+    "pypi_out_of_scope": 12,
+    "selection": "All corpus rows, primary scope npm because merged FALSUM source-only module supports npm/Cargo only. No case exclusions or tuning. All 25 reported; PyPI candidate HOLD, not supported. Prior exposure unknown; no blind holdout claim."
+  },
+  "methods": {
+    "baseline": "Pinned safedeps query_one exact single-query path with replayed identical OSV document; bool(vulns) as pinned run_bench.py, transport/unusable payload -> HOLD. No registry identity check.",
+    "candidate": "Merged FALSUM assess_snapshot, same OSV response, exact deps.dev registry and bounded npm history fallback as existing review(). No production changes.",
+    "sources": "One bounded public OSV query per case; exact same decoded observation to both methods, SHA-256 and HTTP metadata recorded. Additional registry provenance only for candidate (explicit asymmetric evidence). Network failures retained. Labels never supplied to inference. No fabricated cases."
+  },
+  "metrics": {
+    "primary": "Historical reference agreement: correct decisions / all, decision coverage, false listed, false no-listed, HOLD, selective accuracy. Both full and npm scope; counts of paired wins/losses. Report date drift as disagreement, not proven error.",
+    "success": "More correct decisions with no increased wrong decisions or lowered coverage on primary npm cohort. Tie or lower result explicitly no superiority. No automatic points. No post-hoc exclusions or further benchmark cycle."
+  },
+  "safety": {
+    "no_new_payment": true,
+    "no_target_package_execution": true,
+    "no_raw_response_artifacts": true,
+    "no_live_security_clearance": true,
+    "external_writes": false
+  }
+}
