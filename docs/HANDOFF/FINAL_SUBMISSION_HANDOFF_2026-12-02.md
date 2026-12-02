@@ -47,3 +47,8 @@ PR #260 exact tested head e0dd828c44ad59a593334329718fa2b416b26a11, run 46769655
 - [ ] 90/100 aspiration remains unmet; do not delay a legitimate material-only submission solely for an uncalibrated internal estimate.
 
 No further same-cohort optimization recommended. No new deployment, merge, external outreach, wallet action or submission performed.
+
+## Final release acceptance — December 2
+- Owner directed continuation after combined CI report. PR #261 marked ready and merged at b3b22c1f395e51536401053ac1f599645ec5d859. Main readback confirmed exact merge SHA. All 13 visible PR workflows passed on tested head 2497d861caf40c2ffca2a5fab774183cc60c6e70. Compare tested head to merged main: ahead 1, behind 0, zero file differences. New merged release supersedes earlier frozen main bca08a3efbeeb480ea8f127ff714a26f89375a83.
+- GitHub combined status for exact merged SHA reports Vercel success: https://vercel.com/iniwura-akurus-projects/falsum-evidence-lab/Eoihk3fN1Cx5KAWSBWfe3DvJMkVJ . Direct Vercel inspection by hostname returned 404; by deployment ID and correct team scope returned 403. Deployment status is provider-reported success on the merged commit, not independently verified production alias assignment or runtime behavior. No separate manual deployment initiated.
+- No official submission, external outreach, new spend or score increase. Provisional 86/100 remains below the owner's 90/100 pre-demo target. Owner-side demo, independent adoption, signed-in eligibility/registration, reviewer access, permissions and submission confirmation remain open. Do not claim final competition completion. Earlier checklist and stable source references are superseded by this release acceptance record.
