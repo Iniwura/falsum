@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
 from urllib.error import HTTPError
 
@@ -31,6 +32,16 @@ RECORD = {
 class NotFoundOpener:
     def open(self, request, timeout=15):
         raise HTTPError(request.full_url, 404, "Not Found", hdrs=None, fp=None)
+
+
+class TrackedNotFoundOpener:
+    def __init__(self):
+        self.response_body = BytesIO(b"not found")
+
+    def open(self, request, timeout=15):
+        raise HTTPError(
+            request.full_url, 404, "Not Found", hdrs=None, fp=self.response_body
+        )
 
 
 class AnswerClaimTests(unittest.TestCase):
@@ -206,6 +217,18 @@ class AnswerClaimTests(unittest.TestCase):
                     Path(directory),
                     opener=NotFoundOpener(),
                 )
+
+
+    def test_osv_http_error_response_is_closed_before_wrapping(self):
+        opener = TrackedNotFoundOpener()
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(SourceError, "OSV fetch failed"):
+                fetch_osv(
+                    "GHSA-9x7m-2c5q-f3w8",
+                    Path(directory),
+                    opener=opener,
+                )
+        self.assertTrue(opener.response_body.closed)
 
 
     def test_independent_review_wrong_package_never_inherits_axios(self):
