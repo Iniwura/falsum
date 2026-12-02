@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "status": "PHASE5CQ_IRONBEE_LOCAL_CONTEXT_TRANSFER_PROTOCOL_FROZEN",
+  "frozen_before_candidate_inference": true,
+  "frozen_date": "2026-11-28",
+  "freeze_base_commit": "5cf1272da8d8d0586d07aa79d0b724d661e12bf3",
+  "dataset": {
+    "repository": "ironbee-ai/code-review-benchmarks",
+    "commit": "d7300e86b568dad527f501f50510ab5bdbff3bb5",
+    "license": "MIT",
+    "phase5co_protocol_blob": "df4ba0236043f16da25e3cb976764124ac9fb662",
+    "phase5cp_protocol_blob": "0b29f29adec3a78d1d72261e8c93de690723f6c9",
+    "source_pr_count": 7,
+    "source_repository_count": 5,
+    "security_gold_comment_count": 11,
+    "candidate_model": {
+      "model_id": "claude-sonnet-5.5",
+      "tier": "low",
+      "repeat": 1,
+      "model_selection_scope": "full 50-PR benchmark including these seven PRs; not a blind model-selection holdout"
+    }
+  },
+  "source_disjointness": {
+    "bounded_audit": "zero exact identity hits in 535 historical commits / 3,966 reachable Git objects and seven complete searchable issue/PR title-body queries",
+    "complete_source_identity_proof": false,
+    "private_anjoman_overlap": "UNKNOWN",
+    "exclusions": [
+      "non-ancestor branches and unmerged refs",
+      "review comments and review diffs",
+      "archived artifacts",
+      "private Anjoman material",
+      "aliases and semantic overlap",
+      "one oversized historical blob"
+    ]
+  },
+  "panel_reference": {
+    "source": "pinned published three-model judge panel from Phase5CO",
+    "decision_rule": "majority of at least two of the three pinned judges",
+    "positive_rule": "candidate finding mapped by exact normalized text to a majority-accepted security-category golden comment",
+    "negative_rule": "all other candidate findings, including findings matched only to non-security golds",
+    "expected_security_gold_matches": 9,
+    "expected_security_gold_unmatched": 2,
+    "expected_unique_positive_candidate_findings": 8,
+    "expected_negative_candidate_findings": 38,
+    "expected_candidate_findings": 46,
+    "category_only_confusion": {
+      "true_positive": 5,
+      "false_positive": 1,
+      "false_negative": 3,
+      "true_negative": 37
+    },
+    "limitation": "LLM-panel-relative labels, not independent human AppSec adjudication"
+  },
+  "adapter": {
+    "training_run_id": 41124535661,
+    "training_run_attempt": 2,
+    "training_artifact_id": 15283594558,
+    "training_artifact_name": "QUARANTINED-FALSUM-MODEL-RESEARCH-NOT-SUBMITTABLE",
+    "adapter_manifest_sha256": "80d36f8709e62f87491626ca9b5e414af5b8800bd2003dc535dd5fa5f25b4b9f",
+    "adapter_model_safetensors_sha256": "bc3e2dc6c66c75caba930cd984175859f15a300ffafdda05bffa607a3742d020",
+    "base_model": "answerdotai/ModernBERT-base",
+    "official_kit_commit": "5fa5d68bbcf76aaa2093c5d0578f53462bc0e36e",
+    "max_tokens": 512,
+    "training_pairs": 52,
+    "training_human_reviews": 0,
+    "training_holdout_pairs": 6,
+    "synthetic_training_test_pairwise_accuracy": 0.8333,
+    "model_training_provenance_verified": false,
+    "network_eligible": false,
+    "submission_authorized": false
+  },
+  "evaluation_task": {
+    "name": "source-local candidate security-finding ranking",
+    "scope": "exploratory transfer test; not full original-prompt replay",
+    "prompt_fields": [
+      "SECURITY_REVIEW_GENERAL intent",
+      "source repository",
+      "source PR title",
+      "changed file path",
+      "candidate new-file line number",
+      "exact unified-diff context window"
+    ],
+    "answer_fields": [
+      "candidate finding title",
+      "candidate finding category",
+      "candidate finding severity",
+      "candidate finding body"
+    ],
+    "source_context_window_before_lines": 2,
+    "source_context_window_after_lines": 2,
+    "cited_line_must_be_in_added_hunk": true,
+    "token_overflow_policy": "ABSTAIN_WITHOUT_TRUNCATION",
+    "raw_candidate_response_or_source_code_published": false
+  },
+  "baselines": {
+    "verdict_only": {
+      "name": "literal candidate category",
+      "score": "1 iff candidate category equals security; otherwise 0"
+    },
+    "context_aware": {
+      "name": "BM25 source-local lexical evidence baseline",
+      "score": "BM25 over the exact same local source excerpt using candidate finding terms",
+      "k1": 1.2,
+      "b": 0.75,
+      "tokenizer": "lowercase identifier and word tokens; split underscores and camelCase; remove fixed English stopword list"
+    },
+    "falsum": {
+      "name": "quarantined ModernBERT LoRA reward scorer",
+      "score": "official ModernBertAdapterScorer raw scalar on the same compact prompt and candidate answer"
+    },
+    "ablation": {
+      "name": "FALSUM answer-only ablation",
+      "score": "same adapter and candidate answer with empty source prompt"
+    },
+    "panel_is_reference_not_baseline": true
+  },
+  "metrics": {
+    "primary": "within-PR positive-versus-negative pairwise concordance; ties count as 0.5",
+    "secondary": [
+      "macro mean across PRs containing both positive and negative candidate findings",
+      "per-PR pair counts and concordance",
+      "coverage and abstention counts",
+      "candidate-generation security-gold coverage"
+    ],
+    "false_acceptance_and_false_rejection": "NOT_REPORTED: no independent calibration threshold is available; ranking metrics only",
+    "threshold_tuning_on_evaluation_labels": false,
+    "candidate_findings_are_clustered_by_pr": true
+  },
+  "no_paid_calls": true,
+  "no_network_write": true,
+  "no_official_submission": true,
+  "limitations": [
+    "The original seven reconstructed prompts exceed the 512-token FALSUM node cap; this protocol therefore evaluates a compact local source window, not the full original prompt.",
+    "The local-window task gives FALSUM and BM25 the same source excerpt and candidate finding, but the published judge panel used the full PR context; panel-relative comparisons are therefore exploratory.",
+    "The candidate model configuration was selected on the full 50-PR benchmark including this cohort.",
+    "The three-judge panel is LLM-based and is not independent human AppSec gold.",
+    "The FALSUM adapter was trained on 52 synthetic, unreviewed pairs; no human reviews are present and training provenance is unverified.",
+    "Eight unique candidate findings map to nine accepted security gold comments because at least one candidate finding covers multiple gold comments.",
+    "Two security gold comments have no majority-accepted candidate finding; the FALSUM evaluator cannot recover candidate-generation omissions.",
+    "No threshold-based false-acceptance or false-rejection claims are made."
+  ]
+}
