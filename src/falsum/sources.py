@@ -41,7 +41,10 @@ def fetch_osv(advisory_id: str, directory: Path, *, opener=None) -> Path:
             if response.geturl() != url:
                 raise SourceError('unexpected source URL')
             raw = response.read(MAX_BYTES + 1)
-    except (HTTPError, URLError, TimeoutError) as e:
+    except HTTPError as e:
+        e.close()
+        raise SourceError(f'OSV fetch failed: {e}') from e
+    except (URLError, TimeoutError) as e:
         raise SourceError(f'OSV fetch failed: {e}') from e
     record = parse_osv(raw, advisory_id)
     metadata = {
