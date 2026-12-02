@@ -668,3 +668,13 @@ No new evidence changes the fixed internal rubric. Preserve **78/100** (19/20 te
 ### Phase5EG reporting-precision correction (30 November 2026)
 
 The initial PR #240 aggregate label `exact_policy_agreement` was too strong because PR Guard's raw-route result is REJECT and FALSUM's is REVIEW. Follow-up [PR #243](https://github.com/Iniwura/falsum/pull/243) renames the field to `both_withheld_clearance_on_raw_route`, adds an explicit raw-route-only scope and bumps the report schema to v2. The two systems withhold clearance but do not produce identical decisions. The separate PR Guard `runCheck` replay records its later direct fallback and BLOCK result. This correction changes reporting precision only, not the case outcomes or score.
+
+
+### Phase5EG corrected schema v2 — exact-head result (30 November 2026)
+
+- [PR #243](https://github.com/Iniwura/falsum/pull/243) merged at `2fd8c366f1aa418b3382a4e6b3ccb335a3fb5217`.
+- Exact-head [Phase5EG workflow 46523160478](https://github.com/Iniwura/falsum/actions/runs/46523160478) passed on `81762c9216b671ecdbda6467eda7dd5a605cb2bc`; aggregate artifact [15427074575](https://github.com/Iniwura/falsum/actions/runs/46523160478/artifacts/15427074575), SHA-256 `ec4f48ea552b982b88cd60a452deca76ffe7ac11e03375c6907950ea106186cb`.
+- Corrected summary: 2 PR Guard raw-route rejections, 2 FALSUM REVIEW results, 2 raw-route cases where both withheld clearance, `held_out_accuracy=null`. The separate Node replay reports 2 direct fallback successes and 2 PR Guard app BLOCK decisions.
+- The corrected schema explicitly distinguishes REJECT from REVIEW. This fixes reporting precision; it does not change case outcomes, establish accuracy, or show adoption.
+
+**Score impact: none.** Preserve 78/100 and the fixed category split. Official organizer score remains unknown.
