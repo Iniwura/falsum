@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_SOURCE_INTAKE_BEFORE_CANDIDATE",
+  "source": {
+    "repo": "prcmandl/sca-tool-evaluation",
+    "commit": "216e71f0c86763a2397feeb676813625a8b8336f",
+    "license": "Apache-2.0 repository",
+    "archive": "results/paper/Test_for_Paper_ready_01_20260328T152709Z",
+    "ground_truth": "ground_truth.csv",
+    "ground_truth_git_blob": "0a943c9a1ce525e84f3baa3e90ea7e86e119b8fb"
+  },
+  "cohort": {
+    "selection": "All exact-version npm findings in first archived run/repeat from all available five named tools, no selection by FALSUM decision or correctness. Retain out-of-cohort exact coordinate claims as separately labeled holds, not silently drop. Report unsupported ranges separately. Exclude prior explicitly observed targets/advisory identifiers from separate novel-scope report; report full cohort as retrospective.",
+    "tools": [
+      "dtrack",
+      "github",
+      "oss-index",
+      "snyk",
+      "trivy"
+    ],
+    "reference": "External archived OSV-derived snapshot; no human AppSec gold, absence relative to snapshot not proof false vulnerability. Same archived scanner finding inputs for identity-only and FALSUM evidence-filter variants, raw scanner as accept-all baseline. Live source drift must be reported separately; no claim same-time superiority."
+  },
+  "gates": {
+    "intake_only": true,
+    "no_candidate_outcomes_before_source_and_parser_protocol_freeze": true,
+    "retain_negative_results": true,
+    "no_raw_findings_redistributed": true,
+    "no_new_paid_calls": true,
+    "no_target_package_execution": true,
+    "fail_closed_missing_archive": true
+  },
+  "known_exposure": "Previously inspected eight named-advisory prompts of AdversarialEval 40-pair test, all cited GHSA ids previously encountered in FALSUM. No answers examined, no scores generated. Do not present as unseen. SCA source ground-truth CSV header and published overall tool scores viewed; no candidate results inspected."
+}
