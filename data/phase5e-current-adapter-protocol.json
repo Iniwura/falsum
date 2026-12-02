@@ -1,0 +1,102 @@
+{
+  "schema_version": 2,
+  "status": "PHASE5E_CURRENT_SECURITY_REVIEW_ADAPTER_STRUCTURED_CLAIMS",
+  "intent": "SECURITY_REVIEW_GENERAL",
+  "family": "SECURITY_REVIEW",
+  "class": "hybrid",
+  "external_case_source": {
+    "repository": "kolega-ai/Real-Vuln-Benchmark",
+    "commit": "d376b96b64337de19e01e17a51ddb2f54814f432",
+    "license": "Apache-2.0 repository; verify per-file upstream notices before redistribution",
+    "label_policy": "human-authored case metadata and manual_review findings are used as source evidence",
+    "answer_policy": "FALSUM-derived source-analysis candidates are not human-authored and are not eligible Anjoman material",
+    "source_disjoint_holdout": true,
+    "candidate_policy": "generate claims/actions from source context without is_vulnerable; adjudicate actual claim status, category and action afterwards",
+    "corpus_shape": "74 rows; 57 train / 9 validation / 8 holdout; ten repositories",
+    "official_gate": "dataset PASS; corrected adapter gate FAIL at 0.1250 (1/8)"
+  },
+  "official_kit": {
+    "repository": "telegraphprotocol/telegraph-wasm-baseline",
+    "commit": "a2f02cd52bff4e2969d5db01658806a2daa22cf5",
+    "base_model": "lytang/MiniCheck-DeBERTa-v3-Large",
+    "base_revision": "2f2d01a54fa022a7ffadb76260e1ea8bc88c82bb",
+    "format_version": 2,
+    "abi": "lora-v2",
+    "max_tokens": 512,
+    "foundation_hash": "675c4647469e021e184631ad5bf2b68ca518fcdc192100eee439a420a757300c",
+    "tokenizer_hash": "8bfb874b90f3b3ea9481289bf351eef77462f0935f526ea107f53789708cc5d4",
+    "engine_hash": "7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8",
+    "class_resolution": {
+      "source_commit": "a2f02cd52bff4e2969d5db01658806a2daa22cf5",
+      "source_files": [
+        {
+          "path": "pkg/adapterbuild/class.go",
+          "git_blob_sha1": "583e3fe4c9f3806cc07e19cda493453b1e185998"
+        },
+        {
+          "path": "pkg/scoring/catalog/compiled_class.go",
+          "git_blob_sha1": "a720c805a9c5752d955841071ed3b9ae2e446d6f"
+        },
+        {
+          "path": "pkg/scoring/catalog/catalog.go",
+          "git_blob_sha1": "36b403031d6ee904c01bd82e6df89847c9785aed"
+        }
+      ],
+      "rule": "ResolveClass uses the compiled family catalog offline; compiledClassOf first resolves the supplied intent, then retries after trimming the _GENERAL suffix.",
+      "family_class": "hybrid",
+      "resolved_intents": {
+        "SECURITY_REVIEW": "hybrid",
+        "SECURITY_REVIEW_GENERAL": "hybrid"
+      },
+      "interpretation": "The SECURITY_REVIEW_GENERAL detail endpoint's child class label is not the family-level package class used for registration and adapterbuild."
+    }
+  },
+  "compatibility_check_2026_11_29": {
+    "live_node_child_detail_class": "judgment",
+    "registration_family_prefix": "SECURITY_REVIEW",
+    "official_kit_family_package_class": "hybrid",
+    "earlier_export_class": "judgment",
+    "earlier_adapterbuild_result": "FAIL class_mismatch: class judgment, intent needs hybrid",
+    "diagnosis": "LOCAL_EXPORT_CLASS_MISCONFIGURATION; no node/kit drift established",
+    "corrected_export_class": "hybrid",
+    "corrected_package_replay": "NOT_RUN_PACKAGE_ARTIFACT_UNAVAILABLE",
+    "status": "FAMILY_CLASS_RESOLUTION_CONFIRMED_FROM_PINNED_OFFICIAL_KIT",
+    "claim_boundary": "The class resolver is verified from pinned official source; the corrected adapter package has not been rebuilt or scored, and the model quality gate remains failed at 1/8."
+  },
+  "registration_requirements_read_only": {
+    "function": "registerWasm(bytes32 wasmHash, string wasmUrl, string intent, address feeAddress, string wasmRunnableUrl)",
+    "intent_argument": "SECURITY_REVIEW",
+    "child_served": "SECURITY_REVIEW_GENERAL",
+    "hash": "Ethereum Keccak-256 of exact served WASM bytes",
+    "diamond_sepolia": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b",
+    "usdc_sepolia": "0xcc194e1a843B658526D0D5C431f670028582Ae17",
+    "bond_usdc_base_units": 5000000,
+    "gas": "owner-funded Sepolia gas required",
+    "performed": false
+  },
+  "network_state_read_only_2026_11_29": {
+    "intent_detail": "https://devnode.telegraphprotocol.com/engine/v1/intents/SECURITY_REVIEW_GENERAL",
+    "family_modules": "https://devnode.telegraphprotocol.com/api/wasm?intent=SECURITY_REVIEW",
+    "resolved_modules": "https://devnode.telegraphprotocol.com/api/wasm?resolve=SECURITY_REVIEW_GENERAL",
+    "active_champion": false,
+    "registration_status": "FALSUM_NOT_REGISTERED",
+    "claim_boundary": "No registration, ranking, adoption or eligibility is inferred from this local artifact"
+  },
+  "required_next_gate": {
+    "local": [
+      "build derived corpus",
+      "run kit dataset gate",
+      "train with repository-disjoint validation",
+      "export lora-v2 package with --intent SECURITY_REVIEW --class hybrid",
+      "run adapterbuild using the registered family prefix and verify Stage 1",
+      "rerun full-model score only on the existing frozen holdout; do not tune against it",
+      "run adapterexec batch identity/bit-for-bit check"
+    ],
+    "external": [
+      "public immutable package URL",
+      "public HTTPS runnable endpoint using the same package and foundation",
+      "owner-authorized Sepolia bond, approval and registration signature",
+      "network Stage 1 and Stage 2 result"
+    ]
+  }
+}
