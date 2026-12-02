@@ -13,6 +13,7 @@ from .phase4c_judge_proof import write as write_real_proof, STATUS
 from .phase4i_evidence_comparison import write as write_model_comparison, STATUS as COMPARISON_STATUS
 from .phase4v_real_source_witness_site import write as write_real_witness, STATUS as WITNESS_STATUS
 from .phase5am_application_evidence_site import write as write_application_evidence
+from .season2_release_context import add_release_context
 
 
 def build(out_dir: Path) -> dict:
@@ -55,6 +56,7 @@ def build(out_dir: Path) -> dict:
     application = write_application_evidence(out_dir / "applications")
     if application["limits"]["live_inference"] is not False:
         raise ValueError("application record cannot become live inference")
+    add_release_context(out_dir)
     return {
         "recorded_application_evidence": str(out_dir / "applications/index.html"),
         "recorded_application_latest_cases": application["scale"]["aggregate"]["unique_cases"],
