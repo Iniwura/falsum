@@ -329,9 +329,10 @@ export function buildMission08ThreeOutcomeReplay({
   const incomplete = clone(deliverable);
   delete incomplete.response_sha256;
 
+  const liveCapture = evidence.classification === "LIVE_SELF_CONTROLLED_CAPTURE";
   const cases = {
     correct: {
-      origin: "SUPPLIED_LIVE_PROVIDER_DELIVERABLE",
+      origin: liveCapture ? "SUPPLIED_LIVE_PROVIDER_DELIVERABLE" : "CONSTRUCTED_TEST_FIXTURE",
       expected: "ACCEPT",
       result: evaluateMission08ProviderFulfillment({
         jobContext, requirement, deliverable: correct, telegraphReport, advisory, evidence,
@@ -361,13 +362,16 @@ export function buildMission08ThreeOutcomeReplay({
 
   return {
     schema: "falsum.mission08.acp-job-fulfillment-replay.v1",
-    classification: "POSTHOC_LIVE_SELF_CONTROLLED_WITH_COUNTERFACTUALS",
-    job_id: "83120",
-    chain_id: 8453,
+    classification: liveCapture
+      ? "POSTHOC_LIVE_SELF_CONTROLLED_WITH_COUNTERFACTUALS"
+      : "CONSTRUCTED_TEST_FIXTURE_WITH_COUNTERFACTUALS",
+    job_id: jobContext.job_id,
+    chain_id: jobContext.chain_id,
     actual_provider_fulfillment: cases.correct.actual,
     underlying_telegraph_report_recommendation: cases.correct.underlying_report_recommendation,
     acp_history_authenticated_by_evaluator: false,
-    post_hoc: true,
+    post_hoc: liveCapture,
+    live_purchase_reused: liveCapture,
     additional_telegraph_purchases: 0,
     additional_acp_jobs: 0,
     cases,
