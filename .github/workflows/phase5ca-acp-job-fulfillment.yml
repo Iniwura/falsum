@@ -1,0 +1,61 @@
+name: Phase 5CA - independent ACP job fulfillment evaluator
+
+on:
+  push:
+    paths:
+      - 'src/falsum/phase5ca_acp_job_fulfillment.py'
+      - 'tests/test_phase5ca_acp_job_fulfillment.py'
+      - 'docs/PHASE5CA_ACP_JOB_FULFILLMENT.md'
+      - '.github/workflows/phase5ca-acp-job-fulfillment.yml'
+  pull_request:
+    paths:
+      - 'src/falsum/phase5ca_acp_job_fulfillment.py'
+      - 'tests/test_phase5ca_acp_job_fulfillment.py'
+      - 'docs/PHASE5CA_ACP_JOB_FULFILLMENT.md'
+      - '.github/workflows/phase5ca-acp-job-fulfillment.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fulfillment-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Run adversarial contract tests and three-case demonstration
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_phase5ca_acp_job_fulfillment.py' -v
+          python -m falsum.phase5ca_acp_job_fulfillment --demo > phase5ca-demo.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path('phase5ca-demo.json').read_text())
+          assert result['classification'] == 'CONSTRUCTED_DEMONSTRATION_ONLY'
+          assert result['all_cases_pass'] is True
+          assert {key: value['actual'] for key, value in result['cases'].items()} == {
+              'correct': 'ACCEPT', 'incorrect': 'REJECT', 'incomplete': 'HOLD'
+          }
+          assert all(value['automatic_settlement_authorized'] is False
+                     for value in result['cases'].values())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase5ca-acp-fulfillment-demo-${{ matrix.python }}
+          path: phase5ca-demo.json
+          retention-days: 90
+          if-no-files-found: error
