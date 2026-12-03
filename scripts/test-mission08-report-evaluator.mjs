@@ -174,6 +174,32 @@ assert.equal(externalFulfillment.recommendation, "ACCEPT");
 assert.equal(externalFulfillment.same_owner_self_controlled, false);
 assert.equal(externalFulfillment.post_hoc_replay, false);
 
+const externalFalseAcceptance = structuredClone(externalDeliverable);
+externalFalseAcceptance.decision = "ACCEPT";
+const externalRejected = evaluateMission08ProviderFulfillment({
+  jobContext: externalJobContext,
+  requirement: externalRequirement,
+  deliverable: externalFalseAcceptance,
+  telegraphReport,
+  advisory,
+  evidence: externalEvidence,
+});
+assert.equal(externalRejected.recommendation, "REJECT");
+assert.equal(externalRejected.post_hoc_replay, false);
+
+const externalIncomplete = structuredClone(externalDeliverable);
+delete externalIncomplete.response_sha256;
+const externalHeld = evaluateMission08ProviderFulfillment({
+  jobContext: externalJobContext,
+  requirement: externalRequirement,
+  deliverable: externalIncomplete,
+  telegraphReport,
+  advisory,
+  evidence: externalEvidence,
+});
+assert.equal(externalHeld.recommendation, "HOLD");
+assert.equal(externalHeld.post_hoc_replay, false);
+
 const replay = buildMission08ThreeOutcomeReplay({
   jobContext,
   requirement,
