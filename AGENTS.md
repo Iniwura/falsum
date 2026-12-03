@@ -7,7 +7,7 @@ Read [the current handoff](docs/HANDOFF/README.md) before making changes.
 - Treat `main` and the current GitHub evidence as the source of truth. Check the current branch head and open PRs before editing.
 - Preserve negative, inconclusive and failed results. Never relabel them as passes or improvements.
 - Do not claim registration, eligibility, active-snapshot use, ranking, adoption, maintainer acceptance, human AppSec gold, accuracy or deployment without the exact external evidence.
-- The fixed internal pre-demo gate is 90/100. The latest recorded score is 78/100. Do not prepare or publish a final demo or submission as complete below the gate.
+- The historical internal aspiration is 90/100 (desired 95); the current internal estimate is 89/100. Owner directed final closeout and a presentation refresh rather than more score chasing. Do not claim the target was met, or that a recording or official submission is complete before it actually is. Preserve evaluator source 8760bdf; no new benchmark cycle or feature development.
 - Prioritize externally reproducible value over new speculative phases, cosmetic work or raw test-count growth.
 - Freeze protocols and cohorts before inspecting candidate outcomes. Keep independent labels and baselines independent of FALSUM.
 - Use fail-closed behavior for missing, malformed, stale, unsupported or mismatched evidence. Explain abstentions.

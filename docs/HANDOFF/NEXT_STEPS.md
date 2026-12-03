@@ -1,31 +1,7 @@
-# Exact next steps — 30 November 2026
+# Final closeout
 
-The authoritative status, evidence and safety limits are in [the current pre-demo handoff](../FALSUM_PREDEMO_HANDOFF_2026-11-30.md). Main is `7517cda4b3de62aca3baf55c476e530982d38274`; the fixed internal score is 78/100; no demo below 90.
+**Current: December 2, 2026.** Frozen evaluator source [8760bdf](https://github.com/Iniwura/falsum/commit/8760bdf222253130b47f78af5f315ecf035d9705); PR #263 merged, ten visible CI workflows passed. The current work is a presentation-only refresh. Internal assessment 89/100; conservative official rubric estimate 79/100; neither is an organizer score. See [winner-informed audit](../H2_FINAL_WINNER_BENCHMARK_AUDIT_2026-12-02.md) and [final competition package](https://github.com/Iniwura/falsum/blob/63d8e031d2837d804c84b5b633916c73436d3908/docs/HANDOFF/FALSUM_FINAL_COMPETITION_PACKAGE_2026-12-02.md). The owner-relayed organizer extension is December 3 at 23:59 UTC; the public rules still display December 1. Independent customer adoption and general evaluator superiority are unverified. The public Codex-assisted reproduction is not independent human review.
 
-## Immediate priorities
-
-1. Secure a licensed, independently authored, source-disjoint `SECURITY_REVIEW_GENERAL` cohort with human reference answers. Freeze source identities and inclusion criteria before candidate changes. Current internal preflight has only six pairs and one reused rejected answer; it is not eligible.
-2. Obtain qualified independent AppSec adjudication of the frozen 14-pair packet and/or the 39 ResQ source-pointer findings. Record prior exposure, disagreement and abstentions.
-3. Obtain an outside Solana developer's reproduction of the pinned ResQ workflow. Owner-run CI is not independent.
-4. Resolve the official class conflict: official docs/catalogue/live node say Judgment; the pinned offline adapter kit says Hybrid. Do not build/register until Telegraph reconciles it.
-5. Seek organizer/validator confirmation of actual Ranking-material use. Public aggregate endpoints do not expose per-row use.
-
-## Existing work and blockers
-
-- [PR #223](https://github.com/Iniwura/falsum/pull/223): Phase5DI v2 capture requires an authorized manual Actions dispatch on its draft branch. Do not relax the failed v1 hashes.
-- [PR #222](https://github.com/Iniwura/falsum/pull/222): diagnose NVD raw-response envelope drift separately from v1.
-- [PR #217](https://github.com/Iniwura/falsum/pull/217), [#224](https://github.com/Iniwura/falsum/pull/224), [#228](https://github.com/Iniwura/falsum/pull/228): ResQ review queue and triage; findings remain unadjudicated.
-- [PR #207](https://github.com/Iniwura/falsum/pull/207), [#204](https://github.com/Iniwura/falsum/pull/204): EvalPool snapshot probes; no row-level Ranking-use proof.
-- [PR #184](https://github.com/Iniwura/falsum/pull/184): v1 exact NVD replay failed 0/15 source digests; zero provider comparisons.
-- [PR #167](https://github.com/Iniwura/falsum/pull/167), [#160](https://github.com/Iniwura/falsum/pull/160): negative benchmark results; do not tune against their holdouts.
-- [PR #29](https://github.com/Iniwura/falsum/pull/29): historical demo-capture work; not a current demo.
-
-Re-fetch open PRs and exact heads before acting. Do not merge unrelated drafts or claim independent adoption from owner-run checks.
-
-## Stop conditions
-
-- If independent reference material is unavailable, document the exact missing dependency and improve only the authentic ingestion/replay path.
-- If FALSUM loses to a stronger baseline, preserve the negative result.
-- Do not spam or impersonate reviewers, bypass permissions, manufacture labels, or relabel different Intents.
-- No payment, paid call, wallet action, signature, transaction, external account change, official submission, deployment or public demo publication.
-- At the official deadline (1 December 2026, 23:59 UTC), if the internal score is still below 90/100, stop hackathon-specific work and report the shortfall. Do not continue beyond the deadline without new permission.
+1. Verify and accept presentation-only refresh.
+2. Record the demo showing actual recorded evidence, including the comparison tie and adoption limitations.
+3. Entrant submits on the official H2 website and preserves confirmation. Do not restart benchmarking or spending. [Historical next steps](https://github.com/Iniwura/falsum/blob/8760bdf222253130b47f78af5f315ecf035d9705/docs/HANDOFF/NEXT_STEPS.md).

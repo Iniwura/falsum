@@ -1,0 +1,85 @@
+name: Final judge presentation verification
+on:
+  pull_request:
+    paths:
+      - 'src/falsum/season2_release_context.py'
+      - 'src/falsum/phase4c_release.py'
+      - '.github/workflows/season2-judge-presentation.yml'
+permissions:
+  contents: read
+jobs:
+  presentation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install 'packaging==26.4'
+      - name: Build both frozen and refreshed public sites
+        run: |
+          git worktree add --detach /tmp/falsum-original 8760bdf222253130b47f78af5f315ecf035d9705
+          (cd /tmp/falsum-original && PYTHONPATH=src python -m falsum.phase4c_release --out-dir /tmp/falsum-before)
+          PYTHONPATH=src python -m falsum.phase4c_release --out-dir /tmp/falsum-after
+      - name: Verify all five pages and unchanged evidence
+        run: |
+          PYTHONPATH=src python - <<'PY'
+          from pathlib import Path
+          from falsum.season2_release_context import STYLE,panel
+          before=Path('/tmp/falsum-before')
+          after=Path('/tmp/falsum-after')
+          paths={p.relative_to(before) for p in before.rglob('*') if p.is_file()}
+          assert paths=={p.relative_to(after) for p in after.rglob('*') if p.is_file()}
+          pages={'index.html','witness/index.html','applications/index.html','proof/index.html','compare/index.html'}
+          assert pages <= {str(p) for p in paths}
+          for p in sorted(paths):
+              original=(before/p).read_bytes()
+              current=(after/p).read_bytes()
+              if str(p) in pages:
+                  html=current.decode()
+                  assert html.count('id="release-context-title"')==1
+                  assert html.count(STYLE)==1
+                  assert html.count(panel(str(p)=='index.html'))==1
+                  clean=html.replace(STYLE,'',1).replace(panel(str(p)=='index.html'),'',1)
+                  assert clean.encode()==original, str(p)
+              else:
+                  assert current==original, str(p)
+          print(f'5/5 page contexts verified; original HTML and all {len(paths)-5} evidence files byte-identical after removing additions')
+          PY
+      - name: Check responsive rendering and accessibility on refreshed local site
+        run: |
+          mkdir -p /tmp/falsum-browser
+          cd /tmp/falsum-browser
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.51.1 @axe-core/playwright@4.10.2
+          npx playwright install --with-deps chromium
+          python -m http.server 8765 --bind 127.0.0.1 --directory /tmp/falsum-after >/tmp/falsum-server.log 2>&1 &
+          cat > check.mjs <<'JS'
+          import {chromium,devices} from 'playwright';
+          import AxeBuilder from '@axe-core/playwright';
+          const browser=await chromium.launch({headless:true});
+          try {
+            for(const route of ['/','/witness/','/applications/','/proof/','/compare/']){
+              for(const [name,options] of [['desktop',{viewport:{width:1440,height:1000}}],['mobile',devices['iPhone 13']]]){
+                const context=await browser.newContext(options);
+                try {
+                  const page=await context.newPage();
+                  const response=await page.goto('http://127.0.0.1:8765'+route);
+                  if(response.status()!==200)throw Error('HTTP '+route);
+                  const panel=page.locator('.release-context');
+                  if(await panel.count()!==1||!await panel.isVisible())throw Error('missing release panel '+route);
+                  const box=await panel.boundingBox();
+                  if(box.x<0||box.x+box.width>(await page.evaluate(()=>innerWidth))+1)throw Error('panel overflow '+route);
+                  const scan=await new AxeBuilder({page}).include('.release-context').withTags(['wcag2a','wcag2aa']).analyze();
+                  if(scan.violations.length)throw Error(JSON.stringify(scan.violations));
+                  console.log(route,name,'PASS release panel');
+                } finally {await context.close();}
+              }
+            }
+          } finally {await browser.close();}
+          JS
+          node check.mjs
