@@ -66,15 +66,15 @@ Run the deterministic evaluator tests:
 
     node scripts/test-mission08-report-evaluator.mjs
 
-Run the live capture verifier against the owner's original Telegraph evidence folder:
+Run the live capture verifier with the original capture folder as read-only input and a **new, separate output directory**:
 
-    node scripts/verify-live-telegraph-anchor.mjs <original-telegraph-capture-directory>
+    node scripts/verify-live-telegraph-anchor.mjs <original-telegraph-capture-directory> <new-replay-output-directory>
 
-Then run the read-only ACP settlement verifier against the same folder:
+Then run the read-only ACP settlement verifier with the same two directories:
 
-    node scripts/verify-acp-83120-settlement.mjs <original-telegraph-capture-directory>
+    node scripts/verify-acp-83120-settlement.mjs <original-telegraph-capture-directory> <same-replay-output-directory>
 
-The settlement verifier checks the three provider-fulfilment outcomes alongside the historical deliverable hash and Base Mainnet job events. The original live-evaluation.json bytes and completed ACP submission hash are not modified.
+The verifier reads and compares the original live-evaluation.json but never rewrites it. Signal, RPC, advisory, requirement and provider-fulfilment replay artifacts are written to the separate output directory. Use a fresh output directory; existing derived artifacts are not overwritten. The settlement verifier reads the replay from that output directory and writes its settlement replay there too.
 
 ## Verification and limitations
 
