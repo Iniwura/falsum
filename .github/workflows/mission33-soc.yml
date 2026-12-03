@@ -4,6 +4,8 @@ on:
     paths:
       - 'src/falsum/mission33_soc.py'
       - 'tests/test_mission33_soc.py'
+      - 'tests/test_mission33_monitor.py'
+      - 'src/falsum/mission33_demo.py'
       - 'docs/MISSION33_SOC.md'
       - '.github/workflows/mission33-soc.yml'
   workflow_dispatch:
@@ -26,3 +28,4 @@ jobs:
       - run: python -m pip install -e .
       - run: python -m unittest discover -s tests -p test_mission33_soc.py -v
       - run: python -m unittest discover -s tests -p test_phase5ag_reviewed_reference_evaluator.py -v
+      - run: python -m unittest discover -s tests -p test_mission33_monitor.py -v
