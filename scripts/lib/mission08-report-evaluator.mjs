@@ -202,7 +202,7 @@ export function evaluateMission08ProviderFulfillment({
   const reject = reason => outcome("REJECT", [reason], evidence, {
     underlying_report_recommendation: reportEvaluation?.recommendation ?? null,
     job_context_matched: true,
-    post_hoc_replay: true,
+    post_hoc_replay: evidence.post_hoc === true,
   });
 
   if (evidence.purchase_verified !== true) return hold("PURCHASE_EVIDENCE_NOT_VERIFIED");
@@ -308,7 +308,7 @@ export function evaluateMission08ProviderFulfillment({
   ], evidence, {
     underlying_report_recommendation: reportEvaluation.recommendation,
     job_context_matched: true,
-    post_hoc_replay: true,
+    post_hoc_replay: evidence.post_hoc === true,
     live_acp_job_verified: false,
     same_owner_self_controlled: requirement.classification === "LIVE_SELF_CONTROLLED",
   });
