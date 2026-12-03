@@ -61,18 +61,22 @@ async function receiptOf(event){
 }
 async function main(){
  const dir=process.argv[2];assert(dir,'Pass original Telegraph evidence directory');
+ const outputDir=process.argv[3]&&process.argv[3]!=='--verify-deliverable-only'
+  ? process.argv[3] : path.join(dir,'mission08-replay-output');
+ await fs.mkdir(outputDir,{recursive:true});
+ assert(process.argv.length<=4,'unexpected command arguments');
  const raw=await fs.readFile(path.join(dir,'live-evaluation.json'));
  assert(raw.length>0&&raw.length<=100000,'unexpected deliverable size');
  const evaluation=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));assert.equal(evaluation.classification,'LIVE_SELF_CONTROLLED');assert.equal(evaluation.decision,'REJECT');assert.equal(evaluation.signal_hash,'0xc6001731a0bc4b02d9c65e1f61a7b71228f07d2eab3dfa1f15c63572e94d4ee6');
  const localKeccak=keccak256(new Uint8Array(raw));
  assert.equal(localKeccak,deliverable,'original deliverable bytes do not match the recorded hash');
  const localDeliverableSha256=createHash('sha256').update(raw).digest('hex');
- if(process.argv[3]==='--verify-deliverable-only'){
+ if(process.argv.includes('--verify-deliverable-only')){
   console.log(JSON.stringify({schema:'falsum.acp.deliverable-only.v1',classification:'LIVE_SELF_CONTROLLED',jobId:job.toString(),localDeliverableKeccak:localKeccak,localDeliverableSha256,localDeliverableHashMatches:true,chainSettlementVerified:false,securityClearance:false},null,2));
   return;
  }
- assert(process.argv.length===3,'unexpected command arguments');
- const replayRaw=await fs.readFile(path.join(dir,'mission08-three-outcome-replay.json'));
+ assert(!process.argv.includes('--verify-deliverable-only'),'unexpected command arguments');
+ const replayRaw=await fs.readFile(path.join(outputDir,'mission08-three-outcome-replay.json'));
  const replay=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(replayRaw));
  assert.equal(replay.schema,'falsum.mission08.acp-job-fulfillment-replay.v1');
  assert.equal(replay.classification,'POSTHOC_LIVE_SELF_CONTROLLED_WITH_COUNTERFACTUALS');
@@ -122,7 +126,7 @@ async function main(){
  const payouts=complete.logs.filter(l=>normalize(l.address)===usdc&&!l.removed&&l.topics.length===3&&normalize(l.topics[0])===topics.transfer&&normalize(l.topics[1])===addr(acp)).map(l=>({to:'0x'+l.topics[2].slice(-40).toLowerCase(),raw:BigInt(l.data).toString()}));
  assert.equal(payouts.reduce((sum,l)=>sum+BigInt(l.raw),0n),10000n,'escrow outflow mismatch');
  const report={schema:'falsum.acp.settlement-replay.v1',classification:'LIVE_SELF_CONTROLLED',chainId:8453,jobId:job.toString(),contract:acp,provider,buyer,evaluator:buyer,source:rpcUrl,fundedRaw:'10000',paidProviderRaw:'9000',otherOutflows:payouts.filter(l=>l.to!==provider),fundTransaction:fund.transactionHash,submitTransaction:submit.transactionHash,completeTransaction:complete.transactionHash,deliverableHashOnChain:deliverable,localDeliverableKeccak:localKeccak,localDeliverableHashMatches:localKeccak===deliverable,localDeliverableSha256,finalityNotIndependentlyCorroborated:true,independentAdoption:false,securityClearance:false};
- const out=path.join(dir,'acp-83120-settlement-replay.json');
+ const out=path.join(outputDir,'acp-83120-settlement-replay.json');
  await fs.writeFile(out,JSON.stringify({report,receipts:{fund,submit,complete}},null,2),{flag:'wx'});
  console.log(JSON.stringify(report,null,2));
 }
