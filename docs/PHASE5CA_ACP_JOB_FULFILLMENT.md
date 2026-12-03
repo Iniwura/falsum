@@ -26,6 +26,10 @@ The CLI accepts five separate JSON inputs:
 
 The module verifies the normalized-history and custody bindings, but it does **not** itself authenticate ACP RPC/event history, fetch URLs, validate TLS, or prove that a source snapshot came from the named publisher. Those are responsibilities of the trusted ACP-history adapter and evaluator-side source collector. A seller must never be allowed to create or replace the source bundle or custody wrapper.
 
+## Structured-claim boundary
+
+Phase 5CA evaluates the structured `claims` records in the submission. It does **not** parse arbitrary PDF/HTML documents, discover claims in free-form prose, or semantically verify the `executive_summary` and `limitations` text; those fields are checked for presence only. Every material assertion in a real report must first be normalized into the buyer's required claim schema by a trusted ingestion/review stage. A narrative-only report or a report with unrepresented material assertions must not receive `ACCEPT` from this evaluator. The machine-readable result therefore sets `free_text_semantics_verified=false`.
+
 ## Reproduce the three required outcomes
 
 From the repository root:
