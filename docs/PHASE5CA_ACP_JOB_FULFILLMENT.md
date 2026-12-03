@@ -43,7 +43,7 @@ The demonstration uses a **fictional** entity, `Northstar Holdings Ltd`, and `.e
 | Incorrect | The report claims sanctions `MATCH` while the allowlisted sanctions snapshot says `NO_MATCH`. | `REJECT` |
 | Incomplete | The litigation section and required litigation claim are omitted. | `HOLD` |
 
-The tests also cover altered submission bytes, custody digest mismatch, source-content tampering, unallowlisted source IDs, stale snapshots, contradictory independent sources, wrong ACP job identity and missing claim evidence. The demo result explicitly keeps `automatic_settlement_authorized=false`.
+The tests also cover altered submission bytes, custody digest mismatch, source-content tampering, unallowlisted source IDs, stale snapshots, contradictory independent sources, wrong ACP job identity and missing claim evidence. The demo result explicitly keeps `automatic_settlement_authorized=false`. The committed outcome summary is [phase5ca-acp-job-fulfillment-demo.json](../evidence/phase5ca-acp-job-fulfillment-demo.json); CI compares it with the freshly generated CLI output.
 
 ## Run against supplied inputs
 
