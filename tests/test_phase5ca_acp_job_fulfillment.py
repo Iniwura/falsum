@@ -12,6 +12,7 @@ class ACPJobFulfillmentTests(unittest.TestCase):
         self.assertEqual(result["completeness"]["present_required_claims"], 5)
         self.assertTrue(all(x["outcome"] == "SUPPORTED" for x in result["claim_results"]))
         self.assertFalse(result["automatic_settlement_authorized"])
+        self.assertFalse(result["free_text_semantics_verified"])
 
     def test_incorrect_claim_is_rejected_against_trusted_source(self):
         result = ev.evaluate(*ev.demo_bundle("incorrect"))
