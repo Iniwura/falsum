@@ -19,10 +19,6 @@ export const MISSION08_ADVISORY_URL =
   "https://raw.githubusercontent.com/github/advisory-database/620ebeed9f80c494459e0d84d9a1d5bbd25c9796/advisories/github-reviewed/2026/05/GHSA-c6rc-8jpp-2fgc/GHSA-c6rc-8jpp-2fgc.json";
 export const MISSION08_ADVISORY_BLOB =
   "6330f908c7aedcfb1fb335aee605939e843cebc6";
-export const MISSION08_BUYER =
-  "0x811b2fc84d52683716973790f8470aadba44b9da";
-export const MISSION08_PROVIDER =
-  "0x012501f623e8a45c0de5716d1228d2b61f1b3a0c";
 
 const REPORT_REASONS = [
   "AFFECTED_VERSION_CORRECT",
@@ -201,7 +197,7 @@ export function evaluateMission08ProviderFulfillment({
   const hold = reason => outcome("HOLD", [reason], evidence, {
     underlying_report_recommendation: null,
     job_context_matched: false,
-    post_hoc_replay: true,
+    post_hoc_replay: evidence.post_hoc === true,
   });
   const reject = reason => outcome("REJECT", [reason], evidence, {
     underlying_report_recommendation: reportEvaluation?.recommendation ?? null,
@@ -214,12 +210,12 @@ export function evaluateMission08ProviderFulfillment({
     return hold("PINNED_ADVISORY_NOT_VERIFIED");
   }
   if (!exactKeys(jobContext, JOB_CONTEXT_FIELDS) ||
-      jobContext.chain_id !== 8453 || jobContext.job_id !== "83120" ||
+      !Number.isSafeInteger(jobContext.chain_id) || jobContext.chain_id <= 0 ||
+      typeof jobContext.job_id !== "string" ||
+      !/^[1-9][0-9]{0,77}$/.test(jobContext.job_id) ||
       !ADDRESS.test(jobContext.buyer) || !ADDRESS.test(jobContext.provider) ||
       !ADDRESS.test(jobContext.evaluator) ||
-      jobContext.buyer.toLowerCase() !== MISSION08_BUYER ||
-      jobContext.provider.toLowerCase() !== MISSION08_PROVIDER ||
-      jobContext.evaluator.toLowerCase() !== MISSION08_BUYER ||
+      jobContext.evaluator.toLowerCase() !== jobContext.buyer.toLowerCase() ||
       jobContext.buyer.toLowerCase() === jobContext.provider.toLowerCase()) {
     return hold("ACP_JOB_CONTEXT_MISMATCH");
   }
@@ -230,7 +226,7 @@ export function evaluateMission08ProviderFulfillment({
       requirement.package !== "anchor-lang" ||
       requirement.version !== "1.0.1" ||
       requirement.advisory !== MISSION08_ADVISORY ||
-      requirement.classification !== "LIVE_SELF_CONTROLLED" ||
+      !["LIVE_SELF_CONTROLLED", "LIVE_EXTERNAL"].includes(requirement.classification) ||
       !exactKeys(requirement.telegraph_purchase, PURCHASE_FIELDS) ||
       !same(requirement.security_report, telegraphReport?.result)) {
     return hold("BUYER_REQUIREMENT_OR_PURCHASE_BINDING_INVALID");
@@ -290,7 +286,7 @@ export function evaluateMission08ProviderFulfillment({
   ];
   if (!bound.every(Boolean)) return hold("PROVIDER_EVIDENCE_NOT_BOUND_TO_PURCHASE");
 
-  if (deliverable.classification !== "LIVE_SELF_CONTROLLED" ||
+  if (deliverable.classification !== requirement.classification ||
       deliverable.decision_scope !== DECISION_SCOPE ||
       deliverable.signal_endpoint_reported_verified !== true ||
       deliverable.transfer_confirmed_by_rpc !== true ||
@@ -314,7 +310,7 @@ export function evaluateMission08ProviderFulfillment({
     job_context_matched: true,
     post_hoc_replay: true,
     live_acp_job_verified: false,
-    same_owner_self_controlled: true,
+    same_owner_self_controlled: requirement.classification === "LIVE_SELF_CONTROLLED",
   });
 }
 
