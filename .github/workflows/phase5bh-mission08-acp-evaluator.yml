@@ -2,6 +2,7 @@ name: Phase5BH - Mission 08 ACP evaluator bridge
 
 on:
   push:
+    branches: [main]
     paths:
       - 'scripts/lib/mission08-report-evaluator.mjs'
       - 'scripts/test-mission08-report-evaluator.mjs'
@@ -15,6 +16,7 @@ on:
       - 'docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md'
       - '.github/workflows/phase5bh-mission08-acp-evaluator.yml'
   pull_request:
+    branches: [main]
     paths:
       - 'scripts/lib/mission08-report-evaluator.mjs'
       - 'scripts/test-mission08-report-evaluator.mjs'
