@@ -3,15 +3,16 @@ import {
   MISSION08_ADVISORY,
   MISSION08_ADVISORY_BLOB,
   MISSION08_ADVISORY_URL,
-  MISSION08_BUYER,
   MISSION08_FIXED_VERSION,
-  MISSION08_PROVIDER,
   MISSION08_ROOT_CAUSE,
   MISSION08_TARGET,
   buildMission08ThreeOutcomeReplay,
   evaluateMission08ProviderFulfillment,
   evaluateMission08Report,
 } from "./lib/mission08-report-evaluator.mjs";
+
+const MISSION08_BUYER = "0x811b2fc84d52683716973790f8470aadba44b9da";
+const MISSION08_PROVIDER = "0x012501f623e8a45c0de5716d1228d2b61f1b3a0c";
 
 const advisory = {
   id: MISSION08_ADVISORY,
@@ -119,6 +120,7 @@ const evidence = {
   purchase_verified: true,
   advisory_verified: true,
   classification: "CONSTRUCTED_TEST_FIXTURE",
+  post_hoc: true,
   receipt_miner: "6121",
   response_miner: "9002",
   signal_sha256: providerDeliverable.signal_sha256,
@@ -147,6 +149,30 @@ assert.equal(fulfillment.job_context_matched, true);
 assert.equal(fulfillment.acp_history_authenticated, false);
 assert.equal(fulfillment.automatic_settlement_authorized, false);
 assert.equal(fulfillment.security_clearance, false);
+assert.equal(fulfillment.post_hoc_replay, true);
+assert.equal(fulfillment.same_owner_self_controlled, true);
+
+const externalJobContext = {
+  chain_id: 8453,
+  job_id: "90001",
+  buyer: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  provider: "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  evaluator: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+};
+const externalRequirement = { ...requirement, classification: "LIVE_EXTERNAL" };
+const externalDeliverable = { ...providerDeliverable, classification: "LIVE_EXTERNAL" };
+const externalEvidence = { ...evidence, post_hoc: false };
+const externalFulfillment = evaluateMission08ProviderFulfillment({
+  jobContext: externalJobContext,
+  requirement: externalRequirement,
+  deliverable: externalDeliverable,
+  telegraphReport,
+  advisory,
+  evidence: externalEvidence,
+});
+assert.equal(externalFulfillment.recommendation, "ACCEPT");
+assert.equal(externalFulfillment.same_owner_self_controlled, false);
+assert.equal(externalFulfillment.post_hoc_replay, false);
 
 const replay = buildMission08ThreeOutcomeReplay({
   jobContext,
