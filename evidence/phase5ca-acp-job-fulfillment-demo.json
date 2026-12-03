@@ -1,0 +1,49 @@
+{
+  "schema": "falsum.acp.fulfillment.demo-evidence.v1",
+  "classification": "CONSTRUCTED_DEMONSTRATION_ONLY",
+  "all_cases_pass": true,
+  "cases": {
+    "correct": {
+      "expected": "ACCEPT",
+      "decision": "ACCEPT",
+      "required_sections_present": 5,
+      "required_sections": 5,
+      "required_claims_present": 5,
+      "required_claims": 5,
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED",
+        "SUPPORTED",
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "automatic_settlement_authorized": false
+    },
+    "incorrect": {
+      "expected": "REJECT",
+      "decision": "REJECT",
+      "contradicted_claim": "sanctions_status",
+      "submitted_value": "MATCH",
+      "independent_source_value": "NO_MATCH",
+      "automatic_settlement_authorized": false
+    },
+    "incomplete": {
+      "expected": "HOLD",
+      "decision": "HOLD",
+      "missing_section": "litigation",
+      "missing_claim": "material_litigation",
+      "required_sections_present": 4,
+      "required_sections": 5,
+      "required_claims_present": 4,
+      "required_claims": 5,
+      "automatic_settlement_authorized": false
+    }
+  },
+  "limits": [
+    "Fictional entity and .example.test sources",
+    "No live corporate-due-diligence ACP purchase",
+    "No real public registry or external source queried",
+    "No source-origin or ACP RPC authentication performed by the evaluator",
+    "No automatic ACP settlement"
+  ]
+}
