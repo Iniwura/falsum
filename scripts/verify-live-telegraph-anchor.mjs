@@ -74,7 +74,7 @@ async function main(){
  const originalDeliverable=JSON.parse(originalDeliverableRaw);
  assert.deepEqual(originalDeliverable,result,'reconstructed report differs from the immutable historical live-evaluation.json');
  const requirements={schema:'falsum.acp.live-signal.request.v1',offering:'verifySecurityReport',ecosystem:'crates.io',package:'anchor-lang',version:'1.0.1',advisory:advisory.id,security_report:report.result,telegraph_purchase:{receipt_hash:receipt.receipt_hash,tx_hash:receipt.tx_hash,signal_hash:report.signal_hash,result_id:sig.signal.result_id,network:receipt.chain,amount_uusdc:receipt.amount_uusdc,request_sha256:result.request_sha256,response_sha256:result.response_sha256},classification:'LIVE_SELF_CONTROLLED'};
-const evaluatorEvidence={purchase_verified:true,advisory_verified:true,classification:'LIVE_SELF_CONTROLLED_CAPTURE',receipt_miner:receipt.miner,response_miner:report.miner_id,signal_sha256:hash(signalRaw),rpc_sha256:hash(rpcRaw)};
+const evaluatorEvidence={purchase_verified:true,advisory_verified:true,classification:'LIVE_SELF_CONTROLLED_CAPTURE',post_hoc:true,receipt_miner:receipt.miner,response_miner:report.miner_id,signal_sha256:hash(signalRaw),rpc_sha256:hash(rpcRaw)};
 const reportEvaluation=evaluateMission08Report(report,advisory,evaluatorEvidence);
 assert.equal(reportEvaluation.recommendation,result.decision,'Mission 08 report evaluator disagrees with historical report decision');
 assert.deepEqual(reportEvaluation.reasons,result.reasons,'Mission 08 report evaluator reasons differ from historical report decision');
