@@ -66,9 +66,9 @@ jobs:
           from pathlib import Path
           result = json.loads(Path('mission08-replay-test.json').read_text())
           assert result['all_cases_pass'] is True
-          assert result['cases']['correct_submission'] == 'ACCEPT'
-          assert result['cases']['incorrect_submission'] == 'REJECT'
-          assert result['cases']['incomplete_submission'] == 'HOLD'
+          assert result['cases']['correct_provider_submission'] == 'ACCEPT'
+          assert result['cases']['incorrect_provider_submission'] == 'REJECT'
+          assert result['cases']['incomplete_provider_submission'] == 'HOLD'
           PY
       - name: Run existing ACP buyer/provider/evidence regression suites
         env:
