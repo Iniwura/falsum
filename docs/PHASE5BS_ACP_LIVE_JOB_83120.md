@@ -47,3 +47,21 @@ The original owner-supplied ACP CLI transcript (SHA-256 `85ef172d24645e59e2f4e07
 - All six history entries have the expected job and chain identifiers, ordered timestamps, participant consistency, and equal 0.01 budget/funded amounts. Altered deliverable text, altered reason hash, and wrong-chain transcript controls were rejected by the local verifier.
 - [Settlement verifier hardening](https://github.com/Iniwura/falsum/commit/81787dfce75d06fc46337bc6641a2a26a2363653): now hashes the raw byte buffer, fails closed on a mismatch before RPC calls, offers an offline `--verify-deliverable-only` mode, and orders events by block and log index. The patched JS verifier itself has not yet been executed against the owner file or RPC; local verification used an independent Python/OpenSSL script.
 - Original transcript and recovered deliverable are not published by this checkpoint. The local result proves byte-to-transcript-hash consistency, not independent receipt retrieval, chain settlement, miner mapping, or independent adoption. The original delivered flags remain unchanged. Blockscout and RPC access from the current container were unavailable; actual funded/submit/complete receipt verification and provider payout/fee attribution remain pending. No paid call or wallet operation was made.
+
+
+## December 3 — Mission #08 evaluator bridge
+
+[Phase5BH](PHASE5BH_MISSION08_ACP_EVALUATOR.md) adds a bounded evaluator for the purchased Telegraph Security Review report used by this job. It reuses the original capture and pinned GitHub-reviewed Anchor advisory; it does not create a new purchase or ACP job.
+
+The live report is rejected because its narrative attributes the advisory to an Instruction::deserialize flaw, which contradicts the pinned advisory's typed Program<System> account-validation root cause. The report also omits vulnerability_count. The evaluator preserves both findings rather than filling the missing value.
+
+The capture verifier now calls the shared evaluator after checking the x402 quote, receipt/payment response, public signal, Base Sepolia token-transfer receipt and pinned advisory blob. It asserts agreement with the historical live-evaluation.json decision and writes a separate mission08-three-outcome-replay.json; the original 1,879-byte deliverable and its recorded Keccak hash are not rewritten.
+
+The replay distinguishes:
+- **ACCEPT:** a constructed complete report with the pinned root cause and required fields;
+- **REJECT:** the actual supplied report from the existing purchased capture;
+- **HOLD:** a constructed otherwise-correct report with the required vulnerability count omitted.
+
+Only the incorrect case is the supplied report from the live purchase. The correct and incomplete cases are counterfactuals, not extra live Telegraph calls or ACP jobs. The settlement verifier checks this replay artifact before its read-only Base Mainnet event/receipt verification.
+
+This remains a single-advisory, known-claim evaluator, not a general-purpose semantic auditor or independent customer deployment. The original job remains LIVE_SELF_CONTROLLED; the buyer and provider have the same owner. No automatic settlement, security clearance, third-party adoption or competition acceptance is inferred. The new live verifier must still be run on the owner's original capture directory to regenerate the replay file and verify the unchanged deliverable bytes.
