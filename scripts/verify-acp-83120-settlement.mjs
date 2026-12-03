@@ -74,11 +74,19 @@ async function main(){
  assert(process.argv.length===3,'unexpected command arguments');
  const replayRaw=await fs.readFile(path.join(dir,'mission08-three-outcome-replay.json'));
  const replay=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(replayRaw));
- assert.equal(replay.schema,'falsum.mission08.three-outcome-replay.v1');
- assert.equal(replay.classification,'CONSTRUCTED_COUNTERFACTUAL_REPLAY');
+ assert.equal(replay.schema,'falsum.mission08.acp-job-fulfillment-replay.v1');
+ assert.equal(replay.classification,'POSTHOC_LIVE_SELF_CONTROLLED_WITH_COUNTERFACTUALS');
  assert.equal(replay.all_cases_pass,true);
+ assert.equal(replay.actual_provider_fulfillment,'ACCEPT');
+ assert.equal(replay.underlying_telegraph_report_recommendation,'REJECT');
+ assert.equal(replay.post_hoc,true);
+ assert.equal(replay.live_purchase_reused,true);
+ assert.equal(replay.acp_history_authenticated_by_evaluator,false);
  assert.deepEqual(Object.fromEntries(Object.entries(replay.cases).map(([name,item])=>[name,item.actual])),
   {correct:'ACCEPT',incorrect:'REJECT',incomplete:'HOLD'});
+ assert.equal(replay.cases.correct.origin,'SUPPLIED_LIVE_PROVIDER_DELIVERABLE');
+ assert.equal(replay.cases.incorrect.origin,'CONSTRUCTED_COUNTERFACTUAL');
+ assert.equal(replay.cases.incomplete.origin,'CONSTRUCTED_COUNTERFACTUAL');
  assert.equal(replay.additional_telegraph_purchases,0);
  assert.equal(replay.additional_acp_jobs,0);
  assert.equal(replay.automatic_settlement_authorized,false);
