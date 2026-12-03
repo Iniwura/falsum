@@ -24,7 +24,7 @@ FALSUM checks whether security-review claims agree with authenticated source evi
 | [Independent feedback](https://github.com/Iniwura/falsum/issues/113) | Public critique; attributable Codex-assisted 23/23 reproduction identified cleanup issue | Not independent human gold or customer adoption |
 | [Telegraph signal evidence](https://github.com/Iniwura/falsum/actions/runs/46740454008) | Testnet signal commitment recomputed and payment corroborated | Base Sepolia test USDC; Miner identity mapping incomplete |
 | [ACP settlement](https://github.com/Iniwura/falsum/actions/runs/46639002959) | Self-controlled job 83120; 0.010 USDC funded, 0.009 provider receipt | Base mainnet; not independent customer demand |
-| [ACP job-fulfillment evaluator](docs/PHASE5CA_ACP_JOB_FULFILLMENT.md) | Three constructed corporate due-diligence cases: ACCEPT / REJECT / HOLD; 13 adversarial tests | Synthetic `.example.test` sources; no live due-diligence purchase or third-party adoption |
+| [ACP job-fulfillment evaluator](docs/PHASE5CA_ACP_JOB_FULFILLMENT.md) / [three-case evidence](evidence/phase5ca-acp-job-fulfillment-demo.json) | Three constructed corporate due-diligence cases: ACCEPT / REJECT / HOLD; 13 adversarial tests | Synthetic `.example.test` sources; no live due-diligence purchase or third-party adoption |
 | [Solana developer consumer](https://github.com/Iniwura/falsum/actions/runs/46787745557) / [invoice replay](https://github.com/Iniwura/falsum/actions/runs/46787745514) | Historical transfer corroboration; duplicate signature reuse rejected | Read-only, synthetic invoices, trusted local DB |
 
 ## Reproduce
