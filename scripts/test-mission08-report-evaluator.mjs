@@ -135,6 +135,26 @@ assert.deepEqual(reportDecision.reasons, [
   "MISSING_VULNERABILITY_COUNT",
 ]);
 
+const corroboratedReport = structuredClone(telegraphReport);
+corroboratedReport.result.verdict = "Insecure";
+corroboratedReport.result.vulnerability_count = 1;
+corroboratedReport.result.summary =
+  `${MISSION08_ROOT_CAUSE}; fixed in 1.0.2.`;
+assert.equal(
+  evaluateMission08Report(corroboratedReport, advisory, evidence).recommendation,
+  "ACCEPT",
+);
+
+const longerFixedVersion = structuredClone(corroboratedReport);
+longerFixedVersion.result.summary = longerFixedVersion.result.summary.replace(
+  "1.0.2.",
+  "1.0.20.",
+);
+assert.equal(
+  evaluateMission08Report(longerFixedVersion, advisory, evidence).recommendation,
+  "HOLD",
+);
+
 const fulfillment = evaluateMission08ProviderFulfillment({
   jobContext,
   requirement,
