@@ -45,5 +45,10 @@
     "No real public registry or external source queried",
     "No source-origin or ACP RPC authentication performed by the evaluator",
     "No automatic ACP settlement"
-  ]
+  ],
+  "fixture": {
+    "chain_id": 84532,
+    "job_id": "90001",
+    "participants": "synthetic distinct buyer, seller and evaluator identities"
+  }
 }
