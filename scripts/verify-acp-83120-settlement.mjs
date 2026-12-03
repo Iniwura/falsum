@@ -61,6 +61,7 @@ async function receiptOf(event){
 }
 async function main(){
  const dir=process.argv[2];assert(dir,'Pass original Telegraph evidence directory');
+ const replayDir=process.argv[3]||path.join(dir,'mission08-replay-output');
  const outputDir=process.argv[3]&&process.argv[3]!=='--verify-deliverable-only'
   ? process.argv[3] : path.join(dir,'mission08-replay-output');
  await fs.mkdir(outputDir,{recursive:true});
