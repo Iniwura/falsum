@@ -24,6 +24,7 @@ FALSUM checks whether security-review claims agree with authenticated source evi
 | [Independent feedback](https://github.com/Iniwura/falsum/issues/113) | Public critique; attributable Codex-assisted 23/23 reproduction identified cleanup issue | Not independent human gold or customer adoption |
 | [Telegraph signal evidence](https://github.com/Iniwura/falsum/actions/runs/46740454008) | Testnet signal commitment recomputed and payment corroborated | Base Sepolia test USDC; Miner identity mapping incomplete |
 | [ACP settlement](https://github.com/Iniwura/falsum/actions/runs/46639002959) | Self-controlled job 83120; 0.010 USDC funded, 0.009 provider receipt | Base mainnet; not independent customer demand |
+| [ACP job-fulfillment evaluator](docs/PHASE5CA_ACP_JOB_FULFILLMENT.md) | Three constructed corporate due-diligence cases: ACCEPT / REJECT / HOLD; 13 adversarial tests | Synthetic `.example.test` sources; no live due-diligence purchase or third-party adoption |
 | [Solana developer consumer](https://github.com/Iniwura/falsum/actions/runs/46787745557) / [invoice replay](https://github.com/Iniwura/falsum/actions/runs/46787745514) | Historical transfer corroboration; duplicate signature reuse rejected | Read-only, synthetic invoices, trusted local DB |
 
 ## Reproduce
@@ -44,12 +45,12 @@ Python 3.11+; 3.13 recommended. Install only the declared project dependencies. 
 ## Architecture
 - Python evidence validation: bounded claim extraction, OSV and reviewed advisory version applicability, original source/receipt binding.
 - Static web evidence: deterministic build with pinned, recorded data; historical synthetic cases and negative model experiments clearly separated.
-- Read-only commercial verification: Solana native payment evidence and local transactional invoice binding; recorded ACP and Telegraph evidence.
+- Read-only commercial verification: Solana native payment evidence and local transactional invoice binding; recorded ACP and Telegraph evidence; contract-bound ACP report-fulfillment evaluation with evidence, completeness and lifecycle-digest checks.
 - Reusable developer CI and material contribution; no registered scoring adapter or automatic money movement.
 
 ## Limits and final status
 
-FALSUM does not claim exploitability, complete vulnerability recall, general evaluator superiority, an active network ranking effect, independent expert gold, autonomous paid customer demand or customer adoption. The final external comparison tied a baseline in its supported scope. The earlier paid-response experiment lost coverage to a stronger baseline; [negative results and residual technical findings](docs/H2_FINAL_WINNER_BENCHMARK_AUDIT_2026-12-02.md) remain public. The previous engineering assessment is an internal estimate only, not an organizer score.
+FALSUM does not claim exploitability, complete vulnerability recall, general evaluator superiority, an active network ranking effect, independent expert gold, autonomous paid customer demand or customer adoption. The final external comparison tied a baseline in its supported scope. The earlier paid-response experiment lost coverage to a stronger baseline; [negative results and residual technical findings](docs/H2_FINAL_WINNER_BENCHMARK_AUDIT_2026-12-02.md) remain public. The previous engineering assessment is an internal estimate only, not an organizer score. The Phase 5CA corporate due-diligence evaluator has a constructed three-outcome demonstration; it does not yet have a live corporate-due-diligence ACP purchase or independent third-party run.
 
 The evaluator source is frozen at [`8760bdf`](https://github.com/Iniwura/falsum/commit/8760bdf222253130b47f78af5f315ecf035d9705); this presentation refresh does not change its decisions. Submission and recording are separate owner actions. See the [current handoff](docs/HANDOFF/README.md). The [historical full README](https://github.com/Iniwura/falsum/blob/8760bdf222253130b47f78af5f315ecf035d9705/README.md) preserves every earlier phase, result, command and citation. Historical status statements are not current claims.
 
