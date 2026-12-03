@@ -229,7 +229,7 @@ def _source(sid, authority, url, subject, facts):
 def demo_bundle(case="correct"):
     """Construct a fictional, reproducible corporate due-diligence example."""
     if case not in {"correct","incorrect","incomplete"}: raise ValueError("unknown demo case")
-    buyer,provider="0x"+"1"*40,"0x"+"2"*40
+    buyer,provider,evaluator="0x"+"1"*40,"0x"+"2"*40,"0x"+"3"*40
     subject="Northstar Holdings Ltd (synthetic demonstration entity)"
     policies=[
       ("registry-001","companies_registry","https://registry.example.test/company/001"),
@@ -243,7 +243,7 @@ def demo_bundle(case="correct"):
       ("sanctions_status","sanctions","sanctions_registry","sanctions-001"),
       ("material_litigation","litigation","court_registry","court-001"),
       ("latest_fiscal_year_revenue","financials","audited_financial_statement","accounts-001")]
-    job={"schema":JOB_SCHEMA,"chain_id":8453,"job_id":"90001","buyer":buyer,"provider":provider,"evaluator":buyer,"offering":"corporateDueDiligence","subject":subject,"as_of_date":"2026-12-03","max_source_age_days":90,"budget_amount":"0.01","required_sections":["identity","ownership","sanctions","litigation","financials"],"required_report_fields":["executive_summary","limitations","as_of_date"],"claim_requirements":[{"claim_id":c,"section":s,"accepted_authorities":[a],"minimum_sources":1} for c,s,a,_ in requirements],"source_allowlist":[{"source_id":sid,"authority":auth,"url":url} for sid,auth,url in policies]}
+    job={"schema":JOB_SCHEMA,"chain_id":84532,"job_id":"90001","buyer":buyer,"provider":provider,"evaluator":evaluator,"offering":"corporateDueDiligence","subject":subject,"as_of_date":"2026-12-03","max_source_age_days":90,"budget_amount":"0.01","required_sections":["identity","ownership","sanctions","litigation","financials"],"required_report_fields":["executive_summary","limitations","as_of_date"],"claim_requirements":[{"claim_id":c,"section":s,"accepted_authorities":[a],"minimum_sources":1} for c,s,a,_ in requirements],"source_allowlist":[{"source_id":sid,"authority":auth,"url":url} for sid,auth,url in policies]}
     facts=[{"incorporation_status":"ACTIVE"},{"ultimate_beneficial_owner":"Avery Quinn"},{"sanctions_status":"NO_MATCH"},{"material_litigation":"NONE_FOUND"},{"latest_fiscal_year_revenue":"12500000 GBP"}]
     sources={"schema":SOURCE_SCHEMA,"subject":subject,"as_of_date":job["as_of_date"],"sources":[_source(sid,auth,url,subject,fact) for (sid,auth,url),fact in zip(policies,facts)]}
     claims=[{"claim_id":cid,"value":next(iter(fact.values())),"evidence_ids":[sid]} for (cid,_,_,sid),fact in zip(requirements,facts)]
@@ -251,7 +251,7 @@ def demo_bundle(case="correct"):
     if case=="incorrect": claims[2]["value"]="MATCH"
     if case=="incomplete": sections.remove("litigation"); claims=[x for x in claims if x["claim_id"]!="material_litigation"]
     submission={"schema":SUBMISSION_SCHEMA,"chain_id":job["chain_id"],"job_id":job["job_id"],"buyer":buyer,"provider":provider,"subject":subject,"as_of_date":job["as_of_date"],"sections":sections,"executive_summary":"Synthetic due-diligence report covering identity, ownership, sanctions, litigation and financial statements.","limitations":["Synthetic fixture only; no real company or external registry was queried."],"claims":claims}
-    history={"schema":HISTORY_SCHEMA,"chain_id":job["chain_id"],"job_id":job["job_id"],"buyer":buyer,"provider":provider,"evaluator":buyer,"status":"SUBMITTED","event_types":list(EXPECTED_EVENTS),"requirement_digest":digest(job),"budget_amount":job["budget_amount"],"funded_amount":job["budget_amount"],"submitted_deliverable_digest":digest(submission)}
+    history={"schema":HISTORY_SCHEMA,"chain_id":job["chain_id"],"job_id":job["job_id"],"buyer":buyer,"provider":provider,"evaluator":evaluator,"status":"SUBMITTED","event_types":list(EXPECTED_EVENTS),"requirement_digest":digest(job),"budget_amount":job["budget_amount"],"funded_amount":job["budget_amount"],"submitted_deliverable_digest":digest(submission)}
     custody={"schema":CUSTODY_SCHEMA,"status":"CALLER_VERIFIED","job_digest":digest(job),"history_digest":digest(history),"source_bundle_digest":digest(sources)}
     return job,submission,sources,history,custody
 
