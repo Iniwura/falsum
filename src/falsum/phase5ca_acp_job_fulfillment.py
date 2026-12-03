@@ -64,7 +64,8 @@ def result(decision, reasons, job, submission, sources, history, claims=None, co
             "claim_results": claims or [], "completeness": counts or {},
             "job_digest": safe_digest(job), "submission_digest": safe_digest(submission),
             "source_bundle_digest": safe_digest(sources), "history_digest": safe_digest(history),
-            "scope": "contract-bound corporate due-diligence deliverable evaluation",
+            "scope": "structured report claims and completeness; free-text semantics excluded",
+            "free_text_semantics_verified": False,
             "acp_history_authenticated_by_evaluator": False,
             "source_origin_authenticated_by_evaluator": False,
             "onchain_settlement_verified_by_evaluator": False,
@@ -259,7 +260,7 @@ def demo_bundle(case="correct"):
 def run_demo():
     expected={"correct":"ACCEPT","incorrect":"REJECT","incomplete":"HOLD"}; cases={}
     for name,decision in expected.items():
-        r=evaluate(*demo_bundle(name)); cases[name]={"expected":decision,"actual":r["recommendation"],"pass":r["recommendation"]==decision,"reasons":r["reasons"],"claim_results":r["claim_results"],"completeness":r["completeness"],"automatic_settlement_authorized":r["automatic_settlement_authorized"]}
+        r=evaluate(*demo_bundle(name)); cases[name]={"expected":decision,"actual":r["recommendation"],"pass":r["recommendation"]==decision,"reasons":r["reasons"],"claim_results":r["claim_results"],"completeness":r["completeness"],"automatic_settlement_authorized":r["automatic_settlement_authorized"],"free_text_semantics_verified":r["free_text_semantics_verified"]}
     return {"classification":"CONSTRUCTED_DEMONSTRATION_ONLY","cases":cases,"all_cases_pass":all(x["pass"] for x in cases.values())}
 
 
