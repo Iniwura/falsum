@@ -1,4 +1,4 @@
-# Phase5BH — Mission #08 independent ACP job-fulfillment evaluator
+# Phase5BH — Mission #08 buyer-side ACP job-fulfillment evaluator
 
 **Scope:** a buyer-side evaluator for the actual self-controlled Virtuals ACP Job 83120. It checks whether FALSUM Provider fulfilled the purchased verifySecurityReport job for FALSUM Buyer. It is a bounded Anchor-advisory example, not a general-purpose corporate due-diligence engine.
 
