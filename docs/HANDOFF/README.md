@@ -9,3 +9,7 @@ Internal assessment 89/100 and conservative competition estimate 79/100 are hist
 ## Authority
 
 Use the final audit for assessment and current limitations; use the final package for reproduction and evidence links. Do not reopen evaluator development or benchmark cycles. The HeyGen narration audio has been generated using the owner's existing cloned voice; the final screen-recorded video and official competition submission are not yet complete. After the UI-restoration PR is accepted, verify the deployed site before recording its actual interface. The old handoff is historical: [archive](https://github.com/Iniwura/falsum/blob/8760bdf222253130b47f78af5f315ecf035d9705/docs/HANDOFF/README.md).
+
+## Additional mission work — December 3
+
+Mission #08 fresh self-controlled execution is documented in [issue #113](https://github.com/Iniwura/falsum/issues/113#issuecomment-7389671856). Mission #33 is a separate additive [bounded SOC consumer](../MISSION33_SOC.md), not a change to the frozen evaluator. Its live Hunyuan, SIEM and ongoing customer operation remain unverified. The prior competition package remains intact.
