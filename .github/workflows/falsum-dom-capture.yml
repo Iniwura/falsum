@@ -23,6 +23,10 @@ jobs:
         run: |
           curl -fsSL https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf -o /tmp/Anton-Regular.ttf
           curl -fsSL https://raw.githubusercontent.com/google/fonts/main/ofl/anton/OFL.txt -o /tmp/Anton-OFL.txt
+          mkdir -p "$HOME/.local/share/fonts"
+          cp /tmp/Anton-Regular.ttf "$HOME/.local/share/fonts/Anton-Regular.ttf"
+          fc-cache -f
+          fc-match Anton
       - run: node scripts/capture-falsum-dom.mjs
         env:
           ANTON_FONT_PATH: /tmp/Anton-Regular.ttf
