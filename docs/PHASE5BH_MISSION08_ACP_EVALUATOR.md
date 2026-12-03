@@ -50,6 +50,12 @@ For the supplied live FALSUM deliverable, the buyer-side result is **ACCEPT**, w
 
 The evaluator reports acp_history_authenticated=false. ACP event and settlement authentication remain a separate read-only verification step; the evaluator itself never completes or settles a job.
 
+### External buyer/provider identity compatibility
+
+The fulfillment evaluator does not hardcode the Job 83120 wallet addresses. It validates a distinct buyer/provider pair, requires the evaluator to be the buyer, and accepts either LIVE_SELF_CONTROLLED or LIVE_EXTERNAL classification within this same pinned Anchor/Telegraph service contract. Constructed tests exercise external identities across ACCEPT, REJECT and HOLD, including non-post-hoc provenance.
+
+This is identity-compatibility testing only. It is not a real external ACP transaction, independent customer adoption, or external settlement evidence. The three-outcome replay in this mission remains tied to the supplied Job 83120 self-controlled capture.
+
 ## Three provider-submission outcomes
 
 The live capture verifier writes mission08-three-outcome-replay.json after verifying the x402 quote, receipt/payment response, public signal, Base Sepolia USDC transfer and pinned advisory source.
