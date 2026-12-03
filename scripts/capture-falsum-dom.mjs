@@ -17,6 +17,7 @@ const states = [];
 async function open(route) {
   const response = await page.goto(base+route,{waitUntil:"networkidle",timeout:60000});
   if (!response || response.status() !== 200) throw Error(route+" HTTP "+response?.status());
+  await page.evaluate(()=>document.querySelectorAll("meta[http-equiv='Content-Security-Policy']").forEach(node=>node.remove()));
   await page.addStyleTag({content:fontStyle});
   await page.evaluate(()=>document.fonts.load("900 100px Anton"));
   await page.evaluate(()=>document.fonts.ready);
