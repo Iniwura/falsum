@@ -41,6 +41,12 @@ const {chromium}=require("playwright");
   assert.equal(await page.locator("#commit").textContent(),data.cases[0].parent_commit);
   assert.equal(await page.locator("#source-link").getAttribute("href"),data.cases[0].source_parent_url);
   assert.equal(await page.locator("#verdict").isHidden(),true);
+  const navLinks=await page.locator(".navlinks a").evaluateAll(nodes=>nodes.map(a=>({label:a.textContent.trim(),href:a.getAttribute("href")})));
+  assert.deepEqual(navLinks,[{label:"Real cases",href:"/witness/"},{label:"Model",href:"/proof/"},{label:"Compare",href:"/compare/"}]);
+  const theme=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return {bg:s.getPropertyValue("--bg").trim(),lime:s.getPropertyValue("--lime").trim(),line:s.getPropertyValue("--line").trim()}});
+  assert.deepEqual(theme,{bg:"#0e0e0e",lime:"#d8f7a7",line:"#373737"});
+  const desktopTabs=await page.locator("#case-list").evaluate(el=>({display:getComputedStyle(el).display,columns:getComputedStyle(el).gridTemplateColumns.split(" ").length}));
+  assert.deepEqual(desktopTabs,{display:"grid",columns:5});
   await page.screenshot({path:path.join(folder,"phase4v-desktop-initial.png"),fullPage:true});
 
   // An incorrect "new security test passes on old code" claim contradicts real upstream evidence.
@@ -130,6 +136,8 @@ const {chromium}=require("playwright");
     }));
     assert.ok(dims.body<=dims.client+1&&dims.html<=dims.client+1,
       "horizontal overflow on "+width+"px: "+JSON.stringify(dims));
+    const mobileTabs=await phone.locator("#case-list").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
+    assert.equal(mobileTabs,2,"case selector should remain a two-column grid on "+width+"px");
     await phone.locator('#case-list button[data-case="1"]').tap();
     assert.equal(await phone.locator("#case-title").textContent(),data.cases[1].title);
     await phone.locator("#revision-fixed").tap();
