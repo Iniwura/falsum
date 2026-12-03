@@ -51,6 +51,21 @@ const JOB_CONTEXT_FIELDS = [
 const HASH = /^[0-9a-f]{64}$/;
 const ADDRESS = /^0x[0-9a-f]{40}$/i;
 
+function validDigest(value) {
+  return typeof value === "string" && HASH.test(value);
+}
+
+function validMinerIdentifier(value) {
+  if (Number.isSafeInteger(value)) return value > 0;
+  return typeof value === "string" && /^[1-9][0-9]*$/.test(value);
+}
+
+export function mission08ReplayMatchesJob(replay, expectedJobId, expectedChainId) {
+  return replay !== null && typeof replay === "object" && !Array.isArray(replay) &&
+    replay.job_id === String(expectedJobId) &&
+    replay.chain_id === expectedChainId;
+}
+
 function exactKeys(value, fields) {
   return value !== null && typeof value === "object" &&
     !Array.isArray(value) &&
@@ -271,6 +286,19 @@ export function evaluateMission08ProviderFulfillment({
       deliverable.fixed_version !== MISSION08_FIXED_VERSION ||
       deliverable.original_vulnerability_count !== telegraphReport.result.vulnerability_count) {
     return reject("PROVIDER_REPORT_CONTRADICTS_INDEPENDENT_EVALUATION");
+  }
+
+  // Missing or malformed provenance is HOLD even when both sides contain
+  // the same null/empty value. Equality alone does not authenticate presence.
+  if (!validDigest(deliverable.signal_sha256) ||
+      !validDigest(deliverable.rpc_sha256) ||
+      !validDigest(evidence.signal_sha256) ||
+      !validDigest(evidence.rpc_sha256) ||
+      !validMinerIdentifier(deliverable.receipt_miner) ||
+      !validMinerIdentifier(deliverable.response_miner) ||
+      !validMinerIdentifier(evidence.receipt_miner) ||
+      !validMinerIdentifier(evidence.response_miner)) {
+    return hold("PROVIDER_PROVENANCE_FIELDS_MISSING_OR_MALFORMED");
   }
 
   // Missing or mismatched provenance is HOLD: it must not be silently
