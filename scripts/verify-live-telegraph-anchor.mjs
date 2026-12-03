@@ -24,6 +24,7 @@ async function get(url,options={}){
 async function main(){
  const dir=process.argv[2];assert(dir,'Pass the original capture folder');
  const outputDir=process.argv[3]||path.join(dir,'mission08-replay-output');
+ assert(path.resolve(outputDir)!==path.resolve(dir),'Use a separate output directory; original capture must remain read-only');
  await fs.mkdir(outputDir,{recursive:true});
  const read=async n=>{const b=await fs.readFile(path.join(dir,n));assert(b.length<=2000000,'file too large');return b};
  const [reqRaw,respRaw,hdrRaw,qhdrRaw,status,originalDeliverableRaw]=await Promise.all(['request.json','response.json','response-headers.json','quote-headers.json','status.txt','live-evaluation.json'].map(read));
