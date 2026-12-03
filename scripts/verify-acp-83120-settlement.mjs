@@ -72,6 +72,20 @@ async function main(){
   return;
  }
  assert(process.argv.length===3,'unexpected command arguments');
+ const replayRaw=await fs.readFile(path.join(dir,'mission08-three-outcome-replay.json'));
+ const replay=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(replayRaw));
+ assert.equal(replay.schema,'falsum.mission08.three-outcome-replay.v1');
+ assert.equal(replay.classification,'CONSTRUCTED_COUNTERFACTUAL_REPLAY');
+ assert.equal(replay.all_cases_pass,true);
+ assert.deepEqual(Object.fromEntries(Object.entries(replay.cases).map(([name,item])=>[name,item.actual])),
+  {correct:'ACCEPT',incorrect:'REJECT',incomplete:'HOLD'});
+ assert.equal(replay.additional_telegraph_purchases,0);
+ assert.equal(replay.additional_acp_jobs,0);
+ assert.equal(replay.automatic_settlement_authorized,false);
+ assert.equal(evaluation.security_clearance,false);
+ assert.equal(evaluation.automatic_settlement_authorized,false);
+ assert(evaluation.reasons.includes('NARRATIVE_ROOT_CAUSE_CONTRADICTS_PINNED_ADVISORY'));
+ assert(evaluation.reasons.includes('MISSING_VULNERABILITY_COUNT'));
  assert.equal(BigInt(await rpc('eth_chainId')),8453n);
  // Previously observed boundary block numbers, rechecked rather than trusting a new binary search.
  const start=1796113400n,end=1796114600n;
