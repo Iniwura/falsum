@@ -47,3 +47,23 @@ The original owner-supplied ACP CLI transcript (SHA-256 `85ef172d24645e59e2f4e07
 - All six history entries have the expected job and chain identifiers, ordered timestamps, participant consistency, and equal 0.01 budget/funded amounts. Altered deliverable text, altered reason hash, and wrong-chain transcript controls were rejected by the local verifier.
 - [Settlement verifier hardening](https://github.com/Iniwura/falsum/commit/81787dfce75d06fc46337bc6641a2a26a2363653): now hashes the raw byte buffer, fails closed on a mismatch before RPC calls, offers an offline `--verify-deliverable-only` mode, and orders events by block and log index. The patched JS verifier itself has not yet been executed against the owner file or RPC; local verification used an independent Python/OpenSSL script.
 - Original transcript and recovered deliverable are not published by this checkpoint. The local result proves byte-to-transcript-hash consistency, not independent receipt retrieval, chain settlement, miner mapping, or independent adoption. The original delivered flags remain unchanged. Blockscout and RPC access from the current container were unavailable; actual funded/submit/complete receipt verification and provider payout/fee attribution remain pending. No paid call or wallet operation was made.
+
+
+## December 3 — Mission #08 buyer-side evaluator bridge
+
+[Phase5BH](PHASE5BH_MISSION08_ACP_EVALUATOR.md) adds a buyer-side evaluator for whether FALSUM Provider fulfilled the purchased verifySecurityReport job. It reuses the existing Telegraph capture and pinned GitHub-reviewed Anchor advisory; it does not create another purchase or ACP job.
+
+Two verdicts must be kept separate:
+- The underlying Telegraph report is **REJECT** because it attributes the advisory to an Instruction::deserialize flaw that contradicts the pinned advisory, and it omits vulnerability_count.
+- FALSUM Provider's service delivery is **ACCEPT** because the provider correctly identified and explained that contradiction, cited the pinned source, bound the purchase evidence and disclosed the missing count and verification limitations.
+
+The live capture verifier now runs both the underlying-report evaluator and the buyer-side provider-fulfillment evaluator after checking the x402 quote, receipt/payment response, public signal, Base Sepolia token-transfer receipt and pinned advisory blob. It writes mission08-three-outcome-replay.json as a separate artifact; the original 1,879-byte live-evaluation.json deliverable and its recorded Keccak hash are not rewritten.
+
+The provider-submission replay distinguishes:
+- **ACCEPT:** the supplied live FALSUM Provider deliverable, which accurately rejects the underlying Telegraph report and meets the buyer's requirements;
+- **REJECT:** a constructed provider submission that falsely changes its decision to ACCEPT;
+- **HOLD:** a constructed provider submission missing the required purchase-response digest.
+
+Only the correct case reuses the supplied live provider deliverable. Incorrect and incomplete cases are counterfactuals, not extra Telegraph purchases or ACP jobs. The read-only settlement verifier checks these outcomes alongside the historical deliverable hash and Base Mainnet ACP event/receipt evidence.
+
+This remains a single-advisory, known-claim evaluator, not a general-purpose semantic auditor or independent customer deployment. The original job remains LIVE_SELF_CONTROLLED; the buyer and provider have the same owner. The new evaluator is post-hoc and was not used before the historical buyer completed Job 83120. It does not authenticate ACP history itself, authorize settlement, grant security clearance, or establish third-party adoption. The live verifier must still be run on the owner's original capture directory to regenerate the replay artifact and confirm unchanged deliverable bytes.

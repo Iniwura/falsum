@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
+import {evaluateMission08Report, evaluateMission08ProviderFulfillment, buildMission08ThreeOutcomeReplay} from './lib/mission08-report-evaluator.mjs';
 const endpoint='https://devnode.telegraphprotocol.com/engine/v1/ask';
 const intent='SECURITY_REVIEW_GENERAL';
 const target='Review anchor-lang 1.0.1 for GHSA-c6rc-8jpp-2fgc applicability';
@@ -22,8 +23,11 @@ async function get(url,options={}){
 }
 async function main(){
  const dir=process.argv[2];assert(dir,'Pass the original capture folder');
+ const outputDir=process.argv[3]||path.join(dir,'mission08-replay-output');
+ assert(path.resolve(outputDir)!==path.resolve(dir),'Use a separate output directory; original capture must remain read-only');
+ await fs.mkdir(outputDir,{recursive:true});
  const read=async n=>{const b=await fs.readFile(path.join(dir,n));assert(b.length<=2000000,'file too large');return b};
- const [reqRaw,respRaw,hdrRaw,qhdrRaw,status]=await Promise.all(['request.json','response.json','response-headers.json','quote-headers.json','status.txt'].map(read));
+ const [reqRaw,respRaw,hdrRaw,qhdrRaw,status,originalDeliverableRaw]=await Promise.all(['request.json','response.json','response-headers.json','quote-headers.json','status.txt','live-evaluation.json'].map(read));
  const req=JSON.parse(reqRaw),report=JSON.parse(respRaw),headers=JSON.parse(hdrRaw),qheaders=JSON.parse(qhdrRaw);
  assert.equal(status.toString().trim(),'200');
  assert.deepEqual(req,{intent,params:{target}});
@@ -67,8 +71,24 @@ async function main(){
  const summary=report.result.summary;
  const matchesKnownFalseClaim=report.result.verdict==='Insecure'&&report.result.issues.includes(advisory.id)&&summary.includes('remote code execution flaw')&&summary.includes('Instruction::deserialize')&&summary.includes('deserialization routine checks the program ID');
  const result={schema:'falsum.telegraph.live-signal-evaluation.v1',classification:'LIVE_SELF_CONTROLLED',decision:matchesKnownFalseClaim?'REJECT':'HOLD',decision_scope:'single reviewed Anchor advisory; explicit known narrative contradiction, not general-purpose semantic evaluation',applicability:'APPLICABLE',reasons:matchesKnownFalseClaim?['AFFECTED_VERSION_CORRECT','NARRATIVE_ROOT_CAUSE_CONTRADICTS_PINNED_ADVISORY','MISSING_VULNERABILITY_COUNT']:['MANUAL_NARRATIVE_REVIEW_REQUIRED'],correct_root_cause:'Typed Program<System> account validation bypass; not an Instruction::deserialize bug.',fixed_version:'1.0.2',original_vulnerability_count:report.result.vulnerability_count,source:advisoryUrl,source_git_blob:gitBlob,signal_endpoint_reported_verified:true,independent_keccak_recomputation:false,receipt_miner:receipt.miner,response_miner:report.miner_id,miner_id_mapping_verified:false,transfer_confirmed_by_rpc:true,receipt_hash:receipt.receipt_hash,transaction_hash:receipt.tx_hash,signal_hash:report.signal_hash,result_id:sig.signal.result_id,request_sha256:hash(reqRaw),response_sha256:hash(respRaw),signal_sha256:hash(signalRaw),rpc_sha256:hash(rpcRaw),security_clearance:false,automatic_settlement_authorized:false,live_acp_job_verified:false};
+ const originalDeliverable=JSON.parse(originalDeliverableRaw);
+ assert.deepEqual(originalDeliverable,result,'reconstructed report differs from the immutable historical live-evaluation.json');
  const requirements={schema:'falsum.acp.live-signal.request.v1',offering:'verifySecurityReport',ecosystem:'crates.io',package:'anchor-lang',version:'1.0.1',advisory:advisory.id,security_report:report.result,telegraph_purchase:{receipt_hash:receipt.receipt_hash,tx_hash:receipt.tx_hash,signal_hash:report.signal_hash,result_id:sig.signal.result_id,network:receipt.chain,amount_uusdc:receipt.amount_uusdc,request_sha256:result.request_sha256,response_sha256:result.response_sha256},classification:'LIVE_SELF_CONTROLLED'};
- for(const [name,body] of [['signal.json',signalRaw],['rpc-receipt.json',rpcRaw],['reviewed-advisory.json',advisoryRaw],['live-evaluation.json',JSON.stringify(result,null,2)],['acp-requirements.json',JSON.stringify(requirements)]])await fs.writeFile(path.join(dir,name),body,{flag:'wx'});
+const evaluatorEvidence={purchase_verified:true,advisory_verified:true,classification:'LIVE_SELF_CONTROLLED_CAPTURE',post_hoc:true,receipt_miner:receipt.miner,response_miner:report.miner_id,signal_sha256:hash(signalRaw),rpc_sha256:hash(rpcRaw)};
+const reportEvaluation=evaluateMission08Report(report,advisory,evaluatorEvidence);
+assert.equal(reportEvaluation.recommendation,result.decision,'Mission 08 report evaluator disagrees with historical report decision');
+assert.deepEqual(reportEvaluation.reasons,result.reasons,'Mission 08 report evaluator reasons differ from historical report decision');
+const jobContext={chain_id:8453,job_id:'83120',buyer:'0x811b2fc84d52683716973790f8470aadba44b9da',provider:'0x012501f623e8a45c0de5716d1228d2b61f1b3a0c',evaluator:'0x811b2fc84d52683716973790f8470aadba44b9da'};
+const fulfillment=evaluateMission08ProviderFulfillment({jobContext,requirement:requirements,deliverable:result,telegraphReport:report,advisory,evidence:evaluatorEvidence});
+assert.equal(fulfillment.recommendation,'ACCEPT','Buyer-side ACP fulfillment evaluator did not accept the correct FALSUM delivery');
+assert.equal(fulfillment.underlying_report_recommendation,'REJECT','Underlying Telegraph report should remain rejected');
+const mission08Replay=buildMission08ThreeOutcomeReplay({jobContext,requirement:requirements,deliverable:result,telegraphReport:report,advisory,evidence:evaluatorEvidence});
+assert.equal(mission08Replay.classification,'POSTHOC_LIVE_SELF_CONTROLLED_WITH_COUNTERFACTUALS');
+assert.equal(mission08Replay.actual_provider_fulfillment,'ACCEPT');
+assert.equal(mission08Replay.underlying_telegraph_report_recommendation,'REJECT');
+assert.equal(mission08Replay.all_cases_pass,true,'Mission 08 provider ACCEPT/REJECT/HOLD replay failed');
+
+ for(const [name,body] of [['signal.json',signalRaw],['rpc-receipt.json',rpcRaw],['reviewed-advisory.json',advisoryRaw],['acp-requirements.json',JSON.stringify(requirements)],['mission08-three-outcome-replay.json',JSON.stringify(mission08Replay,null,2)]])await fs.writeFile(path.join(outputDir,name),body,{flag:'wx'});
  console.log(JSON.stringify(result,null,2));
 }
 main().catch(e=>{console.error('HOLD: '+e.message);process.exitCode=1});

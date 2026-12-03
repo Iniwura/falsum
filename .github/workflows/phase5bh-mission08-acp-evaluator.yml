@@ -1,0 +1,90 @@
+name: Phase5BH - Mission 08 ACP evaluator bridge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/lib/mission08-report-evaluator.mjs'
+      - 'scripts/test-mission08-report-evaluator.mjs'
+      - 'scripts/verify-live-telegraph-anchor.mjs'
+      - 'scripts/verify-acp-83120-settlement.mjs'
+      - 'tests/test_phase5bb_acp_security_acceptance.py'
+      - 'tests/test_phase5bc_acp_buyer_history.py'
+      - 'tests/test_phase5bd_acp_provider_prepare.py'
+      - 'tests/test_phase5be_acp_provider_events.py'
+      - 'tests/test_phase5bg_telegraph_acp_binding.py'
+      - 'docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md'
+      - '.github/workflows/phase5bh-mission08-acp-evaluator.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/lib/mission08-report-evaluator.mjs'
+      - 'scripts/test-mission08-report-evaluator.mjs'
+      - 'scripts/verify-live-telegraph-anchor.mjs'
+      - 'scripts/verify-acp-83120-settlement.mjs'
+      - 'tests/test_phase5bb_acp_security_acceptance.py'
+      - 'tests/test_phase5bc_acp_buyer_history.py'
+      - 'tests/test_phase5bd_acp_provider_prepare.py'
+      - 'tests/test_phase5be_acp_provider_events.py'
+      - 'tests/test_phase5bg_telegraph_acp_binding.py'
+      - 'docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md'
+      - '.github/workflows/phase5bh-mission08-acp-evaluator.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mission08-evaluator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Install FALSUM test package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+      - name: Replay Mission 08 ACCEPT / REJECT / HOLD cases
+        run: |
+          set -euo pipefail
+          node --check scripts/lib/mission08-report-evaluator.mjs
+          node --check scripts/verify-live-telegraph-anchor.mjs
+          node --check scripts/verify-acp-83120-settlement.mjs
+          node scripts/test-mission08-report-evaluator.mjs > mission08-replay-test.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path('mission08-replay-test.json').read_text())
+          assert result['all_cases_pass'] is True
+          assert result['cases']['correct_provider_submission'] == 'ACCEPT'
+          assert result['cases']['incorrect_provider_submission'] == 'REJECT'
+          assert result['cases']['incomplete_provider_submission'] == 'HOLD'
+          PY
+      - name: Run existing ACP buyer/provider/evidence regression suites
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_phase5bb_acp_security_acceptance.py' -v
+          python -m unittest discover -s tests -p 'test_phase5bc_acp_buyer_history.py' -v
+          python -m unittest discover -s tests -p 'test_phase5bd_acp_provider_prepare.py' -v
+          python -m unittest discover -s tests -p 'test_phase5be_acp_provider_events.py' -v
+          python -m unittest discover -s tests -p 'test_phase5bg_telegraph_acp_binding.py' -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mission08-evaluator-replay-python-${{ matrix.python }}
+          path: mission08-replay-test.json
+          retention-days: 90
+          if-no-files-found: error
