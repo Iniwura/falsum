@@ -9,6 +9,7 @@ import {
   buildMission08ThreeOutcomeReplay,
   evaluateMission08ProviderFulfillment,
   evaluateMission08Report,
+  mission08ReplayMatchesJob,
 } from "./lib/mission08-report-evaluator.mjs";
 
 const MISSION08_BUYER = "0x811b2fc84d52683716973790f8470aadba44b9da";
@@ -240,6 +241,9 @@ assert.equal(replay.all_cases_pass, true);
 assert.equal(replay.cases.correct.origin, "CONSTRUCTED_TEST_FIXTURE");
 assert.equal(replay.cases.incorrect.origin, "CONSTRUCTED_COUNTERFACTUAL");
 assert.equal(replay.cases.incomplete.origin, "CONSTRUCTED_COUNTERFACTUAL");
+assert.equal(mission08ReplayMatchesJob(replay, "83120", 8453), true);
+assert.equal(mission08ReplayMatchesJob(replay, "90001", 8453), false);
+assert.equal(mission08ReplayMatchesJob(replay, "83120", 1), false);
 
 const falseAcceptance = structuredClone(providerDeliverable);
 falseAcceptance.decision = "ACCEPT";
@@ -258,6 +262,41 @@ delete incomplete.response_sha256;
 assert.equal(evaluateMission08ProviderFulfillment({
   jobContext, requirement, deliverable: incomplete, telegraphReport, advisory, evidence,
 }).recommendation, "HOLD");
+
+const nullProvenanceDeliverable = {
+  ...providerDeliverable,
+  signal_sha256: null,
+  rpc_sha256: null,
+  receipt_miner: null,
+  response_miner: null,
+};
+const nullProvenanceEvidence = {
+  ...evidence,
+  signal_sha256: null,
+  rpc_sha256: null,
+  receipt_miner: null,
+  response_miner: null,
+};
+const nullProvenance = evaluateMission08ProviderFulfillment({
+  jobContext, requirement, deliverable: nullProvenanceDeliverable,
+  telegraphReport, advisory, evidence: nullProvenanceEvidence,
+});
+assert.equal(nullProvenance.recommendation, "HOLD");
+assert.equal(nullProvenance.reasons[0], "PROVIDER_PROVENANCE_FIELDS_MISSING_OR_MALFORMED");
+
+const malformedDigest = evaluateMission08ProviderFulfillment({
+  jobContext, requirement,
+  deliverable: { ...providerDeliverable, signal_sha256: "not-a-digest" },
+  telegraphReport, advisory, evidence,
+});
+assert.equal(malformedDigest.recommendation, "HOLD");
+
+const emptyMiner = evaluateMission08ProviderFulfillment({
+  jobContext, requirement,
+  deliverable: { ...providerDeliverable, receipt_miner: "   " },
+  telegraphReport, advisory, evidence,
+});
+assert.equal(emptyMiner.recommendation, "HOLD");
 
 const missingPurchase = evaluateMission08ProviderFulfillment({
   jobContext, requirement, deliverable: providerDeliverable, telegraphReport, advisory,
