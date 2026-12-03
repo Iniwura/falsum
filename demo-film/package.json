@@ -1,0 +1,15 @@
+{
+  "name": "falsum-competition-film",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio src/index.tsx",
+    "render": "remotion render src/index.tsx FalsumFilm out/FALSUM-visual-preview.mp4 --codec=h264 --crf=20 --concurrency=4"
+  },
+  "dependencies": {
+    "remotion": "4.0.348",
+    "@remotion/cli": "4.0.348",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  }
+}

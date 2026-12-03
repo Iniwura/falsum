@@ -1,0 +1,56 @@
+name: FALSUM Remotion visual preview
+on:
+  push:
+    branches: [demo/fresh-capture-2026-12-03]
+    paths: ["demo-film/**", ".github/workflows/falsum-remotion-preview.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: FALSUM-FRESH-PRODUCT-FOOTAGE
+          run-id: 47088002230
+          github-token: ${{ github.token }}
+          path: footage
+      - name: Execute the actual public-answer audit
+        run: |
+          python -m pip install 'packaging==26.4'
+          PYTHONPATH=src python -m falsum.cli audit-public-answer-quality --out /tmp/reviewer-answer-quality.json
+      - name: Prepare captured footage and actual audit output
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python demo-film/prepare.py footage/falsum-live-product-walkthrough.webm /tmp/reviewer-answer-quality.json
+      - name: Install pinned Remotion
+        working-directory: demo-film
+        run: npm install --no-audit --no-fund
+      - name: Render visual preview
+        working-directory: demo-film
+        run: |
+          npx remotion still src/index.tsx FalsumFilm out/opening.png --frame=100
+          npm run render
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of json out/FALSUM-visual-preview.mp4 > out/ffprobe.json
+          cp ../footage/capture-manifest.json out/
+          cp /tmp/reviewer-answer-quality.json out/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FALSUM-REMOTION-VISUAL-PREVIEW
+          path: demo-film/out/
+          if-no-files-found: error
+          retention-days: 30
