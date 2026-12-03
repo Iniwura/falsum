@@ -13,6 +13,7 @@ on:
       - 'src/falsum/phase5ca_acp_job_fulfillment.py'
       - 'tests/test_phase5ca_acp_job_fulfillment.py'
       - 'docs/PHASE5CA_ACP_JOB_FULFILLMENT.md'
+      - 'evidence/phase5ca-acp-job-fulfillment-demo.json'
       - '.github/workflows/phase5ca-acp-job-fulfillment.yml'
   workflow_dispatch:
 
