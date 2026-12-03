@@ -6,6 +6,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {mission08ReplayMatchesJob} from './lib/mission08-report-evaluator.mjs';
 const cliPath=path.join(process.env.APPDATA||'', 'npm','node_modules','@virtuals-protocol','acp-cli','dist','bin','acp.js');
 const {keccak256,stringToHex}=createRequire(cliPath)('viem');
 const acp='0x238e541bfefd82238730d00a2208e5497f1832e0';
@@ -61,7 +62,6 @@ async function receiptOf(event){
 }
 async function main(){
  const dir=process.argv[2];assert(dir,'Pass original Telegraph evidence directory');
- const replayDir=process.argv[3]||path.join(dir,'mission08-replay-output');
  const outputDir=process.argv[3]&&process.argv[3]!=='--verify-deliverable-only'
   ? process.argv[3] : path.join(dir,'mission08-replay-output');
  assert(path.resolve(outputDir)!==path.resolve(dir),'Use a separate output directory; original capture must remain read-only');
@@ -80,6 +80,7 @@ async function main(){
  assert(!process.argv.includes('--verify-deliverable-only'),'unexpected command arguments');
  const replayRaw=await fs.readFile(path.join(outputDir,'mission08-three-outcome-replay.json'));
  const replay=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(replayRaw));
+ assert(mission08ReplayMatchesJob(replay,job,8453),'Mission 08 replay is not bound to ACP Job 83120 on Base Mainnet');
  assert.equal(replay.schema,'falsum.mission08.acp-job-fulfillment-replay.v1');
  assert.equal(replay.classification,'POSTHOC_LIVE_SELF_CONTROLLED_WITH_COUNTERFACTUALS');
  assert.equal(replay.all_cases_pass,true);
