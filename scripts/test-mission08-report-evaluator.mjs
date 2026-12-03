@@ -47,6 +47,7 @@ const evidence = {
 
 const actual = evaluateMission08Report(actualPurchasedReport, advisory, evidence);
 assert.equal(actual.recommendation, "REJECT");
+assert.equal(actual.evidence_origin, "CONSTRUCTED_TEST_FIXTURE");
 assert.deepEqual(actual.reasons, [
   "AFFECTED_VERSION_CORRECT",
   "NARRATIVE_ROOT_CAUSE_CONTRADICTS_PINNED_ADVISORY",
@@ -65,6 +66,9 @@ assert.equal(replay.all_cases_pass, true);
 assert.equal(replay.cases.incorrect.origin, "SUPPLIED_REPORT");
 assert.equal(replay.cases.correct.origin, "CONSTRUCTED_COUNTERFACTUAL");
 assert.equal(replay.cases.incomplete.origin, "CONSTRUCTED_COUNTERFACTUAL");
+for (const item of Object.values(replay.cases)) {
+  assert.equal(item.result.evidence_origin, "CONSTRUCTED_COUNTERFACTUAL_REPLAY");
+}
 
 const noPurchase = evaluateMission08Report(actualPurchasedReport, advisory, {
   purchase_verified: false,
