@@ -1,0 +1,27 @@
+name: FALSUM current UI DOM capture
+on:
+  push:
+    branches: [demo/fresh-capture-2026-12-03]
+    paths: ['scripts/capture-falsum-dom.mjs','.github/workflows/falsum-dom-capture.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/capture-falsum-dom.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FALSUM-CURRENT-UI-DOM-KIT
+          path: dom-kit/
+          if-no-files-found: error
