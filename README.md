@@ -23,7 +23,7 @@ FALSUM checks whether security-review claims agree with authenticated source evi
 | [External npm comparison](https://github.com/Iniwura/falsum/actions/runs/46885034105) | FALSUM and safedeps both 13/13 | Tie; 12 PyPI cases held by this module |
 | [Independent feedback](https://github.com/Iniwura/falsum/issues/113) | Public critique; attributable Codex-assisted 23/23 reproduction identified cleanup issue | Not independent human gold or customer adoption |
 | [Telegraph signal evidence](https://github.com/Iniwura/falsum/actions/runs/46740454008) | Testnet signal commitment recomputed and payment corroborated | Base Sepolia test USDC; Miner identity mapping incomplete |
-| [ACP settlement](https://github.com/Iniwura/falsum/actions/runs/46639002959) | Self-controlled job 83120; 0.010 USDC funded, 0.009 provider receipt | Base mainnet; not independent customer demand |
+| [ACP Job 83120](docs/PHASE5BS_ACP_LIVE_JOB_83120.md) / [Mission #08 evaluator](docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md) | Live self-controlled ACP v2 lifecycle; report evaluator distinguishes ACCEPT / REJECT / HOLD | Telegraph purchase on Base Sepolia; correct/incomplete cases are counterfactual replays; no independent customer adoption |
 | [Solana developer consumer](https://github.com/Iniwura/falsum/actions/runs/46787745557) / [invoice replay](https://github.com/Iniwura/falsum/actions/runs/46787745514) | Historical transfer corroboration; duplicate signature reuse rejected | Read-only, synthetic invoices, trusted local DB |
 
 ## Reproduce
@@ -44,7 +44,7 @@ Python 3.11+; 3.13 recommended. Install only the declared project dependencies. 
 ## Architecture
 - Python evidence validation: bounded claim extraction, OSV and reviewed advisory version applicability, original source/receipt binding.
 - Static web evidence: deterministic build with pinned, recorded data; historical synthetic cases and negative model experiments clearly separated.
-- Read-only commercial verification: Solana native payment evidence and local transactional invoice binding; recorded ACP and Telegraph evidence.
+- Commercial verification: Solana native payment evidence and local transactional invoice binding; live self-controlled ACP Job 83120, Telegraph purchase evidence and a source-bound Mission #08 ACCEPT/REJECT/HOLD evaluator.
 - Reusable developer CI and material contribution; no registered scoring adapter or automatic money movement.
 
 ## Limits and final status
@@ -155,9 +155,13 @@ it remains explicitly not submitted.
 
 [Verified Solana Anchor advisory material](docs/PHASE5AU_SOLANA_ANCHOR_EVIDENCE.md) authenticates three original Git sources and matches all 12 constructed target/version queries versus three for a citation-only baseline. [Original-source CI](https://github.com/Iniwura/falsum/actions/runs/45489641572) passed. A correct range-aware baseline would be equivalent. No model accuracy or Solana deployment claim. [Original upstream Rust runtime replay](https://github.com/Iniwura/falsum/actions/runs/45490186795) separately confirmed four fixed-revision passes and exactly one expected affected-revision assertion failure, with the three remaining controls passing. [Reproduce](docs/PHASE5AV_SOLANA_ANCHOR_RUNTIME.md).
 
-## ACP provider integration — read-only verified, prepare-only runtime
+## ACP Mission #08 — live self-controlled job and evaluator bridge
 
-[Phase 5BE](docs/PHASE5BE_ACP_PROVIDER_EVENTS.md) verifies the authenticated direct provider lookup through the installed official ACP Node SDK, records FALSUM's live offering metadata, and connects the existing bounded acceptance engine to ordered ACP event envelopes. The event handler plans `READY_FOR_BUDGET` and `READY_TO_SUBMIT` actions but executes no ACP mutation. Constructed event evidence demonstrates `ACCEPT`, `REJECT` and `HOLD` while keeping Telegraph purchase custody separate. The ACP dashboard sandbox and the CLI's `IS_TESTNET=true` environment are intentionally not conflated; no live ACP job, purchase, settlement or independent adoption is claimed.
+[Job 83120](docs/PHASE5BS_ACP_LIVE_JOB_83120.md) records the completed Base Mainnet ACP v2 lifecycle using separately registered FALSUM Buyer and FALSUM Provider agents under the same owner: 0.01 USDC escrow funded and 0.009 USDC observed at the provider. The purchased Telegraph report used 0.01 test USDC on Base Sepolia; the networks and payment legs are distinct.
+
+[Phase5BB–Phase5BG](docs/PHASE5BB_ACP_SECURITY_ACCEPTANCE.md) provide the bounded source evaluator, buyer-history adapter, provider preparation/event handling and strict Telegraph-to-ACP evidence binding. [Phase5BH](docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md) bridges the actual purchased Anchor report into an explicit three-outcome evaluator: a complete corroborated report is ACCEPT, the actual report with a contradicted root-cause narrative is REJECT, and an incomplete counterfactual is HOLD. The correct and incomplete cases are constructed replays, not extra live purchases or ACP jobs. The evaluator is pinned to one advisory and is not a general-purpose due-diligence semantic auditor.
+
+The live-capture verifier must be run against the owner's original evidence directory to regenerate the replay artifact and preserve the historical deliverable bytes. This is a self-controlled demonstration, not independent customer adoption or an autonomous production service. No new wallet, signer, payment, Telegraph purchase, ACP job or escrow funding is required for the replay.
 
 ## What FALSUM does, and does not yet do
 
