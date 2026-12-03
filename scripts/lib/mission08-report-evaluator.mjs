@@ -241,8 +241,13 @@ export function evaluateMission08ProviderFulfillment({
       !HASH.test(String(purchase.receipt_hash).replace(/^0x/, "")) ||
       !HASH.test(String(purchase.tx_hash).replace(/^0x/, "")) ||
       !HASH.test(String(purchase.signal_hash).replace(/^0x/, "")) ||
-      typeof purchase.result_id !== "string" || !purchase.result_id) {
+      typeof purchase.result_id !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(purchase.result_id)) {
     return hold("PURCHASE_BINDING_FIELDS_INCOMPLETE");
+  }
+  if (purchase.signal_hash !== telegraphReport?.signal_hash ||
+      telegraphReport?.cost_usd_total !== 0.01) {
+    return hold("PURCHASE_NOT_BOUND_TO_TELEGRAPH_REPORT");
   }
 
   const reportEvaluation = evaluateMission08Report(telegraphReport, advisory, evidence);
