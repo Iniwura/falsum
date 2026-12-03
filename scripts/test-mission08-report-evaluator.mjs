@@ -29,6 +29,8 @@ const advisory = {
 const telegraphReport = {
   intent: "SECURITY_REVIEW_GENERAL",
   input: { target: MISSION08_TARGET },
+  signal_hash: "0xc6001731a0bc4b02d9c65e1f61a7b71228f07d2eab3dfa1f15c63572e94d4ee6",
+  cost_usd_total: 0.01,
   result: {
     verdict: "Insecure",
     vulnerability_count: null,
@@ -202,6 +204,13 @@ assert.equal(missingAdvisory.reasons[0], "PINNED_ADVISORY_NOT_VERIFIED");
 const wrongBuyer = { ...jobContext, buyer: jobContext.provider };
 assert.equal(evaluateMission08ProviderFulfillment({
   jobContext: wrongBuyer, requirement, deliverable: providerDeliverable, telegraphReport, advisory, evidence,
+}).recommendation, "HOLD");
+
+const wrongSignalBinding = structuredClone(requirement);
+wrongSignalBinding.telegraph_purchase.signal_hash = "0x" + "0".repeat(64);
+assert.equal(evaluateMission08ProviderFulfillment({
+  jobContext, requirement: wrongSignalBinding, deliverable: providerDeliverable,
+  telegraphReport, advisory, evidence,
 }).recommendation, "HOLD");
 
 const tamperedRequirement = structuredClone(requirement);
