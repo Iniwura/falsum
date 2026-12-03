@@ -6,6 +6,7 @@ on:
       - 'src/falsum/phase5ca_acp_job_fulfillment.py'
       - 'tests/test_phase5ca_acp_job_fulfillment.py'
       - 'docs/PHASE5CA_ACP_JOB_FULFILLMENT.md'
+      - 'evidence/phase5ca-acp-job-fulfillment-demo.json'
       - '.github/workflows/phase5ca-acp-job-fulfillment.yml'
   pull_request:
     paths:
@@ -45,13 +46,16 @@ jobs:
           import json
           from pathlib import Path
           result = json.loads(Path('phase5ca-demo.json').read_text())
-          assert result['classification'] == 'CONSTRUCTED_DEMONSTRATION_ONLY'
-          assert result['all_cases_pass'] is True
+          evidence = json.loads(Path('evidence/phase5ca-acp-job-fulfillment-demo.json').read_text())
+          assert result['classification'] == evidence['classification'] == 'CONSTRUCTED_DEMONSTRATION_ONLY'
+          assert result['all_cases_pass'] is evidence['all_cases_pass'] is True
           assert {key: value['actual'] for key, value in result['cases'].items()} == {
-              'correct': 'ACCEPT', 'incorrect': 'REJECT', 'incomplete': 'HOLD'
-          }
+              key: value['decision'] for key, value in evidence['cases'].items()
+          } == {'correct': 'ACCEPT', 'incorrect': 'REJECT', 'incomplete': 'HOLD'}
           assert all(value['automatic_settlement_authorized'] is False
                      for value in result['cases'].values())
+          assert all(value['automatic_settlement_authorized'] is False
+                     for value in evidence['cases'].values())
           PY
       - uses: actions/upload-artifact@v4
         with:
