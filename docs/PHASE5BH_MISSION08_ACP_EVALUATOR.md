@@ -43,6 +43,7 @@ evaluateMission08ProviderFulfillment checks the buyer-side job context, exact fa
 - preserves the source URL and pinned advisory Git blob;
 - binds the receipt, transaction, signal, result ID, request digest and response digest to the buyer's requirement;
 - binds the signal and RPC digests and miner identifiers to caller-verified evidence;
+- requires both signal/RPC SHA-256 digests to be well-formed 64-character hexadecimal values and both miner identifiers to be non-empty positive identifiers before comparing them; null-equals-null is not accepted as provenance;
 - explicitly retains limitations (independent_keccak_recomputation=false, miner_id_mapping_verified=false, live_acp_job_verified=false);
 - does not claim security clearance or authorize automatic settlement.
 
@@ -80,7 +81,7 @@ Then run the read-only ACP settlement verifier with the same two directories:
 
     node scripts/verify-acp-83120-settlement.mjs <original-telegraph-capture-directory> <same-replay-output-directory>
 
-The verifier reads and compares the original live-evaluation.json but never rewrites it. Signal, RPC, advisory, requirement and provider-fulfilment replay artifacts are written to the separate output directory. Use a fresh output directory; existing derived artifacts are not overwritten. The settlement verifier reads the replay from that output directory and writes its settlement replay there too.
+The verifier reads and compares the original live-evaluation.json but never rewrites it. Signal, RPC, advisory, requirement and provider-fulfilment replay artifacts are written to the separate output directory. Use a fresh output directory; existing derived artifacts are not overwritten. The settlement verifier first binds the replay's job ID and chain ID to Job 83120 on Base Mainnet (8453), then reads the replay from that output directory and writes its settlement replay there too.
 
 ## Verification and limitations
 
