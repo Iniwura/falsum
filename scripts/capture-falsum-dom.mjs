@@ -5,6 +5,10 @@ const base = "https://falsum-evidence-lab.vercel.app";
 const sourceCommit = "6d288f4f9628a9efb436ce0e9178d8e2d60596c2";
 const out = "dom-kit";
 await fs.mkdir(out,{recursive:true});
+const fontBytes = await fs.readFile(process.env.ANTON_FONT_PATH || "/tmp/Anton-Regular.ttf");
+const fontBase64 = fontBytes.toString("base64");
+const fontStyle = `@font-face{font-family:"Anton";src:url(data:font/ttf;base64,${fontBase64}) format("truetype");font-weight:400;font-display:block}:root{--display:"Anton",Impact,"Arial Narrow","Helvetica Neue",Arial,sans-serif!important}`;
+if(process.env.ANTON_LICENSE_PATH) await fs.copyFile(process.env.ANTON_LICENSE_PATH,out+"/Anton-OFL.txt");
 const browser = await chromium.launch({headless:true});
 const page = await browser.newPage({viewport:{width:1920,height:920},deviceScaleFactor:1});
 page.setDefaultTimeout(20000);
@@ -13,6 +17,8 @@ const states = [];
 async function open(route) {
   const response = await page.goto(base+route,{waitUntil:"networkidle",timeout:60000});
   if (!response || response.status() !== 200) throw Error(route+" HTTP "+response?.status());
+  await page.addStyleTag({content:fontStyle});
+  await page.evaluate(()=>document.fonts.load("900 100px Anton"));
   await page.evaluate(()=>document.fonts.ready);
 }
 async function snap(name, selectors=[]) {
@@ -133,6 +139,7 @@ try {
     source:base,
     captured_at:new Date().toISOString(),
     viewport:{width:1920,height:920,deviceScaleFactor:1},
+    display_font:"Anton (SIL Open Font License; embedded in each snapshot for deterministic cross-platform rendering)",
     privacy_audit:"No credentials, private keys, real customer records or account identifiers are part of the captured pages. Fictional guided-review examples remain visibly labelled fictional.",
     state_count:states.length,
     states,

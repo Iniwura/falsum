@@ -19,7 +19,14 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright@1.55.0
       - run: npx playwright install --with-deps chromium
+      - name: Install display font for deterministic browser rendering
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf -o /tmp/Anton-Regular.ttf
+          curl -fsSL https://raw.githubusercontent.com/google/fonts/main/ofl/anton/OFL.txt -o /tmp/Anton-OFL.txt
       - run: node scripts/capture-falsum-dom.mjs
+        env:
+          ANTON_FONT_PATH: /tmp/Anton-Regular.ttf
+          ANTON_LICENSE_PATH: /tmp/Anton-OFL.txt
       - uses: actions/upload-artifact@v4
         with:
           name: FALSUM-CURRENT-UI-DOM-KIT
