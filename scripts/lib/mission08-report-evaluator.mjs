@@ -194,15 +194,19 @@ export function evaluateMission08Report(report, advisory, evidence = {}) {
 export function evaluateMission08ProviderFulfillment({
   jobContext, requirement, deliverable, telegraphReport, advisory, evidence = {},
 }) {
+  let jobContextMatched = false;
+  let reportEvaluation = null;
   const hold = reason => outcome("HOLD", [reason], evidence, {
-    underlying_report_recommendation: null,
-    job_context_matched: false,
+    underlying_report_recommendation: reportEvaluation?.recommendation ?? null,
+    job_context_matched: jobContextMatched,
     post_hoc_replay: evidence.post_hoc === true,
+    same_owner_self_controlled: requirement?.classification === "LIVE_SELF_CONTROLLED",
   });
   const reject = reason => outcome("REJECT", [reason], evidence, {
     underlying_report_recommendation: reportEvaluation?.recommendation ?? null,
-    job_context_matched: true,
+    job_context_matched: jobContextMatched,
     post_hoc_replay: evidence.post_hoc === true,
+    same_owner_self_controlled: requirement?.classification === "LIVE_SELF_CONTROLLED",
   });
 
   if (evidence.purchase_verified !== true) return hold("PURCHASE_EVIDENCE_NOT_VERIFIED");
@@ -219,6 +223,7 @@ export function evaluateMission08ProviderFulfillment({
       jobContext.buyer.toLowerCase() === jobContext.provider.toLowerCase()) {
     return hold("ACP_JOB_CONTEXT_MISMATCH");
   }
+  jobContextMatched = true;
   if (!exactKeys(requirement, REQUIREMENT_FIELDS) ||
       requirement.schema !== "falsum.acp.live-signal.request.v1" ||
       requirement.offering !== "verifySecurityReport" ||
@@ -246,7 +251,7 @@ export function evaluateMission08ProviderFulfillment({
     return hold("PURCHASE_NOT_BOUND_TO_TELEGRAPH_REPORT");
   }
 
-  const reportEvaluation = evaluateMission08Report(telegraphReport, advisory, evidence);
+  reportEvaluation = evaluateMission08Report(telegraphReport, advisory, evidence);
   if (reportEvaluation.recommendation === "HOLD") {
     return hold("UNDERLYING_REPORT_EVALUATION_HELD");
   }
