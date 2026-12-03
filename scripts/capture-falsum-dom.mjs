@@ -6,7 +6,7 @@ const sourceCommit = "6d288f4f9628a9efb436ce0e9178d8e2d60596c2";
 const out = "dom-kit";
 await fs.mkdir(out,{recursive:true});
 const fontPath = process.env.ANTON_FONT_PATH || "/tmp/Anton-Regular.ttf";
-const fontStyle = `:root{--display:"Anton",Impact,"Arial Narrow","Helvetica Neue",Arial,sans-serif!important}`;
+const fontStyle = `:root{--display:"Anton",Impact,"Arial Narrow","Helvetica Neue",Arial,sans-serif!important}html{scroll-behavior:auto!important}.hero h1,#headline,#main-heading{line-height:.96!important}.case-hero h3,.scene h2{line-height:.98!important}.section-head h2,.bottom h2{line-height:.98!important}.metric strong{line-height:.98!important}.verdict-word{line-height:1.05!important}`;
 await fs.copyFile(fontPath,out+"/Anton-Regular.ttf");
 if(process.env.ANTON_LICENSE_PATH) await fs.copyFile(process.env.ANTON_LICENSE_PATH,out+"/Anton-OFL.txt");
 const browser = await chromium.launch({headless:true});
