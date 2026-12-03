@@ -100,7 +100,7 @@ function isKnownFalseNarrative(summary) {
 
 function isSupportedCorrectNarrative(summary) {
   return summary.includes(MISSION08_ROOT_CAUSE) &&
-    /fixed in 1\.0\.2/i.test(summary);
+    /fixed in 1\.0\.2(?=$|[\s,;:!?)]|\.(?!\d))/i.test(summary);
 }
 
 function outcome(recommendation, reasons, evidence = {}, extra = {}) {
