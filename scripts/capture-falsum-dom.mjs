@@ -112,7 +112,7 @@ try {
   // Recorded model evidence: actual package/version controls and score states.
   await open("/proof/");
   await page.locator("#package-tabs").waitFor({state:"visible"});
-  await snap("proof-hero",[".navright","#headline",".stats","#package-tabs","#analysis"]);
+  await snap("proof-hero",[".navright","#headline",".stats","#package-tabs",".analysis"]);
   await page.locator("#version-1").click();
   await snap("proof-fixed",["#package-title","#version-0","#version-1","#catalogue-answer","#selected","#expected","#score-a","#score-b","#verdict"]);
   await page.locator('#package-tabs button[data-project="1"]').click();
