@@ -64,6 +64,7 @@ async function main(){
  const replayDir=process.argv[3]||path.join(dir,'mission08-replay-output');
  const outputDir=process.argv[3]&&process.argv[3]!=='--verify-deliverable-only'
   ? process.argv[3] : path.join(dir,'mission08-replay-output');
+ assert(path.resolve(outputDir)!==path.resolve(dir),'Use a separate output directory; original capture must remain read-only');
  await fs.mkdir(outputDir,{recursive:true});
  assert(process.argv.length<=4,'unexpected command arguments');
  const raw=await fs.readFile(path.join(dir,'live-evaluation.json'));
