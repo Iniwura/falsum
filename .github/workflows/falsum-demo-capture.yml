@@ -1,0 +1,41 @@
+name: FALSUM fresh demo browser capture
+
+on:
+  push:
+    branches:
+      - demo/fresh-capture-2026-12-03
+    paths:
+      - "scripts/capture-falsum-demo.mjs"
+      - ".github/workflows/falsum-demo-capture.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned Playwright
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.55.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Record the actual restored public FALSUM interface
+        env:
+          OUTPUT_DIR: falsum-demo-footage
+        run: node scripts/capture-falsum-demo.mjs
+      - name: Upload fresh product footage and capture manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FALSUM-FRESH-PRODUCT-FOOTAGE
+          path: falsum-demo-footage/
+          if-no-files-found: error
+          retention-days: 30
