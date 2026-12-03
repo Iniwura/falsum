@@ -17,7 +17,8 @@
         "SUPPORTED",
         "SUPPORTED"
       ],
-      "automatic_settlement_authorized": false
+      "automatic_settlement_authorized": false,
+      "free_text_semantics_verified": false
     },
     "incorrect": {
       "expected": "REJECT",
@@ -25,7 +26,8 @@
       "contradicted_claim": "sanctions_status",
       "submitted_value": "MATCH",
       "independent_source_value": "NO_MATCH",
-      "automatic_settlement_authorized": false
+      "automatic_settlement_authorized": false,
+      "free_text_semantics_verified": false
     },
     "incomplete": {
       "expected": "HOLD",
@@ -36,7 +38,8 @@
       "required_sections": 5,
       "required_claims_present": 4,
       "required_claims": 5,
-      "automatic_settlement_authorized": false
+      "automatic_settlement_authorized": false,
+      "free_text_semantics_verified": false
     }
   },
   "limits": [
