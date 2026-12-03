@@ -35,7 +35,7 @@ PYTHONPATH=src python -m falsum.phase5ca_acp_job_fulfillment --demo
 PYTHONPATH=src python -m unittest discover -s tests -p 'test_phase5ca_acp_job_fulfillment.py' -v
 ```
 
-The demonstration uses a **fictional** entity, `Northstar Holdings Ltd`, and `.example.test` source URLs. No real company, public registry, paid model, wallet, ACP transaction or external source was queried. The deterministic outcomes are:
+The demonstration uses a **fictional** entity, `Northstar Holdings Ltd`, and `.example.test` source URLs, with distinct synthetic buyer, seller and evaluator identities on a Base Sepolia fixture chain ID. No real company, public registry, paid model, wallet, ACP transaction or external source was queried. The deterministic outcomes are:
 
 | Demonstration submission | Deliberate condition | Expected evaluator decision |
 |---|---|---|
