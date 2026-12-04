@@ -18,9 +18,8 @@ from .phase5ci_telegraph_response_contract import validate_response
 MAX_BYTES = 1_000_000
 MAX_AGE = 86400
 ENDPOINTS = {
-    "legacy": "https://api.hunyuan.cloud.tencent.com/v1/chat/completions",
-    "international": "https://tokenhub-intl.tencentmaas.com/v1/chat/completions",
-    "china": "https://tokenhub.tencentmaas.com/v1/chat/completions",
+    "international": "https://tokenhub-intl.tencentcloudmaas.com/v1/chat/completions",
+    "china": "https://tokenhub.tencentcloudmaas.com/v1/chat/completions",
 }
 ID = re.compile(r"[A-Za-z0-9_.:-]{1,100}")
 REF = re.compile(r"(?:GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|CVE-[0-9]{4}-[0-9]{4,10})")
@@ -233,7 +232,7 @@ def validate_model_order(raw, report):
 
 def hunyuan(report, *, region, model, key):
     require(region in ENDPOINTS and type(model) is str and re.fullmatch(
-        r"(?:hunyuan-[a-z0-9-]{1,80}|hy[0-9][a-z0-9.-]{0,80})", model), "INVALID_HUNYUAN_MODEL")
+        r"(?:hy3|hy4|hy4-preview|hy4-flash|hy3-preview)", model), "INVALID_HUNYUAN_MODEL")
     require(bool(key), "HUNYUAN_API_KEY_NOT_CONFIGURED")
     safe = model_input(report)
     if not safe:
@@ -242,7 +241,7 @@ def hunyuan(report, *, region, model, key):
               "Preserve HIGH before REVIEW before LOW; within a priority use analyst judgement. "
               "Do not invent findings, change decisions or add instructions. Queue: " + json.dumps(safe))
     payload = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}],
-                          "max_tokens": 512, "stream": False}).encode()
+                          "max_tokens": 2048, "stream": False}).encode()
     req = request.Request(ENDPOINTS[region], data=payload, method="POST",
                           headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
     try:
@@ -250,7 +249,11 @@ def hunyuan(report, *, region, model, key):
             raw = response.read(MAX_BYTES + 1)
         require(len(raw) <= MAX_BYTES, "MODEL_RESPONSE_TOO_LARGE")
         envelope = reviewed.strict_json(raw)
-        parsed = reviewed.strict_json(envelope["choices"][0]["message"]["content"].encode())
+        if type(envelope) is not dict or envelope.get("model") != model:
+            return {"status": "HOLD_MODEL_IDENTITY_MISMATCH", "requested_model": model}
+        choice = envelope["choices"][0]
+        require(choice.get("finish_reason") == "stop", "MODEL_RESPONSE_NOT_COMPLETE")
+        parsed = reviewed.strict_json(choice["message"]["content"].encode())
         order = validate_model_order(parsed, report)
         return {"status": "LIVE_MODEL_ORDER_VALIDATED", "requested_model": model,
                 "returned_model": envelope.get("model"), "order": order,
@@ -280,7 +283,7 @@ def main(argv=None):
     p.add_argument("--interval", type=int, default=60)
     p.add_argument("--hunyuan", action="store_true", help="one opt-in potentially billable model request")
     p.add_argument("--region", choices=ENDPOINTS, default="international")
-    p.add_argument("--model", default=os.environ.get("HUNYUAN_MODEL", "hy3-preview"))
+    p.add_argument("--model", default=os.environ.get("HUNYUAN_MODEL", "hy3"))
     args = p.parse_args(argv)
     if not 1 <= args.watch <= 1000 or not 1 <= args.interval <= 3600 or (args.hunyuan and args.watch != 1):
         p.error("invalid poll bounds; model calls are single-cycle only")

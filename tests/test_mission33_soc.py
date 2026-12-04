@@ -100,12 +100,30 @@ class SOC(unittest.TestCase):
 
     def test_model_response_mock_not_live(self):
         report = run(snapshot())
-        raw = json.dumps({"model": "hy3-preview", "choices": [{"message": {"content": '{"order":[0,1,2]}'}}]}).encode()
+        raw = json.dumps({"model": "hy3", "choices": [{"finish_reason": "stop", "message": {"content": '{"order":[0,1,2]}'}}]}).encode()
         with patch.object(soc.request, "build_opener") as opener:
             opener.return_value.open.return_value.__enter__.return_value.read.return_value = raw
-            result = soc.hunyuan(report, region="international", model="hy3-preview", key="mock-only")
+            result = soc.hunyuan(report, region="international", model="hy3", key="mock-only")
+            req = opener.return_value.open.call_args.args[0]
+            self.assertEqual(req.full_url, "https://tokenhub-intl.tencentcloudmaas.com/v1/chat/completions")
+            self.assertEqual(json.loads(req.data)["model"], "hy3")
+            self.assertEqual(req.get_header("Authorization"), "Bearer mock-only")
         self.assertEqual(result["status"], "LIVE_MODEL_ORDER_VALIDATED")
         self.assertFalse(result["authority"])
+
+    def test_model_mismatch_and_truncation_hold(self):
+        report = run(snapshot())
+        for returned, reason, expected in (
+            ("deepseek-v3.2", "stop", "HOLD_MODEL_IDENTITY_MISMATCH"),
+            ("hy3", "length", "HOLD_MODEL_UNAVAILABLE_OR_INVALID"),
+        ):
+            raw = json.dumps({"model": returned, "choices": [{"finish_reason": reason,
+                "message": {"content": '{"order":[0,1,2]}'}}]}).encode()
+            with patch.object(soc.request, "build_opener") as opener:
+                opener.return_value.open.return_value.__enter__.return_value.read.return_value = raw
+                result = soc.hunyuan(report, region="international", model="hy3", key="mock-only")
+            self.assertEqual(result["status"], expected)
+            self.assertNotIn("order", result)
 
     def test_invalid_snapshot_scan_holds(self):
         with tempfile.TemporaryDirectory() as d:
