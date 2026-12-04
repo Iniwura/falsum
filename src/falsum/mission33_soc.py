@@ -17,6 +17,7 @@ from .phase5ci_telegraph_response_contract import validate_response
 
 MAX_BYTES = 1_000_000
 MAX_AGE = 86400
+BUSINESS_ERROR_CODE = re.compile(r"^[0-9]{6}$")
 ENDPOINTS = {
     "international": "https://tokenhub-intl.tencentcloudmaas.com/v1/chat/completions",
     "china": "https://tokenhub.tencentcloudmaas.com/v1/chat/completions",
@@ -212,6 +213,23 @@ class NoRedirect(request.HTTPRedirectHandler):
         return None
 
 
+def sanitize_business_error_code(raw):
+    """Return only Tencent's six-digit business code from a JSON error body."""
+    if type(raw) not in (bytes, bytearray) or len(raw) > MAX_BYTES:
+        return None
+    try:
+        envelope = reviewed.strict_json(bytes(raw))
+    except (TypeError, ValueError, UnicodeError):
+        return None
+    if type(envelope) is not dict or type(envelope.get("error")) is not dict:
+        return None
+    candidate = envelope["error"].get("code")
+    if type(candidate) not in (str, int):
+        return None
+    candidate = str(candidate)
+    return candidate if BUSINESS_ERROR_CODE.fullmatch(candidate) else None
+
+
 def model_input(report):
     # No hostnames, asset IDs, versions, user-provided narrative, source URLs or credentials.
     return [{"index": i, "kind": r["kind"], "priority": r["priority"], "decision": r["decision"],
@@ -261,8 +279,14 @@ def hunyuan(report, *, region, model, key):
                 "response_sha256": hashlib.sha256(raw).hexdigest(), "authority": False}
     except error.HTTPError as exc:
         code = exc.code
-        exc.close()
-        return {"status": "HOLD_MODEL_HTTP_ERROR", "http_status": code}
+        try:
+            body = exc.read(MAX_BYTES + 1)
+        except (OSError, ValueError, AttributeError, TypeError):
+            body = b""
+        finally:
+            exc.close()
+        return {"status": "HOLD_MODEL_HTTP_ERROR", "http_status": code,
+                "business_error_code": sanitize_business_error_code(body)}
     except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError):
         return {"status": "HOLD_MODEL_UNAVAILABLE_OR_INVALID"}
 
