@@ -39,6 +39,40 @@
     "live_readback_snapshot_sha256": "2bd2f54eaa9ccc23b8e51f15a3189e926aba5c9074e3d80bdd8e1aec82650a25",
     "intent_schema_capture_sha256": "eeacc987892dbe01da707d6e574dbc9738b1d6c56fdf6fb5514bdbec4f78c3d8"
   },
+  "reference_freeze": {
+    "path": "data/mission14-cve-2023-25915-reference.json",
+    "status": "FROZEN_INDEPENDENT_SOURCES",
+    "nvd_primary_score": 8.8,
+    "divd_cna_score": 9.9,
+    "resolved_live_authority": "NVD_PRIMARY",
+    "authority_basis": "The live cvss_base_score description explicitly says NVD primary score.",
+    "unspecified_authority_behavior": "HOLD_AUTHORITY_AMBIGUITY; do not reject either 8.8 or 9.9"
+  },
+  "severity_triage": {
+    "consumer": "src/falsum/mission14_severity_triage.py",
+    "focused_tests_passed": 8,
+    "cases": {
+      "correct_nvd_8_8": {
+        "status": "VERIFIED_AUTHORITY_SCORE",
+        "decision": "PRIORITIZE_IMMEDIATE_REVIEW",
+        "triage_action": "IMMEDIATE_REVIEW_DUE_TO_KEV"
+      },
+      "incorrect_nvd_7_5": {
+        "status": "AUTHORITY_SCORE_MISMATCH",
+        "decision": "HOLD_SCORE_MISMATCH_MANUAL_REVIEW"
+      },
+      "ambiguous_divd_9_9_without_authority": {
+        "status": "AUTHORITY_UNSPECIFIED_AMBIGUOUS",
+        "decision": "HOLD_AUTHORITY_AMBIGUITY",
+        "rejected": false
+      },
+      "missing_response": {
+        "status": "MISSING_SCORE_RESPONSE",
+        "decision": "HOLD_MISSING_SCORE",
+        "zero_invented": true
+      }
+    }
+  },
   "proposed_request": {
     "intent": "VULNERABILITY_TRIAGE_GENERAL",
     "params": {"cve_id": "CVE-2023-25915"},
