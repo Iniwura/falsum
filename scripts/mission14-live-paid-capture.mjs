@@ -36,6 +36,8 @@ assert(EXPECTED_PAY_TO.length === 42, 'configured payee must be a 20-byte EVM ad
 const sha256 = (raw) => crypto.createHash('sha256').update(raw).digest('hex');
 const lower = (value) => String(value ?? '').toLowerCase();
 const utc = () => new Date().toISOString();
+const monotonicNow = () => process.hrtime.bigint();
+const monotonicMilliseconds = (started, ended) => Number(ended - started) / 1e6;
 const jsonBytes = (value) => Buffer.from(JSON.stringify(value), 'utf8');
 const prettyBytes = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n', 'utf8');
 
@@ -89,6 +91,43 @@ async function writeExclusive(out, name, bytes) {
 
 async function writeJson(out, name, value) {
   await writeExclusive(out, name, prettyBytes(value));
+}
+
+async function writeOrVerifyExclusive(out, name, bytes) {
+  try {
+    await writeExclusive(out, name, bytes);
+    return 'written';
+  } catch (error) {
+    if (error?.code !== 'EEXIST') throw error;
+    const existing = await fs.readFile(path.join(out, name));
+    assert(existing.equals(bytes), `${name} already exists with different content`);
+    return 'preserved';
+  }
+}
+
+/**
+ * Persist the paid-response boundary before any parsing, RPC read or evaluation.
+ * The body and allowlisted headers are written as received; status and the
+ * monotonic paid-request latency are written alongside them. A failure is
+ * surfaced to the caller and no downstream processing should continue.
+ */
+export async function persistPaidResponseBoundary({
+  output,
+  responseRaw,
+  responseHeaders,
+  status,
+  latency,
+  writeExclusiveImpl = writeExclusive,
+}) {
+  assert(Buffer.isBuffer(responseRaw), 'paid response bytes are required');
+  assert(responseHeaders && typeof responseHeaders === 'object', 'paid response headers are required');
+  assert(Number.isInteger(status), 'paid response status is required');
+  assert(latency && typeof latency === 'object', 'paid response latency is required');
+  await writeExclusiveImpl(output, 'response.json', responseRaw);
+  await writeExclusiveImpl(output, 'response-headers.json', prettyBytes(responseHeaders));
+  await writeExclusiveImpl(output, 'status.txt', Buffer.from(String(status), 'utf8'));
+  await writeExclusiveImpl(output, 'latency.json', prettyBytes(latency));
+  return {response: 'response.json', headers: 'response-headers.json', status: 'status.txt', latency: 'latency.json'};
 }
 
 function descriptors(value) {
@@ -173,9 +212,9 @@ export async function writePaidCaptureArtifacts({
   assert(Buffer.isBuffer(requestRaw), 'request bytes are required');
   assert(typeof quoteHeader === 'string' && quoteHeader.length > 0, 'quote header is required');
   assert(Buffer.isBuffer(responseRaw), 'response bytes are required');
-  await writeExclusive(output, 'request.json', requestRaw);
-  await writeJson(output, 'quote-headers.json', {'payment-required': quoteHeader});
-  await writeJson(output, 'quote.json', quote);
+  await writeOrVerifyExclusive(output, 'request.json', requestRaw);
+  await writeOrVerifyExclusive(output, 'quote-headers.json', prettyBytes({'payment-required': quoteHeader}));
+  await writeOrVerifyExclusive(output, 'quote.json', prettyBytes(quote));
   await writeExclusive(output, 'status.txt', Buffer.from(String(status), 'utf8'));
   await writeExclusive(output, 'response.json', responseRaw);
   await writeJson(output, 'response-headers.json', responseHeaders);
@@ -280,7 +319,23 @@ function buildTransactionVerification({receipt, paymentResponse, signal, rpcRece
   };
 }
 
-async function postPaidOnce({server, fetchImpl, requestRaw, quote, output, baseUrl, request, schema, providerCount, quoteHeader, startedAt}) {
+export async function postPaidOnce({
+  server,
+  fetchImpl,
+  requestRaw,
+  quote,
+  output,
+  baseUrl,
+  request,
+  schema,
+  providerCount,
+  quoteHeader,
+  startedAt,
+  writeExclusiveImpl = writeExclusive,
+  writeJsonImpl = writeJson,
+  evaluateImpl = pythonEvaluation,
+  rpcImpl = rpc,
+}) {
   let used = false;
   const askUrl = `${baseUrl}${ASK_PATH}`;
   const paidResult = await new Promise((resolve) => {
@@ -326,14 +381,34 @@ async function postPaidOnce({server, fetchImpl, requestRaw, quote, output, baseU
           payload: {authorization, signature},
         };
         const paymentSignature = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64');
-        const paidStarted = Date.now();
+        const paidStartedMonotonic = monotonicNow();
+        const paidStartedAt = utc();
         const result = await fetchBytes(fetchImpl, askUrl, {
           method: 'POST',
           headers: {'content-type': 'application/json', 'PAYMENT-SIGNATURE': paymentSignature},
           body: requestRaw,
         });
         const responseReceivedAt = utc();
+        const responseReceivedMonotonic = monotonicNow();
         const responseHeaders = safeResponseHeaders(result.response.headers);
+        const latency = {
+          schema: 'falsum.mission14.latency.v1',
+          monotonic_clock: 'process.hrtime.bigint',
+          request_sent_at_utc: startedAt,
+          paid_request_sent_at_utc: paidStartedAt,
+          response_received_at_utc: responseReceivedAt,
+          paid_post_round_trip_ms: monotonicMilliseconds(paidStartedMonotonic, responseReceivedMonotonic),
+          server_duration_ms: Number.isFinite(Number(result.response.headers.get('x-telegraph-duration-ms')))
+            ? Number(result.response.headers.get('x-telegraph-duration-ms')) : null,
+        };
+        await persistPaidResponseBoundary({
+          output,
+          responseRaw: result.raw,
+          responseHeaders,
+          status: result.response.status,
+          latency,
+          writeExclusiveImpl,
+        });
         const report = parseJson(result.raw, 'paid response');
         const receipt = result.response.headers.has('x-telegraph-receipt')
           ? decodeHeader(result.response.headers.get('x-telegraph-receipt'), 'x-telegraph-receipt') : {missing: true};
@@ -348,8 +423,8 @@ async function postPaidOnce({server, fetchImpl, requestRaw, quote, output, baseU
           const signalResult = await fetchBytes(fetchImpl, `${baseUrl}/engine/v1/signal/${signalHash}`, {method: 'GET', headers: {accept: 'application/json'}});
           publicSignal = parseJson(signalResult.raw, 'public signal');
           const [rpcReceiptResult, chainResult] = await Promise.all([
-            rpc(fetchImpl, 'eth_getTransactionReceipt', [receipt.tx_hash]),
-            rpc(fetchImpl, 'eth_chainId'),
+            rpcImpl(fetchImpl, 'eth_getTransactionReceipt', [receipt.tx_hash]),
+            rpcImpl(fetchImpl, 'eth_chainId'),
           ]);
           transactionReceipt = rpcReceiptResult.json.result;
           chainId = chainResult.json;
@@ -361,14 +436,12 @@ async function postPaidOnce({server, fetchImpl, requestRaw, quote, output, baseU
           transactionVerification.chain_id_response_sha256 = sha256(chainResult.raw);
           transactionVerification.public_signal_sha256 = sha256(signalResult.raw);
         }
-        const responsePath = path.join(output, 'response.json');
-        await writeExclusive(output, 'response.json', result.raw);
         const evaluationInput = scoreResponse(report);
         const evaluationPath = path.join(output, 'provider-score.json');
-        await writeJson(output, 'provider-score.json', evaluationInput);
+        await writeJsonImpl(output, 'provider-score.json', evaluationInput);
         let authorityEvaluation;
         try {
-          authorityEvaluation = pythonEvaluation({
+          authorityEvaluation = await evaluateImpl({
             responsePath: evaluationPath,
             description: schema.responseField.description,
             referencePath: path.resolve(REFERENCE_PATH),
@@ -380,16 +453,6 @@ async function postPaidOnce({server, fetchImpl, requestRaw, quote, output, baseU
             error: error.message,
           };
         }
-        const latency = {
-          schema: 'falsum.mission14.latency.v1',
-          request_sent_at_utc: startedAt,
-          paid_request_sent_at_utc: new Date(paidStarted).toISOString(),
-          response_received_at_utc: responseReceivedAt,
-          end_to_end_ms: Date.now() - new Date(startedAt).getTime(),
-          paid_post_round_trip_ms: Date.now() - paidStarted,
-          server_duration_ms: Number.isFinite(Number(result.response.headers.get('x-telegraph-duration-ms')))
-            ? Number(result.response.headers.get('x-telegraph-duration-ms')) : null,
-        };
         const resultSummary = {
           schema: 'falsum.mission14.paid-result.v1',
           status: result.response.status === 200 && transactionVerification.verified ? 'PAID_RESPONSE_AND_TRANSACTION_VERIFIED' : 'HOLD_PAID_RESPONSE_VERIFICATION',
@@ -414,24 +477,21 @@ async function postPaidOnce({server, fetchImpl, requestRaw, quote, output, baseU
           automatic_retry: false,
           mainnet_payment: false,
         };
-        await writeExclusive(output, 'status.txt', Buffer.from(String(result.response.status), 'utf8'));
-        await writeJson(output, 'response-headers.json', responseHeaders);
-        await writeJson(output, 'receipt.json', receipt);
-        await writeJson(output, 'payment-response.json', paymentResponse);
-        await writeJson(output, 'public-signal.json', publicSignal);
-        await writeJson(output, 'transaction-receipt.json', transactionReceipt);
-        await writeJson(output, 'chain-id.json', chainId);
-        await writeJson(output, 'transaction-verification.json', transactionVerification);
-        await writeJson(output, 'authority-evaluation.json', authorityEvaluation);
-        await writeJson(output, 'latency.json', latency);
-        await writeJson(output, 'paid-result.json', resultSummary);
+        await writeJsonImpl(output, 'receipt.json', receipt);
+        await writeJsonImpl(output, 'payment-response.json', paymentResponse);
+        await writeJsonImpl(output, 'public-signal.json', publicSignal);
+        await writeJsonImpl(output, 'transaction-receipt.json', transactionReceipt);
+        await writeJsonImpl(output, 'chain-id.json', chainId);
+        await writeJsonImpl(output, 'transaction-verification.json', transactionVerification);
+        await writeJsonImpl(output, 'authority-evaluation.json', authorityEvaluation);
+        await writeJsonImpl(output, 'paid-result.json', resultSummary);
         const names = [
           'request.json', 'quote-headers.json', 'quote.json', 'status.txt', 'response.json',
           'response-headers.json', 'receipt.json', 'payment-response.json', 'public-signal.json',
           'transaction-receipt.json', 'chain-id.json', 'transaction-verification.json',
           'provider-score.json', 'authority-evaluation.json', 'latency.json', 'paid-result.json',
         ];
-        await writeJson(output, 'capture-inventory.json', await inventory(output, names));
+        await writeJsonImpl(output, 'capture-inventory.json', await inventory(output, names));
         resolve({resultSummary, responseHeaders});
         return send(res, 200, `HTTP ${result.response.status}\nEvidence saved locally.\nDo not retry automatically.`);
       } catch (error) {
