@@ -26,10 +26,12 @@ The snapshot must be atomically refreshed by an operator-owned collector; each p
 Optional model invocation (configure HUNYUAN_API_KEY in your local environment, not the repository; verify the model ID in your Tencent console first):
 
 ```sh
-python -m falsum.mission33_soc --snapshot /path/to/snapshot.json --hunyuan --region international --model hy3-preview
+python -m falsum.mission33_soc --snapshot /path/to/snapshot.json --hunyuan --region international --model hy3
 ```
 
-The legacy Hunyuan endpoint can be selected with --region legacy and --model hunyuan-turbos-latest. A model call can incur charges and is never automatically repeated. References: https://cloud.tencent.com/document/product/1729/111007 and https://cloud.tencent.com.cn/document/product/1823/130078.
+TokenHub international uses Singapore (Global), https://tokenhub-intl.tencentcloudmaas.com/v1/chat/completions, and Hy3 model ID hy3. The key must be created on TokenHub for the selected region and model. The retired legacy route is removed from this follow-up. A model call can incur charges and is never automatically repeated. The response must identify the requested model, finish normally, and pass the existing strict queue-order contract. Any model mismatch or incomplete output remains HOLD. For non-2xx responses, the adapter reads only a bounded JSON error body and retains only a six-digit Tencent business error code; it never returns error messages, request IDs, credentials or the raw body. References: https://www.tencentcloud.com/ind/document/product/1300/80632, https://cloud.tencent.com/document/product/1823/130079, https://cloud.tencent.com/document/product/1823/135872 and https://cloud.tencent.com/document/product/1823/131595.
+
+**Chronology:** This compatibility follow-up is dated December 4, 2026, after the original development cutoff. The pre-cutoff Mission #33 evidence remains pinned at 35ff7f78e968a9c7a0e15268ef0741c2b46a3cca and https://github.com/Iniwura/falsum/pull/269#issuecomment-7390151729. Do not represent this follow-up or any subsequent live validation as work completed before the cutoff. Organizer eligibility for this later work is not established.
 
 For Anchor alerts, pass the original advisory file using --anchor-advisory; the existing Phase 5BB source-bound validator checks its pinned Git blob, and a missing source is HOLD. Keep production snapshots and raw responses local. No sensitive data should enter the repository or CI artifacts.
 

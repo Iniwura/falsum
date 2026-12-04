@@ -1,0 +1,89 @@
+{
+  "schema": "falsum.mission33.verification.v1",
+  "mission": "FALSUM Mission #33",
+  "repository": "Iniwura/falsum",
+  "pull_request": 270,
+  "commit": "946395ace4944e1104fb3e873061eb96b89b5e3d",
+  "execution_date_utc": "2026-12-04",
+  "executed_at_utc": "2026-12-04T16:47:45.561203+00:00",
+  "pre_cutoff_reference": {
+    "historical_development_commit": "35ff7f78e968a9c7a0e15268ef0741c2b46a3cca",
+    "historical_evidence_date_utc": "2026-12-01T04:10:38.089837709Z",
+    "historical_telegraph_response_sha256": "917f9b2a39469bd52b45fa65e8f80cf5492489ea9d7f06d2ef8c2ba98056ed5a",
+    "intent": "SECURITY_REVIEW_GENERAL",
+    "target": "Review anchor-lang 1.0.1 for GHSA-c6rc-8jpp-2fgc applicability",
+    "supplied_as_untrusted_input": true,
+    "fresh_purchase": false
+  },
+  "anchor_advisory": {
+    "advisory_id": "GHSA-c6rc-8jpp-2fgc",
+    "cve": "CVE-2026-45137",
+    "source_git_blob_sha1": "6330f908c7aedcfb1fb335aee605939e843cebc6",
+    "provided_bytes_sha256": "b5d6cf91485a39984c5acbefb22423e80a158e4536d5f15505327859e46d7888",
+    "source_is_current_feed": false,
+    "source_bound_validation": "PASS"
+  },
+  "soc_workflow": {
+    "snapshot_classification": "CONSTRUCTED_DEMO",
+    "snapshot_sha256": "e4740a471f3328427ea0dfadb1f34439831fd3c22615e3b7d16f8f97e20e386d",
+    "status": "REVIEW_REQUIRED",
+    "security_clearance": false,
+    "queue": [
+      {
+        "alert_id": "dependency",
+        "kind": "vulnerability",
+        "priority": "HIGH",
+        "decision": "PINNED_ADVISORY_APPLIES",
+        "candidate_count": 1,
+        "recommended_action": "CHECK_CURRENT_ADVISORY_AND_PLAN_PATCH"
+      },
+      {
+        "alert_id": "historical-anchor",
+        "kind": "vulnerability",
+        "priority": "HIGH",
+        "decision": "PINNED_ADVISORY_APPLIES",
+        "candidate_count": 1,
+        "recommended_action": "CHECK_CURRENT_ADVISORY_AND_PLAN_PATCH"
+      },
+      {
+        "alert_id": "incident",
+        "kind": "infrastructure",
+        "priority": "HIGH",
+        "decision": "OPERATOR_REPORTED_REPEATED_5XX",
+        "candidate_count": 1,
+        "recommended_action": "ESCALATE_AND_CORRELATE_HEALTH_LOGS"
+      },
+      {
+        "alert_id": "domain",
+        "kind": "suspicious_domain",
+        "priority": "REVIEW",
+        "decision": "OPERATOR_INDICATOR_MATCH",
+        "candidate_count": 1,
+        "recommended_action": "ANALYST_VALIDATE_INDICATOR_AND_DNS_LOGS"
+      }
+    ],
+    "historical_telegraph_scope_check": "HOLD_INCOMPLETE_OR_INVALID",
+    "telegraph_purchase_authenticated_by_soc": false,
+    "inventory_origin_authenticated": false,
+    "advisory_freshness_verified": false,
+    "continuous_customer_operation_verified": false
+  },
+  "hunyuan": {
+    "region": "international",
+    "endpoint": "https://tokenhub-intl.tencentcloudmaas.com/v1/chat/completions",
+    "requested_model": "hy3",
+    "request_attempted": false,
+    "status": "BLOCKED_PRECALL_API_KEY_NOT_VISIBLE",
+    "paid_requests": 0,
+    "api_key_exposed": false
+  },
+  "safety_boundaries": {
+    "frozen_evaluator_modified": false,
+    "automatic_response_sent": false,
+    "payment_or_transaction_performed": false,
+    "external_system_modified": false,
+    "raw_api_response_published": false,
+    "api_key_published": false,
+    "analyst_queue_authority": "REVIEW_ONLY"
+  }
+}
