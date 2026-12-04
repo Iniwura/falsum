@@ -275,3 +275,36 @@ test('duplicate submissions are rejected without a second paid request', async (
   assert.equal(mock.calls.filter((call) => call.url.endsWith('/ask')).length, 1);
   await closeSubmitServer(server);
 });
+
+test('overlapping POST bodies cannot bypass the single-attempt guard', async () => {
+  const output = await fs.mkdtemp(path.join(os.tmpdir(), 'mission14-paid-concurrent-'));
+  await fs.writeFile(path.join(output,'request.json'),requestRaw);
+  await fs.writeFile(path.join(output,'quote-headers.json'),JSON.stringify({'payment-required':quoteHeader},null,2)+'\n');
+  await fs.writeFile(path.join(output,'quote.json'),JSON.stringify(quote,null,2)+'\n');
+  const mock = mockFetch({headers:paidHeaders()});
+  const server = await openSubmitServer();
+  try {
+    const resultPromise = postPaidOnce(commonArgs(server,output,mock.fetchImpl));
+    const body = JSON.stringify({authorization:authorization(),signature});
+    let release;
+    const first = new Promise((resolve,reject) => {
+      const req = http.request({hostname:'localhost',port:server.port,path:server.path,method:'POST',headers:{origin:'http://localhost:'+server.port,'content-type':'application/json','content-length':Buffer.byteLength(body)}},res=>{res.resume();res.on('end',()=>resolve(res.statusCode))});
+      req.on('error',reject);
+      req.write(body.slice(0,1));
+      release=()=>req.end(body.slice(1));
+    });
+    // Wait until the first request is dispatched and suspended reading the body.
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('first request not dispatched')),5000);
+      server.httpServer.once('request',()=>{clearTimeout(timer);resolve()});
+    });
+    let second;
+    try { second=await submit(server); } finally { release(); }
+    assert.equal(second.status,409);
+    assert.equal(await first,200);
+    await resultPromise;
+    assert.equal(mock.calls.filter(c=>c.url.endsWith('/ask')).length,1);
+    const latency=JSON.parse(await fs.readFile(path.join(output,'latency.json'),'utf8'));
+    assert.equal(latency.server_duration_ms,null);
+  } finally { await closeSubmitServer(server); await fs.rm(output,{recursive:true,force:true}); }
+});

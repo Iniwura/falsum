@@ -354,11 +354,13 @@ export async function postPaidOnce({
       }
       if (req.method !== 'POST' || req.headers.origin !== `http://localhost:${server.port}`) return send(res, 403, 'Forbidden');
       if (used) return send(res, 409, 'Already submitted; inspect evidence before any retry.');
+      // Claim synchronously before the first await: concurrent POSTs cannot both pay.
+      used = true;
       let raw = '';
       try {
         for await (const chunk of req) {
           raw += chunk;
-          if (raw.length > 16000) return send(res, 413, 'Too large');
+          if (raw.length > 16000) throw new Error('Submission too large');
         }
         const submitted = JSON.parse(raw);
         const authorization = submitted?.authorization;
@@ -398,7 +400,7 @@ export async function postPaidOnce({
           paid_request_sent_at_utc: paidStartedAt,
           response_received_at_utc: responseReceivedAt,
           paid_post_round_trip_ms: monotonicMilliseconds(paidStartedMonotonic, responseReceivedMonotonic),
-          server_duration_ms: Number.isFinite(Number(result.response.headers.get('x-telegraph-duration-ms')))
+          server_duration_ms: result.response.headers.has('x-telegraph-duration-ms') && Number.isFinite(Number(result.response.headers.get('x-telegraph-duration-ms')))
             ? Number(result.response.headers.get('x-telegraph-duration-ms')) : null,
         };
         await persistPaidResponseBoundary({
