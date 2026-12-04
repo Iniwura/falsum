@@ -1,5 +1,19 @@
-# Mission 09 local heartbeat replay
-Read the [frozen contract](MISSION09_HEARTBEAT_CONTRACT.md). This is an actual finite local review runtime, not a live Telegraph purchase client. The manifest, packet and SQLite file must be separate owner-controlled paths in a private directory. Trusted operator must supply actual capture time and independently known packet digest; do not refresh a stale capture timestamp or treat a self-authored digest as origin authentication. Example fixture creation in dedicated CI uses a constructed packet explicitly; not a provider response.
+# Mission 09 live heartbeat replay
+Read the [frozen contract](MISSION09_HEARTBEAT_CONTRACT.md). The live-preparation command performs public Intent/schema/provider reads, freezes an independent OSV reference, and submits the exact task once without payment headers to obtain an unpaid HTTP 402 quote. It then feeds an independent-reference projection into the existing finite heartbeat. The projection is not a Telegraph response. Raw response/quote/reference bytes stay in a private owner-controlled capture directory; only sanitized hashes and bounded findings are publishable.
+
+For the post-cutoff owner-local replay used in PR #271:
+
+```sh
+PYTHONPATH=src python -m falsum.mission09_live_heartbeat \
+  --out work/mission09-live-capture-20261205 \
+  --budget-micro 0 --ttl-seconds 300
+```
+
+The selected distinct task was `SECURITY_REVIEW_GENERAL` for `RubyGems:rack@3.2.5`. The replay checked the live canonical active Intent and exact `target: string` request schema, four response fields, and the provider endpoint. It froze the current OSV response for the exact package/version and obtained a Base Sepolia exact x402 quote at `10000` micro-TEST_USDC. The heartbeat ran three ticks at ages 1, 2 and 3 seconds; the first evaluated once and the next two reused persistent state, while every row returned `HOLD_INSUFFICIENT_BUDGET`, `payment_authorized=false`, and `new_paid_request=false`. A second SQLite connection supplied the restart proof. The existing corrected paid-capture implementation and its single-payment/concurrent-submission regression suite were tested separately; no wallet or paid path was invoked.
+
+The committed sanitized replay is [MISSION09 live preparation result](MISSION09_LIVE_PREPARATION_RESULT_2026-12-05.md) and [machine-readable evidence](../evidence/mission09-live-preparation-2026-12-05.json). The live quote is an owner approval boundary, not authorization. If a later payment is explicitly authorized, use Rabby only and reuse `scripts/mission14-live-paid-capture.mjs`; do not retry or purchase this task from this replay.
+
+The original constructed-only example remains valid below for CI and offline regression:
 ```sh
 PYTHONPATH=src python -m unittest discover -s tests -p 'test_mission09_heartbeat.py' -v
 PYTHONPATH=src python -m falsum.mission09_heartbeat --manifest /private/manifest.json --packet /private/packet.json --state /private/state.db --cycles 3 --interval 1

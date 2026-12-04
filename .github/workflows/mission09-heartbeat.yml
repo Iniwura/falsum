@@ -3,7 +3,11 @@ on:
   pull_request:
     paths:
       - 'src/falsum/mission09_heartbeat.py'
+      - 'src/falsum/mission09_live_heartbeat.py'
       - 'tests/test_mission09_heartbeat.py'
+      - 'tests/test_mission09_live_heartbeat.py'
+      - 'scripts/mission14-live-paid-capture.mjs'
+      - 'scripts/test-mission14-live-paid-capture.mjs'
       - 'docs/MISSION09_HEARTBEAT_CONTRACT.md'
       - 'docs/MISSION09_HEARTBEAT_REPLAY.md'
       - '.github/workflows/mission09-heartbeat.yml'
@@ -25,6 +29,12 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p 'test_mission09_heartbeat.py' -v
+      - name: Live-preparation contract controls with mocked public reads
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_mission09_live_heartbeat.py' -v
+      - name: Shared paid-capture and single-payment regression
+        run: node --test scripts/test-mission14-live-paid-capture.mjs
       - name: Actual finite CLI and persistent restart
         env:
           PYTHONPATH: src
