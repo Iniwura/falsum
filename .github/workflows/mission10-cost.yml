@@ -1,0 +1,32 @@
+name: Mission 10 - verified answer cost accounting
+on:
+  pull_request:
+    paths:
+      - 'scripts/lib/mission10-cost-accounting.mjs'
+      - 'scripts/mission10-cost-per-verified-answer.mjs'
+      - 'scripts/test-mission10-cost-accounting.mjs'
+      - 'docs/MISSION10_COST_CONTRACT.md'
+      - '.github/workflows/mission10-cost.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mission10:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node --version
+      - run: node --test scripts/test-mission10-cost-accounting.mjs
+      - run: node scripts/test-mission08-report-evaluator.mjs
+      - name: Missing capture must fail closed
+        shell: bash
+        run: |
+          set +e
+          node scripts/mission10-cost-per-verified-answer.mjs /nonexistent-falsum-capture /tmp/mission10-uncreated > /tmp/m10-hold.json
+          code=$?
+          set -e
+          test "$code" -eq 2
+          node -e 'const r=require("/tmp/m10-hold.json"); if(r.metrics!==null || !r.status.startsWith("HOLD") || r.security_clearance!==false) process.exit(1)'
