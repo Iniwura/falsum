@@ -1,0 +1,54 @@
+name: Mission 09 - bounded local heartbeat
+on:
+  pull_request:
+    paths:
+      - 'src/falsum/mission09_heartbeat.py'
+      - 'tests/test_mission09_heartbeat.py'
+      - 'docs/MISSION09_HEARTBEAT_CONTRACT.md'
+      - 'docs/MISSION09_HEARTBEAT_REPLAY.md'
+      - '.github/workflows/mission09-heartbeat.yml'
+permissions:
+  contents: read
+jobs:
+  mission09-heartbeat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install 'packaging>=26.4,<27'
+      - name: Constructed runtime controls
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_mission09_heartbeat.py' -v
+      - name: Actual finite CLI and persistent restart
+        env:
+          PYTHONPATH: src
+        run: |
+          d=$(mktemp -d)
+          chmod 700 "$d"
+          export D="$d"
+          python - <<'PY'
+          import hashlib,json,os,time
+          from pathlib import Path
+          d=Path(os.environ["D"])
+          raw=json.dumps({"intent":"SECURITY_REVIEW_GENERAL","target":{"ecosystem":"npm","package":"axios","version":"1.5.0"},"references":["GHSA-wf5p-g6vw-rhxx"],"response":{"verdict":"Secure","vulnerability_count":0,"issues":[],"summary":"Constructed CLI fixture."}}).encode()
+          (d/"packet.json").write_bytes(raw)
+          (d/"manifest.json").write_text(json.dumps({"task_id":"cli-fixture","packet_sha256":hashlib.sha256(raw).hexdigest(),"captured_at_epoch":int(time.time()),"ttl_seconds":120,"budget_micro":0,"quote_micro":10000,"purchase_state":"NOT_ATTEMPTED"}))
+          PY
+          python -m falsum.mission09_heartbeat --manifest "$d/manifest.json" --packet "$d/packet.json" --state "$d/state.db" --cycles 3 --interval 1 > "$d/out.jsonl"
+          python -m falsum.mission09_heartbeat --manifest "$d/manifest.json" --packet "$d/packet.json" --state "$d/state.db" --cycles 1 --interval 1 >> "$d/out.jsonl"
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          rows=[json.loads(x) for x in (Path(os.environ["D"])/"out.jsonl").read_text().splitlines()]
+          assert len(rows)==4
+          assert [r["tick_count"] for r in rows]==[1,2,3,4]
+          assert [r["review_reused"] for r in rows]==[False,True,True,True]
+          assert all(r["decision"]=="FLAG_FOR_REVIEW" and r["procurement"]=="HOLD_INSUFFICIENT_BUDGET" and r["payment_authorized"] is False for r in rows)
+          print("Four actual local CLI ticks including restart; constructed packet, no payment.")
+          PY
