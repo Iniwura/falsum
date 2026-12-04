@@ -6,7 +6,7 @@ Status vocabulary: NOT_STARTED / SUPPORTING_EVIDENCE / IN_PROGRESS / BLOCKED / V
 ## Current register
 | Target | State | Existing evidence | Next gate | Eligibility |
 |---|---|---|---|---|
-| Commercial #10 Model Economy | SUPPORTING_EVIDENCE; G0 in progress | [Phase5BK](../../data/phase5bk-evaluator-mission-workflow-matrix.json): four supporting test/replay families, no paid commit-level workflow established | G0: inspect exact target/commit/receipt binding and existing consumer | PRE_CUTOFF_EVIDENCE only; completion unverified |
+| Commercial #10 Model Economy | IN_PROGRESS; G0 mapped, G1 frozen | [Phase5BK](../../data/phase5bk-evaluator-mission-workflow-matrix.json): four supporting test/replay families, no paid commit-level workflow established | G2: implement cost/decision aggregation and historical verifier consumer | PRE_CUTOFF_EVIDENCE only; completion unverified |
 | Commercial #14 Web3/DeFi | SUPPORTING_EVIDENCE | Phase5BK Anchor source and runtime tests; [dependency run](https://github.com/Iniwura/falsum/actions/runs/46787745357) | G0: map exact contract/program decision and purchase | PRE_CUTOFF_EVIDENCE only |
 | Commercial #02 Stablecoin | SUPPORTING_EVIDENCE | [Solana payment consumer](../SEASON2_SOLANA_PAYMENT_CONSUMER.md) is native SOL; [Telegraph purchase evidence](https://github.com/Iniwura/falsum/actions/runs/46740454008); [ACP 83120](https://github.com/Iniwura/falsum/actions/runs/46639002959) | G0: stablecoin-specific expense ledger and receipt binding gap | PRE_CUTOFF_EVIDENCE only |
 | Commercial #09 Personal Agent | SUPPORTING_EVIDENCE | [Heartbeat skill draft](AGENT_EVIDENCE_HEARTBEAT.md), [PR 212](https://github.com/Iniwura/falsum/pull/212), component tests; not full runtime | G0: actual heartbeat and paid intelligence integration gap | PRE_CUTOFF_EVIDENCE only |
@@ -21,3 +21,9 @@ Status vocabulary: NOT_STARTED / SUPPORTING_EVIDENCE / IN_PROGRESS / BLOCKED / V
 - Resume: Commercial #10 G0, audit existing commit/PR and dependency consumer plus purchase evidence; then record concrete gap list and frozen workflow contract. Update this file rather than create competing progress trackers.
 ## Future checkpoint template
 Date/time UTC | mission | gate | evidence/commit/PR | commands + actual results | remaining blockers | next step | chronology and eligibility.
+
+## Checkpoint 002 — official scope and frozen first-slice protocol
+- Read actual official [Mission 10 issue #198](https://github.com/telegraphprotocol/bounties/issues/198): cost per verified correct result is the selected route; no requirement to invent commit-level pricing. Existing historical request was an exact dependency/advisory, not a commit. Corrected plan accordingly.
+- Inspected frozen Mission 08 source, original live capture verification, public answer quality and receipt comparability audit. The historical paid Anchor response is REJECT, while outer ACP provider fulfilment is ACCEPT; these are different denominators. Third-party published receipt captures have zero same-request routed comparison candidates; do not claim provider leaderboard or independent payment proof from them.
+- Frozen [Mission 10 first-slice contract](../MISSION10_COST_CONTRACT.md). G0/G1 mapped; new paid input, latency and fresh commercial outcome remain outstanding. No new network calls to Telegraph, payment, or source modification at this checkpoint. Post-cutoff unconfirmed.
+- Resume G2: implement bounded historical purchase consumer and integer accounting, then test.

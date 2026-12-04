@@ -18,7 +18,7 @@ Engineering gates:
 ## Sequential work packages
 ### 1. Commercial #10 — Model Economy
 Official: https://hackathon.telegraphprotocol.com/missions/model-economy ; https://github.com/telegraphprotocol/bounties/issues/198
-Target: supply-chain verification priced per Git commit/PR. An engineering reviewer supplies repository, exact revision and dependency manifest; bind the target package/version and advisory, paid security-review request and cost; output reviewed claims, remediation/hold reasons and cost accounting for that commit.
+Target (refined after reading official issue #198): cost per verified correct answer for purchased security intelligence, initially one bounded historical Anchor purchase with explicit incorrect/unknown distinctions; commit-level workflow is a potential extension only, not a requirement or an established binding. See [first-slice frozen contract](../MISSION10_COST_CONTRACT.md).
 Starting evidence: main data/phase5bk-evaluator-mission-workflow-matrix.json has repeatable tests (not completed mission): Phase 5Z source-bound consumption, Phase 5BJ fresh provider holdout, Phase 5BM balanced boundary replay, Phase 5BP public answer-quality audit. Existing historical Anchor purchase/ACP evidence is not yet bound to a distinct commit-level commercial result.
 Required tests: affected/fixed dependency, wrong ecosystem or target, changed commit/receipt, absent or malformed response, reproducible cost line. First action: inspect existing source-bound dependency/PR consumer and receipt path; decide whether pre-cutoff artifacts already fulfill contract; otherwise document post-cutoff implementation separately.
 ### 2. Commercial #14 — Web3 Native & DeFi
