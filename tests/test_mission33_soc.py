@@ -1,9 +1,11 @@
 import copy
 from datetime import datetime, timezone
+from io import BytesIO
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from urllib import error as urlerror
 from unittest.mock import patch
 
 from falsum import mission33_soc as soc
@@ -106,10 +108,42 @@ class SOC(unittest.TestCase):
             result = soc.hunyuan(report, region="international", model="hy3", key="mock-only")
             req = opener.return_value.open.call_args.args[0]
             self.assertEqual(req.full_url, "https://tokenhub-intl.tencentcloudmaas.com/v1/chat/completions")
-            self.assertEqual(json.loads(req.data)["model"], "hy3")
+            payload = json.loads(req.data)
+            self.assertEqual(payload["model"], "hy3")
+            self.assertEqual(payload["messages"][0]["role"], "user")
+            self.assertEqual(payload["stream"], False)
+            self.assertEqual(payload["max_tokens"], 2048)
             self.assertEqual(req.get_header("Authorization"), "Bearer mock-only")
         self.assertEqual(result["status"], "LIVE_MODEL_ORDER_VALIDATED")
         self.assertFalse(result["authority"])
+
+    def test_http_error_captures_only_sanitized_business_code(self):
+        report = run(snapshot())
+        raw = json.dumps({"error": {"code": 400002, "message": "do not retain this",
+                                     "message_zh": "不要保留此内容", "request_id": "private-id"}}).encode()
+        http_error = urlerror.HTTPError(
+            "https://tokenhub-intl.tencentcloudmaas.com/v1/chat/completions", 400,
+            "Bad Request", {}, BytesIO(raw))
+        with patch.object(soc.request, "build_opener") as opener:
+            opener.return_value.open.side_effect = http_error
+            result = soc.hunyuan(report, region="international", model="hy3", key="mock-only")
+        self.assertEqual(result, {"status": "HOLD_MODEL_HTTP_ERROR", "http_status": 400,
+                                  "business_error_code": "400002"})
+        self.assertNotIn("message", result)
+        self.assertNotIn("request_id", result)
+
+    def test_http_error_rejects_untrusted_business_code_shape(self):
+        report = run(snapshot())
+        raw = json.dumps({"error": {"code": "400002;Authorization=secret",
+                                     "message": "do not retain this"}}).encode()
+        http_error = urlerror.HTTPError(
+            "https://tokenhub-intl.tencentcloudmaas.com/v1/chat/completions", 400,
+            "Bad Request", {}, BytesIO(raw))
+        with patch.object(soc.request, "build_opener") as opener:
+            opener.return_value.open.side_effect = http_error
+            result = soc.hunyuan(report, region="international", model="hy3", key="mock-only")
+        self.assertEqual(result["business_error_code"], None)
+        self.assertNotIn("Authorization", json.dumps(result))
 
     def test_model_mismatch_and_truncation_hold(self):
         report = run(snapshot())
