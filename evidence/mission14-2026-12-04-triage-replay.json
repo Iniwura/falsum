@@ -1,0 +1,102 @@
+{
+  "schema": "falsum.mission14.triage-replay-evidence.v1",
+  "recorded_on": "2026-12-04",
+  "source_commit": "4fbfdff9cbed14b303884ee0bb3787d71493bb09",
+  "source_pr": 271,
+  "tool_versions": {
+    "python": "3.13.14",
+    "node": "22.23.1"
+  },
+  "source_triage": {
+    "case": {
+      "ecosystem": "crates.io",
+      "package": "anchor-lang",
+      "reference": "GHSA-c6rc-8jpp-2fgc",
+      "installed_version": "1.0.1",
+      "candidate_version": "1.0.2"
+    },
+    "source_authenticated": true,
+    "source_verification_counts": {
+      "original_git_sources_verified": 3,
+      "original_test_definitions_verified": 4,
+      "source_bound_matches": 12
+    },
+    "affected_interval": {
+      "introduced": "1.0.0",
+      "fixed": "1.0.2"
+    },
+    "installed_applicability": "APPLICABLE",
+    "installed_action": "BLOCK_AFFECTED_VERSION",
+    "candidate_applicability": "INAPPLICABLE",
+    "candidate_action": "REVIEW_PATCH_CANDIDATE",
+    "reason": "CANDIDATE_OUTSIDE_PINNED_AFFECTED_INTERVAL",
+    "pinned_sources": [
+      {
+        "key": "reviewed_advisory",
+        "commit": "620ebeed9f80c494459e0d84d9a1d5bbd25c9796",
+        "blob": "6330f908c7aedcfb1fb335aee605939e843cebc6"
+      },
+      {
+        "key": "advisory_cited_affected_source",
+        "commit": "5ff3f96eeda91cc54b7fa525631eb8c1394fda04",
+        "blob": "1d5bb9b9fddd5c83a77a1c573d611a339fe14f9a"
+      },
+      {
+        "key": "fixed_source_and_original_unit_tests",
+        "commit": "3eb1fb0427d4fed0e944b627aef76db651a93aab",
+        "blob": "4ff621a31a94356e28fad1d1e4df51c0ea2ed06b"
+      }
+    ],
+    "historical_runtime_reference": "https://github.com/Iniwura/falsum/actions/runs/45490186795",
+    "runtime_reexecuted": false
+  },
+  "insufficient_patch_control": {
+    "installed_version": "1.0.1",
+    "candidate_version": "1.0.1",
+    "source_authenticated": true,
+    "installed_action": "BLOCK_AFFECTED_VERSION",
+    "candidate_applicability": "APPLICABLE",
+    "candidate_action": "BLOCK_INSUFFICIENT_PATCH",
+    "reason": "CANDIDATE_STILL_AFFECTED",
+    "telegraph_status": "HOLD_NOT_VERIFIED",
+    "historical_purchase_replay_verified": false
+  },
+  "historical_purchase_replay": {
+    "original_capture_authenticated": true,
+    "telegraph_status": "HISTORICAL_REJECTED_REPORT_VERIFIED",
+    "historical_purchase_replay_verified": true,
+    "target": "anchor-lang 1.0.1 / GHSA-c6rc-8jpp-2fgc",
+    "receipt_hash": "0x6e7bd620a4289fcf8080f63aa788f45caf719ec1926d8496c92bba1c19831177",
+    "network": "eip155:84532",
+    "currency": "TEST_USDC",
+    "amount_micro": "10000",
+    "decision": "REJECT",
+    "same_purchase_as_mission10": true,
+    "additional_cost_micro": "0",
+    "candidate_version_review_purchased": false,
+    "latency_ms": null,
+    "raw_capture_published": false,
+    "fresh_paid_request": false
+  },
+  "execution": {
+    "combined_replay_exit": 0,
+    "insufficient_patch_control_exit": 0,
+    "ci_rerun": false
+  },
+  "safety_boundaries": {
+    "security_clearance": false,
+    "automatic_remediation_authorized": false,
+    "deployment_authorized": false,
+    "payout_authorized": false,
+    "deployed_inventory_authenticated": false,
+    "mission_complete": false,
+    "fresh_distinct_paid_milestone_outstanding": true,
+    "eligibility": "POST_CUTOFF_UNCONFIRMED"
+  },
+  "limitations": [
+    "The input is operator-declared dependency metadata, not authenticated on-chain inventory.",
+    "The historical verifier was replayed read-only; the cited upstream runtime was not reexecuted.",
+    "Candidate review is not candidate approval, deployment authorization or security clearance.",
+    "No new payment, transaction, signer operation, deployment, exploitation, bounty claim or automatic remediation occurred."
+  ]
+}
