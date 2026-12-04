@@ -77,15 +77,6 @@ def claim_procurement(db, manifest, raw, now, expected_quote_micro=None):
             return {"claimed": False, "decision": "HOLD_PACKET_MISSING_OR_DIGEST_MISMATCH"}
         if now < m["captured_at_epoch"]:
             return {"claimed": False, "decision": "HOLD_FUTURE_TIMESTAMP"}
-        if now - m["captured_at_epoch"] >= m["ttl_seconds"]:
-            return {"claimed": False, "decision": "HOLD_STALE_PACKET"}
-        if m["purchase_state"] != "NOT_ATTEMPTED":
-            return {"claimed": False, "decision": "HOLD_PURCHASE_STATE_NOT_ATTEMPTED"}
-        if expected_quote_micro is not None and m["quote_micro"] != expected_quote_micro:
-            return {"claimed": False, "decision": "HOLD_QUOTE_MISMATCH"}
-        if m["quote_micro"] > m["budget_micro"]:
-            return {"claimed": False, "decision": "HOLD_INSUFFICIENT_BUDGET"}
-
         task, digest = m["task_id"], m["packet_sha256"]
         db.execute("BEGIN IMMEDIATE")
         existing = db.execute(
@@ -96,6 +87,18 @@ def claim_procurement(db, manifest, raw, now, expected_quote_micro=None):
             return {"claimed": False, "decision": "DUPLICATE_PURCHASE_PREVENTED",
                     "task_id": task, "packet_sha256": digest,
                     "attempts": existing[3], "payment_state": existing[4]}
+        if now - m["captured_at_epoch"] >= m["ttl_seconds"]:
+            db.rollback()
+            return {"claimed": False, "decision": "HOLD_STALE_PACKET"}
+        if m["purchase_state"] != "NOT_ATTEMPTED":
+            db.rollback()
+            return {"claimed": False, "decision": "HOLD_PURCHASE_STATE_NOT_ATTEMPTED"}
+        if expected_quote_micro is not None and m["quote_micro"] != expected_quote_micro:
+            db.rollback()
+            return {"claimed": False, "decision": "HOLD_QUOTE_MISMATCH"}
+        if m["quote_micro"] > m["budget_micro"]:
+            db.rollback()
+            return {"claimed": False, "decision": "HOLD_INSUFFICIENT_BUDGET"}
         db.execute("INSERT INTO procurement VALUES (?,?,?,?,?,?,?)",
                    (task, digest, m["quote_micro"], m["budget_micro"], now, 1, "CLAIMED"))
         db.commit()

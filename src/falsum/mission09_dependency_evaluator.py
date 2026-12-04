@@ -51,26 +51,33 @@ def _target(value: Any) -> dict[str, str]:
 def _provider_response(value: Any) -> tuple[str, dict[str, Any]]:
     if not isinstance(value, dict):
         return "INVALID", {"reason": "RESPONSE_NOT_OBJECT"}
-    missing = sorted(RESPONSE_KEYS - set(value))
+    container = "direct"
+    candidate = value
+    if not RESPONSE_KEYS <= set(value) and isinstance(value.get("result"), dict):
+        candidate = value["result"]
+        container = "result"
+    missing = sorted(RESPONSE_KEYS - set(candidate))
     if missing:
-        return "INCOMPLETE", {"reason": "MISSING_RESPONSE_FIELDS", "missing": missing}
-    if value.get("verdict") is None or value.get("vulnerability_count") is None or value.get("issues") is None or value.get("summary") is None:
-        return "INCOMPLETE", {"reason": "NULL_RESPONSE_FIELD"}
-    if not isinstance(value["verdict"], str) or not value["verdict"].strip():
-        return "INVALID", {"reason": "VERDICT_NOT_STRING"}
-    if type(value["vulnerability_count"]) is not int or value["vulnerability_count"] < 0:
-        return "INVALID", {"reason": "VULNERABILITY_COUNT_NOT_NONNEGATIVE_INTEGER"}
-    if not isinstance(value["issues"], list) or len(value["issues"]) > 1000:
-        return "INVALID", {"reason": "ISSUES_NOT_BOUNDED_LIST"}
-    if not isinstance(value["summary"], str) or not value["summary"].strip():
-        return "INVALID", {"reason": "SUMMARY_NOT_STRING"}
-    if value["vulnerability_count"] != len(value["issues"]):
+        return "INCOMPLETE", {"reason": "MISSING_RESPONSE_FIELDS", "missing": missing, "container": container}
+    if (candidate.get("verdict") is None or candidate.get("vulnerability_count") is None
+            or candidate.get("issues") is None or candidate.get("summary") is None):
+        return "INCOMPLETE", {"reason": "NULL_RESPONSE_FIELD", "container": container}
+    if not isinstance(candidate["verdict"], str) or not candidate["verdict"].strip():
+        return "INVALID", {"reason": "VERDICT_NOT_STRING", "container": container}
+    if type(candidate["vulnerability_count"]) is not int or candidate["vulnerability_count"] < 0:
+        return "INVALID", {"reason": "VULNERABILITY_COUNT_NOT_NONNEGATIVE_INTEGER", "container": container}
+    if not isinstance(candidate["issues"], list) or len(candidate["issues"]) > 1000:
+        return "INVALID", {"reason": "ISSUES_NOT_BOUNDED_LIST", "container": container}
+    if not isinstance(candidate["summary"], str) or not candidate["summary"].strip():
+        return "INVALID", {"reason": "SUMMARY_NOT_STRING", "container": container}
+    if candidate["vulnerability_count"] != len(candidate["issues"]):
         return "INVALID", {"reason": "PROVIDER_COUNT_DOES_NOT_MATCH_ISSUES",
-                            "issue_count": len(value["issues"]),
-                            "vulnerability_count": value["vulnerability_count"]}
-    return "VALID", {"verdict": value["verdict"],
-                      "vulnerability_count": value["vulnerability_count"],
-                      "issue_count": len(value["issues"])}
+                            "issue_count": len(candidate["issues"]),
+                            "vulnerability_count": candidate["vulnerability_count"],
+                            "container": container}
+    return "VALID", {"verdict": candidate["verdict"],
+                      "vulnerability_count": candidate["vulnerability_count"],
+                      "issue_count": len(candidate["issues"]), "container": container}
 
 
 def _osv_decision(advisory: Any, target: dict[str, str]) -> dict[str, Any]:

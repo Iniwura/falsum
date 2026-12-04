@@ -38,6 +38,13 @@ class DependencyEvaluatorTests(unittest.TestCase):
         self.assertEqual(invalid["status"], "HOLD_SCHEMA_INVALID")
         self.assertFalse(invalid["security_clearance"])
 
+    def test_provider_intent_envelope_evaluates_nested_result_without_inventing_fields(self):
+        result = evaluate({"result": {"verdict": "Secure", "vulnerability_count": None,
+                                       "issues": None, "summary": "provider envelope"}},
+                          {"vulns": []}, TARGET)
+        self.assertEqual(result["status"], "HOLD_SCHEMA_INCOMPLETE")
+        self.assertEqual(result["provider_response"]["container"], "result")
+
 
 if __name__ == "__main__":
     unittest.main()

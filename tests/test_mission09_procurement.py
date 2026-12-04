@@ -49,6 +49,11 @@ class ProcurementClaimTests(unittest.TestCase):
                              (1, "CLAIMED"))
             check_db.close()
 
+            expired_db = sqlite3.connect(state, isolation_level=None)
+            expired = claim_procurement(expired_db, manifest, packet, 5000, 10000)
+            expired_db.close()
+            self.assertEqual(expired["decision"], "DUPLICATE_PURCHASE_PREVENTED")
+
     def test_budget_and_freshness_hold_before_claim(self):
         for budget, now, expected in ((0, 1001, "HOLD_INSUFFICIENT_BUDGET"),
                                       (10000, 1300, "HOLD_STALE_PACKET"),
