@@ -90,3 +90,7 @@ Date/time UTC | mission | gate | evidence/commit/PR | commands + actual results 
 
 ## Checkpoint 015 — independent financial layer implemented
 - Added separate financial settlement module, read-only CLI, eight constructed tests and CI; unchanged original strict verifier and tests. [Run guide](../MISSION02_FINANCIAL_REPLAY.md). Both original request/response byte digests pinned, remaining header/receipt/payment/public signal request bindings and canonical finalized chain transfer checked separately. No fake quote/status or assertion of full-response equivalence. CI and actual local replay pending. No new payment, signer, evaluator change or official completion.
+
+## Checkpoint 016 — financial settlement amendment CI passed
+- Exact implementation `a2bd97a345e5b1fad4e34c689e4725608dececc3`: 27 successful checks, four skipped, zero failures. [Dedicated financial reconciliation workflow](https://github.com/Iniwura/falsum/actions/runs/47407894807/job/145303236997) passed, covering eight added financial tests, twelve original strict accounting tests and missing-capture control. Check conclusions verified; individual logs not separately inspected.
+- Next: owner-local replay of both existing captures using [financial-only guide](../MISSION02_FINANCIAL_REPLAY.md). Record actual results for 20000 and 10000 micro TEST_USDC budgets. Preserve strict historical HOLD and do not infer full response verification. No new purchase, signer access, keystore reuse or core evaluator modification. Actual financial reconciliation and official eligibility remain outstanding.
