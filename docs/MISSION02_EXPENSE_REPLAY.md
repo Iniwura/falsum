@@ -1,0 +1,13 @@
+# Mission 02 — stablecoin expense ledger reproduction
+See [frozen contract](MISSION02_EXPENSE_CONTRACT.md). This post-cutoff read-only application accounts for two previously purchased testnet security intelligence results. It does not sign, initiate purchases, authorize payment or claim production treasury compliance.
+
+## Reproduce on the owner's machine
+Node >=22, original Dec 1 and Dec 4 capture folders. Each must contain the exact original request.json, response.json, response-headers.json, quote-headers.json and status.txt from the settled HTTP 200 request. If the fresh files use other names, copy the original exact bytes to a separate local scratch directory; do not fabricate or rewrite data. Do not include unpaid 402 attempt as paid. The fresh actual quote must match the pinned historical payee and test-USDC route or this bounded verifier holds. Keep originals read-only, keep raw files local, never print headers or credentials.
+```powershell
+node --test scripts/test-mission02-expense-ledger.mjs
+node scripts/mission02-reconcile-expenses.mjs "$historicalCapture" "$freshCapture" 20000
+node scripts/mission02-reconcile-expenses.mjs "$historicalCapture" "$freshCapture" 10000
+```
+The budget values are deliberately illustrative operator limits, not historical budgets or authorization to spend. If both real captures and public observations pass, expected 20000 micro TEST_USDC, two reconciled paid rows, zero recorded correct, undefined cost per correct, first cap REVIEW_LEDGER_RECONCILED and second BLOCK_BUDGET_EXCEEDED. Exit 2 on HOLD or over-budget, all outputs deny payment. Missing sources or mismatched public signal/transfer retain reported exposure instead of pretending no expense occurred. Do not weaken validation to achieve success; record actual errors and limitations.
+
+The ledger checks exact original local receipt/request/quote/payment response, public signal's reported verification and payload/result binding, and unique matching finalized-chain transfer via fixed Base Sepolia RPC. This does not independently recompute receipt preimage or signal Keccak, independently authenticate quote issuance, regrade the recorded outcomes, or prove a generalized ledger, fleet coverage, finality against multiple independent RPCs, or production compliance. Owner-local earlier reports remain separate. Testnet expense, mainnet ACP, native SOL and gas are not combined; gas remains unknown. Mission 10 and 14 historical expense is not counted twice. No new paid task, no signer required, no new commercial mission eligibility claim. CI tests constructed fixtures plus missing capture; actual local reconciliation needs the original private captures.
