@@ -1,0 +1,111 @@
+{
+  "schema": "falsum.mission02.financial-settlement-replay.v1",
+  "run_date": "2026-12-04",
+  "source_revision": "c7beba6806f1f784420940095f467b4a6ca3d225",
+  "sanitized": true,
+  "scope": {
+    "intent": "SECURITY_REVIEW_GENERAL",
+    "network": "eip155:84532",
+    "currency": "TEST_USDC",
+    "captures": ["historical-101", "fresh-102"],
+    "new_paid_request": false,
+    "wallet_credentials_accessed": false,
+    "keystore_reused": false,
+    "ci_rerun": false
+  },
+  "financial_replay": {
+    "script": "scripts/mission02-financial-settlement.mjs",
+    "capture_inputs": "original Dec 1 and settled Dec 4 request.json, response.json and response-headers.json",
+    "checks": [
+      "pinned request and response SHA-256 digests",
+      "exact intent and target binding",
+      "payment and Telegraph receipt transaction binding",
+      "public signal request, payer, transaction, result and execution-cost binding",
+      "Base Sepolia receipt success, canonical block and finalized head",
+      "exactly one matching TEST_USDC transfer per row"
+    ],
+    "budget_runs": [
+      {
+        "budget_micro": "20000",
+        "status": "REVIEW_FINANCIAL_LEDGER",
+        "reported_exposure_micro": "20000",
+        "reconciled_financial_spend_micro": "20000",
+        "reconciled_rows": 2,
+        "unresolved_reported_exposure_micro": "0",
+        "reported_exposure_exceeds_budget": false,
+        "verified_spend_exceeds_budget": false,
+        "remaining_budget_micro": "0"
+      },
+      {
+        "budget_micro": "10000",
+        "status": "BLOCK_BUDGET_EXCEEDED",
+        "reported_exposure_micro": "20000",
+        "reconciled_financial_spend_micro": "20000",
+        "reconciled_rows": 2,
+        "unresolved_reported_exposure_micro": "0",
+        "reported_exposure_exceeds_budget": true,
+        "verified_spend_exceeds_budget": true,
+        "remaining_budget_micro": null
+      }
+    ],
+    "rows": [
+      {
+        "id": "historical-101",
+        "status": "SETTLEMENT_RECONCILED",
+        "amount_micro": "10000",
+        "receipt_hash": "0x6e7bd620a4289fcf8080f63aa788f45caf719ec1926d8496c92bba1c19831177",
+        "transaction_hash": "0x3e452d79b21e116daf3612458cdd61ed756b23a3337db057201f798e01161611",
+        "signal_hash": "0xc6001731a0bc4b02d9c65e1f61a7b71228f07d2eab3dfa1f15c63572e94d4ee6",
+        "request_sha256": "27fec1e82b8a4aab3a930a0092f33f9e63d07e604474fe4526408ec57d750386",
+        "response_sha256": "917f9b2a39469bd52b45fa65e8f80cf5492489ea9d7f06d2ef8c2ba98056ed5a",
+        "block_number": "65881836",
+        "unique_matching_transfer_count": 1
+      },
+      {
+        "id": "fresh-102",
+        "status": "SETTLEMENT_RECONCILED",
+        "amount_micro": "10000",
+        "receipt_hash": "0x4ea27e9ac38544a8f3a7cd2a10a53821c0b36a37ceb0dd6e44a44695aff1f177",
+        "transaction_hash": "0x227d6355a44a6f855e56ab772dc2e3d480b4020668bafc6d2d859f3b4e2ce958",
+        "signal_hash": "0xb9cd89180064e4dc9680e2ae3b6b91cf675616421eaa796cbb86a09d715c4004",
+        "request_sha256": "5abc57957633c684fbe6eceafae7de844cd7f5b551c698ba181cf5504f214f84",
+        "response_sha256": "165bd001260af906225246f5f8d067169cfa1c64d4d47ae91944822959e37630",
+        "block_number": "67434132",
+        "unique_matching_transfer_count": 1
+      }
+    ],
+    "duplicate_control": "The settlement verifier accepts a row only when exactly one transfer matches the bound token, payer, payee, transaction, block, amount and Transfer event shape. Duplicate or substituted rows are rejected by the ledger predicate; no duplicate was added to the original captures."
+  },
+  "strict_hold_preserved": {
+    "status": "HISTORICAL_HOLD_UNRECONCILED_NOT_RERUN",
+    "reconciled_rows": 0,
+    "reported_exposure_micro": "20000",
+    "full_intelligence_response_verified": false,
+    "semantic_correctness_regraded": false,
+    "original_quote_verified": false,
+    "original_http_status_verified": false,
+    "reason": "Financial settlement verification does not substitute missing quote/status artifacts or establish full response equivalence."
+  },
+  "capture_script_investigation": {
+    "files_inspected": [
+      "mission10-x402-one-shot.local.cjs",
+      "execute-mission10.local.ps1"
+    ],
+    "quote_headers_json_written": false,
+    "quote_http_json_written": true,
+    "quote_http_saved_fields": ["status", "content-type-only headers", "decoded body"],
+    "payment_required_header_consumed_for_validation_but_not_persisted": true,
+    "status_txt_written": false,
+    "execution_status_local_json_written": true,
+    "execution_status_local_json_fields": ["exit_code", "finished_at_utc"],
+    "conclusion": "The two exact artifacts were omitted by the original capture writer: it never wrote quote-headers.json or status.txt. The available quote.json, quote-http.json and execution-status.local.json are not byte-equivalent substitutes, so the strict HOLD remains unchanged."
+  },
+  "safety": {
+    "payment_authorized": false,
+    "automatic_transfer_authorized": false,
+    "security_clearance": false,
+    "mission_complete": false,
+    "competition_eligibility_confirmed": false
+  }
+}
+
