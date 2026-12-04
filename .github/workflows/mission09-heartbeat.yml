@@ -8,6 +8,11 @@ on:
       - 'tests/test_mission09_live_heartbeat.py'
       - 'scripts/mission14-live-paid-capture.mjs'
       - 'scripts/test-mission14-live-paid-capture.mjs'
+      - 'scripts/mission09-live-paid-capture.mjs'
+      - 'scripts/test-mission09-live-paid-capture.mjs'
+      - 'src/falsum/mission09_dependency_evaluator.py'
+      - 'tests/test_mission09_dependency_evaluator.py'
+      - 'tests/test_mission09_procurement.py'
       - 'docs/MISSION09_HEARTBEAT_CONTRACT.md'
       - 'docs/MISSION09_HEARTBEAT_REPLAY.md'
       - '.github/workflows/mission09-heartbeat.yml'
@@ -28,13 +33,13 @@ jobs:
       - name: Constructed runtime controls
         env:
           PYTHONPATH: src
-        run: python -m unittest discover -s tests -p 'test_mission09_heartbeat.py' -v
+        run: python -m unittest discover -s tests -p 'test_mission09*.py' -v
       - name: Live-preparation contract controls with mocked public reads
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p 'test_mission09_live_heartbeat.py' -v
       - name: Shared paid-capture and single-payment regression
-        run: node --test scripts/test-mission14-live-paid-capture.mjs
+        run: node --test scripts/test-mission09-live-paid-capture.mjs scripts/test-mission14-live-paid-capture.mjs
       - name: Actual finite CLI and persistent restart
         env:
           PYTHONPATH: src

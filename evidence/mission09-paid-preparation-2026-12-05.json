@@ -1,0 +1,64 @@
+{
+  "schema": "falsum.mission09.paid-preparation-evidence.v1",
+  "captured_at_utc": "2026-12-05T00:00:00Z",
+  "classification": "MOCKED_PAID_PATH_READY_FOR_OWNER_APPROVAL",
+  "task": {
+    "task_id": "mission09-rack-3-2-5",
+    "intent": "SECURITY_REVIEW_GENERAL",
+    "target_text": "RubyGems:rack@3.2.5",
+    "request": {"intent": "SECURITY_REVIEW_GENERAL", "params": {"target": "RubyGems:rack@3.2.5"}},
+    "mission14_cve_request_executed": false
+  },
+  "paid_capture": {
+    "mission09_adapter": "scripts/mission09-live-paid-capture.mjs",
+    "shared_hardened_boundary": "scripts/mission14-live-paid-capture.mjs",
+    "single_attempt_guard": "postPaidOnce",
+    "persistent_claim": "src/falsum/mission09_heartbeat.py::claim_procurement",
+    "claim_key": ["task_id", "packet_sha256"],
+    "restart_duplicate_decision": "DUPLICATE_PURCHASE_PREVENTED"
+  },
+  "approved_offer_cap": {
+    "wallet": "Rabby",
+    "network": "eip155:84532",
+    "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "pay_to": "0xC0A3FB6d3F1f4B54617d29ffbdA4663Af5F96e2e",
+    "amount_micro_test_usdc": "10000",
+    "max_timeout_seconds": 60
+  },
+  "evaluator": {
+    "implementation": "src/falsum/mission09_dependency_evaluator.py",
+    "reference_source": "OSV exact-version snapshot captured in Mission 09 unpaid preparation",
+    "reference_sha256": "74c36f59bd7b9baba1f0844d955a82e72515305c1fd8ed3bbc2c00f80b05623b",
+    "reference_advisory_count": 22,
+    "actual_reference_evaluation": {
+      "status": "FLAG_FOR_REVIEW",
+      "verified_applicable": 21,
+      "verified_inapplicable": 0,
+      "unknown_source": 1
+    },
+    "current_feed_completeness": false,
+    "security_clearance": false,
+    "unknown_or_ambiguous_ranges_hold": true
+  },
+  "tests": {
+    "mission09_python": "17 passed, 0 failed",
+    "node_paid_path_and_shared_regressions": "10 passed, 0 failed",
+    "mocked_upstream_paid_posts": 1,
+    "restart_paid_posts": 0
+  },
+  "safety": {
+    "payment_attempted": false,
+    "payment_header_sent": false,
+    "wallet_accessed": false,
+    "signature_created": false,
+    "owner_approval_required": true,
+    "owner_approval_requested": false,
+    "automatic_retry": false,
+    "mission_complete": false
+  },
+  "limitations": [
+    "The mocked settlement verifies control flow only; it is not a live receipt or provider answer.",
+    "OSV is independent reference evidence and its advisory completeness remains unverified.",
+    "No payment, Mission 14 CVE request, or repeated completed mission was executed."
+  ]
+}

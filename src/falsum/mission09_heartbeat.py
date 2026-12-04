@@ -52,6 +52,63 @@ def init_state(db):
         budget INTEGER NOT NULL, quote INTEGER NOT NULL, last_seen INTEGER NOT NULL,
         decision TEXT NOT NULL, ticks INTEGER NOT NULL,
         PRIMARY KEY(task,digest))""")
+    db.execute("""CREATE TABLE IF NOT EXISTS procurement (
+        task TEXT NOT NULL, digest TEXT NOT NULL,
+        quote INTEGER NOT NULL, budget INTEGER NOT NULL,
+        claimed_at INTEGER NOT NULL, attempts INTEGER NOT NULL,
+        payment_state TEXT NOT NULL,
+        PRIMARY KEY(task,digest))""")
+
+
+def claim_procurement(db, manifest, raw, now, expected_quote_micro=None):
+    """Atomically reserve the one allowed paid attempt for this packet.
+
+    This is deliberately a claim, not a payment authorization.  The claim is
+    durable before the caller constructs a payment header, so an upstream
+    timeout, process crash, or restart cannot turn an unknown payment state
+    into an automatic retry.
+    """
+    try:
+        m = parse_manifest(manifest)
+        if not valid_int(now, 0, 2**53 - 1):
+            return {"claimed": False, "decision": "HOLD_INVALID_CLOCK"}
+        if (type(raw) is not bytes or len(raw) > MAX_BYTES or
+                not hmac.compare_digest(hashlib.sha256(raw).hexdigest(), m["packet_sha256"])):
+            return {"claimed": False, "decision": "HOLD_PACKET_MISSING_OR_DIGEST_MISMATCH"}
+        if now < m["captured_at_epoch"]:
+            return {"claimed": False, "decision": "HOLD_FUTURE_TIMESTAMP"}
+        if now - m["captured_at_epoch"] >= m["ttl_seconds"]:
+            return {"claimed": False, "decision": "HOLD_STALE_PACKET"}
+        if m["purchase_state"] != "NOT_ATTEMPTED":
+            return {"claimed": False, "decision": "HOLD_PURCHASE_STATE_NOT_ATTEMPTED"}
+        if expected_quote_micro is not None and m["quote_micro"] != expected_quote_micro:
+            return {"claimed": False, "decision": "HOLD_QUOTE_MISMATCH"}
+        if m["quote_micro"] > m["budget_micro"]:
+            return {"claimed": False, "decision": "HOLD_INSUFFICIENT_BUDGET"}
+
+        task, digest = m["task_id"], m["packet_sha256"]
+        db.execute("BEGIN IMMEDIATE")
+        existing = db.execute(
+            "SELECT quote,budget,claimed_at,attempts,payment_state FROM procurement "
+            "WHERE task=? AND digest=?", (task, digest)).fetchone()
+        if existing is not None:
+            db.rollback()
+            return {"claimed": False, "decision": "DUPLICATE_PURCHASE_PREVENTED",
+                    "task_id": task, "packet_sha256": digest,
+                    "attempts": existing[3], "payment_state": existing[4]}
+        db.execute("INSERT INTO procurement VALUES (?,?,?,?,?,?,?)",
+                   (task, digest, m["quote_micro"], m["budget_micro"], now, 1, "CLAIMED"))
+        db.commit()
+        return {"claimed": True, "decision": "PROCUREMENT_CLAIMED",
+                "task_id": task, "packet_sha256": digest,
+                "quote_micro": m["quote_micro"], "budget_micro": m["budget_micro"],
+                "attempts": 1, "payment_state": "CLAIMED"}
+    except (ValueError, TypeError, KeyError, OverflowError, RecursionError, sqlite3.Error, OSError):
+        try:
+            db.rollback()
+        except sqlite3.Error:
+            pass
+        return {"claimed": False, "decision": "HOLD_INVALID_INPUT_OR_STATE"}
 
 def tick(db, manifest, raw, now):
     """All decisions require a trusted private state and operator manifest."""
@@ -138,6 +195,9 @@ def main(argv=None):
     p.add_argument("--state",required=True)
     p.add_argument("--cycles",type=int,default=3)
     p.add_argument("--interval",type=int,default=1)
+    p.add_argument("--claim-procurement", action="store_true")
+    p.add_argument("--now", type=int, default=None)
+    p.add_argument("--expected-quote-micro", type=int, default=None)
     args=p.parse_args(argv)
     if not valid_int(args.cycles,1,10) or not valid_int(args.interval,1,60):
         print(json.dumps(result("HOLD_INVALID_SCHEDULE")));return 2
@@ -148,6 +208,15 @@ def main(argv=None):
             raise ValueError("paths")
         db=sqlite3.connect(paths[2],timeout=2,isolation_level=None)
         init_state(db)
+        if args.claim_procurement:
+            manifest = bounded_read(paths[0], MAX_MANIFEST)
+            raw = bounded_read(paths[1], MAX_BYTES)
+            claim = claim_procurement(db, manifest, raw,
+                                      int(time.time()) if args.now is None else args.now,
+                                      args.expected_quote_micro)
+            print(json.dumps({"schema": "falsum.mission09.procurement-claim.v1", **claim},
+                             sort_keys=True), flush=True)
+            return 0 if claim.get("claimed") else 2
         for i in range(args.cycles):
             try:
                 m=bounded_read(paths[0],MAX_MANIFEST)

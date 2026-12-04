@@ -26,6 +26,6 @@ The third tick used a second SQLite connection and reused the stored review, dem
 
 ## Paid-path boundary
 
-Mission 09 does not add a second paid client. Any later separately authorized payment must reuse [`scripts/mission14-live-paid-capture.mjs`](../scripts/mission14-live-paid-capture.mjs), whose `postPaidOnce` synchronous claim is covered by the existing boundary, disk-failure, RPC-failure, duplicate-submission, and overlapping-body regressions. The focused suite passed 7/7. Rabby is the only approved wallet for that future path. The paid implementation was not invoked here.
+Any later separately authorized payment must use the Mission 09 adapter [`scripts/mission09-live-paid-capture.mjs`](../scripts/mission09-live-paid-capture.mjs), which delegates the paid response boundary and synchronous single-attempt guard to [`scripts/mission14-live-paid-capture.mjs`](../scripts/mission14-live-paid-capture.mjs). It binds the exact request to Rabby/Base Sepolia and claims persistent heartbeat procurement immediately before the first upstream paid POST. The no-approval path remains closed. The paid path was tested only with mocked payment responses; no live wallet or paid POST was invoked.
 
 Focused results: 13 Mission 09 Python tests passed and 7 shared paid-capture Node tests passed. See the [machine-readable evidence](../evidence/mission09-live-preparation-2026-12-05.json). Raw live response, quote and reference bytes remain private and are not published.

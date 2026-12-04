@@ -32,12 +32,13 @@ TASK_ID = "mission09-rack-3-2-5"
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 MAX_REFERENCE_IDS = 100
 
-# The already-reviewed paid path is deliberately not duplicated here.  If a
-# later owner authorization is given, the existing implementation is the only
-# allowed route and its synchronous single-attempt guard remains in force.
-PAID_CAPTURE_IMPLEMENTATION = "scripts/mission14-live-paid-capture.mjs"
+# The paid adapter is deliberately separate from this read-only preparation.
+# If later owner authorization is given, the adapter delegates the hardened
+# shared implementation and its synchronous single-attempt guard.
+PAID_CAPTURE_IMPLEMENTATION = "scripts/mission09-live-paid-capture.mjs"
+PAID_CAPTURE_SHARED_IMPLEMENTATION = "scripts/mission14-live-paid-capture.mjs"
 PAID_CAPTURE_GUARD = "postPaidOnce"
-PAID_CAPTURE_REGRESSION = "scripts/test-mission14-live-paid-capture.mjs"
+PAID_CAPTURE_REGRESSION = "scripts/test-mission09-live-paid-capture.mjs"
 
 
 class LivePreparationError(ValueError):
@@ -412,6 +413,7 @@ def prepare_live_task(
         "wallet_policy": "Rabby only if a later payment is explicitly authorized; no wallet was accessed",
         "paid_capture_reuse": {
             "implementation": PAID_CAPTURE_IMPLEMENTATION, "single_payment_guard": PAID_CAPTURE_GUARD,
+            "shared_hardened_implementation": PAID_CAPTURE_SHARED_IMPLEMENTATION,
             "regression_suite": PAID_CAPTURE_REGRESSION, "invoked": False,
             "reason": "unpaid preparation stops before any wallet or paid POST",
         },

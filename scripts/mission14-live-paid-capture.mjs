@@ -179,7 +179,7 @@ function safeResponseHeaders(headers) {
   return result;
 }
 
-async function inventory(out, names) {
+async function inventory(out, names, schema = 'falsum.mission14.paid-capture-inventory.v1') {
   const capturedAt = utc();
   const files = [];
   for (const name of names) {
@@ -187,7 +187,7 @@ async function inventory(out, names) {
     const stat = await fs.stat(path.join(out, name));
     files.push({name, bytes: raw.length, sha256: sha256(raw), captured_at_utc: capturedAt, mtime_ms: stat.mtimeMs});
   }
-  return {schema: 'falsum.mission14.paid-capture-inventory.v1', files};
+  return {schema, files};
 }
 
 export async function writePaidCaptureArtifacts({
@@ -207,6 +207,7 @@ export async function writePaidCaptureArtifacts({
   authorityEvaluation,
   latency,
   result,
+  captureSchema = 'falsum.mission14.paid-capture.v1',
   now = utc,
 }) {
   assert(Buffer.isBuffer(requestRaw), 'request bytes are required');
@@ -233,8 +234,9 @@ export async function writePaidCaptureArtifacts({
     'transaction-receipt.json', 'chain-id.json', 'transaction-verification.json',
     'authority-evaluation.json', 'latency.json', 'paid-result.json',
   ];
-  await writeJson(output, 'capture-inventory.json', await inventory(output, names));
-  return {schema: 'falsum.mission14.paid-capture.v1', written_files: [...names, 'capture-inventory.json'], captured_at_utc: now()};
+  await writeJson(output, 'capture-inventory.json', await inventory(output, names,
+    captureSchema.replace(/\.paid-capture\./, '.paid-capture-inventory.')));
+  return {schema: captureSchema, written_files: [...names, 'capture-inventory.json'], captured_at_utc: now()};
 }
 
 function pythonEvaluation({responsePath, description, referencePath}) {
@@ -335,6 +337,12 @@ export async function postPaidOnce({
   writeJsonImpl = writeJson,
   evaluateImpl = pythonEvaluation,
   rpcImpl = rpc,
+  beforePaidPost = async () => {},
+  scoreResponseImpl = scoreResponse,
+  intentName = request?.intent ?? INTENT,
+  resultSchema = 'falsum.mission14.paid-result.v1',
+  captureSchema = 'falsum.mission14.paid-capture.v1',
+  referencePath = path.resolve(REFERENCE_PATH),
 }) {
   let used = false;
   const askUrl = `${baseUrl}${ASK_PATH}`;
@@ -383,6 +391,10 @@ export async function postPaidOnce({
           payload: {authorization, signature},
         };
         const paymentSignature = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64');
+        // The caller may durably claim procurement here.  This hook runs only
+        // after authorization validation and before the first upstream paid
+        // POST; a thrown claim error leaves the single-attempt guard engaged.
+        await beforePaidPost({authorization, quote, requestRaw, request});
         const paidStartedMonotonic = monotonicNow();
         const paidStartedAt = utc();
         const result = await fetchBytes(fetchImpl, askUrl, {
@@ -438,15 +450,15 @@ export async function postPaidOnce({
           transactionVerification.chain_id_response_sha256 = sha256(chainResult.raw);
           transactionVerification.public_signal_sha256 = sha256(signalResult.raw);
         }
-        const evaluationInput = scoreResponse(report);
+        const evaluationInput = scoreResponseImpl(report);
         const evaluationPath = path.join(output, 'provider-score.json');
         await writeJsonImpl(output, 'provider-score.json', evaluationInput);
         let authorityEvaluation;
         try {
           authorityEvaluation = await evaluateImpl({
             responsePath: evaluationPath,
-            description: schema.responseField.description,
-            referencePath: path.resolve(REFERENCE_PATH),
+            description: schema?.responseField?.description,
+            referencePath,
           });
         } catch (error) {
           authorityEvaluation = {
@@ -456,9 +468,9 @@ export async function postPaidOnce({
           };
         }
         const resultSummary = {
-          schema: 'falsum.mission14.paid-result.v1',
+          schema: resultSchema,
           status: result.response.status === 200 && transactionVerification.verified ? 'PAID_RESPONSE_AND_TRANSACTION_VERIFIED' : 'HOLD_PAID_RESPONSE_VERIFICATION',
-          intent: INTENT,
+          intent: intentName,
           request,
           provider_count: providerCount,
           quote: {
@@ -493,7 +505,8 @@ export async function postPaidOnce({
           'transaction-receipt.json', 'chain-id.json', 'transaction-verification.json',
           'provider-score.json', 'authority-evaluation.json', 'latency.json', 'paid-result.json',
         ];
-        await writeJsonImpl(output, 'capture-inventory.json', await inventory(output, names));
+        await writeJsonImpl(output, 'capture-inventory.json', await inventory(output, names,
+          captureSchema.replace(/\.paid-capture\./, '.paid-capture-inventory.')));
         resolve({resultSummary, responseHeaders});
         return send(res, 200, `HTTP ${result.response.status}\nEvidence saved locally.\nDo not retry automatically.`);
       } catch (error) {
