@@ -11,3 +11,6 @@ Before any new paid request, verify exact live canonical Intent, request shape, 
 - #09 and #01: before new paid execution, apply standard and exercise missing-artifact, partial response, duplicate charge, failed payment and no-budget controls. Keep historical data labeled historical, enforce freshness independently.
 ## Decision layers
 A. Financial transfer/receipt reconciliation; B. quote and transport custody; C. full intelligence response binding and completeness; D. scoped factual correctness; E. workflow action and eligibility. Pass in one layer cannot imply pass in another. Count a settled expense once across missions, even if response is rejected. No new purchase to repair an evidence format. Actual Dec 4 local producer script and capture files not accessible in chat; owner-local inspection required to establish exact cause of omissions.
+
+## Capture writer finding (Checkpoint 017)
+Owner-local inspection of `mission10-x402-one-shot.local.cjs` and `execute-mission10.local.ps1` found that the original Dec 4 writer never persisted `quote-headers.json` or `status.txt`. See [published financial replay](../MISSION02_FINANCIAL_REPLAY_RESULT_2026-12-04.md). Financial accounting reconciled separately; strict HOLD unchanged. Prospective capture preflight must exercise actual writer, not just list required filenames.
