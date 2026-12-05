@@ -182,6 +182,34 @@ test('Mission 01 approval boundary records Rabby and exact cap without payment',
   assert.equal(boundary.no_payment_attempted, true);
 });
 
+test('Mission 01 can claim durably before the Rabby signing boundary', async () => {
+  const output = await fs.mkdtemp(path.join(os.tmpdir(), 'mission01-pre-sign-'));
+  await writePreparation(output, output);
+  const events = [];
+  const server = await openServer();
+  const execution = executeMission01PaidOnce({
+    server, output, baseUrl, quote, quoteHeader, ownerAuthorized: true,
+    fetchImpl: async () => { throw new Error('mock stopped before upstream payment'); },
+    walletName: APPROVED_WALLET,
+    preSigningClaimImpl: async () => {
+      events.push('claim-before-signing');
+      return {claimed: true, decision: 'PROCUREMENT_CLAIMED'};
+    },
+    claimProcurementImpl: async () => {
+      events.push('post-authorization-claim');
+      return {claimed: true, decision: 'PROCUREMENT_CLAIMED'};
+    },
+    evaluateImpl: async () => ({status: 'HOLD_REFERENCE_REVIEW', security_clearance: false}),
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(events, ['claim-before-signing']);
+  const response = await submit(server);
+  assert.equal(response.status, 500);
+  await response.text();
+  await execution;
+  await closeServer(server);
+});
+
 test('Mission 01 rejects altered or missing quote artifacts before a paid handler is installed', async () => {
   const output=await fs.mkdtemp(path.join(os.tmpdir(),'mission01-inventory-'));
   try {

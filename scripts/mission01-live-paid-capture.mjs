@@ -113,6 +113,7 @@ export async function executeMission01PaidOnce({
   ownerAuthorized = false,
   walletName = APPROVED_WALLET,
   claimProcurementImpl = claimProcurement,
+  preSigningClaimImpl,
   evaluateImpl,
   rpcImpl,
 }) {
@@ -136,6 +137,15 @@ export async function executeMission01PaidOnce({
   }
   assert(walletName === APPROVED_WALLET, 'Only the approved Rabby wallet may be used');
   assert(typeof claimProcurementImpl === 'function', 'persistent procurement claim is required');
+  let preSigningClaim = null;
+  if (preSigningClaimImpl !== undefined) {
+    assert(typeof preSigningClaimImpl === 'function', 'pre-signing procurement claim is required');
+    preSigningClaim = await preSigningClaimImpl({
+      manifestPath, packetPath, statePath, nowEpoch,
+      expectedQuoteMicro: Number(EXPECTED_AMOUNT_MICRO),
+    });
+    assert(preSigningClaim?.claimed === true, 'pre-signing procurement claim was not created');
+  }
   const result = await postPaidOnce({
     server,
     fetchImpl,
@@ -154,7 +164,7 @@ export async function executeMission01PaidOnce({
     resultSchema: RESULT_SCHEMA,
     captureSchema: CAPTURE_SCHEMA,
     scoreResponseImpl: (value) => value,
-    beforePaidPost: async () => claimProcurementImpl({
+    beforePaidPost: async () => preSigningClaim ?? claimProcurementImpl({
       manifestPath, packetPath, statePath, nowEpoch,
       expectedQuoteMicro: Number(EXPECTED_AMOUNT_MICRO),
     }),
