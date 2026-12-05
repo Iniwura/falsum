@@ -45,6 +45,64 @@ function parseArgs(argv) {
   return result;
 }
 
+function encoded(value) {
+  return Buffer.from(JSON.stringify(value), 'utf8').toString('base64');
+}
+
+function mockTransport(baseUrl, quote) {
+  const from = `0x${'11'.repeat(20)}`;
+  const txHash = `0x${'ab'.repeat(32)}`;
+  const signalHash = `0x${'cd'.repeat(32)}`;
+  const transferTopic = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(String(url));
+    if (url === `${baseUrl}${ASK_PATH}`) {
+      return new Response(JSON.stringify({result: {total_supply: 8114577146.456596}, signal_hash: signalHash}), {
+        status: 200,
+        headers: {
+          'content-type': 'application/json',
+          'x-telegraph-duration-ms': '7',
+          'x-telegraph-receipt': encoded({tx_hash: txHash, payer: from, amount_uusdc: AMOUNT, settlement: 'onchain', receipt_hash: `0x${'ef'.repeat(32)}`}),
+          'payment-response': encoded({success: true, transaction: txHash, amount_uusdc: AMOUNT}),
+        },
+      });
+    }
+    if (url === `${baseUrl}/engine/v1/signal/${signalHash}`) {
+      return new Response(JSON.stringify({signal: {tx_hash: txHash, wallet_address: from}}), {status: 200});
+    }
+    throw new Error(`unexpected mock URL: ${url}`);
+  };
+  const rpcImpl = async (_fetchImpl, method) => {
+    if (method === 'eth_chainId') {
+      const raw = Buffer.from(JSON.stringify({jsonrpc: '2.0', id: 1, result: CHAIN_ID}));
+      return {json: JSON.parse(raw.toString('utf8')), raw};
+    }
+    const log = {
+      address: quote.asset, removed: false, transactionHash: txHash,
+      topics: [transferTopic, `0x${from.slice(2).padStart(64, '0')}`,
+        `0x${quote.payTo.slice(2).toLowerCase().padStart(64, '0')}`],
+      data: `0x${Number(AMOUNT).toString(16).padStart(64, '0')}`,
+    };
+    const raw = Buffer.from(JSON.stringify({jsonrpc: '2.0', id: 1, result: {
+      status: '0x1', transactionHash: txHash, logs: [log],
+    }}));
+    return {json: JSON.parse(raw.toString('utf8')), raw};
+  };
+  return {fetchImpl, rpcImpl, calls, from, txHash};
+}
+
+function mockSubmission(from, quote) {
+  const now = Math.floor(Date.now() / 1000);
+  return {
+    authorization: {
+      from, to: quote.payTo, value: AMOUNT,
+      validAfter: String(now - 10), validBefore: String(now + 30), nonce: `0x${'34'.repeat(32)}`,
+    },
+    signature: `0x${'12'.repeat(65)}`,
+  };
+}
+
 async function readJson(file) {
   return JSON.parse(await fs.readFile(file, 'utf8'));
 }
@@ -92,6 +150,7 @@ async function main() {
   assert(quote.network === NETWORK && String(quote.amount) === AMOUNT && quote.asset.toLowerCase() === ASSET.toLowerCase(), 'fresh quote is not the approved Base Sepolia offer');
   assert(quote.resource?.url === `${baseUrl}${ASK_PATH}`, 'fresh quote resource does not bind to the ask endpoint');
   const providerCount = memoEnvelope.memo.provider_availability.mapped_compatible_count;
+  const mock = cli.mock === 'true' ? mockTransport(baseUrl, quote) : null;
   const httpServer = http.createServer();
   await new Promise((resolve) => httpServer.listen(0, 'localhost', resolve));
   const port = httpServer.address().port;
@@ -101,7 +160,7 @@ async function main() {
   let readyReject;
   const ready = new Promise((resolve, reject) => { readyResolve = resolve; readyReject = reject; });
   const execution = executeMission01PaidOnce({
-    server, fetchImpl: fetch, output, baseUrl, quote, quoteHeader, providerCount,
+    server, fetchImpl: mock?.fetchImpl ?? fetch, rpcImpl: mock?.rpcImpl, output, baseUrl, quote, quoteHeader, providerCount,
     ownerAuthorized: true, walletName: APPROVED_WALLET,
     manifestPath: path.join(output, 'manifest.json'),
     packetPath: path.join(output, 'packet.json'),
@@ -124,6 +183,15 @@ async function main() {
   }).catch((error) => { readyReject(error); throw error; });
   await ready;
   await new Promise((resolve) => setImmediate(resolve));
+  if (mock) {
+    const submission = mockSubmission(mock.from, quote);
+    const localUrl = `http://localhost:${port}${pathName}`;
+    const first = await fetch(localUrl, {method: 'POST', headers: {origin: `http://localhost:${port}`, 'content-type': 'application/json'}, body: JSON.stringify(submission)});
+    const firstText = await first.text();
+    const second = await fetch(localUrl, {method: 'POST', headers: {origin: `http://localhost:${port}`, 'content-type': 'application/json'}, body: JSON.stringify(submission)});
+    const secondText = await second.text();
+    console.log(JSON.stringify({mock: true, first_status: first.status, second_status: second.status, first_text: firstText, second_text: secondText, mock_ask_calls: mock.calls.filter((url) => url === `${baseUrl}${ASK_PATH}`).length}, null, 2));
+  }
   const result = await execution;
   await new Promise((resolve) => httpServer.close(resolve));
   const complete = !result?.error && result?.resultSummary?.transaction_verified === true;
