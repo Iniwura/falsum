@@ -12,12 +12,17 @@
   "completion_rule": "FULLY_COMPLETED is reserved for a selected route whose mandatory integration is demonstrated end to end. IMPLEMENTED_* statuses mean substantive code and evidence exist but a mandatory external, cross-provider, capture or customer-boundary condition remains. A preserved HOLD is not converted into a pass.",
   "external_requirements": [
     {"mission":"01","requirement":"Same-slot current supply plus treasury, authenticity/audit, sanctions/counterparty and market-integrity evidence for a listing decision.","satisfiable_from_existing_evidence":false,"unpaid_public_source_possible":true,"cost":"0 if accepted from public/on-chain sources; any paid intelligence quote is unknown and separately unauthorized."},
-    {"mission":"02","requirement":"Original missing quote/status/full-response artifacts for the historical two-row strict replay.","satisfiable_from_existing_evidence":"Only if the owner-local original capture is recovered; the published substitutes are insufficient.","unpaid_public_source_possible":false,"cost":"0 to recover existing artifacts; no new purchase is authorized."},
-    {"mission":"09","requirement":"Live freshness verification and any customer-boundary/OpenClaw-Hermes adoption evidence beyond the historical replay.","satisfiable_from_existing_evidence":false,"unpaid_public_source_possible":true,"cost":"0 for an unpaid public freshness/reference fetch; deployment or paid procurement is outside scope and unpriced."},
-    {"mission":"10","requirement":"A second paid provider using the exact Anchor request and pinned advisory reference for a true cross-provider comparison.","satisfiable_from_existing_evidence":false,"unpaid_public_source_possible":false,"cost":"A separate paid request would be required; price unknown and no payment authorized."},
+    {"mission":"02","requirement":"Original missing quote/status/full-response artifacts for the historical two-row strict replay.","satisfiable_from_existing_evidence":false,"unpaid_public_source_possible":false,"cost":"Recovery search exhausted with no exact artifacts; $0 and preserved HOLD; no new purchase is authorized."},
+    {"mission":"09","requirement":"Live freshness verification and any customer-boundary/OpenClaw-Hermes adoption evidence beyond the historical replay.","satisfiable_from_existing_evidence":false,"unpaid_public_source_possible":true,"cost":"Current public freshness obtained at $0; live procurement quote is $0.01 but no payment or wallet action is authorized."},
+    {"mission":"10","requirement":"A second paid provider using the exact Anchor request and pinned advisory reference for a true cross-provider comparison.","satisfiable_from_existing_evidence":"A distinct catalogue-compatible candidate and exact unpaid quote are now available; no paid response exists.","unpaid_public_source_possible":true,"cost":"Exact Base Sepolia quote is 10000 micro-TEST_USDC / $0.01; payment remains unauthorized."},
     {"mission":"14","requirement":"Deployed-asset presence and any missing original paid headers/client latency needed to move beyond the preserved capture HOLD.","satisfiable_from_existing_evidence":"Applicability is now satisfied for the authorized offline fixture from public NVD CPE evidence; deployed presence and missing capture bytes are not.","unpaid_public_source_possible":true,"cost":"0 for the public NVD applicability evidence; no payout or new purchase is authorized."},
     {"mission":"33","requirement":"Usable live Hunyuan response/credential activation.","satisfiable_from_existing_evidence":false,"unpaid_public_source_possible":false,"cost":"External API activation/top-up cost unknown; explicitly not pursued."}
   ],
+  "external_closure": {
+    "evidence": "evidence/falsum-external-requirement-closure-2026-12-05.json",
+    "assessment": "Public evidence and unpaid quote closure performed at the correction head; remaining blockers are external authorization, missing historical bytes, unresolved listing-risk domains and absent paid second-provider responses.",
+    "exact_head": "3ddc2c570a7d345a0113b7660adbcc5a4f9d4f88"
+  },
   "missions": [
     {
       "id": "01",

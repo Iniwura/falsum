@@ -30,6 +30,8 @@ const lines = [
   '| --- | --- | --- | --- | --- |',
   ...(matrix.external_requirements ?? []).map((item) => `| #${esc(item.mission)} | ${esc(item.requirement)} | ${esc(item.satisfiable_from_existing_evidence)} | ${esc(item.unpaid_public_source_possible)} | ${esc(item.cost)} |`),
   '',
+  matrix.external_closure ? `External closure evidence: \`${esc(matrix.external_closure.evidence)}\`\n\n${esc(matrix.external_closure.assessment)}\n\nExact-head basis: \`${esc(matrix.external_closure.exact_head)}\`` : '',
+  '',
   '| Mission | Selected route | Engineering status | Decision/output | Competition status |',
   '| --- | --- | --- | --- | --- |',
   ...matrix.missions.map((mission) => `| #${mission.id} ${esc(mission.name)} | ${esc(mission.selected_route)} | ${status(mission.engineering_status)} | ${esc(mission.decision_status)} | ${esc(mission.competition_status)} |`),

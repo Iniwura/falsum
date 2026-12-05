@@ -16,11 +16,17 @@ The consolidated indispensable external-action list is in `docs/HANDOFF/COMMERCI
 | Mission | Requirement | Existing evidence | Unpaid public source | Cost / boundary |
 | --- | --- | --- | --- | --- |
 | #01 | Same-slot current supply plus treasury, authenticity/audit, sanctions/counterparty and market-integrity evidence for a listing decision. | false | true | 0 if accepted from public/on-chain sources; any paid intelligence quote is unknown and separately unauthorized. |
-| #02 | Original missing quote/status/full-response artifacts for the historical two-row strict replay. | Only if the owner-local original capture is recovered; the published substitutes are insufficient. | false | 0 to recover existing artifacts; no new purchase is authorized. |
-| #09 | Live freshness verification and any customer-boundary/OpenClaw-Hermes adoption evidence beyond the historical replay. | false | true | 0 for an unpaid public freshness/reference fetch; deployment or paid procurement is outside scope and unpriced. |
-| #10 | A second paid provider using the exact Anchor request and pinned advisory reference for a true cross-provider comparison. | false | false | A separate paid request would be required; price unknown and no payment authorized. |
+| #02 | Original missing quote/status/full-response artifacts for the historical two-row strict replay. | false | false | Recovery search exhausted with no exact artifacts; $0 and preserved HOLD; no new purchase is authorized. |
+| #09 | Live freshness verification and any customer-boundary/OpenClaw-Hermes adoption evidence beyond the historical replay. | false | true | Current public freshness obtained at $0; live procurement quote is $0.01 but no payment or wallet action is authorized. |
+| #10 | A second paid provider using the exact Anchor request and pinned advisory reference for a true cross-provider comparison. | A distinct catalogue-compatible candidate and exact unpaid quote are now available; no paid response exists. | true | Exact Base Sepolia quote is 10000 micro-TEST_USDC / $0.01; payment remains unauthorized. |
 | #14 | Deployed-asset presence and any missing original paid headers/client latency needed to move beyond the preserved capture HOLD. | Applicability is now satisfied for the authorized offline fixture from public NVD CPE evidence; deployed presence and missing capture bytes are not. | true | 0 for the public NVD applicability evidence; no payout or new purchase is authorized. |
 | #33 | Usable live Hunyuan response/credential activation. | false | false | External API activation/top-up cost unknown; explicitly not pursued. |
+
+External closure evidence: `evidence/falsum-external-requirement-closure-2026-12-05.json`
+
+Public evidence and unpaid quote closure performed at the correction head; remaining blockers are external authorization, missing historical bytes, unresolved listing-risk domains and absent paid second-provider responses.
+
+Exact-head basis: `3ddc2c570a7d345a0113b7660adbcc5a4f9d4f88`
 
 | Mission | Selected route | Engineering status | Decision/output | Competition status |
 | --- | --- | --- | --- | --- |
