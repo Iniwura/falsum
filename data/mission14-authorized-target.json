@@ -3,6 +3,13 @@
   "target_id": "falsum-fixture-cve-2023-25915-review",
   "asset_class": "operator-controlled-review-fixture",
   "cve_id": "CVE-2023-25915",
+  "asset": {
+    "vendor": "danfoss",
+    "product": "ak-sm_800a",
+    "firmware_version": "3.3",
+    "firmware_cpe": "cpe:2.3:o:danfoss:ak-sm_800a_firmware:3.3:*:*:*:*:*:*:*",
+    "hardware_cpe": "cpe:2.3:h:danfoss:ak-sm_800a:-:*:*:*:*:*:*:*"
+  },
   "authorization": {
     "mode": "offline-review-only",
     "scope": ["read-purchased-evidence", "triage-severity", "simulate-reward-decision"],

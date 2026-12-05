@@ -10,21 +10,22 @@ const mission14 = JSON.parse(await readFile(`${root}/evidence/mission14-paid-res
 
 const rows = [
   ...financial.financial_replay.rows.map(row => ({
-    agent_id: 'agent-alpha', task_id: row.id, mission: '02/10 historical Anchor replay', evidence_path: 'evidence/mission02-2026-12-04-financial-replay.json', evidence_status: 'SETTLEMENT_VERIFIED_CAPTURE_HOLD', network: 'eip155:84532', currency: 'TEST_USDC', amount_micro: row.amount_micro, receipt_hash: row.receipt_hash, transaction_hash: row.transaction_hash, signal_hash: row.signal_hash,
+    agent_id: 'agent-alpha', agent_attribution_basis: 'mission_scoped_replay_assignment', task_id: row.id, mission: '02/10 historical Anchor replay', evidence_path: 'evidence/mission02-2026-12-04-financial-replay.json', evidence_status: 'SETTLEMENT_VERIFIED_CAPTURE_HOLD', network: 'eip155:84532', currency: 'TEST_USDC', amount_micro: row.amount_micro, receipt_hash: row.receipt_hash, transaction_hash: row.transaction_hash, signal_hash: row.signal_hash, signal_identifier_source: 'financial_replay.signal_hash',
   })),
   {
-    agent_id: 'agent-beta', task_id: 'mission01-usdc-supply', mission: '01 exchange listing supply', evidence_path: 'evidence/mission01-final-listing-decision-memo-2026-12-05.json', evidence_status: 'SETTLEMENT_VERIFIED', network: 'eip155:84532', currency: 'TEST_USDC', amount_micro: mission01.capture.settlement.amount_micro_test_usdc, receipt_hash: mission01.capture.settlement.receipt_hash, transaction_hash: mission01.capture.settlement.transaction_hash, signal_hash: mission01.capture.settlement.signal_hash,
+    agent_id: 'agent-beta', agent_attribution_basis: 'mission_scoped_replay_assignment', task_id: 'mission01-usdc-supply', mission: '01 exchange listing supply', evidence_path: 'evidence/mission01-final-listing-decision-memo-2026-12-05.json', evidence_status: 'SETTLEMENT_VERIFIED', network: 'eip155:84532', currency: 'TEST_USDC', amount_micro: mission01.capture.settlement.amount_micro_test_usdc, receipt_hash: mission01.capture.settlement.receipt_hash, transaction_hash: mission01.capture.settlement.transaction_hash, signal_hash: mission01.capture.settlement.signal_hash, signal_identifier_source: 'mission01.capture.settlement.signal_hash',
   },
   {
-    agent_id: 'agent-beta', task_id: 'mission09-rack-3-2-5', mission: '09 recurring heartbeat', evidence_path: 'evidence/mission09-paid-execution-2026-12-05.json', evidence_status: 'SETTLEMENT_VERIFIED_CAPTURE_HOLD', network: mission09.settlement.network, currency: 'TEST_USDC', amount_micro: mission09.settlement.amount_micro_test_usdc, receipt_hash: mission09.settlement.receipt_hash, transaction_hash: mission09.settlement.transaction_hash, signal_hash: mission09.settlement.signal_hash,
+    agent_id: 'agent-beta', agent_attribution_basis: 'mission_scoped_replay_assignment', task_id: 'mission09-rack-3-2-5', mission: '09 recurring heartbeat', evidence_path: 'evidence/mission09-paid-execution-2026-12-05.json', evidence_status: 'SETTLEMENT_VERIFIED_CAPTURE_HOLD', network: mission09.settlement.network, currency: 'TEST_USDC', amount_micro: mission09.settlement.amount_micro_test_usdc, receipt_hash: mission09.settlement.receipt_hash, transaction_hash: mission09.settlement.transaction_hash, signal_hash: mission09.settlement.signal_hash, signal_identifier_source: 'mission09.settlement.signal_hash',
   },
   {
-    agent_id: 'agent-gamma', task_id: 'mission14-cve-2023-25915', mission: '14 responsible vulnerability triage', evidence_path: 'evidence/mission14-paid-result-2026-12-04.json', evidence_status: 'SETTLEMENT_VERIFIED_CAPTURE_HOLD', network: mission14.settlement_verification.network, currency: 'TEST_USDC', amount_micro: mission14.settlement_verification.amount_micro_test_usdc, receipt_hash: null, transaction_hash: mission14.settlement_verification.transaction_hash, signal_hash: `0x${mission14.settlement_verification.public_signal_sha256}`,
+    agent_id: 'agent-gamma', agent_attribution_basis: 'mission_scoped_replay_assignment', task_id: 'mission14-cve-2023-25915', mission: '14 responsible vulnerability triage', evidence_path: 'evidence/mission14-paid-result-2026-12-04.json', evidence_status: 'SETTLEMENT_VERIFIED_CAPTURE_HOLD', network: mission14.settlement_verification.network, currency: 'TEST_USDC', amount_micro: mission14.settlement_verification.amount_micro_test_usdc, receipt_hash: null, transaction_hash: mission14.settlement_verification.transaction_hash, signal_hash: mission14.paid_response.signal_hash, signal_identifier_source: 'mission14.paid_response.signal_hash', public_signal_file_sha256: mission14.settlement_verification.public_signal_sha256,
   },
 ];
 // Mission 14's sanitized evidence intentionally does not publish the original
 // receipt hash. The unified ledger retains that field as null and preserves
-// the row as a settlement-verified capture HOLD.
+// the row as a settlement-verified capture HOLD. The provider signal hash is
+// distinct from the SHA-256 digest of the public-signal file.
 
 const result = aggregateMultiAgentLedger({
   rows,

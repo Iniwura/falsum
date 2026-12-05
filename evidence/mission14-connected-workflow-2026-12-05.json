@@ -1,5 +1,6 @@
 {
   "authorized_target_triage": {
+    "applicability_verified": true,
     "authorization_verified": true,
     "automatic_action_authorized": false,
     "cve_id": "CVE-2023-25915",
@@ -16,8 +17,8 @@
   "exploitation_performed": false,
   "limitations": [
     "The paid capture is settlement-verified but remains HOLD_CAPTURE_INCOMPLETE.",
-    "The target authorization is an offline review-only fixture; it is not a deployed-program authorization.",
-    "Reward logic is simulation only and cannot issue a payout or mutate a bounty."
+    "The target applicability is verified only against the NVD CPE configuration for an offline review fixture; deployed asset presence is not verified.",
+    "Reward logic is finding-dependent simulation only and cannot issue a payout or mutate a bounty."
   ],
   "mission_complete": false,
   "new_paid_request": false,
@@ -50,12 +51,28 @@
   },
   "simulated_reward": {
     "amount_micro_test_usdc": "0",
-    "basis": "settled purchased evidence is useful for triage but original paid headers and client latency are unavailable",
+    "basis": "validated applicability and severity are present, but the historical paid capture remains incomplete",
     "bounty_mutation": false,
     "decision": "HOLD_NO_PAYOUT_CAPTURE_INCOMPLETE",
+    "finding_validated": true,
     "payout_authorized": false,
     "schema": "falsum.mission14.simulated-reward-decision.v1"
   },
-  "target_digest": "beceef758f6328b64b6dfd25e6fcabf6f438e04dca93f93d5e137efc721177db",
+  "target_applicability": {
+    "applicable": true,
+    "authorized_fixture_only": true,
+    "checks": {
+      "firmware_cpe": true,
+      "firmware_interval": true,
+      "hardware_cpe": true,
+      "product": true,
+      "vendor": true
+    },
+    "decision": "APPLICABLE_TO_AUTHORIZED_REVIEW_FIXTURE",
+    "deployed_asset_presence_verified": false,
+    "source": "NVD_PRIMARY_CPE_CONFIGURATION",
+    "verified": true
+  },
+  "target_digest": "6603bf580d77415a5ad6ed7b77964db306e8618db81c52c30c5449a15fcdfded",
   "wallet_signature": false
 }

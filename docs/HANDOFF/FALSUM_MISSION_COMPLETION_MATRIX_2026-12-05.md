@@ -2,11 +2,25 @@
 
 Audit date: 2026-12-05
 Starting PR #271 head: `1aa9878ca1393f2991d16fdef204e69cd176d437`
+Targeted correction base head: `7d18224a86ab3f84f4075b59ddf94c0648a2cfb4`
 Frozen competition evaluator: `8760bdf222253130b47f78af5f315ecf035d9705`
 
 This is the authoritative requirement-by-requirement engineering audit for the selected routes. `FULLY_COMPLETED` means the selected workflow and its mandatory controls execute; it does not mean organizer acceptance, competition eligibility, customer adoption, listing approval, security clearance or production earnings.
 
 Financial boundary: read-only verification and existing captures only; no additional payment, wallet signature, private-key access or automatic purchase.
+
+The consolidated indispensable external-action list is in `docs/HANDOFF/COMMERCIAL_MISSIONS_EXTERNAL_ACTIONS_2026-12-05.md`. It records whether existing authentic evidence or unpaid public sources can satisfy each remaining requirement and gives the cost boundary without authorizing any action.
+
+## Indispensable external requirements
+
+| Mission | Requirement | Existing evidence | Unpaid public source | Cost / boundary |
+| --- | --- | --- | --- | --- |
+| #01 | Same-slot current supply plus treasury, authenticity/audit, sanctions/counterparty and market-integrity evidence for a listing decision. | false | true | 0 if accepted from public/on-chain sources; any paid intelligence quote is unknown and separately unauthorized. |
+| #02 | Original missing quote/status/full-response artifacts for the historical two-row strict replay. | Only if the owner-local original capture is recovered; the published substitutes are insufficient. | false | 0 to recover existing artifacts; no new purchase is authorized. |
+| #09 | Live freshness verification and any customer-boundary/OpenClaw-Hermes adoption evidence beyond the historical replay. | false | true | 0 for an unpaid public freshness/reference fetch; deployment or paid procurement is outside scope and unpriced. |
+| #10 | A second paid provider using the exact Anchor request and pinned advisory reference for a true cross-provider comparison. | false | false | A separate paid request would be required; price unknown and no payment authorized. |
+| #14 | Deployed-asset presence and any missing original paid headers/client latency needed to move beyond the preserved capture HOLD. | Applicability is now satisfied for the authorized offline fixture from public NVD CPE evidence; deployed presence and missing capture bytes are not. | true | 0 for the public NVD applicability evidence; no payout or new purchase is authorized. |
+| #33 | Usable live Hunyuan response/credential activation. | false | false | External API activation/top-up cost unknown; explicitly not pursued. |
 
 | Mission | Selected route | Engineering status | Decision/output | Competition status |
 | --- | --- | --- | --- | --- |
@@ -44,17 +58,18 @@ Official source: https://github.com/telegraphprotocol/bounties/issues/190
 | Requirement | Status | Actual result | Evidence |
 | --- | --- | --- | --- |
 | Consolidate existing authentic purchase evidence into one multi-task expense ledger. | **SATISFIED** | Three agents and five existing tasks are aggregated into one 50000-micro TEST_USDC ledger; each row retains its originating evidence path and status. | `scripts/lib/mission02-multi-agent-ledger.mjs`<br>`scripts/mission02-multi-agent-ledger.mjs`<br>`evidence/mission02-multi-agent-ledger-2026-12-05.json` |
-| Bind each expense to request, result, receipt, payment and settlement records. | **SATISFIED** | Exact request/response/receipt/transaction/signal/target bindings are required; substitutions fail closed. | `scripts/lib/mission02-expense-ledger.mjs`<br>`scripts/lib/mission02-supplemental-ledger.mjs` |
+| Bind each expense to request, result, receipt, payment and settlement records. | **SATISFIED** | Exact request/response/receipt/transaction/provider-signal/target bindings are required; the Mission 14 provider signal hash is distinct from its public-signal file SHA-256 digest and substitutions fail closed. | `scripts/lib/mission02-expense-ledger.mjs`<br>`scripts/lib/mission02-supplemental-ledger.mjs`<br>`scripts/lib/mission02-multi-agent-ledger.mjs`<br>`evidence/mission02-multi-agent-ledger-2026-12-05.json` |
 | Verify chain, asset, amount, payer, payee and finality. | **SATISFIED** | Base Sepolia TEST_USDC transfer and finalized canonical block are verified for the supplemental row. | `evidence/mission02-supplemental-expense-replay-2026-12-05.json`<br>`scripts/test-mission02-expense-ledger.mjs` |
 | Implement per-task and aggregate budget accounting, including exhaustion and overrun. | **SATISFIED** | Per-agent, per-task and aggregate caps are enforced; exact cap reconciles and overrun returns BLOCK_BUDGET_EXCEEDED. | `scripts/lib/mission02-multi-agent-ledger.mjs`<br>`scripts/test-mission02-multi-agent-ledger.mjs` |
 | Reject duplicate expenses, invalid receipt substitutions, mismatched assets and missing evidence. | **SATISFIED** | Duplicate, wrong-chain, wrong-asset, wrong-target, nonfinal and missing-capture cases deny completion. | `scripts/test-mission02-expense-ledger.mjs`<br>`scripts/test-mission02-financial-settlement.mjs` |
-| Distinguish verified expenditure from unresolved reported exposure and keep testnet/mainnet/native-SOL accounting separate. | **SATISFIED** | Verified supplemental spend is 10000 micro-TEST_USDC; historical 20000-micro exposure remains HOLD and ACP/native SOL/gas remain separate. | `docs/MISSION02_EXPENSE_CONTRACT.md`<br>`evidence/mission02-supplemental-expense-replay-2026-12-05.json` |
+| Distinguish verified expenditure from unresolved reported exposure and keep testnet/mainnet/native-SOL accounting separate. | **SATISFIED** | The five-row ledger reports 10000 micro-TEST_USDC settlement-verified, 40000 micro-TEST_USDC settlement capture-HOLD, and the separate historical 20000-micro reported HOLD; ACP/mainnet/native-SOL/gas remain separate. | `scripts/lib/mission02-multi-agent-ledger.mjs`<br>`evidence/mission02-multi-agent-ledger-2026-12-05.json`<br>`docs/MISSION02_EXPENSE_CONTRACT.md` |
 | Preserve the original strict historical HOLD and do not reconstruct missing quote headers or status bytes. | **SATISFIED** | HISTORICAL_HOLD_UNRECONCILED_NOT_RERUN is retained; no substitute artifacts are accepted. | `docs/MISSION02_SUPPLEMENTAL_EXPENSE_REPLAY_RESULT_2026-12-05.md`<br>`evidence/mission02-supplemental-expense-replay-2026-12-05.json` |
-| Provide reproducible end-to-end execution evidence. | **SATISFIED** | The five-task ledger run reports REVIEW_MULTI_AGENT_LEDGER_WITH_CAPTURE_HOLDS, 50000 micro spend and no new payment; historical strict HOLD remains unchanged. | `scripts/mission02-multi-agent-ledger.mjs`<br>`scripts/test-mission02-multi-agent-ledger.mjs`<br>`docs/MISSION02_EXPENSE_REPLAY.md` |
+| Provide reproducible end-to-end execution evidence. | **SATISFIED** | The five-task ledger run reports REVIEW_MULTI_AGENT_LEDGER_WITH_CAPTURE_HOLDS, 50000 micro spend, explicit mission-scoped agent attribution and no new payment; historical strict HOLD remains unchanged. | `scripts/mission02-multi-agent-ledger.mjs`<br>`scripts/test-mission02-multi-agent-ledger.mjs`<br>`docs/MISSION02_EXPENSE_REPLAY.md` |
 
 **Limitations**
 
 - Historical two-row raw quote/status/response artifacts remain unavailable; that limitation is a required preserved HOLD, not a fabricated pass.
+- Agent IDs are explicit internal mission-scoped ledger assignments, not claims about external provider identity.
 
 ## Mission #08 — Independent Agent Commerce Evaluation
 
@@ -84,11 +99,13 @@ Official source: https://github.com/telegraphprotocol/bounties/issues/197
 | Handle stale information, unavailable services, insufficient budgets and malformed responses. | **SATISFIED** | Stale/future, failed/unknown purchase, malformed provider fields and zero budget all HOLD. | `tests/test_mission09_heartbeat.py`<br>`tests/test_mission09_dependency_evaluator.py` |
 | Preserve human authorization boundaries and prohibit automatic external effects. | **SATISFIED** | Rabby-only approval boundary, one paid attempt, no private-key or PayBox access, no automatic retry. | `scripts/mission09-live-paid-capture.mjs`<br>`evidence/mission09-paid-execution-2026-12-05.json` |
 | Consume actual paid intelligence and emit actionable review notification without treating incomplete output as clearance. | **SATISFIED** | Existing settled paid evidence is consumed by the lifecycle; provider schema incompleteness remains HOLD_SCHEMA_INCOMPLETE and never becomes clearance. | `src/falsum/mission09_lifecycle.py`<br>`evidence/mission09-integrated-lifecycle-2026-12-05.json`<br>`evidence/mission09-paid-execution-2026-12-05.json` |
+| Preserve authentic capture timestamps and distinguish historical replay clocks from live freshness verification. | **SATISFIED** | The preserved 2026-12-05T00:00:00Z capture timestamp and capture boundary are retained; three replay epochs are labeled historical replay clocks and live freshness remains NOT_PERFORMED/false. | `src/falsum/mission09_lifecycle.py`<br>`tests/test_mission09_lifecycle.py`<br>`evidence/mission09-integrated-lifecycle-2026-12-05.json` |
 | Provide reproducible recurring execution instructions and tests. | **SATISFIED** | The three-cycle integrated replay and lifecycle tests pass without a new purchase. | `scripts/mission09-integrated-lifecycle.py`<br>`tests/test_mission09_lifecycle.py`<br>`docs/MISSION09_HEARTBEAT_REPLAY.md` |
 
 **Limitations**
 
 - Provider response fields were incomplete and OSV feed completeness is false; the workflow preserves HOLD and does not claim security clearance.
+- Live freshness and customer-boundary adoption were not performed by this read-only replay.
 
 ## Mission #10 — Model Economy
 
@@ -96,16 +113,16 @@ Official source: https://github.com/telegraphprotocol/bounties/issues/198
 
 | Requirement | Status | Actual result | Evidence |
 | --- | --- | --- | --- |
-| Inventory existing authentic paid responses with provider, task, scope, cost, latency and verification outcome. | **SATISFIED** | Two paid 10000-micro test-USDC rows are recorded; the fresh row retains 13026 ms end-to-end and 984 ms provider duration; unavailable historical latency stays null. | `docs/HANDOFF/COMMERCIAL_MISSIONS_PROGRESS.md`<br>`docs/MISSION10_COST_REPLAY.md`<br>`evidence/mission01-final-listing-decision-memo-2026-12-05.json` |
-| Evaluate outcomes against independently supported advisory/source references. | **SATISFIED** | Pinned Anchor advisory/source evidence independently contradicts the provider's affected-version narrative. | `docs/MISSION10_COST_CONTRACT.md`<br>`src/falsum/mission14_patch_triage.py`<br>`scripts/verify-live-telegraph-anchor.mjs` |
+| Inventory existing authentic paid responses with provider, task, scope, cost, latency and verification outcome. | **SATISFIED** | The historical Anchor request row is bound by its exact request SHA-256 and response SHA-256; paid cost, transaction, provider signal and zero-correct outcome remain preserved. | `docs/HANDOFF/COMMERCIAL_MISSIONS_PROGRESS.md`<br>`docs/MISSION10_COST_REPLAY.md`<br>`evidence/mission02-2026-12-04-financial-replay.json` |
+| Evaluate outcomes against independently supported advisory/source references. | **SATISFIED** | The independent control uses the exact pinned GHSA-c6rc-8jpp-2fgc Anchor advisory and its public-source SHA-256; no Mission 01 supply or CVE-2023 evidence is used. | `data/mission10-anchor-advisory-reference.json`<br>`data/phase5au-solana-anchor-protocol.json`<br>`scripts/verify-live-telegraph-anchor.mjs` |
 | Implement provider/task accounting and exact cost-per-correct arithmetic. | **SATISFIED** | All paid costs are included; duplicate receipts/transactions/signals are rejected. | `scripts/lib/mission10-cost-accounting.mjs`<br>`scripts/test-mission10-cost-accounting.mjs` |
 | Distinguish correct, incorrect, incomplete and unknown outcomes; allow zero correct answers. | **SATISFIED** | Two scoped rejects, zero correct and null cost per correct are preserved; HOLD remains distinct. | `scripts/test-mission10-cost-accounting.mjs`<br>`docs/MISSION10_COST_REPLAY.md` |
-| Prevent unsupported cross-provider or incompatible-request comparisons. | **SATISFIED** | Fixed input/reference digests are required across arms; the incompatible-input control is rejected and the actual run distinguishes one paid provider from an independent control. | `scripts/lib/mission10-cross-provider-evaluation.mjs`<br>`scripts/mission10-cross-provider-evaluation.mjs`<br>`evidence/mission10-cross-provider-evaluation-2026-12-05.json` |
+| Prevent unsupported cross-provider or incompatible-request comparisons. | **SATISFIED** | Both arms bind task `anchor-lang 1.0.1 / GHSA-c6rc-8jpp-2fgc`, the exact historical request digest and the pinned Anchor advisory digest; altered task/input controls are rejected. | `scripts/lib/mission10-cross-provider-evaluation.mjs`<br>`scripts/mission10-cross-provider-evaluation.mjs`<br>`evidence/mission10-cross-provider-evaluation-2026-12-05.json` |
 | Produce reproducible economic decision outputs and limitations. | **SATISFIED** | The design emits CONTROLLED_REFERENCE_ONLY, zero new paid requests and no provider ranking; historical cost per correct remains null at zero correct. | `scripts/lib/mission10-cross-provider-evaluation.mjs`<br>`scripts/test-mission10-cross-provider-evaluation.mjs`<br>`evidence/mission10-cross-provider-evaluation-2026-12-05.json` |
 
 **Limitations**
 
-- Available cohort size is two, provider coverage is one bounded route and no production earnings or broad accuracy is claimed.
+- Available cohort size is two arms, provider coverage is one paid route plus an unpaid reference control, and no production earnings, provider ranking or broad accuracy is claimed.
 
 ## Mission #14 — Web3 Native & DeFi
 
@@ -113,11 +130,11 @@ Official source: https://github.com/telegraphprotocol/bounties/issues/202
 
 | Requirement | Status | Actual result | Evidence |
 | --- | --- | --- | --- |
-| Connect paid vulnerability intelligence to a controlled, explicitly authorized target without exploitation or deployment. | **SATISFIED** | The settlement-verified paid CVE evidence is joined to an exact offline review-only target authorization; exploit, deploy, trade, payout and automatic remediation are excluded. | `data/mission14-authorized-target.json`<br>`src/falsum/mission14_connected_workflow.py`<br>`evidence/mission14-connected-workflow-2026-12-05.json` |
-| Verify vulnerability identity, authoritative severity, applicability and affected versions. | **SATISFIED** | NVD primary 8.8 is verified; pinned Anchor interval and source blobs bind applicability decisions. | `evidence/mission14-paid-result-2026-12-04.json`<br>`src/falsum/mission14_severity_triage.py`<br>`src/falsum/mission14_patch_triage.py` |
+| Connect paid vulnerability intelligence to a controlled, explicitly authorized target without exploitation or deployment. | **SATISFIED** | The settlement-verified paid CVE evidence is joined to an offline review-only Danfoss AK-SM 800A firmware 3.3 fixture whose NVD CPE applicability is validated; exploit, deploy, trade, payout and automatic remediation remain excluded. | `data/mission14-authorized-target.json`<br>`src/falsum/mission14_connected_workflow.py`<br>`evidence/mission14-connected-workflow-2026-12-05.json` |
+| Verify vulnerability identity, authoritative severity, applicability and affected versions. | **SATISFIED** | NVD primary 8.8 and KEV triage are verified; the authorized target matches NVD's firmware and hardware CPE configuration and is explicitly not treated as a deployed asset. | `evidence/mission14-paid-result-2026-12-04.json`<br>`data/mission14-cve-2023-25915-reference.json`<br>`src/falsum/mission14_connected_workflow.py`<br>`src/falsum/mission14_severity_triage.py` |
 | Demonstrate affected, unaffected, fixed and inconclusive cases. | **SATISFIED** | Affected 1.0.1 blocks, candidate 1.0.2 is review-only, non-applicable and malformed cases hold. | `tests/test_mission14_patch_triage.py`<br>`tests/test_mission14_severity_triage.py` |
 | Integrate patch assessment and evidence-based remediation recommendations. | **SATISFIED** | Patch candidate is REVIEW_PATCH_CANDIDATE; affected version remains blocked and no automatic remediation is authorized. | `docs/MISSION14_TRIAGE_REPLAY.md`<br>`src/falsum/mission14_patch_triage.py` |
-| Implement simulated reward decisions without payout or bounty mutation. | **SATISFIED** | Connected workflow returns HOLD_NO_PAYOUT_CAPTURE_INCOMPLETE with amount 0 and payout_authorized=false. | `src/falsum/mission14_connected_workflow.py`<br>`evidence/mission14-connected-workflow-2026-12-05.json` |
+| Implement simulated reward decisions without payout or bounty mutation. | **SATISFIED** | Reward simulation depends on validated target applicability and authoritative severity: the actual path returns HOLD_NO_PAYOUT_CAPTURE_INCOMPLETE with finding_validated=true, while non-applicable and score-mismatch controls return distinct HOLD decisions. | `src/falsum/mission14_connected_workflow.py`<br>`tests/test_mission14_connected_workflow.py`<br>`evidence/mission14-connected-workflow-2026-12-05.json` |
 | Reject fabricated, conflicting, incomplete and incorrectly scoped findings. | **SATISFIED** | Tampered source, missing response, wrong scope, conflicting authority and duplicate capture all hold or reject. | `tests/test_mission14_patch_triage.py`<br>`scripts/test-mission14-live-paid-capture.mjs` |
 | Preserve HOLD_CAPTURE_INCOMPLETE and do not reconstruct missing paid headers, original receipt bytes or client latency. | **SATISFIED** | Provider duration and settlement are retained; missing raw capture artifacts remain explicitly unavailable. | `evidence/mission14-paid-result-2026-12-04.json`<br>`docs/MISSION14_PAID_RESULT_2026-12-04.md` |
 | Provide reproducible instructions, costs, available latency and actual results. | **SATISFIED** | Connected workflow executes against the existing paid evidence, verifies NVD-primary 8.8/KEV review, preserves capture HOLD and emits simulated no-payout output. | `src/falsum/mission14_connected_workflow.py`<br>`tests/test_mission14_connected_workflow.py`<br>`evidence/mission14-connected-workflow-2026-12-05.json` |
@@ -125,6 +142,7 @@ Official source: https://github.com/telegraphprotocol/bounties/issues/202
 **Limitations**
 
 - The historical paid capture is intentionally HOLD_CAPTURE_INCOMPLETE; this is preserved evidence status, not reconstructed as a pass.
+- Applicability is verified for the authorized offline fixture, not for a deployed Danfoss asset; original paid header bytes and client latency remain unavailable.
 
 ## Mission #33 — Hunyuan Security Operations
 

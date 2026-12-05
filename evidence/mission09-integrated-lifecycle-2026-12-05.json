@@ -11,28 +11,7 @@
     {
       "decision": "REVIEW_REQUIRED",
       "external_action_authorized": false,
-      "illustrative_quote_micro": 10000,
-      "independent_adoption": false,
-      "mission_complete": false,
-      "new_paid_request": false,
-      "operator_age_seconds": 0,
-      "operator_timestamp_only": true,
-      "payment_authorized": false,
-      "procurement": "HOLD_NO_PAYMENT_AUTHORIZED",
-      "provider_freshness_verified": false,
-      "purchase_state": "SETTLED_REPORTED",
-      "quoted_budget_micro": 10000,
-      "receipt_verified": false,
-      "restart_boundary": false,
-      "review_action": "MANUAL_REVIEW_REQUIRED",
-      "review_reused": false,
-      "schema": "falsum.mission09.local-heartbeat.v1",
-      "security_clearance": false,
-      "tick_count": 1
-    },
-    {
-      "decision": "REVIEW_REQUIRED",
-      "external_action_authorized": false,
+      "historical_capture_at_utc": "2026-12-05T00:00:00Z",
       "illustrative_quote_micro": 10000,
       "independent_adoption": false,
       "mission_complete": false,
@@ -45,16 +24,18 @@
       "purchase_state": "SETTLED_REPORTED",
       "quoted_budget_micro": 10000,
       "receipt_verified": false,
-      "restart_boundary": true,
-      "review_action": "NO_DUPLICATE_REVIEW",
-      "review_reused": true,
+      "replay_clock_epoch": 1796428801,
+      "restart_boundary": false,
+      "review_action": "MANUAL_REVIEW_REQUIRED",
+      "review_reused": false,
       "schema": "falsum.mission09.local-heartbeat.v1",
       "security_clearance": false,
-      "tick_count": 2
+      "tick_count": 1
     },
     {
       "decision": "REVIEW_REQUIRED",
       "external_action_authorized": false,
+      "historical_capture_at_utc": "2026-12-05T00:00:00Z",
       "illustrative_quote_micro": 10000,
       "independent_adoption": false,
       "mission_complete": false,
@@ -67,6 +48,31 @@
       "purchase_state": "SETTLED_REPORTED",
       "quoted_budget_micro": 10000,
       "receipt_verified": false,
+      "replay_clock_epoch": 1796428802,
+      "restart_boundary": true,
+      "review_action": "NO_DUPLICATE_REVIEW",
+      "review_reused": true,
+      "schema": "falsum.mission09.local-heartbeat.v1",
+      "security_clearance": false,
+      "tick_count": 2
+    },
+    {
+      "decision": "REVIEW_REQUIRED",
+      "external_action_authorized": false,
+      "historical_capture_at_utc": "2026-12-05T00:00:00Z",
+      "illustrative_quote_micro": 10000,
+      "independent_adoption": false,
+      "mission_complete": false,
+      "new_paid_request": false,
+      "operator_age_seconds": 3,
+      "operator_timestamp_only": true,
+      "payment_authorized": false,
+      "procurement": "HOLD_NO_PAYMENT_AUTHORIZED",
+      "provider_freshness_verified": false,
+      "purchase_state": "SETTLED_REPORTED",
+      "quoted_budget_micro": 10000,
+      "receipt_verified": false,
+      "replay_clock_epoch": 1796428803,
       "restart_boundary": true,
       "review_action": "NO_DUPLICATE_REVIEW",
       "review_reused": true,
@@ -76,10 +82,32 @@
     }
   ],
   "duplicate_review_reused": true,
+  "historical_capture": {
+    "capture_boundary": {
+      "http_status": 200,
+      "inventory_recovered_without_retry": true,
+      "latency_sha256": "ee8f94d0d146bb14b5069c11f4bef85e9d16e4c2e6f1dc554004f86d5faf5603",
+      "paid_post_round_trip_ms": 10237.6857,
+      "persisted_before_evaluation": true,
+      "response_bytes": 4384,
+      "response_headers_sha256": "f53d65571e3f92ff2255a29d927e4ecb7fd1c4d68ae11df8b5bc59e8f0f3d017",
+      "response_sha256": "9433abc0192eda78305fcee7e0abd6f3fa0dc449285e359aa53930150f2d785c"
+    },
+    "captured_at_epoch": 1796428800,
+    "captured_at_utc": "2026-12-05T00:00:00Z",
+    "source_commit": "b6ffa746864e6f1aa92c13d7577502b51d226f40",
+    "timestamp_source": "mission09-paid-execution-evidence.captured_at_utc"
+  },
   "limitations": [
     "The provider response is a historical paid capture with missing vulnerability_count and issues.",
     "The lifecycle demonstrates durable local recurrence and review escalation, not full OpenClaw/Hermes adoption."
   ],
+  "live_freshness_verification": {
+    "provider_freshness_verified": false,
+    "reason": "The replay consumes preserved paid evidence and does not perform a live provider fetch.",
+    "status": "NOT_PERFORMED",
+    "verified": false
+  },
   "mission_complete": false,
   "new_paid_request": false,
   "operator_review": {
@@ -87,6 +115,16 @@
     "decision": "REVIEW_REQUIRED",
     "required": true,
     "security_clearance": false
+  },
+  "replay_clock": {
+    "derived_from_historical_capture": true,
+    "epochs": [
+      1796428801,
+      1796428802,
+      1796428803
+    ],
+    "is_live_clock": false,
+    "mode": "HISTORICAL_REPLAY_CLOCK"
   },
   "restart_recovered": true,
   "schema": "falsum.mission09.integrated-lifecycle.v1",

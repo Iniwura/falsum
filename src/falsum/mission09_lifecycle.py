@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Iterable
@@ -34,7 +35,29 @@ def _packet(evidence: dict[str, Any]) -> bytes:
     return _canonical({"intent": "SECURITY_REVIEW_GENERAL", "target": target, "references": references, "response": response})
 
 
-def run_integrated_lifecycle(evidence: dict[str, Any], *, now: Iterable[int] = (1_735_000_001, 1_735_000_002, 1_735_000_003), state_path: str | Path | None = None) -> dict[str, Any]:
+def _historical_capture(evidence: dict[str, Any]) -> dict[str, Any]:
+    captured_at_utc = evidence.get("captured_at_utc")
+    if not isinstance(captured_at_utc, str) or not captured_at_utc.endswith("Z"):
+        raise ValueError("historical capture timestamp missing")
+    try:
+        parsed = datetime.fromisoformat(captured_at_utc[:-1] + "+00:00")
+    except ValueError as exc:
+        raise ValueError("historical capture timestamp invalid") from exc
+    if parsed.tzinfo != timezone.utc:
+        raise ValueError("historical capture timestamp must be UTC")
+    boundary = evidence.get("capture_boundary")
+    if not isinstance(boundary, dict) or boundary.get("persisted_before_evaluation") is not True:
+        raise ValueError("historical capture boundary missing")
+    return {
+        "captured_at_utc": captured_at_utc,
+        "captured_at_epoch": int(parsed.timestamp()),
+        "timestamp_source": "mission09-paid-execution-evidence.captured_at_utc",
+        "capture_boundary": dict(boundary),
+        "source_commit": evidence.get("source_commit"),
+    }
+
+
+def run_integrated_lifecycle(evidence: dict[str, Any], *, now: Iterable[int] | None = None, state_path: str | Path | None = None) -> dict[str, Any]:
     if evidence.get("schema") != "falsum.mission09.paid-execution-evidence.v1":
         raise ValueError("unexpected Mission 09 evidence")
     task = evidence.get("task")
@@ -46,11 +69,14 @@ def run_integrated_lifecycle(evidence: dict[str, Any], *, now: Iterable[int] = (
         raise ValueError("settlement must be verified")
     if not isinstance(evaluation, dict):
         raise ValueError("provider evaluation missing")
+    historical_capture = _historical_capture(evidence)
+    replay_clocks = tuple(now) if now is not None else tuple(historical_capture["captured_at_epoch"] + offset for offset in (1, 2, 3))
+    if len(replay_clocks) < 1 or any(type(clock) is not int for clock in replay_clocks):
+        raise ValueError("replay clocks must be integer epochs")
     raw = _packet(evidence)
     digest = hashlib.sha256(raw).hexdigest()
-    captured = min(now)
     manifest = _canonical({
-        "task_id": task["task_id"], "packet_sha256": digest, "captured_at_epoch": captured,
+        "task_id": task["task_id"], "packet_sha256": digest, "captured_at_epoch": historical_capture["captured_at_epoch"],
         "ttl_seconds": 60, "budget_micro": 10000, "quote_micro": 10000,
         "purchase_state": "SETTLED_REPORTED",
     })
@@ -58,7 +84,7 @@ def run_integrated_lifecycle(evidence: dict[str, Any], *, now: Iterable[int] = (
         db_path = Path(state_path) if state_path else Path(temporary) / "heartbeat.sqlite3"
         rows: list[dict[str, Any]] = []
         first_clock = True
-        for clock in now:
+        for clock in replay_clocks:
             db = sqlite3.connect(db_path, isolation_level=None)
             try:
                 init_state(db)
@@ -66,6 +92,8 @@ def run_integrated_lifecycle(evidence: dict[str, Any], *, now: Iterable[int] = (
             finally:
                 db.close()
             row["restart_boundary"] = not first_clock
+            row["replay_clock_epoch"] = clock
+            row["historical_capture_at_utc"] = historical_capture["captured_at_utc"]
             rows.append(row)
             first_clock = False
     reused = [row.get("review_reused") is True for row in rows]
@@ -73,6 +101,19 @@ def run_integrated_lifecycle(evidence: dict[str, Any], *, now: Iterable[int] = (
         "schema": "falsum.mission09.integrated-lifecycle.v1",
         "task_selection": {"selected": task["task_id"], "intent": task.get("intent"), "target": task.get("target"), "selection_reason": "bounded security heartbeat task"},
         "budget_gate": {"budget_micro": 10000, "quote_micro": 10000, "within_budget": True, "procurement_mode": "READ_ONLY_REPLAY", "payment_authorized": False},
+        "historical_capture": historical_capture,
+        "replay_clock": {
+            "epochs": list(replay_clocks),
+            "mode": "HISTORICAL_REPLAY_CLOCK",
+            "is_live_clock": False,
+            "derived_from_historical_capture": now is None,
+        },
+        "live_freshness_verification": {
+            "status": "NOT_PERFORMED",
+            "verified": False,
+            "provider_freshness_verified": False,
+            "reason": "The replay consumes preserved paid evidence and does not perform a live provider fetch.",
+        },
         "verification": {"provider_status": evaluation.get("status"), "provider_verdict": evaluation.get("provider_verdict"), "independent_osv_advisories": evaluation.get("osv_advisory_count"), "decision": "HOLD_SCHEMA_INCOMPLETE" if evaluation.get("status") == "HOLD_SCHEMA_INCOMPLETE" else "REVIEW_REQUIRED"},
         "operator_review": {"required": True, "decision": "REVIEW_REQUIRED", "security_clearance": False, "automatic_action_authorized": False},
         "cycles": rows,

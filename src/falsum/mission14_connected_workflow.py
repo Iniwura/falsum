@@ -28,7 +28,64 @@ def load_authorized_target(path: str | Path) -> dict[str, Any]:
         raise ValueError("authorization scope mismatch")
     if set(authorization.get("excludes", [])) != {"exploit", "deploy", "trade", "payout", "automatic-remediation"}:
         raise ValueError("authorization exclusions mismatch")
+    asset = target.get("asset")
+    if not isinstance(asset, dict) or {
+        "vendor", "product", "firmware_version", "firmware_cpe", "hardware_cpe"
+    } != set(asset):
+        raise ValueError("authorized target applicability fields missing")
     return target
+
+
+def evaluate_target_applicability(target: dict[str, Any], reference: dict[str, Any]) -> dict[str, Any]:
+    """Bind the review fixture to the NVD CPE configuration without claiming deployment."""
+    asset = target.get("asset", {})
+    nvd = reference.get("independent_sources", {}).get("nvd_primary", {})
+    applicability = nvd.get("applicability", {})
+    checks = {
+        "vendor": asset.get("vendor") == "danfoss",
+        "product": asset.get("product") == "ak-sm_800a",
+        "firmware_cpe": asset.get("firmware_cpe") == "cpe:2.3:o:danfoss:ak-sm_800a_firmware:3.3:*:*:*:*:*:*:*",
+        "firmware_interval": asset.get("firmware_version") == applicability.get("firmware_version_end_including") == "3.3",
+        "hardware_cpe": asset.get("hardware_cpe") == applicability.get("hardware_cpe"),
+    }
+    applicable = all(checks.values())
+    return {
+        "source": applicability.get("source"),
+        "checks": checks,
+        "applicable": applicable,
+        "verified": applicable,
+        "authorized_fixture_only": target.get("asset_class") == "operator-controlled-review-fixture",
+        "deployed_asset_presence_verified": False,
+        "decision": "APPLICABLE_TO_AUTHORIZED_REVIEW_FIXTURE" if applicable else "HOLD_TARGET_APPLICABILITY",
+    }
+
+
+def _simulate_reward(evidence: dict[str, Any], applicability: dict[str, Any], severity: dict[str, Any]) -> dict[str, Any]:
+    """Return a finding-dependent simulation; never authorizes a payout."""
+    if not applicability["applicable"]:
+        decision = "HOLD_TARGET_NOT_APPLICABLE"
+        basis = "authorized target does not satisfy the NVD CPE applicability binding"
+    elif severity.get("score_verified") is not True:
+        decision = "HOLD_FINDING_NOT_VALIDATED"
+        basis = "authoritative severity is not verified for the purchased finding"
+    elif evidence.get("status") != "PAID_CAPTURE_COMPLETE":
+        decision = "HOLD_NO_PAYOUT_CAPTURE_INCOMPLETE"
+        basis = "validated applicability and severity are present, but the historical paid capture remains incomplete"
+    elif severity.get("decision") == "PRIORITIZE_IMMEDIATE_REVIEW":
+        decision = "SIMULATED_REWARD_ELIGIBLE"
+        basis = "validated applicable finding with immediate-review severity"
+    else:
+        decision = "HOLD_FINDING_NOT_REWARDABLE"
+        basis = "validated target does not meet the configured reward finding condition"
+    return {
+        "schema": "falsum.mission14.simulated-reward-decision.v1",
+        "decision": decision,
+        "amount_micro_test_usdc": "0",
+        "basis": basis,
+        "finding_validated": applicability["applicable"] and severity.get("score_verified") is True,
+        "payout_authorized": False,
+        "bounty_mutation": False,
+    }
 
 
 def run_connected_workflow(evidence: dict[str, Any], target: dict[str, Any], reference: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -46,22 +103,17 @@ def run_connected_workflow(evidence: dict[str, Any], target: dict[str, Any], ref
         raise ValueError("authorized target does not match purchased evidence")
     reference = reference or load_reference()
     severity = evaluate_response({"cvss_base_score": paid.get("score")}, authority="NVD_PRIMARY", reference=reference)
+    applicability = evaluate_target_applicability(target, reference)
     target_triage = {
         "target_id": target["target_id"],
         "cve_id": target["cve_id"],
         "authorization_verified": True,
         "scope": target["authorization"]["scope"],
-        "triage_decision": "REVIEW_TARGET_DUE_TO_KEV" if severity.get("decision") == "PRIORITIZE_IMMEDIATE_REVIEW" else "HOLD_TARGET_TRIAGE",
+        "applicability_verified": applicability["verified"],
+        "triage_decision": "REVIEW_TARGET_DUE_TO_KEV" if applicability["applicable"] and severity.get("decision") == "PRIORITIZE_IMMEDIATE_REVIEW" else "HOLD_TARGET_TRIAGE",
         "automatic_action_authorized": False,
     }
-    reward = {
-        "schema": "falsum.mission14.simulated-reward-decision.v1",
-        "decision": "HOLD_NO_PAYOUT_CAPTURE_INCOMPLETE",
-        "amount_micro_test_usdc": "0",
-        "basis": "settled purchased evidence is useful for triage but original paid headers and client latency are unavailable",
-        "payout_authorized": False,
-        "bounty_mutation": False,
-    }
+    reward = _simulate_reward(evidence, applicability, severity)
     return {
         "schema": "falsum.mission14.connected-triage-workflow.v1",
         "purchased_evidence": {
@@ -73,6 +125,7 @@ def run_connected_workflow(evidence: dict[str, Any], target: dict[str, Any], ref
             "capture_status": evidence["status"],
         },
         "severity_evaluation": severity,
+        "target_applicability": applicability,
         "authorized_target_triage": target_triage,
         "simulated_reward": reward,
         "connected": True,
@@ -83,7 +136,7 @@ def run_connected_workflow(evidence: dict[str, Any], target: dict[str, Any], ref
         "security_clearance": False,
         "mission_complete": False,
         "target_digest": _digest(target),
-        "limitations": ["The paid capture is settlement-verified but remains HOLD_CAPTURE_INCOMPLETE.", "The target authorization is an offline review-only fixture; it is not a deployed-program authorization.", "Reward logic is simulation only and cannot issue a payout or mutate a bounty."],
+        "limitations": ["The paid capture is settlement-verified but remains HOLD_CAPTURE_INCOMPLETE.", "The target applicability is verified only against the NVD CPE configuration for an offline review fixture; deployed asset presence is not verified.", "Reward logic is finding-dependent simulation only and cannot issue a payout or mutate a bounty."],
     }
 
 

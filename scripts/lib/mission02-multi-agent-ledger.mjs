@@ -13,6 +13,9 @@ function validateRow(row) {
   assert(typeof row.amount_micro === 'string' && DECIMAL.test(row.amount_micro), 'ROW_AMOUNT');
   assert(row.network === 'eip155:84532' && row.currency === 'TEST_USDC', 'ROW_ASSET_SCOPE');
   assert(HASH.test(row.transaction_hash) && HASH.test(row.signal_hash), 'ROW_PAYMENT_ID');
+  assert(typeof row.signal_identifier_source === 'string' && row.signal_identifier_source.length > 0, 'SIGNAL_ID_SOURCE');
+  assert(!/(?:public[_-]signal|signal[_-]file).*(?:digest|sha256)|(?:digest|sha256).*(?:public[_-]signal|signal[_-]file)/i.test(row.signal_identifier_source), 'SIGNAL_ID_SOURCE');
+  if (row.public_signal_file_sha256 !== undefined) assert(DIGEST.test(row.public_signal_file_sha256), 'SIGNAL_FILE_DIGEST');
   assert(HASH.test(row.receipt_hash) || (row.receipt_hash === null && row.evidence_status === 'SETTLEMENT_VERIFIED_CAPTURE_HOLD'), 'ROW_RECEIPT_ID');
   assert(['SETTLEMENT_VERIFIED', 'SETTLEMENT_VERIFIED_CAPTURE_HOLD'].includes(row.evidence_status), 'ROW_EVIDENCE_STATUS');
 }
@@ -31,6 +34,8 @@ export function aggregateMultiAgentLedger({rows, agentBudgets, taskBudgets, aggr
   const agents = new Map();
   const tasks = new Map();
   let total = 0n;
+  let verifiedSettlement = 0n;
+  let captureHold = 0n;
   for (const row of rows) {
     validateRow(row);
     const identities = [row.receipt_hash, row.transaction_hash, row.signal_hash].filter(identity => identity !== null);
@@ -38,8 +43,13 @@ export function aggregateMultiAgentLedger({rows, agentBudgets, taskBudgets, aggr
     identities.forEach(identity => seen.add(identity));
     const amount = money(row.amount_micro);
     total += amount;
+    if (row.evidence_status === 'SETTLEMENT_VERIFIED') verifiedSettlement += amount;
+    else captureHold += amount;
     const agent = agents.get(row.agent_id) ?? {agent_id: row.agent_id, task_count: 0, spend_micro: 0n, rows: []};
-    agent.task_count += 1; agent.spend_micro += amount; agent.rows.push(row.task_id); agents.set(row.agent_id, agent);
+    agent.task_count += 1; agent.spend_micro += amount;
+    agent.verified_settlement_micro = (agent.verified_settlement_micro ?? 0n) + (row.evidence_status === 'SETTLEMENT_VERIFIED' ? amount : 0n);
+    agent.capture_hold_micro = (agent.capture_hold_micro ?? 0n) + (row.evidence_status === 'SETTLEMENT_VERIFIED_CAPTURE_HOLD' ? amount : 0n);
+    agent.rows.push(row.task_id); agents.set(row.agent_id, agent);
     const task = tasks.get(row.task_id) ?? {task_id: row.task_id, agent_id: row.agent_id, spend_micro: 0n, rows: 0};
     assert(task.agent_id === row.agent_id, 'TASK_AGENT_REBIND');
     task.spend_micro += amount; task.rows += 1; tasks.set(row.task_id, task);
@@ -59,10 +69,16 @@ export function aggregateMultiAgentLedger({rows, agentBudgets, taskBudgets, aggr
   return {
     schema: 'falsum.mission02.multi-agent-expense-ledger.v1',
     status,
-    agents: [...agents.values()].map(item => ({...item, spend_micro: item.spend_micro.toString()})),
+    agents: [...agents.values()].map(item => ({...item, spend_micro: item.spend_micro.toString(), verified_settlement_micro: item.verified_settlement_micro.toString(), capture_hold_micro: item.capture_hold_micro.toString()})),
     tasks: [...tasks.values()].map(item => ({...item, spend_micro: item.spend_micro.toString()})),
     rows: rows.map(row => ({...row})),
     aggregate: {spend_micro: total.toString(), budget_micro: aggregateCap.toString(), remaining_micro: total <= aggregateCap ? (aggregateCap - total).toString() : null},
+    expenditure_summary: {
+      verified_settlement_micro: verifiedSettlement.toString(),
+      unresolved_capture_hold_micro: captureHold.toString(),
+      ledger_total_micro: total.toString(),
+      historical_reported_hold_micro: historicalHolds.reduce((sum, item) => sum + money(String(item.reported_exposure_micro ?? '0')), 0n).toString(),
+    },
     budget_issues: budgetIssues,
     capture_holds: captureHolds,
     historical_holds: historicalHolds.map(item => ({...item})),
