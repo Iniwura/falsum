@@ -101,7 +101,7 @@ async function main() {
   let readyReject;
   const ready = new Promise((resolve, reject) => { readyResolve = resolve; readyReject = reject; });
   const execution = executeMission01PaidOnce({
-    server, output, baseUrl, quote, quoteHeader, providerCount,
+    server, fetchImpl: fetch, output, baseUrl, quote, quoteHeader, providerCount,
     ownerAuthorized: true, walletName: APPROVED_WALLET,
     manifestPath: path.join(output, 'manifest.json'),
     packetPath: path.join(output, 'packet.json'),

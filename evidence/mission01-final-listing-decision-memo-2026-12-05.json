@@ -1,0 +1,78 @@
+{
+  "schema": "falsum.mission01.final-listing-decision-memo.v1",
+  "memo": {
+    "decision": "REVIEW",
+    "reason": "HOLD_EXECUTION_CAPTURE_SETUP_FAILURE",
+    "execution_source_commit": "acc946a26ecce2f4590e0f1885beb1a2e70bf8b9",
+    "candidate": {
+      "network": "solana-mainnet",
+      "symbol": "USDC",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    },
+    "live_intent": {
+      "name": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+      "canonical": true,
+      "active": true,
+      "provider_listed_count": 32,
+      "provider_mapped_compatible_count": 32,
+      "catalogue_sha256": "785a20da7f0f2c26098154c727fb1c54baa0b37c8c315814050c464b76ff96aa",
+      "detail_sha256": "c719c752b995d0066dfe1de5a33e45872c496a49f7454c16fd8c7b935e2bd450",
+      "miner_availability_sha256": "151a4fb67d0fd94eeb11a60ff5979faf416c2d8a97de4651f9819e7c97fd6d3a"
+    },
+    "preparation": {
+      "inventory_entries": 18,
+      "memo_sha256": "0fb642e4dbf62b64cd7bf09af66f99ebfdbe794a6e8034cb584f817d7a1824c4",
+      "inventory_sha256": "5e47ccca5979230ec6cc291bee4fba3c6a2876cce063206eb4ce910b7115eb6d",
+      "manifest_sha256": "1412b88d5df9cc5828415c5db5fd04e4bee906d6885db500c7b777411b96b943",
+      "packet_sha256": "14306a0decfafb534038944a81d15202ff1dba80386725cbcd8778c1e845033a",
+      "quote": {
+        "http_status": 402,
+        "network": "eip155:84532",
+        "amount_micro_test_usdc": "10000",
+        "max_timeout_seconds": 60,
+        "body_sha256": "513b9bea004b9d3f317e116237dd4175a3beb96d1dcb2a5df27ee4c39e34ce39",
+        "header_sha256": "30f80a2a14e8df94bbdf3dfa59c6e19c70f86db46eccc7a0d6b44f682a3d913a"
+      },
+      "onchain_reference": {
+        "supply_base_units": "8114577146456596",
+        "supply_whole_tokens": "8114577146.456596",
+        "supply_slot": 477605306,
+        "supply_crosscheck": "MATCH",
+        "temporal_uncertainty_preserved": true
+      }
+    },
+    "procurement": {
+      "wallet": "Rabby",
+      "network": "eip155:84532",
+      "claim_before_signing": true,
+      "claim_decision": "PROCUREMENT_CLAIMED",
+      "claim_attempts": 1,
+      "duplicate_recheck": "DUPLICATE_PURCHASE_PREVENTED",
+      "typed_data_submitted_to_local_boundary": true,
+      "upstream_paid_post_attempted": false,
+      "paid_request_count": 0,
+      "paid_micro_test_usdc": "0",
+      "automatic_retry": false,
+      "additional_payment": false
+    },
+    "capture": {
+      "status": "NOT_CAPTURED_UPSTREAM",
+      "response_present": false,
+      "headers_present": false,
+      "latency_present": false,
+      "receipt_present": false,
+      "settlement_present": false,
+      "failure": "fetchImpl is not a function before upstream paid POST"
+    },
+    "comparator": {
+      "status": "HOLD_REFERENCE_UNAVAILABLE_OR_INVALID",
+      "provider_response_present": false,
+      "listing_authorized": false,
+      "security_clearance": false,
+      "mission_complete": false
+    }
+  },
+  "memo_sha256": "f06a91a200b77b79f787c83d21495391eb93e2f330291ae5ef5a69ccf8cc49ee",
+  "digest_scope": "CANONICAL_MEMO_LOCAL_INTEGRITY_ONLY",
+  "raw_evidence_policy": "Raw owner-local preparation bytes are excluded; no wallet secret, signature, or private key is published."
+}
