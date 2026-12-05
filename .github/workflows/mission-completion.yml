@@ -66,9 +66,9 @@ jobs:
             docs/HANDOFF/FALSUM_MISSION_COMPLETION_MATRIX_2026-12-05.md
 
   windows-symlink-boundaries:
-    runs-on: windows-latest
+    runs-on: windows-2022
     env:
-      PYTHONPATH: src
+      PYTHONPATH: src;tests
       GIT_CONFIG_COUNT: '0'
     steps:
       - uses: actions/checkout@v4
