@@ -135,6 +135,7 @@ export async function executeMission01PaidOnce({
       owner_approval_required: true,
     };
   }
+  assert(typeof fetchImpl === 'function', 'Mission 01 fetch implementation missing before procurement claim');
   assert(walletName === APPROVED_WALLET, 'Only the approved Rabby wallet may be used');
   assert(typeof claimProcurementImpl === 'function', 'persistent procurement claim is required');
   let preSigningClaim = null;

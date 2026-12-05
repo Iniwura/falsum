@@ -126,7 +126,9 @@ async function main() {
   await new Promise((resolve) => setImmediate(resolve));
   const result = await execution;
   await new Promise((resolve) => httpServer.close(resolve));
-  console.log(JSON.stringify({status: 'PAID_CAPTURE_COMPLETE', result}, null, 2));
+  const complete = !result?.error && result?.resultSummary?.transaction_verified === true;
+  console.log(JSON.stringify({status: complete ? 'PAID_CAPTURE_COMPLETE' : 'HOLD_EXECUTION_RESULT', result}, null, 2));
+  if (!complete) process.exitCode = 2;
   return result;
 }
 

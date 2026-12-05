@@ -220,3 +220,13 @@ test('Mission 01 rejects altered or missing quote artifacts before a paid handle
     await assert.rejects(executeMission01PaidOnce({output,baseUrl,quote,quoteHeader}));
   } finally {await fs.rm(output,{recursive:true,force:true});}
 });
+
+test('Mission 01 refuses missing fetch before durable claim or signing', async () => {
+  const output=await fs.mkdtemp(path.join(os.tmpdir(),'mission01-missing-fetch-'));
+  let claims=0;
+  try {
+    await writePreparation(output,output);
+    await assert.rejects(executeMission01PaidOnce({output,baseUrl,quote,quoteHeader,ownerAuthorized:true,preSigningClaimImpl:async()=>{claims++;return {claimed:true};}}),/fetch implementation missing before procurement claim/);
+    assert.equal(claims,0);
+  } finally {await fs.rm(output,{recursive:true,force:true});}
+});
