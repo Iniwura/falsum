@@ -3,9 +3,15 @@ on:
   pull_request:
     paths:
       - 'src/falsum/mission01_listing_preflight.py'
+      - 'src/falsum/mission01_live_listing.py'
       - 'tests/test_mission01_listing_preflight.py'
+      - 'tests/test_mission01_live_listing.py'
+      - 'scripts/mission01-live-paid-capture.mjs'
+      - 'scripts/test-mission01-live-paid-capture.mjs'
       - 'docs/MISSION01_LISTING_CONTRACT.md'
       - 'docs/MISSION01_LISTING_REPLAY.md'
+      - 'docs/MISSION01_LIVE_PREPARATION_RESULT_2026-12-05.md'
+      - 'evidence/mission01-live-preparation-2026-12-05.json'
       - '.github/workflows/mission01-listing.yml'
   workflow_dispatch:
 permissions:
@@ -25,7 +31,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -e .
-      - run: python -m unittest discover -s tests -p 'test_mission01_listing_preflight.py' -v
+      - run: python -m unittest discover -s tests -p 'test_mission01*.py' -v
+      - run: node --test scripts/test-mission01-live-paid-capture.mjs
       - name: Actual authenticated source replay with synthetic listing declarations
         run: |
           python - <<'PY'

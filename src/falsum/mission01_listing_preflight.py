@@ -55,6 +55,9 @@ def base_memo():
             "sanctions_screened": False, "token_supply_verified": False,
             "listing_specific_paid_receipt": None, "new_paid_requests": 0,
             "additional_test_usdc_micro": "0", "total_due_diligence_cost": None,
+            "live_intelligence": None, "live_intent_verified": False,
+            "provider_availability_verified": False, "onchain_reference_frozen": False,
+            "procurement_quote_micro_test_usdc": None,
             "listing_authorized": False, "payment_authorized": False,
             "automatic_action_authorized": False, "security_clearance": False,
             "mission_complete": False, "competition_eligibility_confirmed": False}
