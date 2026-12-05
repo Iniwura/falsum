@@ -52,3 +52,16 @@ The resulting engineering disposition is: #01, #02, #08, #09, #10 and #14 have r
 
 This audit does not convert any post-cutoff implementation or capture into pre-cutoff eligibility, and it does not claim organizer acceptance, independent adoption, security clearance, listing approval, production earnings or competition score. The preserved holds and unresolved evidence domains are part of the result, not omitted work.
 
+## Reviewer-requested integration follow-up
+
+The follow-up implementation changes the engineering classifications based on executed outputs, rather than treating the previous consolidation as acceptance:
+
+- #01 is `IMPLEMENTED_REVIEW`: the integrated engine joins paid supply, independent chain identity and all required listing-risk domains, returning an actionable supply-conflict REJECT/ESCALATE result while preserving the historical memo’s REVIEW/HOLD.
+- #02 is `IMPLEMENTED_WITH_PRESERVED_HOLD`: the unified ledger covers three agents and five existing tasks at 50,000 micro-TEST_USDC, with per-agent, per-task and aggregate budgets; historical missing-capture HOLDs remain.
+- #09 is `IMPLEMENTED_WITH_PRESERVED_HOLD`: the recurring lifecycle selects, budgets, verifies and escalates the existing Rack task across three durable cycles; incomplete provider schema remains HOLD_SCHEMA_INCOMPLETE and no paid retry occurs.
+- #10 is `IMPLEMENTED_DESIGN_ONLY`: the fixed-input cross-provider protocol and incompatible-request control execute, but the available evidence has one paid provider arm plus an independent control, so no provider ranking is claimed.
+- #14 is `IMPLEMENTED_WITH_PRESERVED_HOLD`: paid evidence, authorized review-only target, NVD-primary/KEV triage and simulated reward logic execute together; the incomplete paid capture remains HOLD and simulated payout is zero.
+- #08 remains the completed functional demonstration. #33 remains partial with the documented Hunyuan blocker; no further API access is pursued.
+
+The broad-suite setup was also repaired locally by installing the pinned semver references and clearing the injected Git configuration. The remaining nine local errors are Windows symlink-privilege failures in unchanged security-boundary tests; Ubuntu CI remains the cross-platform verification path. No new payment, signature, financial transaction, deployment, merge or submission occurred.
+

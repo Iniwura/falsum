@@ -1,0 +1,106 @@
+{
+  "additional_paid_posts": 0,
+  "budget_gate": {
+    "budget_micro": 10000,
+    "payment_authorized": false,
+    "procurement_mode": "READ_ONLY_REPLAY",
+    "quote_micro": 10000,
+    "within_budget": true
+  },
+  "cycles": [
+    {
+      "decision": "REVIEW_REQUIRED",
+      "external_action_authorized": false,
+      "illustrative_quote_micro": 10000,
+      "independent_adoption": false,
+      "mission_complete": false,
+      "new_paid_request": false,
+      "operator_age_seconds": 0,
+      "operator_timestamp_only": true,
+      "payment_authorized": false,
+      "procurement": "HOLD_NO_PAYMENT_AUTHORIZED",
+      "provider_freshness_verified": false,
+      "purchase_state": "SETTLED_REPORTED",
+      "quoted_budget_micro": 10000,
+      "receipt_verified": false,
+      "restart_boundary": false,
+      "review_action": "MANUAL_REVIEW_REQUIRED",
+      "review_reused": false,
+      "schema": "falsum.mission09.local-heartbeat.v1",
+      "security_clearance": false,
+      "tick_count": 1
+    },
+    {
+      "decision": "REVIEW_REQUIRED",
+      "external_action_authorized": false,
+      "illustrative_quote_micro": 10000,
+      "independent_adoption": false,
+      "mission_complete": false,
+      "new_paid_request": false,
+      "operator_age_seconds": 1,
+      "operator_timestamp_only": true,
+      "payment_authorized": false,
+      "procurement": "HOLD_NO_PAYMENT_AUTHORIZED",
+      "provider_freshness_verified": false,
+      "purchase_state": "SETTLED_REPORTED",
+      "quoted_budget_micro": 10000,
+      "receipt_verified": false,
+      "restart_boundary": true,
+      "review_action": "NO_DUPLICATE_REVIEW",
+      "review_reused": true,
+      "schema": "falsum.mission09.local-heartbeat.v1",
+      "security_clearance": false,
+      "tick_count": 2
+    },
+    {
+      "decision": "REVIEW_REQUIRED",
+      "external_action_authorized": false,
+      "illustrative_quote_micro": 10000,
+      "independent_adoption": false,
+      "mission_complete": false,
+      "new_paid_request": false,
+      "operator_age_seconds": 2,
+      "operator_timestamp_only": true,
+      "payment_authorized": false,
+      "procurement": "HOLD_NO_PAYMENT_AUTHORIZED",
+      "provider_freshness_verified": false,
+      "purchase_state": "SETTLED_REPORTED",
+      "quoted_budget_micro": 10000,
+      "receipt_verified": false,
+      "restart_boundary": true,
+      "review_action": "NO_DUPLICATE_REVIEW",
+      "review_reused": true,
+      "schema": "falsum.mission09.local-heartbeat.v1",
+      "security_clearance": false,
+      "tick_count": 3
+    }
+  ],
+  "duplicate_review_reused": true,
+  "limitations": [
+    "The provider response is a historical paid capture with missing vulnerability_count and issues.",
+    "The lifecycle demonstrates durable local recurrence and review escalation, not full OpenClaw/Hermes adoption."
+  ],
+  "mission_complete": false,
+  "new_paid_request": false,
+  "operator_review": {
+    "automatic_action_authorized": false,
+    "decision": "REVIEW_REQUIRED",
+    "required": true,
+    "security_clearance": false
+  },
+  "restart_recovered": true,
+  "schema": "falsum.mission09.integrated-lifecycle.v1",
+  "task_selection": {
+    "intent": "SECURITY_REVIEW_GENERAL",
+    "selected": "mission09-rack-3-2-5",
+    "selection_reason": "bounded security heartbeat task",
+    "target": "RubyGems:rack@3.2.5"
+  },
+  "verification": {
+    "decision": "HOLD_SCHEMA_INCOMPLETE",
+    "independent_osv_advisories": 22,
+    "provider_status": "HOLD_SCHEMA_INCOMPLETE",
+    "provider_verdict": "Secure"
+  },
+  "wallet_signature": false
+}

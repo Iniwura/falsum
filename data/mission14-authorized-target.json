@@ -1,0 +1,11 @@
+{
+  "schema": "falsum.mission14.authorized-review-target.v1",
+  "target_id": "falsum-fixture-cve-2023-25915-review",
+  "asset_class": "operator-controlled-review-fixture",
+  "cve_id": "CVE-2023-25915",
+  "authorization": {
+    "mode": "offline-review-only",
+    "scope": ["read-purchased-evidence", "triage-severity", "simulate-reward-decision"],
+    "excludes": ["exploit", "deploy", "trade", "payout", "automatic-remediation"]
+  }
+}

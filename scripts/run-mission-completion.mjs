@@ -49,17 +49,25 @@ function run(id, executable, args, timeout = 120_000) {
 
 const commands = [
   ['python-mission-suite', python, ['-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_mission*.py', '-v']],
+  ['mission01-listing-risk-integration', 'node', ['scripts/mission01-listing-risk-integration.mjs']],
+  ['mission01-listing-risk-controls', 'node', ['scripts/test-mission01-listing-risk-integration.mjs']],
   ['mission01-paid-capture-controls', 'node', ['scripts/test-mission01-live-paid-capture.mjs']],
   ['mission01-paid-runner-controls', 'node', ['scripts/test-mission01-live-paid-runner.mjs']],
+  ['mission02-multi-agent-ledger-integration', 'node', ['scripts/mission02-multi-agent-ledger.mjs']],
+  ['mission02-multi-agent-ledger-controls', 'node', ['scripts/test-mission02-multi-agent-ledger.mjs']],
   ['mission02-expense-controls', 'node', ['scripts/test-mission02-expense-ledger.mjs']],
   ['mission02-financial-controls', 'node', ['scripts/test-mission02-financial-settlement.mjs']],
   ['mission02-supplemental-controls', 'node', ['scripts/test-mission02-supplemental-ledger.mjs']],
   ['mission08-evaluator', 'node', ['scripts/test-mission08-report-evaluator.mjs']],
   ['mission08-settlement-controls', 'node', ['scripts/test-acp-83150-settlement.mjs']],
   ['mission09-paid-capture-controls', 'node', ['scripts/test-mission09-live-paid-capture.mjs']],
+  ['mission09-integrated-lifecycle', python, ['scripts/mission09-integrated-lifecycle.py', '--evidence', 'evidence/mission09-paid-execution-2026-12-05.json', '--out', 'evidence/mission09-integrated-lifecycle-2026-12-05.json']],
   ['mission10-accounting-controls', 'node', ['scripts/test-mission10-cost-accounting.mjs']],
+  ['mission10-cross-provider-integration', 'node', ['scripts/mission10-cross-provider-evaluation.mjs']],
+  ['mission10-cross-provider-controls', 'node', ['scripts/test-mission10-cross-provider-evaluation.mjs']],
   ['mission14-paid-capture-controls', 'node', ['scripts/test-mission14-live-paid-capture.mjs']],
-  ['mission14-preflight-controls', 'node', ['scripts/test-mission14-live-preflight.mjs']]
+  ['mission14-preflight-controls', 'node', ['scripts/test-mission14-live-preflight.mjs']],
+  ['mission14-connected-workflow', python, ['-m', 'falsum.mission14_connected_workflow', '--evidence', 'evidence/mission14-paid-result-2026-12-04.json', '--target', 'data/mission14-authorized-target.json', '--out', 'evidence/mission14-connected-workflow-2026-12-05.json']]
 ];
 
 const results = commands.map(([id, executable, args]) => run(id, executable, args));

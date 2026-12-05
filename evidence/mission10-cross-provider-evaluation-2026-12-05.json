@@ -1,0 +1,88 @@
+{
+  "schema": "falsum.mission10.cross-provider-evaluation-evidence.v1",
+  "source_files": [
+    "evidence/mission01-final-listing-decision-memo-2026-12-05.json",
+    "data/mission14-cve-2023-25915-reference.json"
+  ],
+  "result": {
+    "schema": "falsum.mission10.cross-provider-evaluation.v1",
+    "protocol": {
+      "same_input_required": true,
+      "independent_verifier_required": true,
+      "compatible_network_currency_required": true,
+      "outcome_set": [
+        "ACCEPT",
+        "REJECT",
+        "HOLD"
+      ]
+    },
+    "comparison_status": "CONTROLLED_REFERENCE_ONLY",
+    "same_input_across_arms": true,
+    "independent_verifier": {
+      "independent": true,
+      "reference_sha256": "9b79601a46306ca20e2f7f75304d2fe8714831342896d58dc7f9b4dfe5939d2d",
+      "method": "pinned advisory interval and narrative root-cause check"
+    },
+    "provider_count": 1,
+    "provider_summaries": [
+      {
+        "provider_id": "telegraph-historical-capture",
+        "responses": 1,
+        "accepted": 0,
+        "rejected": 1,
+        "held": 0,
+        "paid_micro": "10000",
+        "cost_per_correct_micro": null
+      }
+    ],
+    "arms": [
+      {
+        "provider_id": "telegraph-historical-capture",
+        "arm_type": "provider",
+        "task_key": "anchor-lang@1.0.1/GHSA-c6rc-8jpp-2fgc",
+        "input_sha256": "1a4975268d06ab801386da0831d397585a7fc3e68d942619a3dd4636e29d5e2f",
+        "reference_sha256": "9b79601a46306ca20e2f7f75304d2fe8714831342896d58dc7f9b4dfe5939d2d",
+        "decision": "REJECT",
+        "source_type": "AUTHENTICATED_HISTORICAL_PAID_CAPTURE",
+        "amount_micro": "10000",
+        "network": "eip155:84532",
+        "currency": "TEST_USDC",
+        "latency_ms": null
+      },
+      {
+        "provider_id": "pinned-advisory-control",
+        "arm_type": "control",
+        "task_key": "anchor-lang@1.0.1/GHSA-c6rc-8jpp-2fgc",
+        "input_sha256": "1a4975268d06ab801386da0831d397585a7fc3e68d942619a3dd4636e29d5e2f",
+        "reference_sha256": "9b79601a46306ca20e2f7f75304d2fe8714831342896d58dc7f9b4dfe5939d2d",
+        "decision": "REJECT",
+        "source_type": "INDEPENDENT_REFERENCE_CONTROL",
+        "amount_micro": "0",
+        "network": "eip155:84532",
+        "currency": "TEST_USDC",
+        "latency_ms": null
+      }
+    ],
+    "production_cross_provider_comparison": false,
+    "provider_ranking_established": false,
+    "customer_adoption": false,
+    "new_paid_requests": 0,
+    "payment_authorized": false,
+    "security_clearance": false,
+    "limitations": [
+      "Only one paid provider arm is available; the second arm is an independent reference control, not a second purchased provider.",
+      "No provider ranking or production earnings claim is made."
+    ]
+  },
+  "controls": {
+    "incompatible_input_rejected": true,
+    "incompatible_case": "INCOMPATIBLE_COMPARISON_INPUT"
+  },
+  "historical_cost_context": {
+    "historical_financial_evidence_present": true,
+    "total_paid_micro": "20000",
+    "verified_correct": 0,
+    "cost_per_verified_correct_micro": null
+  },
+  "new_paid_requests": 0
+}

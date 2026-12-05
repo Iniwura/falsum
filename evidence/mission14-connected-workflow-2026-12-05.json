@@ -1,0 +1,61 @@
+{
+  "authorized_target_triage": {
+    "authorization_verified": true,
+    "automatic_action_authorized": false,
+    "cve_id": "CVE-2023-25915",
+    "scope": [
+      "read-purchased-evidence",
+      "triage-severity",
+      "simulate-reward-decision"
+    ],
+    "target_id": "falsum-fixture-cve-2023-25915-review",
+    "triage_decision": "REVIEW_TARGET_DUE_TO_KEV"
+  },
+  "connected": true,
+  "deployment_performed": false,
+  "exploitation_performed": false,
+  "limitations": [
+    "The paid capture is settlement-verified but remains HOLD_CAPTURE_INCOMPLETE.",
+    "The target authorization is an offline review-only fixture; it is not a deployed-program authorization.",
+    "Reward logic is simulation only and cannot issue a payout or mutate a bounty."
+  ],
+  "mission_complete": false,
+  "new_paid_request": false,
+  "purchased_evidence": {
+    "amount_micro_test_usdc": "10000",
+    "capture_status": "HOLD_CAPTURE_INCOMPLETE",
+    "response_sha256": "1104ec78653f2cbdc993e82bed11a587a044c0fec3370ace88614e1ab7e3b679",
+    "settlement_verified": true,
+    "signal_hash": "0xb4ffa16b9a75739891d47b92e702fc024bc179e7a70f4dc0e4d813e2af66b520",
+    "transaction_hash": "0x69b838d6cdebfa70896daffa58b50eb6d9dfa214764447673b29f38df23fb935"
+  },
+  "schema": "falsum.mission14.connected-triage-workflow.v1",
+  "security_clearance": false,
+  "severity_evaluation": {
+    "authority": "NVD_PRIMARY",
+    "automatic_remediation_authorized": false,
+    "cve_id": "CVE-2023-25915",
+    "decision": "PRIORITIZE_IMMEDIATE_REVIEW",
+    "matched_authorities": [
+      "nvd_primary"
+    ],
+    "provider_response_present": true,
+    "schema": "falsum.mission14.severity-triage.v1",
+    "score": 8.8,
+    "score_verified": true,
+    "security_clearance": false,
+    "severity": "HIGH",
+    "status": "VERIFIED_AUTHORITY_SCORE",
+    "triage_action": "IMMEDIATE_REVIEW_DUE_TO_KEV"
+  },
+  "simulated_reward": {
+    "amount_micro_test_usdc": "0",
+    "basis": "settled purchased evidence is useful for triage but original paid headers and client latency are unavailable",
+    "bounty_mutation": false,
+    "decision": "HOLD_NO_PAYOUT_CAPTURE_INCOMPLETE",
+    "payout_authorized": false,
+    "schema": "falsum.mission14.simulated-reward-decision.v1"
+  },
+  "target_digest": "beceef758f6328b64b6dfd25e6fcabf6f438e04dca93f93d5e137efc721177db",
+  "wallet_signature": false
+}
