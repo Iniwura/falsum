@@ -3,12 +3,12 @@
   "audit_date": "2026-12-05",
   "repository": "https://github.com/Iniwura/falsum",
   "starting_head": "1aa9878ca1393f2991d16fdef204e69cd176d437",
-  "correction_base_head": "7d18224a86ab3f84f4075b59ddf94c0648a2cfb4",
+  "correction_base_head": "f20e788b14c7fbea10850fdfa6a3366554160ab8",
   "frozen_competition_evaluator": "8760bdf222253130b47f78af5f315ecf035d9705",
   "scope": "engineering_completion_and_reproducible_evidence",
   "eligibility_policy": "post-cutoff development is not asserted eligible; official acceptance and score are not asserted",
   "financial_policy": "two owner-authorized bounded captures completed; no further payment, wallet signature, private-key access or automatic purchase",
-  "status_vocabulary": ["SATISFIED", "UNSATISFIED", "EXTERNALLY_BLOCKED", "IMPLEMENTED_REVIEW", "IMPLEMENTED_WITH_PRESERVED_HOLD", "IMPLEMENTED_WITH_PRESERVED_LIMITATION", "IMPLEMENTED_DESIGN_ONLY", "PARTIALLY_COMPLETED_EXTERNAL_API_BLOCKER"],
+  "status_vocabulary": ["SATISFIED", "SATISFIED_WITH_LIMITATIONS", "UNSATISFIED", "EXTERNALLY_BLOCKED", "IMPLEMENTED_REVIEW", "IMPLEMENTED_WITH_PRESERVED_HOLD", "IMPLEMENTED_WITH_PRESERVED_LIMITATION", "IMPLEMENTED_DESIGN_ONLY", "PARTIALLY_COMPLETED_EXTERNAL_API_BLOCKER"],
   "completion_rule": "FULLY_COMPLETED is reserved for a selected route whose mandatory integration is demonstrated end to end. IMPLEMENTED_* statuses mean substantive code and evidence exist but a mandatory external, cross-provider, capture or customer-boundary condition remains. A preserved HOLD is not converted into a pass.",
   "external_requirements": [
     {"mission":"01","requirement":"Same-slot current supply plus treasury, authenticity/audit, sanctions/counterparty and market-integrity evidence for a listing decision.","satisfiable_from_existing_evidence":false,"unpaid_public_source_possible":true,"cost":"0 if accepted from public/on-chain sources; any paid intelligence quote is unknown and separately unauthorized."},
@@ -24,6 +24,15 @@
     "exact_head": "040be9edfabca8491cb586583d6c16014dc0aa23",
     "total_expenditure_micro_test_usdc": "20000",
     "additional_paid_posts": 0
+  },
+  "acp_closure": {
+    "evidence": "evidence/mission08-final-acp-closure-2026-12-05.json",
+    "report": "docs/MISSION08_FINAL_ACP_EVIDENCE_CLOSURE_2026-12-05.md",
+    "read_only": true,
+    "additional_spend_micro_test_usdc": "0",
+    "job_ids": ["83120", "83150"],
+    "settlement_limitations": ["Authentic completion-reason bytes were not recovered for either job; commitments were observed but not recomputed from bytes.", "The 1000-micro-USDC residual outflows are observed but not attributed as fees."],
+    "exact_head": "f20e788b14c7fbea10850fdfa6a3366554160ab8"
   },
   "final_authorized_live_execution": {
     "evidence": "evidence/falsum-final-authorized-live-execution-2026-12-05.json",
@@ -84,11 +93,12 @@
         {"id":"08-independent","requirement":"Evaluate purchased-job fulfillment independently of provider claims.","status":"SATISFIED","evidence":["docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md","scripts/test-mission08-report-evaluator.mjs"],"actual_result":"Evaluator checks job context, requirement, evidence and deliverable rather than trusting prose."},
         {"id":"08-three-outcomes","requirement":"Demonstrate correct submission ACCEPT, incorrect submission REJECT and incomplete submission HOLD.","status":"SATISFIED","evidence":["scripts/test-mission08-report-evaluator.mjs"],"actual_result":"Actual run emitted ACCEPT, REJECT and HOLD for the three cases."},
         {"id":"08-adversarial","requirement":"Handle manipulated evidence, wrong job identity, wrong buyer identity and missing purchase evidence.","status":"SATISFIED","evidence":["scripts/test-mission08-report-evaluator.mjs","docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md"],"actual_result":"All negative controls returned HOLD or REJECT; no unsupported claim was accepted."},
-        {"id":"08-settlement","requirement":"Preserve and link authentic ACP settlement evidence.","status":"SATISFIED","evidence":["evidence/mission08-83150-settlement-2026-12-04.json","scripts/test-acp-83150-settlement.mjs"],"actual_result":"Job 83150 funding, completion/release, deliverable hash and two-RPC settlement are corroborated."},
+        {"id":"08-settlement","requirement":"Preserve and link authentic ACP settlement evidence.","status":"SATISFIED","evidence":["evidence/mission08-83150-settlement-2026-12-04.json","scripts/test-acp-83150-settlement.mjs","evidence/mission08-final-acp-closure-2026-12-05.json"],"actual_result":"Jobs 83120 and 83150 have exact funding, submission and completion/release links, verified 10000/9000/1000 settlement amounts and two-RPC receipt/block corroboration."},
+        {"id":"08-acp-closure","requirement":"Close the final ACP evidence requirement without new spend.","status":"SATISFIED_WITH_LIMITATIONS","evidence":["docs/MISSION08_FINAL_ACP_EVIDENCE_CLOSURE_2026-12-05.md","evidence/mission08-final-acp-closure-2026-12-05.json","scripts/finalize-mission08-acp-evidence.mjs"],"actual_result":"Provider payout is verified; completion-reason commitments are observed but exact authentic bytes remain unavailable, and residual outflows are not called fees."},
         {"id":"08-replay","requirement":"Provide one reproducible end-to-end evaluator demonstration.","status":"SATISFIED","evidence":["docs/MISSION08_83150_SETTLEMENT_REPLAY.md","scripts/test-mission08-report-evaluator.mjs"],"actual_result":"Evaluator output reports all_cases_pass=true; settlement controls report 8/8 passing."},
         {"id":"08-disclosure","requirement":"Disclose owner-controlled buyer/provider arrangement and keep fulfillment correctness separate from settlement success.","status":"SATISFIED","evidence":["docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md","docs/MISSION08_83150_SETTLEMENT_CONTRACT.md"],"actual_result":"LIVE_SELF_CONTROLLED and post-hoc replay boundaries remain explicit; no adoption claim is made."}
       ],
-      "limitations":["The evaluator is bounded to the declared Anchor-advisory contract and does not establish independent third-party adoption."]
+      "limitations":["The evaluator is bounded to the declared Anchor-advisory contract and does not establish independent third-party adoption.","Authentic completion-reason bytes were not recovered for either ACP job; no bytes were reconstructed. The 1000-micro-USDC residual outflows are observed but not proven to be fees."]
     },
     {
       "id": "09",

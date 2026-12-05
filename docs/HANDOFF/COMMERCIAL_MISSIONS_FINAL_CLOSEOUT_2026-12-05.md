@@ -87,3 +87,11 @@ Mission #09 used the current public `SECURITY_REVIEW_GENERAL` workflow for `Ruby
 
 No further payment, API activation, wallet access, PayBox operation, deployment, main merge or competition-release change is authorized. The supplemental offline assertion script is `scripts/final-authorized-live-demonstration.mjs`; it reads the completed captures and cannot initiate external effects.
 
+## Final ACP evidence closure — read-only
+
+The consolidated [Mission #08 ACP evidence closure](../MISSION08_FINAL_ACP_EVIDENCE_CLOSURE_2026-12-05.md) and [machine-readable package](../../evidence/mission08-final-acp-closure-2026-12-05.json) preserve both live ACP jobs requested for review. Job 83120 is corroborated from the existing PublicNode event scan plus fresh receipt and block reads from PublicNode and `mainnet.base.org`; Job 83150 retains its existing two-RPC corroboration. Each reconciles 10,000 micro-USDC funded, 9,000 micro-USDC paid to the provider and 1,000 micro-USDC other outflows. The provider release is verified; the residual is not called a fee.
+
+The authentic deliverable commitment is recomputed for both captures. The completion-reason commitments are observed, but the exact authentic owner-local reason bytes were not recovered for either job, so no byte-level recomputation is claimed. This is an explicit verification limitation, not reconstructed evidence. The evaluator semantics remain provider fulfillment `ACCEPT`, underlying intelligence `REJECT`, incorrect provider answer `REJECT`, and incomplete provider answer `HOLD`; the same-owner/post-hoc boundary and absent independent adoption remain disclosed.
+
+This closure created no ACP jobs, made no payment, used no wallet or credential access, and requires no additional external action or cost. Exact-head CI is the final post-push gate for the commit carrying this section.
+

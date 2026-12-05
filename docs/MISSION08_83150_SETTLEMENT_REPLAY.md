@@ -5,3 +5,9 @@ node --test scripts/test-acp-83150-settlement.mjs
 node scripts/verify-acp-83150-settlement.mjs "$originalDeliverable" "$job83150Manifest"
 ```
 Optional third argument is path to exact original reason bytes. If absent, reason commitment is observed but not independently recomputed. Two public RPC endpoints must agree; errors => HOLD, no new jobs/payments. Record sanitized actual output and any missing evidence. No assumed provider payout, no fee attribution, no inference of independent adoption or proof of evaluator timing from settlement. Tests constructed, not chain evidence. Do not publish raw payloads or private local paths.
+
+## 2026-12-05 final closure readback
+
+The existing `SETTLEMENT_CORROBORATED` result is preserved in the consolidated [ACP evidence closure](MISSION08_FINAL_ACP_EVIDENCE_CLOSURE_2026-12-05.md). It records Job 83150's exact funding, submission and completion/release links, 10,000/9,000/1,000 micro-USDC reconciliation and two-RPC finalized canonical receipt agreement. The deliverable Keccak is recomputed from the authentic local file.
+
+The observed completion-reason commitment remains `0xd741bf951ad8e5597d5cf9e7751d28bb909b00bfd81ca060f5aff62f34cf9192`, while exact authentic reason bytes remain unavailable. The 1,000-micro-USDC residual is recorded as other outflow only; `fee_attribution_verified` remains false. No bytes were reconstructed, no fee was inferred and no new ACP activity occurred.

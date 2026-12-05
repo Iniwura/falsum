@@ -24,6 +24,8 @@ The consolidated indispensable external-action list is in `docs/HANDOFF/COMMERCI
 
 External closure evidence: `evidence/falsum-final-authorized-live-execution-2026-12-05.json`
 
+ACP closure evidence: `evidence/mission08-final-acp-closure-2026-12-05.json` and `docs/MISSION08_FINAL_ACP_EVIDENCE_CLOSURE_2026-12-05.md`. Both existing jobs were verified read-only; closure spend is zero. Completion-reason commitments and residual outflows remain explicitly limited as documented.
+
 The two bounded owner-authorized captures are complete and independently verified on Base Sepolia. Mission 10 now has two authentic paid arms with one verified-correct advisory-level result; Mission 09 has a current recurring lifecycle and one paid result held for incomplete schema. Genuine blockers remain explicit and no further payment is required or authorized.
 
 Exact-head basis: `040be9edfabca8491cb586583d6c16014dc0aa23`
@@ -87,12 +89,14 @@ Official source: docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md
 | Demonstrate correct submission ACCEPT, incorrect submission REJECT and incomplete submission HOLD. | **SATISFIED** | Actual run emitted ACCEPT, REJECT and HOLD for the three cases. | `scripts/test-mission08-report-evaluator.mjs` |
 | Handle manipulated evidence, wrong job identity, wrong buyer identity and missing purchase evidence. | **SATISFIED** | All negative controls returned HOLD or REJECT; no unsupported claim was accepted. | `scripts/test-mission08-report-evaluator.mjs`<br>`docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md` |
 | Preserve and link authentic ACP settlement evidence. | **SATISFIED** | Job 83150 funding, completion/release, deliverable hash and two-RPC settlement are corroborated. | `evidence/mission08-83150-settlement-2026-12-04.json`<br>`scripts/test-acp-83150-settlement.mjs` |
+| Close the final ACP evidence requirement without new spend. | **SATISFIED_WITH_LIMITATIONS** | Jobs 83120 and 83150 have exact funding, submission and completion/release links, verified 10000/9000/1000 settlement amounts and two-RPC receipt/block corroboration; authentic completion-reason bytes remain unavailable and residual outflows are not attributed as fees. | `docs/MISSION08_FINAL_ACP_EVIDENCE_CLOSURE_2026-12-05.md`<br>`evidence/mission08-final-acp-closure-2026-12-05.json`<br>`scripts/finalize-mission08-acp-evidence.mjs` |
 | Provide one reproducible end-to-end evaluator demonstration. | **SATISFIED** | Evaluator output reports all_cases_pass=true; settlement controls report 8/8 passing. | `docs/MISSION08_83150_SETTLEMENT_REPLAY.md`<br>`scripts/test-mission08-report-evaluator.mjs` |
 | Disclose owner-controlled buyer/provider arrangement and keep fulfillment correctness separate from settlement success. | **SATISFIED** | LIVE_SELF_CONTROLLED and post-hoc replay boundaries remain explicit; no adoption claim is made. | `docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md`<br>`docs/MISSION08_83150_SETTLEMENT_CONTRACT.md` |
 
 **Limitations**
 
 - The evaluator is bounded to the declared Anchor-advisory contract and does not establish independent third-party adoption.
+- The chain exposes completion-reason commitments, but exact authentic owner-local reason bytes were not recovered for either ACP job; no bytes were reconstructed. The 1000-micro-USDC residual outflows are observed but not proven to be fees.
 
 ## Mission #09 — Personal Agent
 
