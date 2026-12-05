@@ -2,6 +2,8 @@ name: Mission 01 - listing dependency preflight
 on:
   pull_request:
     paths:
+      - 'src/falsum/mission01_supply_evaluator.py'
+      - 'tests/test_mission01_supply_evaluator.py'
       - 'src/falsum/mission01_listing_preflight.py'
       - 'src/falsum/mission01_live_listing.py'
       - 'tests/test_mission01_listing_preflight.py'

@@ -8,6 +8,8 @@
  * access a wallet or make a payment during preparation.
  */
 import fs from 'node:fs/promises';
+import crypto from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import fsSync from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -58,34 +60,41 @@ export function validateMission01Quote(quote, baseUrl = DEFAULT_BASE_URL) {
   return {askUrl, quote: {...quote, amount: String(quote.amount)}};
 }
 
-/** Require the exact preparation set before the shared paid writer can run. */
-export async function validatePreparationInventory(output) {
-  const inventoryPath = path.join(output, PREPARATION_INVENTORY);
-  const inventory = JSON.parse(await fs.readFile(inventoryPath, 'utf8'));
-  assert(inventory.schema === 'falsum.mission01.preparation-file-inventory.v1',
-    'Mission 01 preparation inventory schema mismatch');
-  assert(Array.isArray(inventory.files) && inventory.files.length > 0,
-    'Mission 01 preparation inventory is empty');
-  const names = inventory.files.map((file) => file?.name);
-  for (const required of ['request.json', 'quote-summary.json', 'manifest.json', 'packet.json', 'state.db']) {
-    assert(names.includes(required), `Mission 01 preparation inventory missing ${required}`);
-    await fs.access(path.join(output, required));
+/** Verify every immutable inventory entry; the SQLite database is intentionally mutable. */
+function validatePreparationInventorySync(output, quoteHeader) {
+  const inventory = JSON.parse(fsSync.readFileSync(path.join(output, PREPARATION_INVENTORY), 'utf8'));
+  assert(inventory.schema === 'falsum.mission01.preparation-file-inventory.v1', 'Mission 01 preparation inventory schema mismatch');
+  assert(Array.isArray(inventory.files) && inventory.files.length > 0, 'Mission 01 preparation inventory is empty');
+  const names = new Set();
+  for (const row of inventory.files) {
+    assert(typeof row.name === 'string' && /^[A-Za-z0-9_.-]+$/.test(row.name) && row.name !== '.' && row.name !== '..' && !names.has(row.name), 'Invalid preparation inventory entry');
+    names.add(row.name);
+    const file = path.join(output, row.name);
+    assert(fsSync.lstatSync(file).isFile(), 'Preparation entry is not a regular file');
+    if (row.name === 'state.db') continue;
+    const raw = fsSync.readFileSync(file);
+    assert(raw.length === row.bytes && crypto.createHash('sha256').update(raw).digest('hex') === row.sha256, 'Preparation artifact mismatch: '+row.name);
+  }
+  for (const required of ['request.json','quote-headers.json','quote.json','quote-summary.json','manifest.json','packet.json','state.db']) {
+    assert(names.has(required), 'Mission 01 preparation inventory missing '+required);
+  }
+  assert(fsSync.readFileSync(path.join(output,'request.json')).equals(requestRaw), 'Exact request mismatch');
+  if (quoteHeader !== undefined) {
+    const captured = JSON.parse(fsSync.readFileSync(path.join(output,'quote-headers.json'),'utf8'));
+    assert(captured['payment-required'] === quoteHeader, 'Quote header mismatch');
   }
   return inventory;
 }
+export async function validatePreparationInventory(output) {
+  return validatePreparationInventorySync(output);
+}
 
-function validatePreparationInventorySync(output) {
-  const inventory = JSON.parse(fsSync.readFileSync(path.join(output, PREPARATION_INVENTORY), 'utf8'));
-  assert(inventory.schema === 'falsum.mission01.preparation-file-inventory.v1',
-    'Mission 01 preparation inventory schema mismatch');
-  assert(Array.isArray(inventory.files) && inventory.files.length > 0,
-    'Mission 01 preparation inventory is empty');
-  const names = inventory.files.map((file) => file?.name);
-  for (const required of ['request.json', 'quote-summary.json', 'manifest.json', 'packet.json', 'state.db']) {
-    assert(names.includes(required), `Mission 01 preparation inventory missing ${required}`);
-    fsSync.accessSync(path.join(output, required));
-  }
-  return inventory;
+function evaluateSupply(output, responsePath) {
+  const result = spawnSync(process.env.FALSUM_PYTHON ?? 'python',
+    ['-m','falsum.mission01_supply_evaluator','--response',responsePath,'--preparation',path.resolve(output)],
+    {cwd:repoRoot,encoding:'utf8',env:{...process.env,PYTHONPATH:path.join(repoRoot,'src')},maxBuffer:4*1024*1024});
+  assert(result.status === 0, 'Mission 01 supply evaluator failed');
+  return JSON.parse(result.stdout);
 }
 
 export async function executeMission01PaidOnce({
@@ -104,13 +113,13 @@ export async function executeMission01PaidOnce({
   ownerAuthorized = false,
   walletName = APPROVED_WALLET,
   claimProcurementImpl = claimProcurement,
-  evaluateImpl = async () => ({status: 'HOLD_PROVIDER_RESULT_REQUIRES_REFERENCE_REVIEW', security_clearance: false}),
+  evaluateImpl,
   rpcImpl,
 }) {
   const validated = validateMission01Quote(quote, baseUrl);
   // Keep this synchronous so the single-attempt HTTP handler is installed
   // before a caller can submit a wallet authorization.
-  validatePreparationInventorySync(output);
+  validatePreparationInventorySync(output, quoteHeader);
   if (!ownerAuthorized) {
     return {
       schema: RESULT_SCHEMA,
@@ -139,7 +148,7 @@ export async function executeMission01PaidOnce({
     providerCount,
     quoteHeader,
     startedAt,
-    evaluateImpl,
+    evaluateImpl: evaluateImpl ?? (({responsePath}) => evaluateSupply(output,responsePath)),
     rpcImpl,
     intentName: INTENT,
     resultSchema: RESULT_SCHEMA,

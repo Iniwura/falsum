@@ -114,7 +114,7 @@ async function writePreparation(output, stateRoot) {
   const files = ['request.json', 'quote-headers.json', 'quote.json', 'quote-summary.json', 'manifest.json', 'packet.json', 'state.db'];
   await fs.writeFile(path.join(output, 'preparation-inventory.json'), JSON.stringify({
     schema: 'falsum.mission01.preparation-file-inventory.v1',
-    files: files.map((name) => ({name})),
+    files: await Promise.all(files.map(async (name) => {const raw=await fs.readFile(path.join(output,name));return {name,bytes:raw.length,sha256:crypto.createHash('sha256').update(raw).digest('hex')};})),
   }), {flag: 'wx'});
   return {manifest, packet};
 }
@@ -140,7 +140,7 @@ test('Mission 01 mocked paid path claims once and blocks a duplicate restart', a
   await fs.writeFile(path.join(output2, 'state.db'), Buffer.alloc(0), {flag: 'wx'});
   await fs.writeFile(path.join(output2, 'preparation-inventory.json'), JSON.stringify({
     schema: 'falsum.mission01.preparation-file-inventory.v1',
-    files: ['request.json', 'quote-headers.json', 'quote.json', 'quote-summary.json', 'manifest.json', 'packet.json', 'state.db'].map((name) => ({name})),
+    files: await Promise.all(['request.json','quote-headers.json','quote.json','quote-summary.json','manifest.json','packet.json','state.db'].map(async name=>{const raw=await fs.readFile(path.join(output2,name));return {name,bytes:raw.length,sha256:crypto.createHash('sha256').update(raw).digest('hex')};})),
   }), {flag: 'wx'});
   const mock = mockFetch();
   const statePath = path.join(root, 'shared-state.db');
@@ -180,4 +180,15 @@ test('Mission 01 approval boundary records Rabby and exact cap without payment',
   assert.equal(boundary.wallet, 'Rabby');
   assert.equal(boundary.amount_micro_test_usdc, '10000');
   assert.equal(boundary.no_payment_attempted, true);
+});
+
+test('Mission 01 rejects altered or missing quote artifacts before a paid handler is installed', async () => {
+  const output=await fs.mkdtemp(path.join(os.tmpdir(),'mission01-inventory-'));
+  try {
+    await writePreparation(output,output);
+    await fs.writeFile(path.join(output,'quote.json'),'{}');
+    await assert.rejects(executeMission01PaidOnce({output,baseUrl,quote,quoteHeader}),/Preparation artifact mismatch/);
+    await fs.unlink(path.join(output,'quote-headers.json'));
+    await assert.rejects(executeMission01PaidOnce({output,baseUrl,quote,quoteHeader}));
+  } finally {await fs.rm(output,{recursive:true,force:true});}
 });
