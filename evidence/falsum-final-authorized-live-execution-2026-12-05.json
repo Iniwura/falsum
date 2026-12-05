@@ -61,7 +61,8 @@
       "independent_reference": "OSV",
       "independent_reference_advisory_count": 22,
       "current_feed_completeness": false,
-      "live_freshness_verified": true
+      "public_source_freshness_verified": true,
+      "provider_response_freshness_and_custody_verified": false
     },
     "quote": {"resource": "https://devnode.telegraphprotocol.com/engine/v1/ask", "http_status": 402, "amount_micro_test_usdc": "10000", "max_timeout_seconds": 60},
     "capture": {
