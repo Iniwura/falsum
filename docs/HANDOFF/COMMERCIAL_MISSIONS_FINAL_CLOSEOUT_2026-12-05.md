@@ -8,13 +8,13 @@ Scope: final bounded mission assessment, not official mission completion or comp
 |---|---|---|
 | Commercial #10 Model Economy | [Two paid rows](https://github.com/Iniwura/falsum/pull/271#issuecomment-7409210422), both REJECT; 20,000 micro test-USDC; cost per correct answer undefined (zero correct). | Small cohort, not general superiority; capture limitations. |
 | Commercial #14 Web3/DeFi | [Verified NVD-primary score 8.8](../MISSION14_PAID_RESULT_2026-12-04.md), immediate KEV review; paid settlement corroboration reported. | Original paid receipt/payment header bytes and client latency absent; HOLD_CAPTURE_INCOMPLETE. |
-| Commercial #02 Stablecoin | [Two historical/fresh settlements reconciled](../MISSION02_FINANCIAL_REPLAY_RESULT_2026-12-04.md); budget controls exercised. | Full response/quote/status strict HOLD preserved; no new purchase; not a full mission. |
+| Commercial #02 Stablecoin | [Supplemental bounded expense ledger](../MISSION02_SUPPLEMENTAL_EXPENSE_REPLAY_RESULT_2026-12-05.md): existing Mission #01 paid capture reconciled at 10,000 micro TEST_USDC exactly; 9,999 cap rejected; 32/32 regression tests passed. | Original two-row quote/status/full-response strict HOLD preserved; Mission #01 semantic result remains HOLD_TEMPORAL_OR_SCOPE_DIFFERENCE; no full mission or eligibility claim. |
 | Commercial #09 Personal Agent | [Paid heartbeat](../MISSION09_PAID_EXECUTION_RESULT_2026-12-05.md), durable claim and incomplete-result HOLD; 21 applicable OSV advisories, 1 unknown. | Inventory recovered; original/fresh reference hashes differ; provider completeness and clearance unestablished. |
 | Commercial #01 Exchange | [Paid supply verification](../MISSION01_FINAL_LISTING_DECISION_MEMO_2026-12-05.md), REVIEW/HOLD_TEMPORAL_OR_SCOPE_DIFFERENCE. | Provider supply 8099725654.600494 vs frozen 8099726186.334103 at slot 477703568; difference -531.733609; no same-slot proof. Provider as_of 08:09:56.829Z is later than local response receipt 08:09:35.561Z; freshness not verified, clock provenance unresolved. No treasury/audit/sanctions/market clearance. |
 | Discord #08 ACP | [Job 83150 settlement](../MISSION08_83150_SETTLEMENT_RESULT_2026-12-04.md) corroborated by two public Base RPCs; correct delivery ACCEPT, incorrect REJECT and incomplete HOLD controls; underlying intelligence REJECT. | Same owner controls both agents; no independent adoption or on-chain evaluator-process proof. |
 | Discord #33 SOC | [Original SOC evidence](https://github.com/Iniwura/falsum/pull/269#issuecomment-7390151729), [Hunyuan activation pause](https://github.com/Iniwura/falsum/blob/ef38b558f3229e57ed9d12d6bb10f0aa6a5eec73/docs/MISSION33_ACTIVATION_BLOCKER.md). | No successful live Hunyuan response; owner declined top-up. |
 
-Five bounded workflows verified with applicable evidence limitations (#10/#14/#09/#01/#08); #02 partially verified financially, strict HOLD; #33 paused external activation. Zero claims of official mission acceptance. A HOLD is a useful fail-closed review outcome, not verified answer correctness. No further payments or development expansion in this closeout.
+Six bounded workflows verified with applicable evidence limitations (#10/#14/#09/#01/#02/#08); #02 is specifically limited to the verified expense-ledger workflow, while its original strict response replay remains HOLD; #33 paused external activation. Zero claims of official mission acceptance. A HOLD is a useful fail-closed review outcome, not verified answer correctness. No further payments or development expansion in this closeout.
 
 ## Deduplicated procurement costs
 
@@ -43,3 +43,4 @@ Treat December 4–5 mission implementation and new captures as post-cutoff supp
 3. Submit and retain confirmation. No official submission, organizer approval or competition outcome is asserted here.
 
 No further live purchases are recommended for this bounded execution plan. This is a closeout dossier, not a change to the frozen evaluator or official submission.
+

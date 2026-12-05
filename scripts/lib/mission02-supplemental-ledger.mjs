@@ -8,7 +8,7 @@ export const TX='0x8c815ddcbdc3a7e8dc9d7a0c4ade354de49b978cb65cc94c19bd40e8e8247
 export const RECEIPT='0xf57187f0db6e3a1f100e9ba104635a7faee2a4f9b969a53534ded82db4c17657';
 export const SIGNAL='0x855649f7332205062f2f576cf9b9c5e0cd7abd772c0abae064a3dc19b0f38ad0';
 export const AMOUNT='10000';
-export const INVENTORY_SHA='16cc24eb162f627ee63551a3a5e6112ab0a281aaac7064d7';
+export const INVENTORY_SHA='16cc24eb162f627ee63551a3a5e6112abf172d73aec7aa14b0a281aaac7064d7';
 export const PINNED=Object.freeze({
  'response.json':'1a4975268d06ab801386da0831d397585a7fc3e68d942619a3dd4636e29d5e2f',
  'response-headers.json':'534a0da512c0954ee791923125a078b05c471a62a6a06d16e7387b6f94ee0de1',
@@ -36,6 +36,17 @@ function header(h,name){
  check(keys.length===1,'HEADER_COUNT');const v=h[keys[0]];
  check(typeof v==='string'&&v.length<=65536&&/^[A-Za-z0-9+/]+={0,2}$/.test(v),'HEADER_FORMAT');
  return parse(Buffer.from(v,'base64'));
+}
+function sameResponseField(name,actual,expected){
+ // The Mission 01 Intent declares total_supply as a number, while Telegraph's
+ // public signal projection serializes this field as a canonical decimal string.
+ // Normalize only this documented numeric field; all other fields remain exact.
+ if(name==='total_supply'&&typeof expected==='number'&&typeof actual==='string'){
+  check(/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/.test(actual),'PUBLIC_RESPONSE_FIELD_MISMATCH');
+  check(Number.isFinite(expected)&&Number(actual)===expected,'PUBLIC_RESPONSE_FIELD_MISMATCH');
+  return;
+ }
+ assert.deepEqual(actual,expected,'PUBLIC_RESPONSE_FIELD_MISMATCH');
 }
 export function verifyInventory(raw,files,inventorySha=INVENTORY_SHA,pinned=PINNED){
  check(digest(raw)===inventorySha,'INVENTORY_HASH');
@@ -80,7 +91,7 @@ export function verifySignal(c,s){
  // Require all original result fields. Extra public metadata is not used as evidence.
  for(const [k,v] of Object.entries(c.report.result)){
   check(Object.hasOwn(p.response,k),'PUBLIC_RESPONSE_FIELD_MISSING');
-  assert.deepEqual(p.response[k],v,'PUBLIC_RESPONSE_FIELD_MISMATCH');
+  sameResponseField(k,p.response[k],v);
  }
  return {payload:p,response:p.response};
 }
@@ -111,3 +122,4 @@ export function ledger(evidence,budget){
  historical_strict_replay_status:'HISTORICAL_HOLD_UNRECONCILED_NOT_RERUN',historical_reported_exposure_micro:'20000',historical_financial_reconciled_micro:'20000',combined_distinct_reported_exposure_micro:'30000',
  original_quote_verified:verified,original_http_status_verified:verified,full_result_field_binding_verified:verified,semantic_outcome:'HOLD_TEMPORAL_OR_SCOPE_DIFFERENCE',semantic_correctness_regraded:false,independent_receipt_hash_recomputed:false,independent_signal_commitment_recomputed:false,gas_cost_micro:null,new_paid_request:false,payment_authorized:false,automatic_transfer_authorized:false,security_clearance:false,mission_complete:false,competition_eligibility_confirmed:false,evidence:evidence??null};
 }
+

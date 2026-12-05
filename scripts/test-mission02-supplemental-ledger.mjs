@@ -21,6 +21,7 @@ function fixture(){
 }
 function verify(f){return verifyPublic(validateCapture(f.files),f.s,f.rpc,'0x14a34',f.finalized,f.canonical)}
 test('complete constructed replay and historical HOLD retained',()=>{const f=fixture();verifyInventory(f.inv,f.files,digest(f.inv),{});const r=ledger(verify(f),'10000');assert.equal(r.status,'REVIEW_SUPPLEMENTAL_LEDGER_RECONCILED');assert.equal(r.remaining_budget_micro,'0');assert.equal(r.historical_strict_replay_status,'HISTORICAL_HOLD_UNRECONCILED_NOT_RERUN');assert.equal(r.mission_complete,false)});
+test('documented numeric response projection may be decimal-string encoded',()=>{const f=fixture();const n=String(f.s.payload.response.total_supply);f.s.payload.response.total_supply=n;f.s.result.execution.result.total_supply=n;const archived=JSON.parse(f.files['public-signal.json'].toString('utf8'));archived.payload.response.total_supply=n;archived.result.execution.result.total_supply=n;f.files['public-signal.json']=b(archived);assert.doesNotThrow(()=>verify(f))});
 test('budget overrun and zero cap',()=>{assert.equal(ledger(verify(fixture()),'0').status,'BLOCK_BUDGET_EXCEEDED')});
 test('missing capture preserves known exposure',()=>{const r=ledger(null,'10000');assert.equal(r.reconciled_spend_micro,'0');assert.equal(r.unreconciled_reported_exposure_micro,'10000');assert.equal(r.remaining_budget_micro,null)});
 test('synthetic inventory cannot satisfy production pin',()=>{const f=fixture();assert.throws(()=>verifyInventory(f.inv,f.files),/INVENTORY_HASH/)});
@@ -31,3 +32,4 @@ test('response field changed',()=>{const f=fixture();f.s.payload.response.total_
 test('duplicate on-chain transfer',()=>{const f=fixture();f.rpc.logs.push({...f.rpc.logs[0],logIndex:'0x1'});assert.throws(()=>verify(f),/TRANSFER_NOT_UNIQUE/)});
 test('wrong canonical block and nonfinal receipt',()=>{let f=fixture();f.canonical.hash='0x'+'44'.repeat(32);assert.throws(()=>verify(f),/CANONICAL_FINALITY/);f=fixture();f.finalized.number='0xf';assert.throws(()=>verify(f),/CANONICAL_FINALITY/)});
 test('wrong chain',()=>{const f=fixture();assert.throws(()=>verifyPublic(validateCapture(f.files),f.s,f.rpc,'0x1',f.finalized,f.canonical),/CHAIN/)});
+
