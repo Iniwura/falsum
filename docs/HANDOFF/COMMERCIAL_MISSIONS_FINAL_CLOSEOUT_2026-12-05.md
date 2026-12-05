@@ -1,15 +1,15 @@
 # FALSUM commercial execution closeout — December 5, 2026
 
-Scope: final bounded mission assessment, not official mission completion or competition score. Evidence head `af66de6114b81bce78ccc18a6aea0bda9836317e`; PR #271 is draft, not merged. Main/base `c7cd0a0203bb2172377c3b239998df19b034d84d`; frozen evaluator `8760bdf222253130b47f78af5f315ecf035d9705`. Exact evidence head had 31 successful checks, four skipped, zero failures. [Listing CI](https://github.com/Iniwura/falsum/actions/runs/47498164323/job/145605889607) and [capture CI](https://github.com/Iniwura/falsum/actions/runs/47498164332/job/145605889861) passed. Published owner-local raw capture summaries and hashes reviewed remotely; raw capture/chain execution was not independently replayed by chat.
+Scope: final bounded mission assessment, not official mission completion or competition score. The historical pre-authorization snapshot below is superseded only by the explicitly labeled final authorized live-execution section near the end. Requested final execution base: `040be9edfabca8491cb586583d6c16014dc0aa23`; PR #271 remains draft and is not merged. Frozen evaluator `8760bdf222253130b47f78af5f315ecf035d9705`. Published owner-local raw capture summaries and hashes are represented by the consolidated machine evidence; raw capture/chain execution was not independently replayed by chat.
 
 ## Mission disposition
 
 | Scope | Bounded outcome | Remaining limitation |
 |---|---|---|
-| Commercial #10 Model Economy | [Two paid rows](https://github.com/Iniwura/falsum/pull/271#issuecomment-7409210422), both REJECT; 20,000 micro test-USDC; cost per correct answer undefined (zero correct). | Small cohort, not general superiority; capture limitations. |
+| Commercial #10 Model Economy | Final authorized second-provider row plus historical row: live `ACCEPT`/verified-correct at pinned advisory level; 20,000 micro test-USDC across two paid arms. | Deployment applicability remains unproven; cohort too small for provider ranking; historical response bytes remain digest-bound. |
 | Commercial #14 Web3/DeFi | [Verified NVD-primary score 8.8](../MISSION14_PAID_RESULT_2026-12-04.md), immediate KEV review; paid settlement corroboration reported. | Original paid receipt/payment header bytes and client latency absent; HOLD_CAPTURE_INCOMPLETE. |
 | Commercial #02 Stablecoin | [Supplemental bounded expense ledger](../MISSION02_SUPPLEMENTAL_EXPENSE_REPLAY_RESULT_2026-12-05.md): existing Mission #01 paid capture reconciled at 10,000 micro TEST_USDC exactly; 9,999 cap rejected; 32/32 regression tests passed. | Original two-row quote/status/full-response strict HOLD preserved; Mission #01 semantic result remains HOLD_TEMPORAL_OR_SCOPE_DIFFERENCE; no full mission or eligibility claim. |
-| Commercial #09 Personal Agent | [Paid heartbeat](../MISSION09_PAID_EXECUTION_RESULT_2026-12-05.md), durable claim and incomplete-result HOLD; 21 applicable OSV advisories, 1 unknown. | Inventory recovered; original/fresh reference hashes differ; provider completeness and clearance unestablished. |
+| Commercial #09 Personal Agent | Final authorized live recurring capture: HTTP 200/settlement verified, provider `HOLD_SCHEMA_INCOMPLETE`; three subsequent cycles, restart recovery, duplicate prevention and budget exhaustion with zero additional posts. | Provider completeness and customer-boundary/OpenClaw-Hermes adoption remain unestablished. |
 | Commercial #01 Exchange | [Paid supply verification](../MISSION01_FINAL_LISTING_DECISION_MEMO_2026-12-05.md), REVIEW/HOLD_TEMPORAL_OR_SCOPE_DIFFERENCE. | Provider supply 8099725654.600494 vs frozen 8099726186.334103 at slot 477703568; difference -531.733609; no same-slot proof. Provider as_of 08:09:56.829Z is later than local response receipt 08:09:35.561Z; freshness not verified, clock provenance unresolved. No treasury/audit/sanctions/market clearance. |
 | Discord #08 ACP | [Job 83150 settlement](../MISSION08_83150_SETTLEMENT_RESULT_2026-12-04.md) corroborated by two public Base RPCs; correct delivery ACCEPT, incorrect REJECT and incomplete HOLD controls; underlying intelligence REJECT. | Same owner controls both agents; no independent adoption or on-chain evaluator-process proof. |
 | Discord #33 SOC | [Original SOC evidence](https://github.com/Iniwura/falsum/pull/269#issuecomment-7390151729), [Hunyuan activation pause](https://github.com/Iniwura/falsum/blob/ef38b558f3229e57ed9d12d6bb10f0aa6a5eec73/docs/MISSION33_ACTIVATION_BLOCKER.md). | No successful live Hunyuan response; owner declined top-up. |
@@ -59,9 +59,31 @@ The follow-up implementation changes the engineering classifications based on ex
 - #01 is `IMPLEMENTED_REVIEW`: the integrated engine joins paid supply, independent chain identity and all required listing-risk domains, returning an actionable supply-conflict REJECT/ESCALATE result while preserving the historical memo’s REVIEW/HOLD.
 - #02 is `IMPLEMENTED_WITH_PRESERVED_HOLD`: the unified ledger covers three agents and five existing tasks at 50,000 micro-TEST_USDC, with per-agent, per-task and aggregate budgets; historical missing-capture HOLDs remain.
 - #09 is `IMPLEMENTED_WITH_PRESERVED_HOLD`: the recurring lifecycle selects, budgets, verifies and escalates the existing Rack task across three durable cycles; incomplete provider schema remains HOLD_SCHEMA_INCOMPLETE and no paid retry occurs.
-- #10 is `IMPLEMENTED_DESIGN_ONLY`: the fixed-input cross-provider protocol and incompatible-request control execute, but the available evidence has one paid provider arm plus an independent control, so no provider ranking is claimed.
+- #10 was `IMPLEMENTED_DESIGN_ONLY` at the pre-authorization snapshot; the final authorized execution below supersedes that interim label with `IMPLEMENTED_WITH_PRESERVED_LIMITATION` after adding the distinct paid arm.
 - #14 is `IMPLEMENTED_WITH_PRESERVED_HOLD`: paid evidence, authorized review-only target, NVD-primary/KEV triage and simulated reward logic execute together; the incomplete paid capture remains HOLD and simulated payout is zero.
 - #08 remains the completed functional demonstration. #33 remains partial with the documented Hunyuan blocker; no further API access is pursued.
 
-The broad-suite setup was also repaired locally by installing the pinned semver references and clearing the injected Git configuration. The remaining nine local errors are Windows symlink-privilege failures in unchanged security-boundary tests; Ubuntu CI remains the cross-platform verification path. No new payment, signature, financial transaction, deployment, merge or submission occurred.
+The broad-suite setup was also repaired locally by installing the pinned semver references and clearing the injected Git configuration. The remaining nine local errors are Windows symlink-privilege failures in unchanged security-boundary tests; Ubuntu CI remains the cross-platform verification path. Before the final authorized section, no new payment, signature, financial transaction, deployment, merge or submission had occurred.
+
+## Final authorized live execution — 2026-12-05
+
+This section supersedes the earlier “no new payment” planning statements for the two explicitly authorized bounded requests only. Starting from requested PR #271 base `040be9edfabca8491cb586583d6c16014dc0aa23`, exactly one Rabby/Base Sepolia request was executed for Mission #10 and exactly one for Mission #09. The combined cap was 20,000 micro-TEST_USDC and the actual total was exactly 20,000 micro-TEST_USDC ($0.02).
+
+Mission #10 used distinct miner `zk-secaudit` / `4876`, the exact historical Anchor request `Review anchor-lang 1.0.1 for GHSA-c6rc-8jpp-2fgc applicability`, and the pinned GHSA reference. Paid HTTP 200, signal, settlement and transaction evidence are preserved in the owner-local capture manifest represented by [the consolidated evidence](../../evidence/falsum-final-authorized-live-execution-2026-12-05.json). The independent evaluation is `ACCEPT` and verified-correct at advisory/applicability level; it explicitly leaves deployed-installation applicability unproven, so security clearance and automatic action remain false. The two paid arms aggregate to one verified-correct and one historical REJECT, with cost per verified correct of 20,000 micro-TEST_USDC; this does not establish a provider ranking.
+
+Mission #09 used the current public `SECURITY_REVIEW_GENERAL` workflow for `RubyGems:rack@3.2.5`. The current intent catalogue, provider availability, OSV reference and fresh quote were captured before the single paid POST. The response, settlement and transaction verify, but its nested result omits `vulnerability_count` and `issues`, so the evaluator correctly returns `HOLD_SCHEMA_INCOMPLETE`. Three later recurring cycles, durable restart recovery, operator notifications, duplicate-purchase prevention and budget exhaustion were demonstrated. The corrected v2 budget packet returns `FLAG_FOR_REVIEW` with `HOLD_INSUFFICIENT_BUDGET` and makes no payment. Customer-boundary/OpenClaw-Hermes adoption evidence remains absent, so Mission #09 is not fully complete.
+
+### Final classifications
+
+| Mission | Final classification | Evidence-bound result |
+| --- | --- | --- |
+| #01 | `IMPLEMENTED_REVIEW` | Public risk integration remains fail-closed REVIEW; listing-risk domains remain unresolved. |
+| #02 | `IMPLEMENTED_WITH_PRESERVED_HOLD` | Unified ledger and signal binding are corrected; unrecovered strict historical artifacts remain HOLD. |
+| #08 | `FULLY_COMPLETED` | Functional demonstration preserved; no further development. |
+| #09 | `IMPLEMENTED_WITH_PRESERVED_HOLD` | Live recurring workflow and paid capture verified; incomplete provider schema and customer-boundary requirement remain. |
+| #10 | `IMPLEMENTED_WITH_PRESERVED_LIMITATION` | Two authentic paid arms evaluated; live advisory-level answer accepted, deployment applicability/ranking limited. |
+| #14 | `IMPLEMENTED_WITH_PRESERVED_HOLD` | Offline target applicability and validated simulated reward logic preserved; historical capture limitation remains. |
+| #33 | `PARTIALLY_COMPLETED_EXTERNAL_API_BLOCKER` | Accepted partial completion; no API activation pursued. |
+
+No further payment, API activation, wallet access, PayBox operation, deployment, main merge or competition-release change is authorized. The supplemental offline assertion script is `scripts/final-authorized-live-demonstration.mjs`; it reads the completed captures and cannot initiate external effects.
 

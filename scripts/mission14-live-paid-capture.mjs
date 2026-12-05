@@ -343,9 +343,10 @@ export async function postPaidOnce({
   resultSchema = 'falsum.mission14.paid-result.v1',
   captureSchema = 'falsum.mission14.paid-capture.v1',
   referencePath = path.resolve(REFERENCE_PATH),
+  askPath = ASK_PATH,
 }) {
   let used = false;
-  const askUrl = `${baseUrl}${ASK_PATH}`;
+  const askUrl = `${baseUrl}${askPath}`;
   const paidResult = await new Promise((resolve) => {
     const send = (res, code, text) => {
       res.writeHead(code, {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'});

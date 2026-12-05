@@ -7,7 +7,7 @@ Frozen competition evaluator: `8760bdf222253130b47f78af5f315ecf035d9705`
 
 This is the authoritative requirement-by-requirement engineering audit for the selected routes. `FULLY_COMPLETED` means the selected workflow and its mandatory controls execute; it does not mean organizer acceptance, competition eligibility, customer adoption, listing approval, security clearance or production earnings.
 
-Financial boundary: read-only verification and existing captures only; no additional payment, wallet signature, private-key access or automatic purchase.
+Financial boundary: two owner-authorized bounded captures completed; no further payment, wallet signature, private-key access or automatic purchase.
 
 The consolidated indispensable external-action list is in `docs/HANDOFF/COMMERCIAL_MISSIONS_EXTERNAL_ACTIONS_2026-12-05.md`. It records whether existing authentic evidence or unpaid public sources can satisfy each remaining requirement and gives the cost boundary without authorizing any action.
 
@@ -17,16 +17,16 @@ The consolidated indispensable external-action list is in `docs/HANDOFF/COMMERCI
 | --- | --- | --- | --- | --- |
 | #01 | Same-slot current supply plus treasury, authenticity/audit, sanctions/counterparty and market-integrity evidence for a listing decision. | false | true | 0 if accepted from public/on-chain sources; any paid intelligence quote is unknown and separately unauthorized. |
 | #02 | Original missing quote/status/full-response artifacts for the historical two-row strict replay. | false | false | Recovery search exhausted with no exact artifacts; $0 and preserved HOLD; no new purchase is authorized. |
-| #09 | Live freshness verification and any customer-boundary/OpenClaw-Hermes adoption evidence beyond the historical replay. | false | true | Current public freshness obtained at $0; live procurement quote is $0.01 but no payment or wallet action is authorized. |
-| #10 | A second paid provider using the exact Anchor request and pinned advisory reference for a true cross-provider comparison. | A distinct catalogue-compatible candidate and exact unpaid quote are now available; no paid response exists. | true | Exact Base Sepolia quote is 10000 micro-TEST_USDC / $0.01; payment remains unauthorized. |
+| #09 | Live freshness verification and any customer-boundary/OpenClaw-Hermes adoption evidence beyond the historical replay. | Current public intent/provider/OSV freshness and one authorized recurring capture are authentic; customer-boundary adoption and complete provider evaluation remain unresolved. | true | Public freshness $0; one authorized Base Sepolia capture cost 10000 micro-TEST_USDC / $0.01; no further payment is authorized. |
+| #10 | A second paid provider using the exact Anchor request and pinned advisory reference for a true cross-provider comparison. | Yes: distinct miner 4876 returned the exact requested paid answer and was independently evaluated against the pinned GHSA reference; deployment applicability and ranking remain limited. | true | One authorized Base Sepolia payment: 10000 micro-TEST_USDC / $0.01; no further payment is authorized. |
 | #14 | Deployed-asset presence and any missing original paid headers/client latency needed to move beyond the preserved capture HOLD. | Applicability is now satisfied for the authorized offline fixture from public NVD CPE evidence; deployed presence and missing capture bytes are not. | true | 0 for the public NVD applicability evidence; no payout or new purchase is authorized. |
 | #33 | Usable live Hunyuan response/credential activation. | false | false | External API activation/top-up cost unknown; explicitly not pursued. |
 
-External closure evidence: `evidence/falsum-external-requirement-closure-2026-12-05.json`
+External closure evidence: `evidence/falsum-final-authorized-live-execution-2026-12-05.json`
 
-Public evidence and unpaid quote closure performed at the correction head; remaining blockers are external authorization, missing historical bytes, unresolved listing-risk domains and absent paid second-provider responses.
+The two bounded owner-authorized captures are complete and independently verified on Base Sepolia. Mission 10 now has two authentic paid arms with one verified-correct advisory-level result; Mission 09 has a current recurring lifecycle and one paid result held for incomplete schema. Genuine blockers remain explicit and no further payment is required or authorized.
 
-Exact-head basis: `3ddc2c570a7d345a0113b7660adbcc5a4f9d4f88`
+Exact-head basis: `040be9edfabca8491cb586583d6c16014dc0aa23`
 
 | Mission | Selected route | Engineering status | Decision/output | Competition status |
 | --- | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ Exact-head basis: `3ddc2c570a7d345a0113b7660adbcc5a4f9d4f88`
 | #02 Stablecoin | Agent expense ledger | **IMPLEMENTED_WITH_PRESERVED_HOLD** | REVIEW_LEDGER_RECONCILED_OR_HOLD_UNRECONCILED | POST_CUTOFF_UNCONFIRMED |
 | #08 Independent Agent Commerce Evaluation | Independent ACP purchased-job evaluator | **FULLY_COMPLETED** | ACCEPT_REJECT_HOLD | PRE_CUTOFF_EVIDENCE_POST_CUTOFF_REPLAY_UNCONFIRMED |
 | #09 Personal Agent | Heartbeat with wallet and market | **IMPLEMENTED_WITH_PRESERVED_HOLD** | FLAG_FOR_REVIEW_OR_HOLD | POST_CUTOFF_UNCONFIRMED |
-| #10 Model Economy | Cost per verified correct answer | **IMPLEMENTED_DESIGN_ONLY** | MANUAL_REVIEW_REQUIRED | POST_CUTOFF_UNCONFIRMED |
+| #10 Model Economy | Cost per verified correct answer | **IMPLEMENTED_WITH_PRESERVED_LIMITATION** | ACCEPT_ADVISORY_LEVEL_WITH_DEPLOYMENT_LIMITATION | POST_CUTOFF_UNCONFIRMED |
 | #14 Web3 Native & DeFi | Responsible vulnerability triage | **IMPLEMENTED_WITH_PRESERVED_HOLD** | BLOCK_OR_REVIEW_PATCH_CANDIDATE | POST_CUTOFF_UNCONFIRMED |
 | #33 Hunyuan Security Operations | Local SOC alert investigation with optional Hunyuan prioritization | **PARTIALLY_COMPLETED_EXTERNAL_API_BLOCKER** | REVIEW_REQUIRED | PRE_CUTOFF_LOCAL_EVIDENCE_PLUS_POST_CUTOFF_BLOCKER_REPORT |
 
@@ -100,18 +100,18 @@ Official source: https://github.com/telegraphprotocol/bounties/issues/197
 
 | Requirement | Status | Actual result | Evidence |
 | --- | --- | --- | --- |
-| Integrate recurring trigger, task selection, budget check, procurement, verification and operator review output. | **SATISFIED** | The integrated replay selects the Rack task, applies the 10000-micro budget gate, consumes the existing provider evaluation and emits HOLD_SCHEMA_INCOMPLETE for operator review. | `src/falsum/mission09_lifecycle.py`<br>`scripts/mission09-integrated-lifecycle.py`<br>`evidence/mission09-integrated-lifecycle-2026-12-05.json` |
-| Demonstrate durable state, restart recovery and repeated execution without duplicate purchase. | **SATISFIED** | Three lifecycle cycles reopen the SQLite state; the second cycle reuses the review and the integrated replay records zero additional paid posts. | `src/falsum/mission09_lifecycle.py`<br>`tests/test_mission09_lifecycle.py`<br>`evidence/mission09-integrated-lifecycle-2026-12-05.json` |
+| Integrate recurring trigger, task selection, budget check, procurement, verification and operator review output. | **SATISFIED** | The live workflow selects Rack 3.2.5 from current public intent/provider/reference reads, verifies a fresh quote, settles one paid request and routes the incomplete provider result to HOLD_SCHEMA_INCOMPLETE for operator review. | `src/falsum/mission09_lifecycle.py`<br>`scripts/mission09-integrated-lifecycle.py`<br>`scripts/mission09-live-execution.mjs`<br>`evidence/falsum-final-authorized-live-execution-2026-12-05.json` |
+| Demonstrate durable state, restart recovery and repeated execution without duplicate purchase. | **SATISFIED** | Three subsequent cycles, including a restart, reopen durable state and reuse the review; duplicate procurement is prevented and additional paid posts remain zero. | `src/falsum/mission09_lifecycle.py`<br>`tests/test_mission09_lifecycle.py`<br>`scripts/mission09-live-execution.mjs`<br>`evidence/falsum-final-authorized-live-execution-2026-12-05.json` |
 | Handle stale information, unavailable services, insufficient budgets and malformed responses. | **SATISFIED** | Stale/future, failed/unknown purchase, malformed provider fields and zero budget all HOLD. | `tests/test_mission09_heartbeat.py`<br>`tests/test_mission09_dependency_evaluator.py` |
 | Preserve human authorization boundaries and prohibit automatic external effects. | **SATISFIED** | Rabby-only approval boundary, one paid attempt, no private-key or PayBox access, no automatic retry. | `scripts/mission09-live-paid-capture.mjs`<br>`evidence/mission09-paid-execution-2026-12-05.json` |
-| Consume actual paid intelligence and emit actionable review notification without treating incomplete output as clearance. | **SATISFIED** | Existing settled paid evidence is consumed by the lifecycle; provider schema incompleteness remains HOLD_SCHEMA_INCOMPLETE and never becomes clearance. | `src/falsum/mission09_lifecycle.py`<br>`evidence/mission09-integrated-lifecycle-2026-12-05.json`<br>`evidence/mission09-paid-execution-2026-12-05.json` |
+| Consume actual paid intelligence and emit actionable review notification without treating incomplete output as clearance. | **SATISFIED** | The current paid response and settlement are consumed by the lifecycle; the nested result omits vulnerability_count/issues, so HOLD_SCHEMA_INCOMPLETE is preserved and no clearance is emitted. | `src/falsum/mission09_lifecycle.py`<br>`evidence/mission09-integrated-lifecycle-2026-12-05.json`<br>`evidence/falsum-final-authorized-live-execution-2026-12-05.json` |
 | Preserve authentic capture timestamps and distinguish historical replay clocks from live freshness verification. | **SATISFIED** | The preserved 2026-12-05T00:00:00Z capture timestamp and capture boundary are retained; three replay epochs are labeled historical replay clocks and live freshness remains NOT_PERFORMED/false. | `src/falsum/mission09_lifecycle.py`<br>`tests/test_mission09_lifecycle.py`<br>`evidence/mission09-integrated-lifecycle-2026-12-05.json` |
-| Provide reproducible recurring execution instructions and tests. | **SATISFIED** | The three-cycle integrated replay and lifecycle tests pass without a new purchase. | `scripts/mission09-integrated-lifecycle.py`<br>`tests/test_mission09_lifecycle.py`<br>`docs/MISSION09_HEARTBEAT_REPLAY.md` |
+| Provide reproducible recurring execution instructions and tests. | **SATISFIED** | The actual run records three subsequent cycles, restart recovery, operator notifications and corrected budget exhaustion; the offline supplemental demonstration reproduces assertions without a payment. | `scripts/mission09-live-execution.mjs`<br>`scripts/finalize-mission09-live-evidence.mjs`<br>`scripts/final-authorized-live-demonstration.mjs`<br>`work/mission09-live-20261205/mission09-finalization.json` |
 
 **Limitations**
 
-- Provider response fields were incomplete and OSV feed completeness is false; the workflow preserves HOLD and does not claim security clearance.
-- Live freshness and customer-boundary adoption were not performed by this read-only replay.
+- The paid provider response is schema-incomplete and OSV feed completeness is not proven; the workflow preserves HOLD and does not claim security clearance.
+- Customer-boundary/OpenClaw-Hermes adoption remains undemonstrated by this local workflow.
 
 ## Mission #10 — Model Economy
 
@@ -122,13 +122,13 @@ Official source: https://github.com/telegraphprotocol/bounties/issues/198
 | Inventory existing authentic paid responses with provider, task, scope, cost, latency and verification outcome. | **SATISFIED** | The historical Anchor request row is bound by its exact request SHA-256 and response SHA-256; paid cost, transaction, provider signal and zero-correct outcome remain preserved. | `docs/HANDOFF/COMMERCIAL_MISSIONS_PROGRESS.md`<br>`docs/MISSION10_COST_REPLAY.md`<br>`evidence/mission02-2026-12-04-financial-replay.json` |
 | Evaluate outcomes against independently supported advisory/source references. | **SATISFIED** | The independent control uses the exact pinned GHSA-c6rc-8jpp-2fgc Anchor advisory and its public-source SHA-256; no Mission 01 supply or CVE-2023 evidence is used. | `data/mission10-anchor-advisory-reference.json`<br>`data/phase5au-solana-anchor-protocol.json`<br>`scripts/verify-live-telegraph-anchor.mjs` |
 | Implement provider/task accounting and exact cost-per-correct arithmetic. | **SATISFIED** | All paid costs are included; duplicate receipts/transactions/signals are rejected. | `scripts/lib/mission10-cost-accounting.mjs`<br>`scripts/test-mission10-cost-accounting.mjs` |
-| Distinguish correct, incorrect, incomplete and unknown outcomes; allow zero correct answers. | **SATISFIED** | Two scoped rejects, zero correct and null cost per correct are preserved; HOLD remains distinct. | `scripts/test-mission10-cost-accounting.mjs`<br>`docs/MISSION10_COST_REPLAY.md` |
-| Prevent unsupported cross-provider or incompatible-request comparisons. | **SATISFIED** | Both arms bind task `anchor-lang 1.0.1 / GHSA-c6rc-8jpp-2fgc`, the exact historical request digest and the pinned Anchor advisory digest; altered task/input controls are rejected. | `scripts/lib/mission10-cross-provider-evaluation.mjs`<br>`scripts/mission10-cross-provider-evaluation.mjs`<br>`evidence/mission10-cross-provider-evaluation-2026-12-05.json` |
-| Produce reproducible economic decision outputs and limitations. | **SATISFIED** | The design emits CONTROLLED_REFERENCE_ONLY, zero new paid requests and no provider ranking; historical cost per correct remains null at zero correct. | `scripts/lib/mission10-cross-provider-evaluation.mjs`<br>`scripts/test-mission10-cross-provider-evaluation.mjs`<br>`evidence/mission10-cross-provider-evaluation-2026-12-05.json` |
+| Distinguish correct, incorrect, incomplete and unknown outcomes; allow zero correct answers. | **SATISFIED** | The historical arm remains REJECT while the new arm is ACCEPT/verified-correct at the pinned advisory level; HOLD and deployment limitations remain distinct and cost per verified correct is exact. | `scripts/test-mission10-cost-accounting.mjs`<br>`scripts/finalize-mission10-live-evaluation.mjs`<br>`work/mission10-live-20261205-retry2/authority-evaluation.json` |
+| Prevent unsupported cross-provider or incompatible-request comparisons. | **SATISFIED** | Both paid arms bind task `anchor-lang 1.0.1 / GHSA-c6rc-8jpp-2fgc`, the exact historical request and pinned Anchor advisory digest; Mission 01 supply and unrelated CVE references are excluded and altered task/input controls are rejected. | `scripts/lib/mission10-cross-provider-evaluation.mjs`<br>`scripts/mission10-cross-provider-evaluation.mjs`<br>`scripts/mission10-live-execution.mjs`<br>`evidence/falsum-final-authorized-live-execution-2026-12-05.json` |
+| Produce reproducible economic decision outputs and limitations. | **SATISFIED** | The distinct 4876 paid arm and authentic historical arm are evaluated against the exact Anchor request and pinned GHSA reference: live ACCEPT/verified-correct, historical REJECT, 20000 micro total, cost per verified correct 20000 micro; no provider ranking or security clearance is claimed. | `scripts/mission10-live-execution.mjs`<br>`scripts/finalize-mission10-live-evaluation.mjs`<br>`evidence/falsum-final-authorized-live-execution-2026-12-05.json` |
 
 **Limitations**
 
-- Available cohort size is two arms, provider coverage is one paid route plus an unpaid reference control, and no production earnings, provider ranking or broad accuracy is claimed.
+- The cohort is two paid arms and remains too small for broad accuracy or a provider ranking; the live answer establishes pinned advisory applicability but not a deployed installation, ownership independence or automatic action.
 
 ## Mission #14 — Web3 Native & DeFi
 
