@@ -12,7 +12,8 @@ function validateRow(row) {
   for (const key of ['agent_id', 'task_id', 'mission', 'evidence_path', 'evidence_status']) assert(typeof row[key] === 'string' && row[key].length > 0, 'ROW_METADATA');
   assert(typeof row.amount_micro === 'string' && DECIMAL.test(row.amount_micro), 'ROW_AMOUNT');
   assert(row.network === 'eip155:84532' && row.currency === 'TEST_USDC', 'ROW_ASSET_SCOPE');
-  for (const key of ['receipt_hash', 'transaction_hash', 'signal_hash']) assert(HASH.test(row[key]), 'ROW_PAYMENT_ID');
+  assert(HASH.test(row.transaction_hash) && HASH.test(row.signal_hash), 'ROW_PAYMENT_ID');
+  assert(HASH.test(row.receipt_hash) || (row.receipt_hash === null && row.evidence_status === 'SETTLEMENT_VERIFIED_CAPTURE_HOLD'), 'ROW_RECEIPT_ID');
   assert(['SETTLEMENT_VERIFIED', 'SETTLEMENT_VERIFIED_CAPTURE_HOLD'].includes(row.evidence_status), 'ROW_EVIDENCE_STATUS');
 }
 
@@ -32,7 +33,7 @@ export function aggregateMultiAgentLedger({rows, agentBudgets, taskBudgets, aggr
   let total = 0n;
   for (const row of rows) {
     validateRow(row);
-    const identities = [row.receipt_hash, row.transaction_hash, row.signal_hash];
+    const identities = [row.receipt_hash, row.transaction_hash, row.signal_hash].filter(identity => identity !== null);
     assert(identities.every(identity => !seen.has(identity)), 'DUPLICATE_EXPENSE_IDENTITY');
     identities.forEach(identity => seen.add(identity));
     const amount = money(row.amount_micro);

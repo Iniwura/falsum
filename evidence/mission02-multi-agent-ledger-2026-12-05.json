@@ -131,7 +131,7 @@
         "network": "eip155:84532",
         "currency": "TEST_USDC",
         "amount_micro": "10000",
-        "receipt_hash": "0x69b838d6cdebfa70896daffa58b50eb6c09510026a8246ebb4fae12aa5428d68",
+        "receipt_hash": null,
         "transaction_hash": "0x69b838d6cdebfa70896daffa58b50eb6d9dfa214764447673b29f38df23fb935",
         "signal_hash": "0xc09510026a8246ebb4fae12aa5428d689dc4334f5b0e035f2344d802a826c966"
       }
