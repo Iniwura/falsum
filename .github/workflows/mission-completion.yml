@@ -1,0 +1,52 @@
+name: FALSUM mission completion
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - docs/commercial-missions-execution-ledger-20261204
+      - codex/mission01-fresh
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Python package
+        run: |
+          python -m pip install --upgrade pip setuptools
+          python -m pip install -e .
+
+      - name: Run Python mission tests
+        run: python -m unittest discover -s tests -p 'test_mission*.py' -v
+
+      - name: Run the integrated mission completion audit
+        run: node scripts/run-mission-completion.mjs
+
+      - name: Render the audit handoff
+        run: node scripts/render-mission-completion-matrix.mjs
+
+      - name: Upload sanitized audit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: falsum-mission-completion-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            evidence/falsum-mission-completion-matrix-2026-12-05.json
+            evidence/falsum-mission-completion-run-2026-12-05.json
+            docs/HANDOFF/FALSUM_MISSION_COMPLETION_MATRIX_2026-12-05.md

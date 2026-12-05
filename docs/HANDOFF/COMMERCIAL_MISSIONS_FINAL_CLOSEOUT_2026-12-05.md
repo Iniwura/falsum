@@ -44,3 +44,11 @@ Treat December 4–5 mission implementation and new captures as post-cutoff supp
 
 No further live purchases are recommended for this bounded execution plan. This is a closeout dossier, not a change to the frozen evaluator or official submission.
 
+## Master assignment completion audit
+
+The later master assignment audit is recorded separately in [FALSUM_MISSION_COMPLETION_MATRIX_2026-12-05.md](FALSUM_MISSION_COMPLETION_MATRIX_2026-12-05.md) and [machine-readable evidence](../../evidence/falsum-mission-completion-matrix-2026-12-05.json). It starts from PR #271 head `1aa9878ca1393f2991d16fdef204e69cd176d437` and preserves frozen evaluator `8760bdf222253130b47f78af5f315ecf035d9705`.
+
+The resulting engineering disposition is: #01, #02, #08, #09, #10 and #14 have reproducible selected-route workflows with their actual REVIEW/HOLD/REJECT outcomes retained; #33 is partially complete because live Hunyuan activation is externally blocked. The [completion runner evidence](../../evidence/falsum-mission-completion-run-2026-12-05.json) records 14/14 commands passed, 64 Python tests, 67 TAP tests and zero TAP failures. The runner used no additional payment, wallet signature, financial transaction, external API activation, deployment, merge or official submission.
+
+This audit does not convert any post-cutoff implementation or capture into pre-cutoff eligibility, and it does not claim organizer acceptance, independent adoption, security clearance, listing approval, production earnings or competition score. The preserved holds and unresolved evidence domains are part of the result, not omitted work.
+
