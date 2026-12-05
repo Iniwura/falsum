@@ -1,0 +1,46 @@
+{
+  "schema": "falsum.mission33.verification.v1",
+  "mission": "FALSUM Mission #33",
+  "repository": "Iniwura/falsum",
+  "pull_request": 270,
+  "commit": "9f2ecfb312703ca1e8bd1a3151f88ecb346f96c0",
+  "execution_date_utc": "2026-12-04",
+  "executed_at_utc": "2026-12-04T17:35:48.556806+00:00",
+  "hunyuan": {
+    "region": "international",
+    "endpoint": "https://tokenhub-intl.tencentcloudmaas.com/v1/chat/completions",
+    "requested_model": "hy3",
+    "attempt_number": 3,
+    "request_attempted": true,
+    "request_count_for_this_attempt": 1,
+    "status": "HOLD_MODEL_HTTP_ERROR",
+    "http_status": 402,
+    "business_error_code": "401006",
+    "business_error_meaning": "The input service ID does not exist, or the model and service do not match; confirm the service ID in the console online inference service list.",
+    "business_error_documentation": "https://cloud.tencent.com/document/product/1823/131595",
+    "observed_http_code_combination_retained_verbatim": true,
+    "model_response_received": false,
+    "model_order_verified": false,
+    "api_key_exposed": false,
+    "retry_performed": false
+  },
+  "local_verification": {
+    "status": "REVIEW_REQUIRED",
+    "security_clearance": false,
+    "queue_priorities": ["HIGH", "HIGH", "HIGH", "REVIEW"],
+    "queue_order_changed": false,
+    "raw_api_response_published": false
+  },
+  "billing_boundaries": {
+    "paid_billing_requested": false,
+    "paid_billing_action_performed": false
+  },
+  "safety_boundaries": {
+    "frozen_evaluator_modified": false,
+    "automatic_response_sent": false,
+    "payment_or_transaction_performed": false,
+    "external_system_modified": false,
+    "api_key_published": false,
+    "additional_live_retry_performed": false
+  }
+}

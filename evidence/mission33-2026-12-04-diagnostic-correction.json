@@ -1,0 +1,43 @@
+{
+  "schema": "falsum.mission33.diagnostic.v1",
+  "mission": "FALSUM Mission #33",
+  "base_commit": "200dfaaf9f265725aaf3155add7aa5b6d76803fa",
+  "failure_under_review": {
+    "http_status": 400,
+    "business_error_code": "NOT_CAPTURED_BY_PREVIOUS_HANDLER",
+    "live_retry_authorized": false
+  },
+  "request_documentation_comparison": {
+    "endpoint": "PASS: Singapore/Global TokenHub Chat Completions endpoint",
+    "authentication": "PASS: Authorization Bearer header",
+    "model": "PASS: hy3 is documented for Chat Completions",
+    "messages": "PASS: required user message array is sent",
+    "stream": "PASS: false is documented and non-streaming",
+    "max_tokens": "PASS: 2048 satisfies the documented positive-integer field",
+    "official_references": [
+      "https://www.tencentcloud.com/ind/document/product/1300/80632",
+      "https://cloud.tencent.com/document/product/1823/130079",
+      "https://cloud.tencent.com/document/product/1823/135872",
+      "https://cloud.tencent.com/document/product/1823/131595"
+    ]
+  },
+  "account_and_region_checks": {
+    "hy3_in_singapore_global_documentation": "DOCUMENTED",
+    "model_activation": "UNVERIFIED_WITHOUT_CONSOLE_ACCESS",
+    "api_key_access_scope_and_status": "UNVERIFIED_WITHOUT_CONSOLE_ACCESS",
+    "api_key_site_region_matches_endpoint": "UNVERIFIED_WITHOUT_CONSOLE_ACCESS",
+    "interpretation": "Documentation distinguishes 400 parameter/model errors from 401 authentication, 402 activation/quota, and 403 permission errors; the prior HTTP 400 alone cannot identify the cause."
+  },
+  "correction": {
+    "sanitized_business_error_code_capture": true,
+    "raw_error_body_retained": false,
+    "error_messages_retained": false,
+    "request_id_retained": false,
+    "credentials_retained": false
+  },
+  "tests": {
+    "mission33_focused": "15 passed",
+    "repository_wide": "1943 ran, 10 skipped, 20 environment errors"
+  },
+  "frozen_evaluator_modified": false
+}

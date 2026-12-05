@@ -19,7 +19,7 @@ const hex=n=>'0x'+n.toString(16);
 const reason='0x2398c2cb4c4cf92e5a8d8e31aab0c1b44422ff3bbe34a0243ead31abc0a7b149';
 const deliverable='0x839e9cd4efbf68c43fd8d7911d6192b21b8ff6915025bd2bf086b8c2dfe29ceb';
 const topics={funded:keccak256(stringToHex('JobFunded(uint256,address,uint256)')),submitted:keccak256(stringToHex('JobSubmitted(uint256,address,bytes32)')),completed:keccak256(stringToHex('JobCompleted(uint256,address,bytes32)')),released:keccak256(stringToHex('PaymentReleased(uint256,address,uint256)')),transfer:keccak256(stringToHex('Transfer(address,address,uint256)'))};
-const rpcUrl='https://mainnet.base.org';
+const rpcUrl=process.env.FALSUM_ACP_RPC_URL||'https://mainnet.base.org';
 let requestId=0;
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function rpc(method,params=[]){

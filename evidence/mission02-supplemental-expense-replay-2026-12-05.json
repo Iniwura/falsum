@@ -1,0 +1,104 @@
+{
+  "schema": "falsum.mission02.supplemental-expense-replay.v1",
+  "run_date": "2026-12-05",
+  "tested_base_revision": "da3b08bf9b22f39db3c2bb3951e27793210c8e60",
+  "sanitized": true,
+  "classification": "VERIFIED_BOUNDED_EXPENSE_LEDGER_WITH_HISTORICAL_EVIDENCE_LIMITATIONS",
+  "scope": {
+    "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+    "network": "eip155:84532",
+    "currency": "TEST_USDC",
+    "capture_kind": "existing Mission 01 successful paid capture",
+    "capture_inventory_sha256": "16cc24eb162f627ee63551a3a5e6112abf172d73aec7aa14b0a281aaac7064d7",
+    "request_sha256": "6482d98594f2187ecd9bf8aab2efa8cf7738ec0d34b8d4442c8d621e2625623a",
+    "response_sha256": "1a4975268d06ab801386da0831d397585a7fc3e68d942619a3dd4636e29d5e2f",
+    "transaction_hash": "0x8c815ddcbdc3a7e8dc9d7a0c4ade354de49b978cb65cc94c19bd40e8e82478bc",
+    "receipt_hash": "0xf57187f0db6e3a1f100e9ba104635a7faee2a4f9b969a53534ded82db4c17657",
+    "signal_hash": "0x855649f7332205062f2f576cf9b9c5e0cd7abd772c0abae064a3dc19b0f38ad0"
+  },
+  "regression_suites": {
+    "command": "node --test scripts/test-mission02-supplemental-ledger.mjs scripts/test-mission02-expense-ledger.mjs scripts/test-mission02-financial-settlement.mjs",
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "includes": [
+      "supplemental inventory and capture binding",
+      "historical expense ledger",
+      "financial settlement ledger",
+      "duplicate and substituted transfer rejection",
+      "missing/changed response field rejection",
+      "documented numeric response projection compatibility",
+      "exact budget and overspending controls"
+    ]
+  },
+  "budget_replays": [
+    {
+      "budget_micro": "10000",
+      "status": "REVIEW_SUPPLEMENTAL_LEDGER_RECONCILED",
+      "exit_code": 0,
+      "reported_spend_micro": "10000",
+      "reconciled_spend_micro": "10000",
+      "reconciled_rows": 1,
+      "unreconciled_reported_exposure_micro": "0",
+      "remaining_budget_micro": "0",
+      "original_quote_verified": true,
+      "original_http_status_verified": true,
+      "full_result_field_binding_verified": true,
+      "unresolved_stage": null
+    },
+    {
+      "budget_micro": "9999",
+      "status": "BLOCK_BUDGET_EXCEEDED",
+      "exit_code": 2,
+      "reported_spend_micro": "10000",
+      "reconciled_spend_micro": "10000",
+      "reconciled_rows": 1,
+      "unreconciled_reported_exposure_micro": "0",
+      "remaining_budget_micro": null,
+      "original_quote_verified": true,
+      "original_http_status_verified": true,
+      "full_result_field_binding_verified": true,
+      "unresolved_stage": null
+    }
+  ],
+  "settlement_evidence": {
+    "canonical_finalized_base_sepolia_transfer": true,
+    "unique_matching_transfer_count": 1,
+    "block_number": "67681636",
+    "log_index": "1",
+    "paid_post_round_trip_ms": 7558.9894,
+    "payer_data_published": false,
+    "raw_capture_published": false
+  },
+  "compatibility_fixes": [
+    {
+      "file": "scripts/lib/mission02-supplemental-ledger.mjs",
+      "defect": "INVENTORY_SHA was a truncated 48-character value and did not match the 64-character SHA-256 in the raw capture inventory and Mission 01 memo.",
+      "correction": "Pinned the exact 64-character inventory SHA-256; all per-file bytes and digests remain verified."
+    },
+    {
+      "file": "scripts/lib/mission02-supplemental-ledger.mjs",
+      "defect": "The Intent schema/captured response typed total_supply as a number, while the archived and current public signal projection encoded the same decimal value as a string.",
+      "correction": "Added a narrow canonical decimal-string normalization for total_supply only; missing fields, non-canonical strings, changed values and every other field remain exact failures."
+    }
+  ],
+  "preserved_holds": {
+    "historical_strict_replay_status": "HISTORICAL_HOLD_UNRECONCILED_NOT_RERUN",
+    "historical_reported_exposure_micro": "20000",
+    "historical_financial_reconciled_micro": "20000",
+    "mission01_semantic_outcome": "HOLD_TEMPORAL_OR_SCOPE_DIFFERENCE",
+    "mission01_semantic_correctness_regraded": false,
+    "full_mission02_completion": false,
+    "security_clearance": false,
+    "competition_eligibility_confirmed": false
+  },
+  "safety": {
+    "new_paid_request": false,
+    "wallet_signature": false,
+    "private_key_access": false,
+    "paybox_used": false,
+    "automatic_purchase": false,
+    "ci_rerun": false
+  }
+}
+

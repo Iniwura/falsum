@@ -1,0 +1,100 @@
+name: FALSUM mission completion
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - docs/commercial-missions-execution-ledger-20261204
+      - codex/mission01-fresh
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      FALSUM_PHASE5BN_NODE_PATH: ${{ github.workspace }}/.phase5bn-node/node_modules
+      FALSUM_PHASE5BO_NODE_PATH: ${{ github.workspace }}/.phase5bo-node/node_modules
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Python package
+        run: |
+          python -m pip install --upgrade pip setuptools
+          python -m pip install -e .
+
+      - name: Install pinned semver references
+        run: |
+          npm install --prefix .phase5bn-node --ignore-scripts --no-audit --no-fund semver@7.8.6
+          npm install --prefix .phase5bo-node --ignore-scripts --no-audit --no-fund semver@7.8.6
+          test "$(NODE_PATH="$FALSUM_PHASE5BN_NODE_PATH" node -p "require('semver/package.json').version")" = "7.8.6"
+          test "$(NODE_PATH="$FALSUM_PHASE5BO_NODE_PATH" node -p "require('semver/package.json').version")" = "7.8.6"
+
+      - name: Run broad repository suite in the intended CI environment
+        run: python -m unittest discover -s tests -v
+
+      - name: Run Python mission tests
+        run: python -m unittest discover -s tests -p 'test_mission*.py' -v
+
+      - name: Run the integrated mission completion audit
+        run: node scripts/run-mission-completion.mjs
+
+      - name: Render the audit handoff
+        run: node scripts/render-mission-completion-matrix.mjs
+
+      - name: Upload sanitized audit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: falsum-mission-completion-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            evidence/falsum-mission-completion-matrix-2026-12-05.json
+            evidence/falsum-mission-completion-run-2026-12-05.json
+            docs/HANDOFF/FALSUM_MISSION_COMPLETION_MATRIX_2026-12-05.md
+
+  windows-symlink-boundaries:
+    runs-on: windows-2022
+    env:
+      PYTHONPATH: src;tests
+      GIT_CONFIG_COUNT: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install package
+        run: python -m pip install -e .
+      - name: Enable Windows Developer Mode for symlink boundary tests
+        shell: pwsh
+        run: |
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name AllowDevelopmentWithoutDevLicense -PropertyType DWord -Value 1 -Force | Out-Null
+          $value = (Get-ItemProperty -Path $key -Name AllowDevelopmentWithoutDevLicense).AllowDevelopmentWithoutDevLicense
+          if ($value -ne 1) { throw 'Windows Developer Mode was not enabled' }
+      - name: Run the nine symlink security-boundary regressions unchanged
+        shell: pwsh
+        run: |
+          python -m unittest `
+            tests.test_model_eval.TestModelEval.test_adapter_symlink_refused `
+            tests.test_phase2w_capture.CaptureTests.test_symlink_local_capture_blocked `
+            tests.test_phase2w_proof_gate.EvidenceGateTests.test_symlink_refused_even_if_target_inside_root `
+            tests.test_phase2x_ast_observer.ScopedASTTests.test_symlink_path_escape_and_wrong_file_type_refused `
+            tests.test_phase2y_bindings.StaticBindingTests.test_symlink_and_traversal_refused `
+            tests.test_phase3b_delta_readiness.MigrationBoundaryTests.test_no_symlink_checkpoint_hiding `
+            tests.test_phase4y_cross_family_replay.CrossFamilyReplayTests.test_oversized_and_symlinked_report_rejected `
+            tests.test_phase4z_flask_upstream_runtime.FlaskSourceFirstSecurityCaseTests.test_symlinked_and_oversized_untrusted_artifact_rejected `
+            tests.test_phase5aa_offline_reviewed_bundle.OfflineBundleAdversarial.test_empty_oversized_and_symlink_source_files_are_refused -v

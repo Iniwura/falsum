@@ -1,0 +1,224 @@
+{
+  "schema": "falsum.external-requirement-closure.v1",
+  "audit_date": "2026-12-05",
+  "observed_at_utc": "2026-12-05T12:47:39.287Z",
+  "base_head": "3ddc2c570a7d345a0113b7660adbcc5a4f9d4f88",
+  "frozen_competition_evaluator": "8760bdf222253130b47f78af5f315ecf035d9705",
+  "financial_boundary": {
+    "new_payment": false,
+    "payment_authorized": false,
+    "wallet_accessed": false,
+    "api_activation": false,
+    "deployment": false,
+    "merge": false
+  },
+  "mission01": {
+    "status": "PUBLIC_EVIDENCE_PARTIALLY_CLOSED_REVIEW_REMAINS",
+    "candidate": {
+      "network": "solana-mainnet",
+      "symbol": "USDC",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    },
+    "public_sources": [
+      {
+        "source": "Solana mainnet-beta RPC",
+        "url": "https://api.mainnet-beta.solana.com",
+        "method": "getTokenSupply",
+        "http_status": 200,
+        "request_sha256": "e0ad4f355dea4c0f92543585b308b3b3786ac012dad96076e430eb1b9d2a7b47",
+        "response_sha256": "824f97cd8108a80c02ae3519e7fb737297fb422504e0abde7c8ceb1a06075dc5",
+        "commitment": "finalized",
+        "slot": 477782020,
+        "supply_base_units": "8070888732241374",
+        "supply_whole_tokens": "8070888732.241374"
+      },
+      {
+        "source": "Solana mainnet-beta RPC",
+        "url": "https://api.mainnet-beta.solana.com",
+        "method": "getAccountInfo",
+        "http_status": 200,
+        "request_sha256": "98e72ca37164064d4477dbc3e9be43663a3337370617884fe2fcca03c641c72c",
+        "response_sha256": "7d36744e35df5db8c73c7d2e4176fd5de423a46af5eb2f638faa50a3fafd120d",
+        "commitment": "finalized",
+        "slot": 477781836,
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "parsed_type": "mint",
+        "mint_authority": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+        "freeze_authority": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar",
+        "decimals": 6,
+        "supply_base_units": "8070888842134626"
+      },
+      {
+        "source": "Solana public RPC cross-check",
+        "url": "https://solana-rpc.publicnode.com",
+        "method": "getAccountInfo",
+        "http_status": 200,
+        "response_sha256": "e39472ad77daec0ac08e642e1c271e74a48ad52270ba1014eb09498132b36243",
+        "commitment": "finalized",
+        "slot": 477781786,
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "parsed_type": "mint",
+        "mint_authority": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+        "freeze_authority": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar",
+        "decimals": 6,
+        "supply_base_units": "8070888842134626"
+      },
+      {
+        "source": "Circle issuer page",
+        "url": "https://www.circle.com/multi-chain-usdc/solana",
+        "http_status": 200,
+        "response_sha256": "4ea7b67be58359cce08016b681e3016a76308a0ac77c2e5d621b4389a4fa2bd7",
+        "claims_obtained": [
+          "Circle identifies the native Solana USDC mint.",
+          "Circle states USDC is backed by highly liquid cash and cash-equivalent assets and redeemable 1:1."
+        ],
+        "limitation": "Issuer disclosure is not independent treasury-control proof or an audit of the listing candidate."
+      },
+      {
+        "source": "OFAC Sanctions List Service",
+        "url": "https://ofac.treasury.gov/sanctions-list-service",
+        "http_status": 200,
+        "response_sha256": "c9c3a08016089fdbb7a8fa3cf4aee6b932c4eadf0acdceb01f58dc61525c5549",
+        "source_capability": "Current SDN and non-SDN list downloads/search are publicly available.",
+        "screening_result": "NOT_COMPLETED",
+        "limitation": "No declared treasury/counterparty identity is bound to the candidate, so a name/entity screening result cannot be honestly produced."
+      },
+      {
+        "source": "Solana public RPC holder concentration attempt",
+        "url": "https://api.mainnet-beta.solana.com",
+        "method": "getTokenLargestAccounts",
+        "http_status": 429,
+        "response_sha256": "e99e3ae660607b1e361495680fe99a6895e7d469a4192777f3480fbd99a347b8",
+        "result": "UNAVAILABLE_RATE_LIMITED",
+        "limitation": "No holder-concentration or liquidity conclusion is drawn from a rate-limited request."
+      }
+    ],
+    "findings": {
+      "onchain_supply": "CURRENT_PUBLIC_SNAPSHOT_OBTAINED_BUT_NOT_SAME_SLOT_WITH_PAID_CAPTURE",
+      "mint_identity": "CROSS_RPC_OWNER_AND_AUTHORITIES_OBSERVED",
+      "issuer_reserve_disclosure": "PUBLIC_ISSUER_CLAIM_OBTAINED_NOT_INDEPENDENT_AUDIT",
+      "treasury_ownership": "UNVERIFIED",
+      "sanctions_and_counterparty": "SCREENING_IDENTITY_MISSING",
+      "market_integrity": "UNVERIFIED"
+    },
+    "remaining_blockers": [
+      "Signed or otherwise authoritative ownership/control proof for the declared treasury/counterparty.",
+      "A bound sanctions/counterparty screening result for identified parties.",
+      "Holder concentration, liquidity and market-manipulation evidence from an acceptable public source.",
+      "Same-slot reconciliation if the current public supply is to replace the existing temporal/scope HOLD."
+    ]
+  },
+  "mission02": {
+    "status": "HISTORICAL_HOLD_PRESERVED",
+    "search_scope": {
+      "existing_blocker_record": "evidence/mission02-2026-12-04-blocker-investigation.json",
+      "fresh_attempt_directories_examined": 8,
+      "session_logs_examined": 4,
+      "owner_local_worktree_search": "Available 2026-12-05 Codex worktrees searched for exact quote-headers.json/status.txt and historical-101/fresh-102 references."
+    },
+    "required_artifacts": ["quote-headers.json", "status.txt"],
+    "recovered": false,
+    "result": "No authentic exact artifacts were recovered for the historical two-row replay. Alternate decoded quote, HTTP summary, run summary and execution-status files remain non-equivalent and were not substituted.",
+    "decision": "HOLD_UNRECONCILED_NOT_RERUN",
+    "cost": "0; no new purchase authorized"
+  },
+  "mission09": {
+    "status": "PUBLIC_FRESHNESS_OBTAINED_LIVE_PROCUREMENT_REMAINS_BLOCKED",
+    "public_freshness": [
+      {
+        "source": "Telegraph SECURITY_REVIEW_GENERAL intent",
+        "url": "https://devnode.telegraphprotocol.com/engine/v1/intents/SECURITY_REVIEW_GENERAL",
+        "method": "GET",
+        "http_status": 200,
+        "response_sha256": "346c4296f7855ad523f31ce8b8948c39d8137daec80f1bdcedd6496bb571eb51",
+        "intent_state": "active",
+        "intent_since": "2026-12-03T11:25:23.038666Z",
+        "miner_count": 38
+      },
+      {
+        "source": "OSV exact-version query",
+        "url": "https://api.osv.dev/v1/query",
+        "method": "POST",
+        "request_body": "{\"package\":{\"ecosystem\":\"RubyGems\",\"name\":\"rack\"},\"version\":\"3.2.5\"}",
+        "request_sha256": "62864347f380ba506d6c130b923f9c5aeb1181f21e81570aa34794344ee768c3",
+        "http_status": 200,
+        "response_sha256": "ac1e334d88db1233d6255b1291d9958d2a2eb2834bb6bbfbc316935d625966b1",
+        "advisory_count": 22,
+        "freshness_note": "The response digest differs from the earlier 2026-12-05 preparation snapshot, so the public feed was re-read rather than replayed."
+      }
+    ],
+    "what_remains_for_live_recurring_procurement": [
+      "A separately authorized procurement budget and wallet approval.",
+      "One live paid provider response for the recurring task, with exact request, quote, status, headers, response, settlement and latency capture.",
+      "A recurring scheduler/heartbeat operating against live timestamps, with duplicate-purchase prevention and restart recovery.",
+      "Customer-boundary or OpenClaw-Hermes adoption evidence if that acceptance criterion remains required."
+    ],
+    "unpaid_public_cost": "0",
+    "paid_quote_not_executed": "The current network quote for the analogous x402 route is 10000 micro-TEST_USDC ($0.01), but no Mission 09 payment was initiated."
+  },
+  "mission10": {
+    "status": "DISTINCT_PROVIDER_CANDIDATE_AND_UNPAID_QUOTE_OBTAINED_PAYMENT_BLOCKED",
+    "exact_task": {
+      "intent": "SECURITY_REVIEW_GENERAL",
+      "target": "Review anchor-lang 1.0.1 for GHSA-c6rc-8jpp-2fgc applicability",
+      "request_body": "{\"intent\":\"SECURITY_REVIEW_GENERAL\",\"params\":{\"target\":\"Review anchor-lang 1.0.1 for GHSA-c6rc-8jpp-2fgc applicability\"}}",
+      "request_sha256": "27fec1e82b8a4aab3a930a0092f33f9e63d07e604474fe4526408ec57d750386",
+      "reference": "GHSA-c6rc-8jpp-2fgc",
+      "reference_source": "https://raw.githubusercontent.com/github/advisory-database/620ebeed9f80c494459e0d84d9a1d5bbd25c9796/advisories/github-reviewed/2026/05/GHSA-c6rc-8jpp-2fgc/GHSA-c6rc-8jpp-2fgc.json"
+    },
+    "candidate_provider": {
+      "id": "4876",
+      "name": "SecAudit exact-version security review",
+      "slug": "zk-secaudit",
+      "base_url": "https://telegraph-s2-secaudit.margyn.workers.dev",
+      "catalogue_intent": "SECURITY_REVIEW_GENERAL",
+      "catalogue_compatible": true,
+      "catalogue_endpoint": "/review",
+      "catalogue_response_sha256": "2b4fb70b9d1b9c71e5cf518825b01c5e1c8e5a6e5929dd3b1e554752e54dbc3d",
+      "catalogue_intent_response_sha256": "346c4296f7855ad523f31ce8b8948c39d8137daec80f1bdcedd6496bb571eb51",
+      "distinctness_basis": "Distinct live miner id, slug and base URL from the existing historical paid arm label; independent ownership is not claimed.",
+      "provider_response_obtained": false
+    },
+    "unpaid_quote": {
+      "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/4876",
+      "method": "POST",
+      "http_status": 402,
+      "request_sha256": "27fec1e82b8a4aab3a930a0092f33f9e63d07e604474fe4526408ec57d750386",
+      "response_body_sha256": "14493130f85a300290666e4b8357c954a0fbcaeadbb82893d17dce5ee85bcbd9",
+      "payment_required_header_sha256": "991197ccf1cca00cf9027383c284345686b1d98429d8ae198ff0d2d68d9dc410",
+      "exact_base_sepolia_offer": {
+        "price_usd": "0.01",
+        "amount_micro_test_usdc": "10000",
+        "network": "eip155:84532",
+        "pay_to": "0xC0A3FB6d3F1f4B54617d29ffbdA4663Af5F96e2e",
+        "max_timeout_seconds": 60
+      },
+      "alternate_offers": ["$0.01 on Solana testnet", "$0.01 escrow offer on Ethereum Sepolia"],
+      "payment_attempted": false
+    },
+    "remaining_blockers": [
+      "No paid response or complete capture exists for the second provider.",
+      "A second-provider payment would require separate authorization; no payment is authorized here.",
+      "Provider ownership independence and response correctness cannot be established from catalogue metadata alone."
+    ],
+    "cost_before_payment": "$0.01 exact Base Sepolia quote; no payment made"
+  },
+  "mission14": {
+    "status": "PRESERVED",
+    "target_applicability": "Verified for the authorized offline fixture only.",
+    "simulated_reward": "HOLD_NO_PAYOUT_CAPTURE_INCOMPLETE with finding_validated=true and payout_authorized=false.",
+    "historical_limitations": ["Deployed asset presence is not verified.", "Original paid capture remains incomplete."],
+    "new_external_action": false
+  },
+  "closed_missions": {
+    "08": "CLOSED_FOR_FURTHER_DEVELOPMENT; prior functional completion preserved.",
+    "33": "CLOSED_FOR_FURTHER_DEVELOPMENT; accepted partial completion and API blocker preserved; no API access pursued."
+  },
+  "genuine_remaining_blockers": [
+    "Mission 01: treasury/counterparty ownership proof, bound sanctions screening, market-integrity evidence and same-slot supply reconciliation.",
+    "Mission 02: exact historical quote/status bytes and full response equivalence; recovery search exhausted without substitution.",
+    "Mission 09: authorized live recurring procurement and customer-boundary evidence.",
+    "Mission 10: authorized second-provider payment and complete response capture; quote is known but intentionally unpaid.",
+    "Mission 14: only if requirements expand beyond the preserved offline fixture and historical capture HOLD."
+  ]
+}

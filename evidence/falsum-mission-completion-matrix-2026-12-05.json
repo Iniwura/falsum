@@ -1,0 +1,180 @@
+{
+  "schema": "falsum.mission-completion-matrix.v1",
+  "audit_date": "2026-12-05",
+  "repository": "https://github.com/Iniwura/falsum",
+  "starting_head": "1aa9878ca1393f2991d16fdef204e69cd176d437",
+  "correction_base_head": "f20e788b14c7fbea10850fdfa6a3366554160ab8",
+  "frozen_competition_evaluator": "8760bdf222253130b47f78af5f315ecf035d9705",
+  "scope": "engineering_completion_and_reproducible_evidence",
+  "eligibility_policy": "post-cutoff development is not asserted eligible; official acceptance and score are not asserted",
+  "financial_policy": "two owner-authorized bounded captures completed; no further payment, wallet signature, private-key access or automatic purchase",
+  "status_vocabulary": ["SATISFIED", "SATISFIED_WITH_LIMITATIONS", "UNSATISFIED", "EXTERNALLY_BLOCKED", "IMPLEMENTED_REVIEW", "IMPLEMENTED_WITH_PRESERVED_HOLD", "IMPLEMENTED_WITH_PRESERVED_LIMITATION", "IMPLEMENTED_DESIGN_ONLY", "PARTIALLY_COMPLETED_EXTERNAL_API_BLOCKER"],
+  "completion_rule": "FULLY_COMPLETED is reserved for a selected route whose mandatory integration is demonstrated end to end. IMPLEMENTED_* statuses mean substantive code and evidence exist but a mandatory external, cross-provider, capture or customer-boundary condition remains. A preserved HOLD is not converted into a pass.",
+  "external_requirements": [
+    {"mission":"01","requirement":"Same-slot current supply plus treasury, authenticity/audit, sanctions/counterparty and market-integrity evidence for a listing decision.","satisfiable_from_existing_evidence":false,"unpaid_public_source_possible":true,"cost":"0 if accepted from public/on-chain sources; any paid intelligence quote is unknown and separately unauthorized."},
+    {"mission":"02","requirement":"Original missing quote/status/full-response artifacts for the historical two-row strict replay.","satisfiable_from_existing_evidence":false,"unpaid_public_source_possible":false,"cost":"Recovery search exhausted with no exact artifacts; $0 and preserved HOLD; no new purchase is authorized."},
+    {"mission":"09","requirement":"Live freshness verification and any customer-boundary/OpenClaw-Hermes adoption evidence beyond the historical replay.","satisfiable_from_existing_evidence":"Current public intent/provider/OSV freshness and one authorized recurring capture are authentic; customer-boundary adoption and complete provider evaluation remain unresolved.","unpaid_public_source_possible":true,"cost":"Public freshness $0; one authorized Base Sepolia capture cost 10000 micro-TEST_USDC / $0.01; no further payment is authorized."},
+    {"mission":"10","requirement":"A second paid provider using the exact Anchor request and pinned advisory reference for a true cross-provider comparison.","satisfiable_from_existing_evidence":"Yes: distinct miner 4876 returned the exact requested paid answer and was independently evaluated against the pinned GHSA reference; deployment applicability and ranking remain limited.","unpaid_public_source_possible":true,"cost":"One authorized Base Sepolia payment: 10000 micro-TEST_USDC / $0.01; no further payment is authorized."},
+    {"mission":"14","requirement":"Deployed-asset presence and any missing original paid headers/client latency needed to move beyond the preserved capture HOLD.","satisfiable_from_existing_evidence":"Applicability is now satisfied for the authorized offline fixture from public NVD CPE evidence; deployed presence and missing capture bytes are not.","unpaid_public_source_possible":true,"cost":"0 for the public NVD applicability evidence; no payout or new purchase is authorized."},
+    {"mission":"33","requirement":"Usable live Hunyuan response/credential activation.","satisfiable_from_existing_evidence":false,"unpaid_public_source_possible":false,"cost":"External API activation/top-up cost unknown; explicitly not pursued."}
+  ],
+  "external_closure": {
+    "evidence": "evidence/falsum-final-authorized-live-execution-2026-12-05.json",
+    "assessment": "The two bounded owner-authorized captures are complete and independently verified on Base Sepolia. Mission 10 now has two authentic paid arms with one verified-correct advisory-level result; Mission 09 has a current recurring lifecycle and one paid result held for incomplete schema. Genuine blockers remain explicit and no further payment is required or authorized.",
+    "exact_head": "040be9edfabca8491cb586583d6c16014dc0aa23",
+    "total_expenditure_micro_test_usdc": "20000",
+    "additional_paid_posts": 0
+  },
+  "acp_closure": {
+    "evidence": "evidence/mission08-final-acp-closure-2026-12-05.json",
+    "report": "docs/MISSION08_FINAL_ACP_EVIDENCE_CLOSURE_2026-12-05.md",
+    "read_only": true,
+    "additional_spend_micro_test_usdc": "0",
+    "job_ids": ["83120", "83150"],
+    "settlement_limitations": ["Authentic completion-reason bytes were not recovered for either job; commitments were observed but not recomputed from bytes.", "The 1000-micro-USDC residual outflows are observed but not attributed as fees."],
+    "exact_head": "f20e788b14c7fbea10850fdfa6a3366554160ab8"
+  },
+  "final_authorized_live_execution": {
+    "evidence": "evidence/falsum-final-authorized-live-execution-2026-12-05.json",
+    "mission10": {"classification": "IMPLEMENTED_WITH_PRESERVED_LIMITATION", "decision": "ACCEPT", "verified_correct": true, "security_clearance": false},
+    "mission09": {"classification": "IMPLEMENTED_WITH_PRESERVED_HOLD", "provider_evaluation": "HOLD_SCHEMA_INCOMPLETE", "mission_complete": false, "durable_restart_recovered": true, "duplicate_purchase_prevented": true, "budget_exhausted_without_purchase": true},
+    "financial": {"network": "eip155:84532", "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e", "total_micro_test_usdc": "20000", "paid_posts": 2, "additional_paid_posts": 0, "mainnet_payment": false},
+    "supplemental_demo": "scripts/final-authorized-live-demonstration.mjs"
+  },
+  "missions": [
+    {
+      "id": "01",
+      "name": "Exchange",
+      "official_source": "https://github.com/telegraphprotocol/bounties/issues/189",
+      "selected_route": "Autonomous listing review",
+      "engineering_status": "IMPLEMENTED_REVIEW",
+      "decision_status": "REVIEW; INTEGRATED_RISK_ENGINE_REJECT_OR_ESCALATE",
+      "competition_status": "POST_CUTOFF_UNCONFIRMED",
+      "requirements": [
+        {"id":"01-identity","requirement":"Bind the candidate, Solana network and exact mint to every finding.","status":"SATISFIED","evidence":["docs/MISSION01_FINAL_LISTING_DECISION_MEMO_2026-12-05.md","evidence/mission01-final-listing-decision-memo-2026-12-05.json"],"actual_result":"USDC mint EPjFWdd5...TDt1v; Solana mainnet; independent finalized-slot references."},
+        {"id":"01-intelligence","requirement":"Integrate paid token-supply intelligence with independent public evidence and provenance.","status":"SATISFIED","evidence":["scripts/lib/mission01-listing-risk.mjs","scripts/mission01-listing-risk-integration.mjs","evidence/mission01-integrated-listing-risk-2026-12-05.json"],"actual_result":"Paid response, finalized reference supply, mint-account hashes and settlement identity are joined; the provider/reference mismatch becomes an actionable CONFLICT finding."},
+        {"id":"01-risk-domains","requirement":"Represent authenticity, audit, treasury, sanctions and market-integrity domains without inventing clearance.","status":"SATISFIED","evidence":["scripts/lib/mission01-listing-risk.mjs","evidence/mission01-integrated-listing-risk-2026-12-05.json"],"actual_result":"Six required domains are ingested into a single decision engine; identity is VERIFIED, token-program identity OBSERVED, supply is CONFLICT, and treasury/audit/sanctions/market records route to explicit manual actions."},
+        {"id":"01-decision","requirement":"Produce a comprehensive evidence-bound LIST/REVIEW/REJECT decision memo.","status":"SATISFIED","evidence":["scripts/lib/mission01-listing-risk.mjs","evidence/mission01-integrated-listing-risk-2026-12-05.json","docs/MISSION01_FINAL_LISTING_DECISION_MEMO_2026-12-05.md"],"actual_result":"New integrated engine returns REJECT_OR_ESCALATE for the supply conflict; historical paid memo remains REVIEW and listing_authorized=false."},
+        {"id":"01-negative","requirement":"Handle missing, conflicting, manipulated and stale evidence fail closed.","status":"SATISFIED","evidence":["tests/test_mission01_listing_preflight.py","tests/test_mission01_live_listing.py","tests/test_mission01_supply_evaluator.py"],"actual_result":"Conflicting and unavailable-source controls HOLD; temporal/scope mismatch is HOLD_TEMPORAL_OR_SCOPE_DIFFERENCE."},
+        {"id":"01-cost","requirement":"Record procurement cost, settlement identity and source provenance.","status":"SATISFIED","evidence":["evidence/mission01-final-listing-decision-memo-2026-12-05.json"],"actual_result":"10000 micro-TEST_USDC, Base Sepolia, receipt/transaction/signal hashes and capture hashes retained."},
+        {"id":"01-replay","requirement":"Provide reproducible instructions and actual positive/negative execution evidence.","status":"SATISFIED","evidence":["scripts/test-mission01-listing-risk-integration.mjs","docs/MISSION01_LISTING_REPLAY.md","scripts/test-mission01-live-paid-capture.mjs","scripts/test-mission01-live-paid-runner.mjs"],"actual_result":"New risk-engine controls pass alongside the existing paid-capture and fail-closed suites."}
+      ],
+      "limitations":["The provider supply was latest/block-boundary data without same-slot proof; the result remains REVIEW, never LIST.","Post-cutoff engineering and eligibility are separate."]
+    },
+    {
+      "id": "02",
+      "name": "Stablecoin",
+      "official_source": "https://github.com/telegraphprotocol/bounties/issues/190",
+      "selected_route": "Agent expense ledger",
+      "engineering_status": "IMPLEMENTED_WITH_PRESERVED_HOLD",
+      "decision_status": "REVIEW_LEDGER_RECONCILED_OR_HOLD_UNRECONCILED",
+      "competition_status": "POST_CUTOFF_UNCONFIRMED",
+      "requirements": [
+        {"id":"02-ledger","requirement":"Consolidate existing authentic purchase evidence into one multi-task expense ledger.","status":"SATISFIED","evidence":["scripts/lib/mission02-multi-agent-ledger.mjs","scripts/mission02-multi-agent-ledger.mjs","evidence/mission02-multi-agent-ledger-2026-12-05.json"],"actual_result":"Three agents and five existing tasks are aggregated into one 50000-micro TEST_USDC ledger; each row retains its originating evidence path and status."},
+        {"id":"02-binding","requirement":"Bind each expense to request, result, receipt, payment and settlement records.","status":"SATISFIED","evidence":["scripts/lib/mission02-expense-ledger.mjs","scripts/lib/mission02-supplemental-ledger.mjs","scripts/lib/mission02-multi-agent-ledger.mjs","evidence/mission02-multi-agent-ledger-2026-12-05.json"],"actual_result":"Exact request/response/receipt/transaction/provider-signal/target bindings are required; the Mission 14 provider signal hash is distinct from its public-signal file SHA-256 digest and substitutions fail closed."},
+        {"id":"02-chain","requirement":"Verify chain, asset, amount, payer, payee and finality.","status":"SATISFIED","evidence":["evidence/mission02-supplemental-expense-replay-2026-12-05.json","scripts/test-mission02-expense-ledger.mjs"],"actual_result":"Base Sepolia TEST_USDC transfer and finalized canonical block are verified for the supplemental row."},
+        {"id":"02-budget","requirement":"Implement per-task and aggregate budget accounting, including exhaustion and overrun.","status":"SATISFIED","evidence":["scripts/lib/mission02-multi-agent-ledger.mjs","scripts/test-mission02-multi-agent-ledger.mjs"],"actual_result":"Per-agent, per-task and aggregate caps are enforced; exact cap reconciles and overrun returns BLOCK_BUDGET_EXCEEDED."},
+        {"id":"02-integrity","requirement":"Reject duplicate expenses, invalid receipt substitutions, mismatched assets and missing evidence.","status":"SATISFIED","evidence":["scripts/test-mission02-expense-ledger.mjs","scripts/test-mission02-financial-settlement.mjs"],"actual_result":"Duplicate, wrong-chain, wrong-asset, wrong-target, nonfinal and missing-capture cases deny completion."},
+        {"id":"02-accounting","requirement":"Distinguish verified expenditure from unresolved reported exposure and keep testnet/mainnet/native-SOL accounting separate.","status":"SATISFIED","evidence":["scripts/lib/mission02-multi-agent-ledger.mjs","evidence/mission02-multi-agent-ledger-2026-12-05.json","docs/MISSION02_EXPENSE_CONTRACT.md"],"actual_result":"The five-row ledger reports 10000 micro-TEST_USDC settlement-verified, 40000 micro-TEST_USDC settlement capture-HOLD, and the separate historical 20000-micro reported HOLD; ACP/mainnet/native-SOL/gas remain separate."},
+        {"id":"02-historical-hold","requirement":"Preserve the original strict historical HOLD and do not reconstruct missing quote headers or status bytes.","status":"SATISFIED","evidence":["docs/MISSION02_SUPPLEMENTAL_EXPENSE_REPLAY_RESULT_2026-12-05.md","evidence/mission02-supplemental-expense-replay-2026-12-05.json"],"actual_result":"HISTORICAL_HOLD_UNRECONCILED_NOT_RERUN is retained; no substitute artifacts are accepted."},
+        {"id":"02-replay","requirement":"Provide reproducible end-to-end execution evidence.","status":"SATISFIED","evidence":["scripts/mission02-multi-agent-ledger.mjs","scripts/test-mission02-multi-agent-ledger.mjs","docs/MISSION02_EXPENSE_REPLAY.md"],"actual_result":"The five-task ledger run reports REVIEW_MULTI_AGENT_LEDGER_WITH_CAPTURE_HOLDS, 50000 micro spend, explicit mission-scoped agent attribution and no new payment; historical strict HOLD remains unchanged."}
+      ],
+      "limitations":["Historical two-row raw quote/status/response artifacts remain unavailable; that limitation is a required preserved HOLD, not a fabricated pass.","Agent IDs are explicit internal mission-scoped ledger assignments, not claims about external provider identity."]
+    },
+    {
+      "id": "08",
+      "name": "Independent Agent Commerce Evaluation",
+      "official_source": "docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md",
+      "selected_route": "Independent ACP purchased-job evaluator",
+      "engineering_status": "FULLY_COMPLETED",
+      "decision_status": "ACCEPT_REJECT_HOLD",
+      "competition_status": "PRE_CUTOFF_EVIDENCE_POST_CUTOFF_REPLAY_UNCONFIRMED",
+      "requirements": [
+        {"id":"08-independent","requirement":"Evaluate purchased-job fulfillment independently of provider claims.","status":"SATISFIED","evidence":["docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md","scripts/test-mission08-report-evaluator.mjs"],"actual_result":"Evaluator checks job context, requirement, evidence and deliverable rather than trusting prose."},
+        {"id":"08-three-outcomes","requirement":"Demonstrate correct submission ACCEPT, incorrect submission REJECT and incomplete submission HOLD.","status":"SATISFIED","evidence":["scripts/test-mission08-report-evaluator.mjs"],"actual_result":"Actual run emitted ACCEPT, REJECT and HOLD for the three cases."},
+        {"id":"08-adversarial","requirement":"Handle manipulated evidence, wrong job identity, wrong buyer identity and missing purchase evidence.","status":"SATISFIED","evidence":["scripts/test-mission08-report-evaluator.mjs","docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md"],"actual_result":"All negative controls returned HOLD or REJECT; no unsupported claim was accepted."},
+        {"id":"08-settlement","requirement":"Preserve and link authentic ACP settlement evidence.","status":"SATISFIED","evidence":["evidence/mission08-83150-settlement-2026-12-04.json","scripts/test-acp-83150-settlement.mjs","evidence/mission08-final-acp-closure-2026-12-05.json"],"actual_result":"Jobs 83120 and 83150 have exact funding, submission and completion/release links, verified 10000/9000/1000 settlement amounts and two-RPC receipt/block corroboration."},
+        {"id":"08-acp-closure","requirement":"Close the final ACP evidence requirement without new spend.","status":"SATISFIED_WITH_LIMITATIONS","evidence":["docs/MISSION08_FINAL_ACP_EVIDENCE_CLOSURE_2026-12-05.md","evidence/mission08-final-acp-closure-2026-12-05.json","scripts/finalize-mission08-acp-evidence.mjs"],"actual_result":"Provider payout is verified; completion-reason commitments are observed but exact authentic bytes remain unavailable, and residual outflows are not called fees."},
+        {"id":"08-replay","requirement":"Provide one reproducible end-to-end evaluator demonstration.","status":"SATISFIED","evidence":["docs/MISSION08_83150_SETTLEMENT_REPLAY.md","scripts/test-mission08-report-evaluator.mjs"],"actual_result":"Evaluator output reports all_cases_pass=true; settlement controls report 8/8 passing."},
+        {"id":"08-disclosure","requirement":"Disclose owner-controlled buyer/provider arrangement and keep fulfillment correctness separate from settlement success.","status":"SATISFIED","evidence":["docs/PHASE5BH_MISSION08_ACP_EVALUATOR.md","docs/MISSION08_83150_SETTLEMENT_CONTRACT.md"],"actual_result":"LIVE_SELF_CONTROLLED and post-hoc replay boundaries remain explicit; no adoption claim is made."}
+      ],
+      "limitations":["The evaluator is bounded to the declared Anchor-advisory contract and does not establish independent third-party adoption.","Authentic completion-reason bytes were not recovered for either ACP job; no bytes were reconstructed. The 1000-micro-USDC residual outflows are observed but not proven to be fees."]
+    },
+    {
+      "id": "09",
+      "name": "Personal Agent",
+      "official_source": "https://github.com/telegraphprotocol/bounties/issues/197",
+      "selected_route": "Heartbeat with wallet and market",
+      "engineering_status": "IMPLEMENTED_WITH_PRESERVED_HOLD",
+      "decision_status": "FLAG_FOR_REVIEW_OR_HOLD",
+      "competition_status": "POST_CUTOFF_UNCONFIRMED",
+      "requirements": [
+        {"id":"09-lifecycle","requirement":"Integrate recurring trigger, task selection, budget check, procurement, verification and operator review output.","status":"SATISFIED","evidence":["src/falsum/mission09_lifecycle.py","scripts/mission09-integrated-lifecycle.py","scripts/mission09-live-execution.mjs","evidence/falsum-final-authorized-live-execution-2026-12-05.json"],"actual_result":"The live workflow selects Rack 3.2.5 from current public intent/provider/reference reads, verifies a fresh quote, settles one paid request and routes the incomplete provider result to HOLD_SCHEMA_INCOMPLETE for operator review."},
+        {"id":"09-persistence","requirement":"Demonstrate durable state, restart recovery and repeated execution without duplicate purchase.","status":"SATISFIED","evidence":["src/falsum/mission09_lifecycle.py","tests/test_mission09_lifecycle.py","scripts/mission09-live-execution.mjs","evidence/falsum-final-authorized-live-execution-2026-12-05.json"],"actual_result":"Three subsequent cycles, including a restart, reopen durable state and reuse the review; duplicate procurement is prevented and additional paid posts remain zero."},
+        {"id":"09-failures","requirement":"Handle stale information, unavailable services, insufficient budgets and malformed responses.","status":"SATISFIED","evidence":["tests/test_mission09_heartbeat.py","tests/test_mission09_dependency_evaluator.py"],"actual_result":"Stale/future, failed/unknown purchase, malformed provider fields and zero budget all HOLD."},
+        {"id":"09-authorization","requirement":"Preserve human authorization boundaries and prohibit automatic external effects.","status":"SATISFIED","evidence":["scripts/mission09-live-paid-capture.mjs","evidence/mission09-paid-execution-2026-12-05.json"],"actual_result":"Rabby-only approval boundary, one paid attempt, no private-key or PayBox access, no automatic retry."},
+        {"id":"09-consumption","requirement":"Consume actual paid intelligence and emit actionable review notification without treating incomplete output as clearance.","status":"SATISFIED","evidence":["src/falsum/mission09_lifecycle.py","evidence/mission09-integrated-lifecycle-2026-12-05.json","evidence/falsum-final-authorized-live-execution-2026-12-05.json"],"actual_result":"The current paid response and settlement are consumed by the lifecycle; the nested result omits vulnerability_count/issues, so HOLD_SCHEMA_INCOMPLETE is preserved and no clearance is emitted."},
+        {"id":"09-clock","requirement":"Preserve authentic capture timestamps and distinguish historical replay clocks from live freshness verification.","status":"SATISFIED","evidence":["src/falsum/mission09_lifecycle.py","tests/test_mission09_lifecycle.py","evidence/mission09-integrated-lifecycle-2026-12-05.json"],"actual_result":"The preserved 2026-12-05T00:00:00Z capture timestamp and capture boundary are retained; three replay epochs are labeled historical replay clocks and live freshness remains NOT_PERFORMED/false."},
+        {"id":"09-reproducibility","requirement":"Provide reproducible recurring execution instructions and tests.","status":"SATISFIED","evidence":["scripts/mission09-live-execution.mjs","scripts/finalize-mission09-live-evidence.mjs","scripts/final-authorized-live-demonstration.mjs","work/mission09-live-20261205/mission09-finalization.json"],"actual_result":"The actual run records three subsequent cycles, restart recovery, operator notifications and corrected budget exhaustion; the offline supplemental demonstration reproduces assertions without a payment."}
+      ],
+      "limitations":["The paid provider response is schema-incomplete and OSV feed completeness is not proven; the workflow preserves HOLD and does not claim security clearance.","Customer-boundary/OpenClaw-Hermes adoption remains undemonstrated by this local workflow."]
+    },
+    {
+      "id": "10",
+      "name": "Model Economy",
+      "official_source": "https://github.com/telegraphprotocol/bounties/issues/198",
+      "selected_route": "Cost per verified correct answer",
+      "engineering_status": "IMPLEMENTED_WITH_PRESERVED_LIMITATION",
+      "decision_status": "ACCEPT_ADVISORY_LEVEL_WITH_DEPLOYMENT_LIMITATION",
+      "competition_status": "POST_CUTOFF_UNCONFIRMED",
+      "requirements": [
+        {"id":"10-inventory","requirement":"Inventory existing authentic paid responses with provider, task, scope, cost, latency and verification outcome.","status":"SATISFIED","evidence":["docs/HANDOFF/COMMERCIAL_MISSIONS_PROGRESS.md","docs/MISSION10_COST_REPLAY.md","evidence/mission02-2026-12-04-financial-replay.json"],"actual_result":"The historical Anchor request row is bound by its exact request SHA-256 and response SHA-256; paid cost, transaction, provider signal and zero-correct outcome remain preserved."},
+        {"id":"10-independent","requirement":"Evaluate outcomes against independently supported advisory/source references.","status":"SATISFIED","evidence":["data/mission10-anchor-advisory-reference.json","data/phase5au-solana-anchor-protocol.json","scripts/verify-live-telegraph-anchor.mjs"],"actual_result":"The independent control uses the exact pinned GHSA-c6rc-8jpp-2fgc Anchor advisory and its public-source SHA-256; no Mission 01 supply or CVE-2023 evidence is used."},
+        {"id":"10-accounting","requirement":"Implement provider/task accounting and exact cost-per-correct arithmetic.","status":"SATISFIED","evidence":["scripts/lib/mission10-cost-accounting.mjs","scripts/test-mission10-cost-accounting.mjs"],"actual_result":"All paid costs are included; duplicate receipts/transactions/signals are rejected."},
+        {"id":"10-outcomes","requirement":"Distinguish correct, incorrect, incomplete and unknown outcomes; allow zero correct answers.","status":"SATISFIED","evidence":["scripts/test-mission10-cost-accounting.mjs","scripts/finalize-mission10-live-evaluation.mjs","work/mission10-live-20261205-retry2/authority-evaluation.json"],"actual_result":"The historical arm remains REJECT while the new arm is ACCEPT/verified-correct at the pinned advisory level; HOLD and deployment limitations remain distinct and cost per verified correct is exact."},
+        {"id":"10-comparability","requirement":"Prevent unsupported cross-provider or incompatible-request comparisons.","status":"SATISFIED","evidence":["scripts/lib/mission10-cross-provider-evaluation.mjs","scripts/mission10-cross-provider-evaluation.mjs","scripts/mission10-live-execution.mjs","evidence/falsum-final-authorized-live-execution-2026-12-05.json"],"actual_result":"Both paid arms bind task `anchor-lang 1.0.1 / GHSA-c6rc-8jpp-2fgc`, the exact historical request and pinned Anchor advisory digest; Mission 01 supply and unrelated CVE references are excluded and altered task/input controls are rejected."},
+        {"id":"10-decision","requirement":"Produce reproducible economic decision outputs and limitations.","status":"SATISFIED","evidence":["scripts/mission10-live-execution.mjs","scripts/finalize-mission10-live-evaluation.mjs","evidence/falsum-final-authorized-live-execution-2026-12-05.json"],"actual_result":"The distinct 4876 paid arm and authentic historical arm are evaluated against the exact Anchor request and pinned GHSA reference: live ACCEPT/verified-correct, historical REJECT, 20000 micro total, cost per verified correct 20000 micro; no provider ranking or security clearance is claimed."}
+      ],
+      "limitations":["The cohort is two paid arms and remains too small for broad accuracy or a provider ranking; the live answer establishes pinned advisory applicability but not a deployed installation, ownership independence or automatic action."]
+    },
+    {
+      "id": "14",
+      "name": "Web3 Native & DeFi",
+      "official_source": "https://github.com/telegraphprotocol/bounties/issues/202",
+      "selected_route": "Responsible vulnerability triage",
+      "engineering_status": "IMPLEMENTED_WITH_PRESERVED_HOLD",
+      "decision_status": "BLOCK_OR_REVIEW_PATCH_CANDIDATE",
+      "competition_status": "POST_CUTOFF_UNCONFIRMED",
+      "requirements": [
+        {"id":"14-target","requirement":"Connect paid vulnerability intelligence to a controlled, explicitly authorized target without exploitation or deployment.","status":"SATISFIED","evidence":["data/mission14-authorized-target.json","src/falsum/mission14_connected_workflow.py","evidence/mission14-connected-workflow-2026-12-05.json"],"actual_result":"The settlement-verified paid CVE evidence is joined to an offline review-only Danfoss AK-SM 800A firmware 3.3 fixture whose NVD CPE applicability is validated; exploit, deploy, trade, payout and automatic remediation remain excluded."},
+        {"id":"14-identity","requirement":"Verify vulnerability identity, authoritative severity, applicability and affected versions.","status":"SATISFIED","evidence":["evidence/mission14-paid-result-2026-12-04.json","data/mission14-cve-2023-25915-reference.json","src/falsum/mission14_connected_workflow.py","src/falsum/mission14_severity_triage.py"],"actual_result":"NVD primary 8.8 and KEV triage are verified; the authorized target matches NVD's firmware and hardware CPE configuration and is explicitly not treated as a deployed asset."},
+        {"id":"14-cases","requirement":"Demonstrate affected, unaffected, fixed and inconclusive cases.","status":"SATISFIED","evidence":["tests/test_mission14_patch_triage.py","tests/test_mission14_severity_triage.py"],"actual_result":"Affected 1.0.1 blocks, candidate 1.0.2 is review-only, non-applicable and malformed cases hold."},
+        {"id":"14-remediation","requirement":"Integrate patch assessment and evidence-based remediation recommendations.","status":"SATISFIED","evidence":["docs/MISSION14_TRIAGE_REPLAY.md","src/falsum/mission14_patch_triage.py"],"actual_result":"Patch candidate is REVIEW_PATCH_CANDIDATE; affected version remains blocked and no automatic remediation is authorized."},
+        {"id":"14-reward","requirement":"Implement simulated reward decisions without payout or bounty mutation.","status":"SATISFIED","evidence":["src/falsum/mission14_connected_workflow.py","tests/test_mission14_connected_workflow.py","evidence/mission14-connected-workflow-2026-12-05.json"],"actual_result":"Reward simulation depends on validated target applicability and authoritative severity: the actual path returns HOLD_NO_PAYOUT_CAPTURE_INCOMPLETE with finding_validated=true, while non-applicable and score-mismatch controls return distinct HOLD decisions."},
+        {"id":"14-integrity","requirement":"Reject fabricated, conflicting, incomplete and incorrectly scoped findings.","status":"SATISFIED","evidence":["tests/test_mission14_patch_triage.py","scripts/test-mission14-live-paid-capture.mjs"],"actual_result":"Tampered source, missing response, wrong scope, conflicting authority and duplicate capture all hold or reject."},
+        {"id":"14-historical-hold","requirement":"Preserve HOLD_CAPTURE_INCOMPLETE and do not reconstruct missing paid headers, original receipt bytes or client latency.","status":"SATISFIED","evidence":["evidence/mission14-paid-result-2026-12-04.json","docs/MISSION14_PAID_RESULT_2026-12-04.md"],"actual_result":"Provider duration and settlement are retained; missing raw capture artifacts remain explicitly unavailable."},
+        {"id":"14-replay","requirement":"Provide reproducible instructions, costs, available latency and actual results.","status":"SATISFIED","evidence":["src/falsum/mission14_connected_workflow.py","tests/test_mission14_connected_workflow.py","evidence/mission14-connected-workflow-2026-12-05.json"],"actual_result":"Connected workflow executes against the existing paid evidence, verifies NVD-primary 8.8/KEV review, preserves capture HOLD and emits simulated no-payout output."}
+      ],
+      "limitations":["The historical paid capture is intentionally HOLD_CAPTURE_INCOMPLETE; this is preserved evidence status, not reconstructed as a pass.","Applicability is verified for the authorized offline fixture, not for a deployed Danfoss asset; original paid header bytes and client latency remain unavailable."]
+    },
+    {
+      "id": "33",
+      "name": "Hunyuan Security Operations",
+      "official_source": "docs/MISSION33_SOC.md",
+      "selected_route": "Local SOC alert investigation with optional Hunyuan prioritization",
+      "engineering_status": "PARTIALLY_COMPLETED_EXTERNAL_API_BLOCKER",
+      "decision_status": "REVIEW_REQUIRED",
+      "competition_status": "PRE_CUTOFF_LOCAL_EVIDENCE_PLUS_POST_CUTOFF_BLOCKER_REPORT",
+      "requirements": [
+        {"id":"33-alerts","requirement":"Investigate vulnerability, suspicious-domain and infrastructure alerts locally.","status":"SATISFIED","evidence":["src/falsum/mission33_soc.py","tests/test_mission33_soc.py"],"actual_result":"Exact inventory correlation, pinned advisory applicability, domain indicator matching and repeated 5xx escalation execute locally."},
+        {"id":"33-impact","requirement":"Identify potentially affected systems and provide evidence-based cause analysis and recommendations.","status":"SATISFIED","evidence":["docs/MISSION33_SOC.md","tests/test_mission33_soc.py"],"actual_result":"Affected asset candidates and recommended actions are emitted; root cause and clearance remain false."},
+        {"id":"33-monitor","requirement":"Demonstrate repeated monitoring, classification, evidence validation and escalation logic.","status":"SATISFIED","evidence":["src/falsum/mission33_demo.py","tests/test_mission33_monitor.py"],"actual_result":"Two-cycle CLI monitor reads an atomically replaced snapshot and changes the dependency decision after patching."},
+        {"id":"33-controls","requirement":"Test correct, incorrect, incomplete and unavailable intelligence fail closed.","status":"SATISFIED","evidence":["tests/test_mission33_soc.py"],"actual_result":"Pinned source, stale/future, malformed, missing-indicator, contradictory Telegraph and mock-model controls pass."},
+        {"id":"33-telegraph","requirement":"Integrate existing authentic Telegraph evidence without treating it as fresh or authenticated by the SOC demo.","status":"SATISFIED","evidence":["src/falsum/mission33_demo.py","docs/MISSION33_SOC.md"],"actual_result":"Historical response bytes are labeled supplied/untrusted by the local demo and purchase authentication remains a separate verifier."},
+        {"id":"33-hunyuan","requirement":"Verify live Hunyuan execution and resulting prioritization queue.","status":"EXTERNALLY_BLOCKED","evidence":["docs/MISSION33_ACTIVATION_BLOCKER.md","docs/MISSION33_PROGRESS_LEDGER.md","evidence/mission33-2026-12-04-live-verification-4.json"],"actual_result":"Four recorded attempts ended in HTTP 402/401006 or unavailable activation; no usable live API credential or model response was obtained."},
+        {"id":"33-local-replay","requirement":"Provide reproducible local scenario demonstrations and an explicit external blocker report.","status":"SATISFIED","evidence":["docs/MISSION33_SOC.md","docs/MISSION33_ACTIVATION_BLOCKER.md","tests/test_mission33_soc.py","tests/test_mission33_monitor.py"],"actual_result":"Local test suite passes; live activation is documented as not attempted again and not resolved."}
+      ],
+      "limitations":["Hunyuan live execution, usable credentials and API activation remain blocked. OpenRouter was considered but is not confirmed usable. No additional credits, activation attempts or financial actions are authorized."]
+    }
+  ]
+}

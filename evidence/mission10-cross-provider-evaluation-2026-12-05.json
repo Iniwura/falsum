@@ -1,0 +1,98 @@
+{
+  "schema": "falsum.mission10.cross-provider-evaluation-evidence.v1",
+  "source_files": [
+    "evidence/mission02-2026-12-04-financial-replay.json",
+    "data/mission10-anchor-advisory-reference.json",
+    "data/phase5au-solana-anchor-protocol.json"
+  ],
+  "exact_binding": {
+    "task_key": "anchor-lang 1.0.1 / GHSA-c6rc-8jpp-2fgc",
+    "input_sha256": "27fec1e82b8a4aab3a930a0092f33f9e63d07e604474fe4526408ec57d750386",
+    "input_source": "financial_replay.rows[id=historical-101].request_sha256",
+    "historical_response_sha256": "917f9b2a39469bd52b45fa65e8f80cf5492489ea9d7f06d2ef8c2ba98056ed5a",
+    "reference_sha256": "b5d6cf91485a39984c5acbefb22423e80a158e4536d5f15505327859e46d7888",
+    "reference_source": "https://raw.githubusercontent.com/github/advisory-database/620ebeed9f80c494459e0d84d9a1d5bbd25c9796/advisories/github-reviewed/2026/05/GHSA-c6rc-8jpp-2fgc/GHSA-c6rc-8jpp-2fgc.json",
+    "reference_git_blob_sha1": "6330f908c7aedcfb1fb335aee605939e843cebc6"
+  },
+  "result": {
+    "schema": "falsum.mission10.cross-provider-evaluation.v1",
+    "protocol": {
+      "same_input_required": true,
+      "independent_verifier_required": true,
+      "compatible_network_currency_required": true,
+      "outcome_set": [
+        "ACCEPT",
+        "REJECT",
+        "HOLD"
+      ]
+    },
+    "comparison_status": "CONTROLLED_REFERENCE_ONLY",
+    "same_input_across_arms": true,
+    "independent_verifier": {
+      "independent": true,
+      "reference_sha256": "b5d6cf91485a39984c5acbefb22423e80a158e4536d5f15505327859e46d7888",
+      "method": "pinned Anchor advisory interval and exact request binding"
+    },
+    "provider_count": 1,
+    "provider_summaries": [
+      {
+        "provider_id": "telegraph-historical-capture",
+        "responses": 1,
+        "accepted": 0,
+        "rejected": 1,
+        "held": 0,
+        "paid_micro": "10000",
+        "cost_per_correct_micro": null
+      }
+    ],
+    "arms": [
+      {
+        "provider_id": "telegraph-historical-capture",
+        "arm_type": "provider",
+        "task_key": "anchor-lang 1.0.1 / GHSA-c6rc-8jpp-2fgc",
+        "input_sha256": "27fec1e82b8a4aab3a930a0092f33f9e63d07e604474fe4526408ec57d750386",
+        "reference_sha256": "b5d6cf91485a39984c5acbefb22423e80a158e4536d5f15505327859e46d7888",
+        "decision": "REJECT",
+        "source_type": "AUTHENTICATED_HISTORICAL_PAID_CAPTURE",
+        "amount_micro": "10000",
+        "network": "eip155:84532",
+        "currency": "TEST_USDC",
+        "latency_ms": null
+      },
+      {
+        "provider_id": "pinned-advisory-control",
+        "arm_type": "control",
+        "task_key": "anchor-lang 1.0.1 / GHSA-c6rc-8jpp-2fgc",
+        "input_sha256": "27fec1e82b8a4aab3a930a0092f33f9e63d07e604474fe4526408ec57d750386",
+        "reference_sha256": "b5d6cf91485a39984c5acbefb22423e80a158e4536d5f15505327859e46d7888",
+        "decision": "REJECT",
+        "source_type": "INDEPENDENT_REFERENCE_CONTROL",
+        "amount_micro": "0",
+        "network": "eip155:84532",
+        "currency": "TEST_USDC",
+        "latency_ms": null
+      }
+    ],
+    "production_cross_provider_comparison": false,
+    "provider_ranking_established": false,
+    "customer_adoption": false,
+    "new_paid_requests": 0,
+    "payment_authorized": false,
+    "security_clearance": false,
+    "limitations": [
+      "Only one paid provider arm is available; the second arm is an independent reference control, not a second purchased provider.",
+      "No provider ranking or production earnings claim is made."
+    ]
+  },
+  "controls": {
+    "incompatible_input_rejected": true,
+    "incompatible_case": "INCOMPATIBLE_COMPARISON_INPUT"
+  },
+  "historical_cost_context": {
+    "historical_financial_evidence_present": true,
+    "total_paid_micro": "20000",
+    "verified_correct": 0,
+    "cost_per_verified_correct_micro": null
+  },
+  "new_paid_requests": 0
+}
