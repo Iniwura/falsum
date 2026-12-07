@@ -1,6 +1,6 @@
-# Current FALSUM handoff
+# Competition evidence and release provenance
 
-**Current: December 7, 2026.** The owner confirmed submission of 20 Evaluators rows and one Apps entry, covering six commercial workflows, and published both demos. These are owner-provided confirmations, not organizer adjudication.
+**Record date: December 7, 2026.** The owner confirmed submission of 20 Evaluators rows and one Apps entry, covering six commercial workflows, and published both demos. These are owner-provided confirmations, not organizer adjudication.
 
 | Item | Canonical reference |
 |---|---|
@@ -12,8 +12,8 @@
 | Evaluator | [Witness](https://falsum-evidence-lab.vercel.app/witness/) · [X demo](https://x.com/saitama_xc/status/2129658082917745083) |
 | Commercial | [Applications](https://falsum-evidence-lab.vercel.app/applications/) · [X demo](https://x.com/saitama_xc/status/2129659188020400590) |
 
-## Authority
+## Evidence boundary
 
-Keep the frozen evaluator and supplemental evidence separate. The December 7 UI correction was deployed after the cutoff at owner direction; organizer clearance remains unconfirmed. The site displays recorded evidence, not unrestricted live inference. No official score, award, independent customer adoption or network ranking effect is established. Do not reopen development, purchase intelligence or modify evidence for judging.
+Keep the frozen evaluator and supplemental evidence separate. The December 7 UI correction was deployed after the cutoff at owner direction; organizer clearance remains unconfirmed. The site displays recorded evidence, not unrestricted live inference. No official score, award, independent customer adoption or network ranking effect is established. All post-cutoff changes and supplemental execution must be evaluated separately from the frozen evaluator.
 
-[Project state](PROJECT_STATE.md) · [Remaining steps](NEXT_STEPS.md) · [Repository hygiene inventory](REPOSITORY_CLOSEOUT_2026-12-07.md) · [Prior handoff](https://github.com/Iniwura/falsum/blob/fe1b7f421d8996a3744d882d970aceb1aea4d96e/docs/HANDOFF/README.md)
+[Historical release record](https://github.com/Iniwura/falsum/blob/fde2ad7e3beb83f1c440341a9910ef4943a25313/docs/HANDOFF/PROJECT_STATE.md) · [Archived repository inventory](https://github.com/Iniwura/falsum/blob/fde2ad7e3beb83f1c440341a9910ef4943a25313/docs/HANDOFF/REPOSITORY_CLOSEOUT_2026-12-07.md) · [Reproduction guide](INDEPENDENT_REVIEWER_START_HERE.md) · [Architecture](ARCHITECTURE.md)
