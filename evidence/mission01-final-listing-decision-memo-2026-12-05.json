@@ -1,0 +1,161 @@
+{
+  "schema": "falsum.mission01.final-listing-decision-memo.v2",
+  "memo": {
+    "decision": "REVIEW",
+    "reason": "HOLD_TEMPORAL_OR_SCOPE_DIFFERENCE",
+    "execution_source_commit": "102cefe1b6082b1d9886d80dcab28658c0932445",
+    "candidate": {
+      "network": "solana-mainnet",
+      "symbol": "USDC",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    },
+    "live_intent": {
+      "name": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+      "canonical": true,
+      "active": true,
+      "provider_listed_count": 32,
+      "provider_mapped_compatible_count": 32,
+      "catalogue_sha256": "aef8d6486c5194d3208e7a70b408ea6861eaf6b28cd61c8dd3a610d10f548b1f",
+      "detail_sha256": "34f2c9081baf19294a459e142c37cd2979719ec0b6ff8fa8f3885217acd33780",
+      "miner_availability_sha256": "007df65510955fa353ee21ca05c36f9e592ef932569dad8df6d59776f1addb1"
+    },
+    "preparation": {
+      "inventory_entries": 18,
+      "inventory_sha256": "226a814bca1a5b41fa57b7630a5de839c5f9ff709dd054b921b77e71d0e5b852",
+      "memo_sha256": "3969d8486e5fc08a65e923925d9e8df6c0a8a54949889c95f799c3da365c46b9",
+      "manifest_sha256": "3cb12379908a859bf5d511ef125dd260d1ac3b2818ae03f340f8d429927576e1",
+      "packet_sha256": "f00a5873f689ecbcd04686f78069540400cff5be3c8b2f448fbe86b468a513b7",
+      "quote": {
+        "http_status": 402,
+        "network": "eip155:84532",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "pay_to": "0xC0A3FB6d3F1f4B54617d29ffbdA4663Af5F96e2e",
+        "amount_micro_test_usdc": "10000",
+        "max_timeout_seconds": 60,
+        "body_sha256": "513b9bea004b9d3f317e116237dd4175a3beb96d1dcb2a5df27ee4c39e34ce39",
+        "header_sha256": "30f80a2a14e8df94bbdf3dfa59c6e19c70f86db46eccc7a0d6b44f682a3d913a"
+      },
+      "onchain_reference": {
+        "supply_base_units": "8099726186334103",
+        "supply_whole_tokens": "8099726186.334103",
+        "supply_slot": 477703568,
+        "mint_account_slots": [477703570, 477703573],
+        "supply_crosscheck": "MATCH",
+        "primary_supply_response_sha256": "afb89c7409d91f865a61a3f2c1fda2dd2bb6752fe77b2e35ef33bbf7f7525b2a",
+        "primary_mint_response_sha256": "e0fceb3823ccaa0db35aeca1065c2e48ecb1e44091cd36302d90c75a59ded2af",
+        "independent_mint_response_sha256": "7822b7cf8fe98ea532334ed989fb1e75d85707549fed3210f2b8b48d6dfa115f",
+        "temporal_uncertainty_preserved": true
+      }
+    },
+    "previous_authorization": {
+      "packet_sha256": "14306a0decfafb534038944a81d15202ff1dba80386725cbcd8778c1e845033a",
+      "claim_decision": "PROCUREMENT_CLAIMED",
+      "recorded_at_utc": "2026-12-05T02:18:59.967Z",
+      "claim_attempts": 1,
+      "authorization_expired_unused": true,
+      "settlement_evidence_present": false,
+      "paid_response_artifacts_present": false,
+      "preserved_duplicate_recheck": "DUPLICATE_PURCHASE_PREVENTED",
+      "old_claim_reused": false
+    },
+    "procurement": {
+      "wallet": "Rabby",
+      "network": "eip155:84532",
+      "claim_before_signing": true,
+      "claim_decision": "PROCUREMENT_CLAIMED",
+      "claim_attempts": 1,
+      "claim_packet_sha256": "f00a5873f689ecbcd04686f78069540400cff5be3c8b2f448fbe86b468a513b7",
+      "claim_file_sha256": "3773bd4f2bf370e316ea711c8210a8c446f9887bb37bc4c444ba77ddcb3bc831",
+      "typed_data_submitted_to_local_boundary": true,
+      "upstream_paid_post_attempted": true,
+      "paid_request_count": 1,
+      "paid_micro_test_usdc": "10000",
+      "actual_cost_usd": "0.01",
+      "automatic_retry": false,
+      "additional_payment": false,
+      "paybox_used": false,
+      "private_key_access": false
+    },
+    "capture": {
+      "status": "PAID_RESPONSE_AND_TRANSACTION_VERIFIED",
+      "paid_http_status": 200,
+      "response_bytes": 6181,
+      "response_sha256": "1a4975268d06ab801386da0831d397585a7fc3e68d942619a3dd4636e29d5e2f",
+      "response_headers_sha256": "534a0da512c0954ee791923125a078b05c471a62a6a06d16e7387b6f94ee0de1",
+      "status_file_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "latency_file_sha256": "887c19f741af831211652d71fa50988fb4f4ccdf33ee7f0e6da4e8e708081d6b",
+      "receipt_file_sha256": "65d5f8973b7b60e2a74c89885f9cb5ba52c58cff25430e24d31b778be586d33b",
+      "payment_response_file_sha256": "4abbf6c19ff44febb476c9e097052908bc17e046a4a5520ab76d303f632779f5",
+      "public_signal_file_sha256": "67d9045ba1dec745981d686dc1765d5edd5513e674e007104ee0a7da1f45b5b4",
+      "transaction_receipt_file_sha256": "19948b521588b40611a2878a8e41b3b0f42d12c9f8880a3759899e93654996c9",
+      "chain_id_file_sha256": "b405e7d7c93a81be2f749c0406794826913f091bcc8f672f1b537f9fbad00ca1",
+      "transaction_verification_file_sha256": "a49f69d634e52e0c7930069e18c1c3c312473f980adb36414e97677fd4337b3d",
+      "capture_inventory_sha256": "16cc24eb162f627ee63551a3a5e6112abf172d73aec7aa14b0a281aaac7064d7",
+      "latency": {
+        "request_sent_at_utc": "2026-12-05T08:07:02.818Z",
+        "paid_request_sent_at_utc": "2026-12-05T08:09:28.002Z",
+        "response_received_at_utc": "2026-12-05T08:09:35.561Z",
+        "paid_post_round_trip_ms": 7558.9894,
+        "server_duration_ms": null
+      },
+      "settlement": {
+        "settlement": "onchain",
+        "chain": "eip155:84532",
+        "amount_micro_test_usdc": "10000",
+        "receipt_hash": "0xf57187f0db6e3a1f100e9ba104635a7faee2a4f9b969a53534ded82db4c17657",
+        "transaction_hash": "0x8c815ddcbdc3a7e8dc9d7a0c4ade354de49b978cb65cc94c19bd40e8e82478bc",
+        "signal_hash": "0x855649f7332205062f2f576cf9b9c5e0cd7abd772c0abae064a3dc19b0f38ad0",
+        "transaction_verified": true,
+        "matching_transfer_count": 1,
+        "checks_all_true": true
+      }
+    },
+    "provider_result": {
+      "miner": "TxLens",
+      "subnet_id": "6121",
+      "source": "Solana RPC getTokenSupply",
+      "status": "ok",
+      "total_supply_whole_tokens": "8099725654.600494",
+      "as_of": "2026-12-05T08:09:56.829Z",
+      "block": "latest",
+      "confidence": 0.95,
+      "provider_projection_sha256": "1a82c5e2c77b82b94b9cbbeaf9bfe34ab134bfef1cddea25fa371117100c1148"
+    },
+    "comparator": {
+      "status": "HOLD_TEMPORAL_OR_SCOPE_DIFFERENCE",
+      "difference_whole_tokens": "-531.733609",
+      "reference_supply_whole_tokens": "8099726186.334103",
+      "reference_slot": 477703568,
+      "provider_supply_whole_tokens": "8099725654.600494",
+      "same_slot_verified": false,
+      "provider_freshness_verified": false,
+      "listing_authorized": false,
+      "security_clearance": false,
+      "mission_complete": false,
+      "uncertainty_preserved": true
+    },
+    "runner_regressions": {
+      "mock_end_to_end": "PASS",
+      "mock_first_submission_status": 200,
+      "mock_duplicate_submission_status": 409,
+      "mock_upstream_paid_post_count": 1,
+      "missing_fetch_claim_count": 0,
+      "python_focused_tests": 13,
+      "node_focused_tests": 7,
+      "conflicting_evidence": "HOLD",
+      "unavailable_sources": "HOLD"
+    },
+    "uncertainty": [
+      "The paid provider answer is a latest/block-boundary claim without a Solana slot commitment; it differs from the frozen reference and cannot establish current supply at the same state.",
+      "The frozen reference is time-varying evidence, not a permanent supply claim.",
+      "Treasury ownership, contract authenticity and audit, sanctions/counterparty screening, market integrity and exchange listing eligibility remain unverified.",
+      "Provider availability and one successful paid answer do not establish provider quality or listing clearance."
+    ],
+    "listing_authorized": false,
+    "security_clearance": false,
+    "mission_complete": false
+  },
+  "memo_sha256": "eb9b8d54c505eb20e00f1e4cb6c351c4ad5784c0b7caab92c90e314f8663c624",
+  "digest_scope": "CANONICAL_MEMO_LOCAL_INTEGRITY_ONLY",
+  "raw_evidence_policy": "Complete raw response, headers, status, latency, receipt, payment response, public signal, transaction receipt and verification files remain owner-local under the fresh capture directory; this published artifact contains hashes and sanitized findings only. No wallet secret, typed-data signature or private key is published."
+}

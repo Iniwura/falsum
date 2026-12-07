@@ -94,3 +94,18 @@ Boundaries:
 - The evaluator is pinned to one advisory and one known report pattern. It is not a general-purpose semantic auditor for arbitrary reports or corporate due diligence.
 - No security clearance, automatic settlement, independent adoption or competition acceptance is inferred.
 - No new wallet, signer, payment, Telegraph purchase, ACP job or escrow funding is required.
+
+## Final ACP evidence closure — 2026-12-05
+
+The reviewer-ready closure is [`MISSION08_FINAL_ACP_EVIDENCE_CLOSURE_2026-12-05.md`](MISSION08_FINAL_ACP_EVIDENCE_CLOSURE_2026-12-05.md), with machine evidence in [`evidence/mission08-final-acp-closure-2026-12-05.json`](../evidence/mission08-final-acp-closure-2026-12-05.json). It preserves both historical jobs:
+
+- Job 83120: the captured full event scan is independently corroborated by fresh receipts and canonical finalized block identities from `https://base-rpc.publicnode.com` and `https://mainnet.base.org`; funding is 10,000 micro-USDC, provider payout is 9,000, and other observed outflows total 1,000.
+- Job 83150: the existing two-RPC settlement corroboration remains authoritative; funding is 10,000 micro-USDC, provider payout is 9,000, and other outflows total 1,000.
+
+Both deliverable commitments recompute from the authentic local deliverable. The completion-reason commitments are observed on chain, but exact authentic reason bytes were not recovered for either job; no bytes were reconstructed and fee attribution was not inferred. The residual outflows are therefore not described as fees.
+
+The closure preserves the semantic distinction `provider fulfillment = ACCEPT`, `underlying intelligence = REJECT`, incorrect provider submission = `REJECT`, and incomplete submission = `HOLD`. It makes no independent-adoption, security-clearance, evaluator-process or competition-eligibility claim. The closure consumed zero additional spend and created no ACP jobs.
+
+To reproduce the final read-only package after producing the two verifier JSON files:
+
+    node scripts/finalize-mission08-acp-evidence.mjs <83120-settlement-json> <83150-settlement-json> <three-outcome-replay-json> evidence/mission08-final-acp-closure-2026-12-05.json

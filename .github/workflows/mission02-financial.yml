@@ -1,0 +1,28 @@
+name: Mission 02 - separate financial settlement
+on:
+  pull_request:
+    paths:
+      - 'scripts/lib/mission02-financial-settlement.mjs'
+      - 'scripts/mission02-financial-settlement.mjs'
+      - 'scripts/test-mission02-financial-settlement.mjs'
+      - '.github/workflows/mission02-financial.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mission02-financial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node --test scripts/test-mission02-financial-settlement.mjs scripts/test-mission02-expense-ledger.mjs
+      - name: Missing capture control
+        run: |
+          set +e
+          node scripts/mission02-financial-settlement.mjs /nonexistent-falsum-old /nonexistent-falsum-new 20000 > /tmp/financial-hold.json
+          code=$?
+          set -e
+          test "$code" -eq 2
+          node -e 'const r=require("/tmp/financial-hold.json"); if(r.status!=="HOLD_FINANCIAL_UNRECONCILED" || r.reported_exposure_micro!=="20000" || r.reconciled_financial_spend_micro!=="0" || r.payment_authorized!==false)process.exit(1)'

@@ -1,0 +1,64 @@
+{
+  "schema": "falsum.mission02.blocker-investigation.v1",
+  "run_date": "2026-12-04",
+  "sanitized": true,
+  "mission_status": "PAUSED_BLOCKED",
+  "source_revision": "c5b516b0b4013d998f4cb40a3d17008cf85d0ddc",
+  "capture_investigation": {
+    "fresh_attempt_directories_examined": 8,
+    "settled_candidate": "falsum-mission10-fresh-20261204-192404018",
+    "required_files_found": ["request.json", "response.json", "response-headers.json"],
+    "missing_exact_files": ["quote-headers.json", "status.txt"],
+    "alternate_files_present_but_not_substituted": ["quote.json", "quote-http.json", "run-summary.json", "execution-status.local.json"],
+    "exact_missing_artifacts_recovered": false,
+    "dec_4_logs_examined": 4,
+    "log_finding": "Logs contain filename/path and command-output references only; no recoverable exact quote-header or status artifact bytes were found.",
+    "fabrication_or_rewrite_performed": false
+  },
+  "schema_investigation": {
+    "live_intent_endpoint": "https://devnode.telegraphprotocol.com/engine/v1/intents/SECURITY_REVIEW_GENERAL",
+    "live_http_status": 200,
+    "live_response_field_names": ["verdict", "vulnerability_count", "issues", "summary"],
+    "live_response_required_declaration": null,
+    "live_response_additional_properties_declaration": null,
+    "live_onchain_projection_field_names": ["verdict", "vulnerability_count"],
+    "documented_pinned_schema_sha256": "5aa601520e854dafbf822e1fda4d227a699b55423a2c189e1a5d6ef64b1aadf0",
+    "live_read_response_sha256": "71344494f6cbfcc5ff8a9b67993e650c7d5c4c5b725ce96dff819bbeda32c93e",
+    "documented_conclusion": "The live schema does not declare off-chain response-field requiredness. Missing fields are reported separately and are not automatically schema violations.",
+    "intentionality_conclusion": {
+      "onchain_issues_and_summary_omission": "INTENTIONAL_PROJECTION_EXCLUSION",
+      "offchain_vulnerability_count_and_issues_omission": "NOT_ESTABLISHED_AS_INTENTIONAL",
+      "full_response_verification_resolved": false
+    }
+  },
+  "verification_separation": {
+    "financial_settlement": {
+      "reported_rows": 2,
+      "reported_exposure_micro_test_usdc": "20000",
+      "bounded_observation": "Each row has a successful finalized Base Sepolia receipt and one unique matching TEST_USDC transfer.",
+      "strict_ledger_reconciled_rows": 0,
+      "strict_ledger_status": "HOLD_UNRECONCILED"
+    },
+    "intelligence_response": {
+      "current_signal_hash_and_request_execution_binding": "observed",
+      "response_fields_missing_from_current_public_payload": ["vulnerability_count", "issues"],
+      "full_response_binding": "HOLD",
+      "semantic_correctness_regraded": false
+    }
+  },
+  "pause_reason": [
+    "Exact Dec 4 quote/status capture bytes cannot be recovered from local captures or logs.",
+    "The documented schema does not establish that the current off-chain response omissions are intentional.",
+    "Relaxing the evidence gate would conflate settlement proof with full intelligence-response verification."
+  ],
+  "safety": {
+    "new_paid_request": false,
+    "wallet_credentials_accessed": false,
+    "exposed_keystore_reused": false,
+    "ci_rerun": false,
+    "payment_authorized": false,
+    "automatic_transfer_authorized": false,
+    "official_eligibility_claimed": false
+  }
+}
+

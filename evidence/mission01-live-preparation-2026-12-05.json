@@ -1,0 +1,104 @@
+{
+  "schema": "falsum.mission01.live-preparation-evidence.v1",
+  "status": "UNPAID_PREPARATION_COMPLETE",
+  "captured_at_utc": "2026-12-05T01:36:07Z",
+  "candidate": {
+    "name": "USDC",
+    "symbol": "USDC",
+    "network": "solana-mainnet",
+    "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "operator_declared_treasury_proxy": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+    "treasury_ownership_verified": false
+  },
+  "live_intent": {
+    "name": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+    "canonical": true,
+    "class": "judgment",
+    "family": "TOKEN_TOTAL_SUPPLY_VERIFY",
+    "lifecycle": "active",
+    "request": {"name": "token", "type": "string", "required": true},
+    "response": {"name": "total_supply", "type": "number", "scored": true, "unit": "whole tokens"},
+    "catalogue_url": "https://devnode.telegraphprotocol.com/engine/v1/intents",
+    "catalogue_sha256": "785a20da7f0f2c26098154c727fb1c54baa0b37c8c315814050c464b76ff96aa",
+    "detail_url": "https://devnode.telegraphprotocol.com/engine/v1/intents/TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+    "detail_sha256": "3f0152545dc1563fe60ac1938b3c7c39f0034104f0d96c8db78e8d78bb3db3ce"
+  },
+  "provider_availability": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/intents/TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL/miners",
+    "http_status": 200,
+    "listed_count": 32,
+    "mapped_compatible_count": 32,
+    "body_sha256": "5e8284b34cbf551831f9569ff43bda7ea8c6f3d289d3092a1074bd95b26a4941",
+    "provider_ids_and_slugs": [
+      "4125:tsup-cg-usdc", "4129:tsup-llama-prices", "4865:por-attest", "6126:livecert",
+      "5937:verifywire-token-total-supply", "5468:sup-solana", "4124:tsup-cg-sol", "4127:tsup-coinbase",
+      "5467:sup-drpc", "5968:supply-blockscout", "6194:truvian-onchain-truth", "6319:noema-economic-object",
+      "6161:vulnrank-triage", "6204:chainsight-oracle", "6229:sentinel-risk-oracle", "6186:plumb",
+      "4123:tsup-cg-simple", "6220:verireceipt", "4128:tsup-llama", "4126:tsup-circle", "4122:tsup-cg-eth",
+      "4121:tsup-cg-btc", "6121:txlens", "4691:supply-coingecko", "6170:referenceforge-numeric",
+      "5840:tsup-binance", "4751:supply-ethplorer", "4955:zk-supply-guard", "6301:paydate-solana-pool-depth",
+      "6255:a1-preflight", "4750:supply-coinpaprika", "6314:praman-compliance-miner"
+    ]
+  },
+  "independent_onchain_reference": {
+    "network": "solana-mainnet",
+    "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "supply_base_units": "8119028473777636",
+    "supply_whole_tokens": "8119028473.777636",
+    "decimals": 6,
+    "supply_context_slot": 477594174,
+    "mint_account_context_slots": [477594177, 477594178],
+    "initialized": true,
+    "mint_authority_present": true,
+    "freeze_authority_present": true,
+    "stable_fields_match_across_rpc_sources": true,
+    "supply_crosscheck": "MATCH",
+    "sources": [
+      {"url": "https://api.mainnet-beta.solana.com", "method": "getTokenSupply", "http_status": 200, "response_sha256": "29032e592239738f5bff63bb09d97e06a06256eaaf19dbfc68df71319807afa0"},
+      {"url": "https://api.mainnet-beta.solana.com", "method": "getAccountInfo", "http_status": 200, "response_sha256": "f13ab2c256b58d7b15e367c634c659e89de52366895e01756f8da5eb37f3ef89"},
+      {"url": "https://solana-rpc.publicnode.com", "method": "getAccountInfo", "http_status": 200, "response_sha256": "30d6c73601331890d3cdf198e9c4bc5e85c4a89a2cb708955ccb5c8a94f1f840"}
+    ]
+  },
+  "procurement": {
+    "quote_http_status": 402,
+    "selected_offer": {
+      "scheme": "exact",
+      "network": "eip155:84532",
+      "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "payTo": "0xC0A3FB6d3F1f4B54617d29ffbdA4663Af5F96e2e",
+      "amount_micro_test_usdc": "10000",
+      "max_timeout_seconds": 60
+    },
+    "quote_body_sha256": "513b9bea004b9d3f317e116237dd4175a3beb96d1dcb2a5df27ee4c39e34ce39",
+    "quote_header_sha256": "30f80a2a14e8df94bbdf3dfa59c6e19c70f86db46eccc7a0d6b44f682a3d913a",
+    "budget_micro_test_usdc": "0",
+    "paid_request_count": 0,
+    "paid_micro_test_usdc": "0",
+    "payment_header_sent": false,
+    "wallet_accessed": false,
+    "persistent_guard_state": "NOT_ATTEMPTED"
+  },
+  "decision": {
+    "decision": "REVIEW",
+    "reason": "LIVE_PROVIDER_RESULT_NOT_PURCHASED",
+    "listing_authorized": false,
+    "security_clearance": false,
+    "mission_complete": false,
+    "uncertainty": [
+      "No paid provider response or listing-specific provider quality finding.",
+      "Treasury proxy is not authenticated ownership or control.",
+      "Contract audit, sanctions, market-integrity and authenticity domains remain unresolved.",
+      "Supply is time-varying beyond the frozen observation."
+    ]
+  },
+  "integrity": {
+    "memo_sha256": "4af54026789c8d6f726a3debdb1b45b61abc4b0a9f261e64fb325348fa76e5cc",
+    "memo_file_sha256": "337e2fff856cd8645ff49e85211c2fc803804dd0bf569f972941b3cafce00e81",
+    "preparation_inventory_sha256": "8f7c7681eb8eae55d2d54f77ef705bbb977a25f388a19e11f59f393b329ca37d",
+    "manifest_sha256": "fca420a522e799e0e1a8d13c7cccd95953472c29baf5b93551d1467e77374ea9",
+    "packet_sha256": "e74be626e7e91ef0bb9314eb25c215e33d4f4141a4d812b51d251850b7850c7f",
+    "digest_scope": "canonical memo local integrity only; no signature or external anchor"
+  },
+  "raw_evidence_policy": "Public raw source bytes remain in the owner-local preparation directory; this published projection contains URLs, timestamps, bounded findings and hashes only."
+}

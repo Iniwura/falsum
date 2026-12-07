@@ -1,0 +1,15 @@
+{
+  "schema": "falsum.mission10.anchor-advisory-reference.v1",
+  "source_type": "UNPAID_PUBLIC_SOURCE_PIN",
+  "authority": "GitHub Advisory Database",
+  "repository": "github/advisory-database",
+  "commit": "620ebeed9f80c494459e0d84d9a1d5bbd25c9796",
+  "path": "advisories/github-reviewed/2026/05/GHSA-c6rc-8jpp-2fgc/GHSA-c6rc-8jpp-2fgc.json",
+  "url": "https://raw.githubusercontent.com/github/advisory-database/620ebeed9f80c494459e0d84d9a1d5bbd25c9796/advisories/github-reviewed/2026/05/GHSA-c6rc-8jpp-2fgc/GHSA-c6rc-8jpp-2fgc.json",
+  "git_blob_sha1": "6330f908c7aedcfb1fb335aee605939e843cebc6",
+  "body_sha256": "b5d6cf91485a39984c5acbefb22423e80a158e4536d5f15505327859e46d7888",
+  "advisory_id": "GHSA-c6rc-8jpp-2fgc",
+  "aliases": ["CVE-2026-45137"],
+  "package": {"ecosystem": "crates.io", "name": "anchor-lang"},
+  "affected_interval": {"introduced": "1.0.0", "fixed": "1.0.2"}
+}

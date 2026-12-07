@@ -1,0 +1,32 @@
+name: Mission 02 - stablecoin expense ledger
+on:
+  pull_request:
+    paths:
+      - 'scripts/lib/mission02-expense-ledger.mjs'
+      - 'scripts/mission02-reconcile-expenses.mjs'
+      - 'scripts/test-mission02-expense-ledger.mjs'
+      - 'docs/MISSION02_EXPENSE_CONTRACT.md'
+      - 'docs/MISSION02_EXPENSE_REPLAY.md'
+      - '.github/workflows/mission02-expenses.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mission02:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node --version
+      - run: node --test scripts/test-mission02-expense-ledger.mjs
+      - name: Missing captures must retain reported exposure
+        shell: bash
+        run: |
+          set +e
+          node scripts/mission02-reconcile-expenses.mjs /nonexistent-falsum-old /nonexistent-falsum-new 20000 > /tmp/mission02-hold.json
+          code=$?
+          set -e
+          test "$code" -eq 2
+          node -e 'const r=require("/tmp/mission02-hold.json"); if(r.status!=="HOLD_UNRECONCILED" || r.reported_spend_micro!=="20000" || r.reconciled_spend_micro!=="0" || r.unreconciled_reported_exposure_micro!=="20000" || r.remaining_budget_micro!==null || r.payment_authorized!==false)process.exit(1)'

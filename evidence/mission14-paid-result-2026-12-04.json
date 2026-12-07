@@ -1,0 +1,110 @@
+{
+  "schema": "falsum.mission14.paid-result-evidence.v1",
+  "recorded_on": "2026-12-04",
+  "status": "HOLD_CAPTURE_INCOMPLETE",
+  "source_commit": "6fc3ec4af2077d6309ab9653e5a1ef22f78ab4c9",
+  "target": {
+    "intent": "VULNERABILITY_TRIAGE_GENERAL",
+    "cve_id": "CVE-2023-25915",
+    "request_sha256": "a1e9ee654fdebcc94cb29ec40ebeae72a2936047d0904e86609e35e1dd07e551",
+    "distinct_from_historical_anchor_request": true,
+    "no_asset_exposure_or_exploitation_claim": true
+  },
+  "live_contract": {
+    "authority": "NVD_PRIMARY",
+    "provider_count": 43,
+    "authority_basis": "The live cvss_base_score description explicitly selects the NVD primary score.",
+    "unspecified_authority_behavior": "HOLD_AUTHORITY_AMBIGUITY; do not reject either authoritative score"
+  },
+  "quote": {
+    "http_status": 402,
+    "x402_version": 2,
+    "resource_url": "https://devnode.telegraphprotocol.com/engine/v1/ask",
+    "scheme": "exact",
+    "network": "eip155:84532",
+    "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "pay_to": "0xC0A3FB6d3F1f4B54617d29ffbdA4663Af5F96e2e",
+    "amount_micro_test_usdc": "10000",
+    "max_timeout_seconds": 60,
+    "quote_body_sha256": "513b9bea004b9d3f317e116237dd4175a3beb96d1dcb2a5df27ee4c39e34ce39",
+    "quote_headers_sha256": "8e7d147a63f883ccac93c72879bbe81ba0fa75a8497a81d4a2063c6fee268caa"
+  },
+  "paid_response": {
+    "http_status": 200,
+    "response_sha256": "1104ec78653f2cbdc993e82bed11a587a044c0fec3370ace88614e1ab7e3b679",
+    "score": 8.8,
+    "actual_cost_micro_test_usdc": "10000",
+    "actual_cost_usd": "0.01",
+    "provider_duration_ms": 1697,
+    "client_end_to_end_ms": null,
+    "signal_hash": "0xb4ffa16b9a75739891d47b92e702fc024bc179e7a70f4dc0e4d813e2af66b520",
+    "receipt_hash_from_provider_payment_metadata": "0xc13776a0fa5f62f41127ad1ba14c30e1eab048308be9c979b39e06a428ffd4a4"
+  },
+  "authority_evaluation": {
+    "status": "VERIFIED_AUTHORITY_SCORE",
+    "authority": "NVD_PRIMARY",
+    "score_verified": true,
+    "severity": "HIGH",
+    "decision": "PRIORITIZE_IMMEDIATE_REVIEW",
+    "triage_action": "IMMEDIATE_REVIEW_DUE_TO_KEV",
+    "security_clearance": false,
+    "automatic_remediation_authorized": false
+  },
+  "settlement_verification": {
+    "verified": true,
+    "evidence_source": "public_signal_and_read_only_base_sepolia_rpc_recovery",
+    "payer": "0xd0dd02322af812fc0dbddc69f9a055fbbe2c6673",
+    "transaction_hash": "0x69b838d6cdebfa70896daffa58b50eb6d9dfa214764447673b29f38df23fb935",
+    "network": "eip155:84532",
+    "recipient": "0xc0a3fb6d3f1f4b54617d29ffbda4663af5f96e2e",
+    "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+    "amount_micro_test_usdc": "10000",
+    "matching_transfer_count": 1,
+    "checks": {
+      "chain_id_base_sepolia": true,
+      "receipt_success": true,
+      "receipt_transaction_matches_signal": true,
+      "unique_matching_transfer": true
+    },
+    "public_signal_sha256": "c09510026a8246ebb4fae12aa5428d689dc4334f5b0e035f2344d802a826c966",
+    "rpc_receipt_sha256": "8ed0631e2a4c96b9b829678a885c7f276d926ae688cf3cb7aaf9f7130fc1f606",
+    "chain_id_response_sha256": "6a34b6e16103a2ddc4e1ebecfc6ecf7e99ff1311252883b539a3c5fa67f36f88"
+  },
+  "capture_inventory": {
+    "private_capture_directory": "mission14-paid-capture-cve-2023-25915-20261204-04",
+    "required_files_preserved_or_marked": [
+      "quote-headers.json",
+      "status.txt",
+      "request.json",
+      "response.json",
+      "response-headers.json",
+      "receipt.json",
+      "payment-response.json",
+      "public-signal.json",
+      "transaction-receipt.json",
+      "chain-id.json",
+      "transaction-verification.json",
+      "capture-inventory.json"
+    ],
+    "original_response_headers_captured": false,
+    "original_x_telegraph_receipt_header_captured": false,
+    "original_payment_response_header_captured": false,
+    "client_latency_captured": false
+  },
+  "safety": {
+    "single_paid_post_completed": true,
+    "automatic_retry": false,
+    "additional_purchase": false,
+    "mainnet_payment": false,
+    "private_key_access": false,
+    "exposed_keystore_reuse": false,
+    "evaluator_modified": false,
+    "historical_verification_repeated": false
+  },
+  "evidence_gaps": [
+    "original response-headers.json was not captured before the writer failed",
+    "original x-telegraph-receipt header bytes were not captured",
+    "original payment-response header bytes were not captured",
+    "client end-to-end latency was not captured; provider duration is retained"
+  ]
+}

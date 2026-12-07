@@ -1,0 +1,18 @@
+name: Mission 14 - paid capture regression
+on:
+  pull_request:
+    paths:
+      - 'scripts/mission14-live-paid-capture.mjs'
+      - 'scripts/test-mission14-live-paid-capture.mjs'
+      - '.github/workflows/mission14-paid-capture.yml'
+permissions:
+  contents: read
+jobs:
+  mission14-paid-capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node --test scripts/test-mission14-live-paid-capture.mjs

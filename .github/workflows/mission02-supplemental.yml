@@ -1,0 +1,28 @@
+name: Mission 02 - supplemental pinned expense replay
+on:
+  pull_request:
+    paths:
+      - 'scripts/lib/mission02-supplemental-ledger.mjs'
+      - 'scripts/mission02-supplemental-expense.mjs'
+      - 'scripts/test-mission02-supplemental-ledger.mjs'
+      - '.github/workflows/mission02-supplemental.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node --test scripts/test-mission02-supplemental-ledger.mjs scripts/test-mission02-expense-ledger.mjs scripts/test-mission02-financial-settlement.mjs
+      - name: No local capture means HOLD, not zero cost
+        run: |
+          set +e
+          node scripts/mission02-supplemental-expense.mjs /nonexistent-falsum-m01 10000 > /tmp/m02.json
+          code=$?
+          set -e
+          test "$code" -eq 2
+          node -e 'const r=require("/tmp/m02.json"); if(r.status!=="HOLD_SUPPLEMENTAL_UNRECONCILED"||r.unreconciled_reported_exposure_micro!=="10000"||r.new_paid_request!==false||r.historical_strict_replay_status!=="HISTORICAL_HOLD_UNRECONCILED_NOT_RERUN")process.exit(1)'

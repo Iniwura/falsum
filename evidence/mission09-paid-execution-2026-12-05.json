@@ -1,0 +1,95 @@
+{
+  "schema": "falsum.mission09.paid-execution-evidence.v1",
+  "captured_at_utc": "2026-12-05T00:00:00Z",
+  "classification": "PAID_CAPTURE_SETTLEMENT_VERIFIED_EVALUATION_HELD",
+  "source_commit": "b6ffa746864e6f1aa92c13d7577502b51d226f40",
+  "task": {
+    "task_id": "mission09-rack-3-2-5",
+    "intent": "SECURITY_REVIEW_GENERAL",
+    "target": "RubyGems:rack@3.2.5",
+    "request_sha256": "a8a9ce83b739881b97bb09f76cba02187ac0429ece59851b6acb3c13ee6e53b8"
+  },
+  "fresh_quote": {
+    "http_status": 402,
+    "x402_version": 2,
+    "network": "eip155:84532",
+    "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "pay_to": "0xC0A3FB6d3F1f4B54617d29ffbdA4663Af5F96e2e",
+    "amount_micro_test_usdc": "10000",
+    "max_timeout_seconds": 60,
+    "quote_header_sha256": "30f80a2a14e8df94bbdf3dfa59c6e19c70f86db46eccc7a0d6b44f682a3d913a",
+    "quote_body_sha256": "513b9bea004b9d3f317e116237dd4175a3beb96d1dcb2a5df27ee4c39e34ce39",
+    "payment_header_sent_before_signature": false
+  },
+  "procurement": {
+    "claim_key": ["task_id", "packet_sha256"],
+    "packet_sha256": "6c2406620b9a3ac07d5148070bc7ac99354b201065b4f875b02c76ed59d720f3",
+    "budget_micro": 10000,
+    "quote_micro": 10000,
+    "attempts": 1,
+    "payment_state": "CLAIMED",
+    "claim_confirmed_before_signing": true,
+    "duplicate_claim_after_expiry": "DUPLICATE_PURCHASE_PREVENTED",
+    "automatic_retries": 0
+  },
+  "capture_boundary": {
+    "response_bytes": 4384,
+    "response_sha256": "9433abc0192eda78305fcee7e0abd6f3fa0dc449285e359aa53930150f2d785c",
+    "response_headers_sha256": "f53d65571e3f92ff2255a29d927e4ecb7fd1c4d68ae11df8b5bc59e8f0f3d017",
+    "http_status": 200,
+    "latency_sha256": "ee8f94d0d146bb14b5069c11f4bef85e9d16e4c2e6f1dc554004f86d5faf5603",
+    "paid_post_round_trip_ms": 10237.6857,
+    "persisted_before_evaluation": true,
+    "inventory_recovered_without_retry": true
+  },
+  "settlement": {
+    "verified": true,
+    "chain_id": "0x14a34",
+    "network": "eip155:84532",
+    "payer": "0xd0dd02322af812fc0dbddc69f9a055fbbe2c6673",
+    "transaction_hash": "0x8574dfa489ae944cf83d5fc63484bc4bb2296eb6561cbe1b2cb3d2ca35406aa5",
+    "signal_hash": "0x90eb473014baff64b6fe393496899fcd8cec2930e2aeb46ce71dca48ec0b25f5",
+    "receipt_hash": "0x9d04185f3d5803422d417c28cd53793670877a4b55ce559ca4f3d8cdfd3a49ee",
+    "amount_micro_test_usdc": "10000",
+    "matching_transfer_count": 1,
+    "payment_response_success": true
+  },
+  "provider_evaluation": {
+    "status": "HOLD_SCHEMA_INCOMPLETE",
+    "provider_verdict": "Secure",
+    "missing_fields": ["vulnerability_count", "issues"],
+    "container": "result",
+    "osv_reference_bytes": 130243,
+    "osv_reference_sha256": "5d12a9ea2488a44bf4e417491227286d686e64ae74382bc35a04e9d3cf77314b",
+    "osv_advisory_count": 22,
+    "osv_decision_counts": {"VERIFIED_APPLICABLE": 21, "VERIFIED_INAPPLICABLE": 0, "UNKNOWN_SOURCE": 1},
+    "current_feed_completeness": false,
+    "security_clearance": false
+  },
+  "heartbeat": {
+    "pre_payment_ticks": 3,
+    "persistent_restart_reused_review": true,
+    "procurement_row_persisted": true,
+    "additional_paid_posts": 0
+  },
+  "tests": {
+    "mission09_python": "18 passed, 0 failed",
+    "node_paid_capture_and_shared_regressions": "10 passed, 0 failed",
+    "syntax_and_diff_checks": "passed"
+  },
+  "safety": {
+    "wallet": "Rabby",
+    "private_key_access": false,
+    "keystore_access": false,
+    "paybox_used": false,
+    "metamask_required": false,
+    "mission14_cve_request_executed": false,
+    "automatic_retries": 0,
+    "additional_payments": 0
+  },
+  "limitations": [
+    "Provider response schema was incomplete; no safe defaults were invented.",
+    "OSV is independent reference evidence and feed completeness remains unverified.",
+    "The first inventory assembly error occurred after boundary persistence and was recovered without retry."
+  ]
+}

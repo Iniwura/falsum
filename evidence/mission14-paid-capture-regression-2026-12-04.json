@@ -1,0 +1,82 @@
+{
+  "schema": "falsum.mission14.paid-capture-regression.v1",
+  "recorded_on": "2026-12-04",
+  "tested_source_commit": "e8322ab4a4ff44874a0d1334dc7296c1adf90626",
+  "implementation": {
+    "writer": "scripts/mission14-live-paid-capture.mjs",
+    "boundary_order": [
+      "receive paid response body",
+      "derive allowlisted response headers without decoding them",
+      "persist response.json",
+      "persist response-headers.json",
+      "persist status.txt",
+      "persist monotonic latency.json",
+      "parse response",
+      "verify public signal and RPC settlement",
+      "evaluate authority-aware result"
+    ],
+    "monotonic_clock": "process.hrtime.bigint",
+    "existing_artifact_policy": "preserve byte-identical request/quote files; reject mismatches; never overwrite"
+  },
+  "regression_run": {
+    "command": "node --test scripts/test-mission14-live-paid-capture.mjs",
+    "tests": 6,
+    "passed": 6,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "payment_provider": "mocked",
+    "live_payment_attempted": false
+  },
+  "cases": {
+    "existing_quote_files_and_boundary_before_evaluation": {
+      "status": "PASS",
+      "upstream_paid_posts": 1,
+      "boundary_visible_before_evaluation": true,
+      "quote_files_overwritten": false
+    },
+    "shared_final_writer_existing_request_and_quote_files": {
+      "status": "PASS",
+      "quote_files_overwritten": false
+    },
+    "malformed_response": {
+      "status": "PASS",
+      "raw_response_preserved_before_parse": true,
+      "evaluation_reached": false,
+      "upstream_paid_posts": 1
+    },
+    "boundary_disk_write_failure": {
+      "status": "PASS",
+      "partial_response_boundary_preserved": true,
+      "evaluation_reached": false,
+      "upstream_paid_posts": 1
+    },
+    "rpc_failure": {
+      "status": "PASS",
+      "response_boundary_preserved": true,
+      "evaluation_reached": false,
+      "upstream_paid_posts": 1
+    },
+    "duplicate_submission": {
+      "status": "PASS",
+      "second_submission_rejected": true,
+      "upstream_paid_posts": 1
+    }
+  },
+  "safety": {
+    "automatic_retry": false,
+    "additional_purchase": false,
+    "mainnet_payment": false,
+    "private_key_access": false,
+    "evaluator_modified": false,
+    "historical_verification_repeated": false,
+    "mission14_hold_preserved": true,
+    "missing_original_evidence_reconstructed": false
+  },
+  "remaining_mission14_gaps": [
+    "original response-headers.json was not captured before the prior writer failed",
+    "original x-telegraph-receipt header bytes were not captured",
+    "original payment-response header bytes were not captured",
+    "client end-to-end latency was not captured; provider duration is retained"
+  ]
+}

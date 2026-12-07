@@ -1,0 +1,166 @@
+{
+  "schema": "falsum.mission09.live-preparation-evidence.v1",
+  "captured_at_utc": "2026-12-04T23:14:35.430568Z",
+  "classification": "POST_CUTOFF_UNPAID_PREPARATION",
+  "task": {
+    "task_id": "mission09-rack-3-2-5",
+    "intent": "SECURITY_REVIEW_GENERAL",
+    "target": {
+      "ecosystem": "RubyGems",
+      "package": "rack",
+      "version": "3.2.5"
+    },
+    "target_text": "RubyGems:rack@3.2.5",
+    "distinct_from_prior_mission09_fixture": true,
+    "provider_response_obtained": false
+  },
+  "live_intent": {
+    "catalogue_url": "https://devnode.telegraphprotocol.com/engine/v1/intents",
+    "catalogue_http_status": 200,
+    "catalogue_body_sha256": "56d301c7c3d435bd350b7725e04f1fbd285d104e70f6ae7090e460e75433806d",
+    "detail_url": "https://devnode.telegraphprotocol.com/engine/v1/intents/SECURITY_REVIEW_GENERAL",
+    "detail_http_status": 200,
+    "detail_body_sha256": "aba5fdba96fac8a9bdc6fb91edea8163d1d0f59cb03841206e2e5412da68321a",
+    "canonical": true,
+    "class": "judgment",
+    "lifecycle": "active",
+    "lifecycle_since": "2026-12-03T11:25:23.038666Z"
+  },
+  "schema": {
+    "request": {
+      "name": "target",
+      "type": "string",
+      "required": true
+    },
+    "response": [
+      {"name": "verdict", "type": "enum"},
+      {"name": "vulnerability_count", "type": "number"},
+      {"name": "issues", "type": "list"},
+      {"name": "summary", "type": "string"}
+    ]
+  },
+  "provider_availability": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/intents/SECURITY_REVIEW_GENERAL/miners",
+    "http_status": 200,
+    "body_sha256": "de1de2c2969256d7fc8d7abe37a35ea5fb6986ee80e495f0c8b2ab261830cd3c",
+    "listed_count": 38,
+    "mapped_compatible_count": 20,
+    "mapped_compatible_provider_slugs": [
+      "zk-code-deps",
+      "praman-compliance-miner",
+      "verireceipt",
+      "salence",
+      "chainsight-oracle",
+      "zk-ghsapub",
+      "zk-astsec",
+      "zk-secpub",
+      "zk-friendsec",
+      "pr-guard-sentinel",
+      "referenceforge-numeric",
+      "nemotron-security-reviewer",
+      "txlens",
+      "a1-preflight",
+      "zk-pysec",
+      "zk-secaudit",
+      "codewire-security-review",
+      "vulnrank-triage",
+      "telegraph-intent-miner",
+      "livecert"
+    ]
+  },
+  "independent_reference": {
+    "source": "OSV",
+    "url": "https://api.osv.dev/v1/query",
+    "method": "POST",
+    "http_status": 200,
+    "body_bytes": 130243,
+    "body_sha256": "74c36f59bd7b9baba1f0844d955a82e72515305c1fd8ed3bbc2c00f80b05623b",
+    "advisory_count": 22,
+    "advisory_ids": [
+      "GHSA-2j8w-xcrc-x985",
+      "GHSA-58mf-c3jj-277p",
+      "GHSA-5v64-555j-wjxm",
+      "GHSA-7mqq-6cf9-v2qp",
+      "GHSA-8vqr-qjwx-82mw",
+      "GHSA-f7cc-57h7-qrcg",
+      "GHSA-frgv-948x-h96g",
+      "GHSA-g2pf-xv49-m2h5",
+      "GHSA-h2jq-g4cq-5ppq",
+      "GHSA-mhj6-xc86-54m8",
+      "GHSA-p8x9-v4hv-2w4g",
+      "GHSA-q2ww-5357-x388",
+      "GHSA-q4qf-9j86-f5mh",
+      "GHSA-qfgr-crr9-7r49",
+      "GHSA-qv7j-4883-hwh7",
+      "GHSA-r243-pfwh-7rpx",
+      "GHSA-rx22-g9mx-qrhv",
+      "GHSA-v569-hp3g-36wr",
+      "GHSA-v6x5-cg8r-vv6x",
+      "GHSA-vgpv-f759-9wx3",
+      "GHSA-wvg4-6p58-3gh3",
+      "GHSA-x8cg-fq8g-mxfx"
+    ],
+    "overlap_with_local_frozen_reviewed_roster": ["GHSA-7mqq-6cf9-v2qp"],
+    "current_feed_completeness": false,
+    "used_as_telegraph_answer": false
+  },
+  "unpaid_quote": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask",
+    "method": "POST",
+    "http_status": 402,
+    "x402_version": 2,
+    "resource_url": "https://devnode.telegraphprotocol.com/engine/v1/ask",
+    "body_sha256": "513b9bea004b9d3f317e116237dd4175a3beb96d1dcb2a5df27ee4c39e34ce39",
+    "payment_required_header_sha256": "30f80a2a14e8df94bbdf3dfa59c6e19c70f86db46eccc7a0d6b44f682a3d913a",
+    "selected_offer": {
+      "scheme": "exact",
+      "network": "eip155:84532",
+      "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "payTo": "0xC0A3FB6d3F1f4B54617d29ffbdA4663Af5F96e2e",
+      "amount_micro_test_usdc": "10000",
+      "max_timeout_seconds": 60,
+      "extra": {"name": "USDC", "version": "2"}
+    },
+    "alternate_offer_networks": ["solana:EtWTRABZaYQ6iMfeYKouRu166VU2xqa1", "eip155:11155111"],
+    "payment_header_sent": false,
+    "payment_attempted": false,
+    "wallet_accessed": false,
+    "signature_created": false
+  },
+  "heartbeat": {
+    "manifest_sha256": "e714f649ec0abb2bd0f803f44810c326fc560b366bb41b6f004dbb8537e259d8",
+    "packet_sha256": "6c2406620b9a3ac07d5148070bc7ac99354b201065b4f875b02c76ed59d720f3",
+    "budget_micro": 0,
+    "quote_micro": 10000,
+    "ttl_seconds": 300,
+    "purchase_state": "NOT_ATTEMPTED",
+    "ticks": [
+      {"tick_count": 1, "operator_age_seconds": 1, "decision": "FLAG_FOR_REVIEW", "procurement": "HOLD_INSUFFICIENT_BUDGET", "review_reused": false, "payment_authorized": false, "new_paid_request": false},
+      {"tick_count": 2, "operator_age_seconds": 2, "decision": "FLAG_FOR_REVIEW", "procurement": "HOLD_INSUFFICIENT_BUDGET", "review_reused": true, "payment_authorized": false, "new_paid_request": false},
+      {"tick_count": 3, "operator_age_seconds": 3, "decision": "FLAG_FOR_REVIEW", "procurement": "HOLD_INSUFFICIENT_BUDGET", "review_reused": true, "payment_authorized": false, "new_paid_request": false}
+    ],
+    "persistent_restart": true,
+    "freshness_checks": ["future timestamp held", "TTL expiry held", "timestamp rebind held"],
+    "security_clearance": false,
+    "mission_complete": false
+  },
+  "paid_capture_reuse": {
+    "implementation": "scripts/mission14-live-paid-capture.mjs",
+    "guard": "postPaidOnce",
+    "regression": "scripts/test-mission14-live-paid-capture.mjs",
+    "regression_result": "7 passed, 0 failed",
+    "invoked_for_mission09": false,
+    "future_wallet_policy": "Rabby only after separate explicit authorization"
+  },
+  "tests": {
+    "mission09_python": "13 passed, 0 failed",
+    "shared_paid_capture_node": "7 passed, 0 failed",
+    "no_live_paid_test_request": true
+  },
+  "limitations": [
+    "The OSV snapshot is independent reference evidence, not a current-feed completeness claim.",
+    "No Telegraph provider answer was requested or obtained; provider availability is not provider quality or adoption.",
+    "The quote is unpaid preparation and does not authorize payment, remediation, deployment, payout or mission completion.",
+    "This is post-cutoff work; organizer acceptance and eligibility remain unconfirmed."
+  ]
+}

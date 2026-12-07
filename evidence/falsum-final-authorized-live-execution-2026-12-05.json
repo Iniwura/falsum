@@ -1,0 +1,119 @@
+{
+  "schema": "falsum.final-authorized-live-execution.v1",
+  "date": "2026-12-05",
+  "pr": 271,
+  "requested_base_head": "040be9edfabca8491cb586583d6c16014dc0aa23",
+  "frozen_competition_evaluator": "8760bdf222253130b47f78af5f315ecf035d9705",
+  "financial_boundary": {
+    "wallet": "Rabby",
+    "network": "eip155:84532",
+    "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "per_mission_cap_micro_test_usdc": "10000",
+    "combined_cap_micro_test_usdc": "20000",
+    "actual_expenditure_micro_test_usdc": "20000",
+    "actual_expenditure_test_usdc": "0.02",
+    "paid_post_count": {"mission09": 1, "mission10": 1, "additional": 0},
+    "mainnet_payment": false,
+    "paybox_used": false,
+    "private_key_access": false,
+    "deployment_or_merge": false,
+    "automatic_retry": false
+  },
+  "mission10": {
+    "classification": "IMPLEMENTED_WITH_PRESERVED_LIMITATION",
+    "task": "anchor-lang 1.0.1 / GHSA-c6rc-8jpp-2fgc",
+    "candidate_provider": {"id": "4876", "slug": "zk-secaudit", "distinct_from_original": true},
+    "request": "Review anchor-lang 1.0.1 for GHSA-c6rc-8jpp-2fgc applicability",
+    "quote": {"resource": "https://devnode.telegraphprotocol.com/engine/v1/ask/4876", "http_status": 402, "amount_micro_test_usdc": "10000", "max_timeout_seconds": 60},
+    "capture": {
+      "status": "PAID_RESPONSE_AND_TRANSACTION_VERIFIED",
+      "paid_http_status": 200,
+      "response_sha256": "85ca5307785d0cd5eb29ba45054577371b705f05685bbc1cdeb4a984055cf2c6",
+      "signal_hash": "0x499d54dd05fdbcbd2971a5ffa2106ef32bf5aea5c365e461594f2fcf67160439",
+      "transaction_hash": "0xc3fcf17e7f0239a19387253f006080dd959950eb9844882150975d3b1015e7d4",
+      "receipt_hash": "0x0dea8e4a4c0c92e1d0becf8bcbed03cd9f64e1eb09b5d276353838fb110b70c0",
+      "transaction_verified": true,
+      "actual_cost_micro_test_usdc": "10000",
+      "capture_directory": "work/mission10-live-20261205-retry2"
+    },
+    "evaluation": {
+      "decision": "ACCEPT",
+      "verified_correct": true,
+      "security_clearance": false,
+      "pinned_advisory_match": true,
+      "deployment_applicability": "UNPROVEN",
+      "historical_arm": {"decision": "REJECT", "authentic_capture": true},
+      "combined_total_micro_test_usdc": "20000",
+      "verified_correct_count": 1,
+      "cost_per_verified_correct_micro_test_usdc": {"numerator": "20000", "denominator": 1},
+      "provider_ranking_established": false,
+      "automatic_action_authorized": false
+    }
+  },
+  "mission09": {
+    "classification": "IMPLEMENTED_WITH_PRESERVED_HOLD",
+    "task": "RubyGems:rack@3.2.5",
+    "fresh_public_checks": {
+      "intent": "SECURITY_REVIEW_GENERAL",
+      "provider_catalogue_checked": true,
+      "listed_provider_count": 38,
+      "mapped_compatible_provider_count": 20,
+      "independent_reference": "OSV",
+      "independent_reference_advisory_count": 22,
+      "current_feed_completeness": false,
+      "public_source_freshness_verified": true,
+      "provider_response_freshness_and_custody_verified": false
+    },
+    "quote": {"resource": "https://devnode.telegraphprotocol.com/engine/v1/ask", "http_status": 402, "amount_micro_test_usdc": "10000", "max_timeout_seconds": 60},
+    "capture": {
+      "status": "PAID_RESPONSE_AND_TRANSACTION_VERIFIED",
+      "paid_http_status": 200,
+      "response_sha256": "1d91773776e42b73a0b6d3e1f0e7023053a566c86c77b6eb8b3b9a020e3d807e",
+      "signal_hash": "0x86fbe85d39fc49ed1c9822484d6fd660dcd1e6d26f976c64c21d15cb9423a9da",
+      "transaction_hash": "0xbe1bed588fd1fbc9ceffb9c92c8c83d85907ee702f8d243b322940122c7eb363",
+      "receipt_hash": "0x187bf8e1e4e1ed7dfc53fbd6242ed7b8c6d6704a1ca4f8d4e254e444cb48363a",
+      "transaction_verified": true,
+      "actual_cost_micro_test_usdc": "10000",
+      "provider_evaluation": "HOLD_SCHEMA_INCOMPLETE",
+      "capture_directory": "work/mission09-live-20261205"
+    },
+    "recurring_lifecycle": {
+      "subsequent_cycles": 3,
+      "durable_restart_recovered": true,
+      "duplicate_purchase_prevented": true,
+      "operator_notifications": ["PAID_PROVIDER_RESPONSE_SETTLED", "DUPLICATE_PURCHASE_PREVENTED", "BUDGET_EXHAUSTED"],
+      "budget_tick": "FLAG_FOR_REVIEW",
+      "budget_procurement": "HOLD_INSUFFICIENT_BUDGET",
+      "budget_claim": "HOLD_INSUFFICIENT_BUDGET",
+      "additional_paid_posts": 0,
+      "mission_complete": false,
+      "security_clearance": false
+    },
+    "remaining_requirement": "Customer-boundary/OpenClaw-Hermes adoption evidence is not demonstrated by this local recurring workflow."
+  },
+  "preserved_outcomes": {
+    "mission01": "IMPLEMENTED_REVIEW",
+    "mission02": "IMPLEMENTED_WITH_PRESERVED_HOLD; signal_hash and public-signal file digest remain distinct; historical missing artifacts remain HOLD",
+    "mission08": "FULLY_COMPLETED functional demonstration preserved",
+    "mission14": "IMPLEMENTED_WITH_PRESERVED_HOLD; offline target applicability and validated simulated reward logic preserved",
+    "mission33": "PARTIALLY_COMPLETED_EXTERNAL_API_BLOCKER; accepted partial, no API activation pursued"
+  },
+  "genuine_remaining_blockers": [
+    "Mission 01 listing-risk domains still require authoritative same-slot treasury, authenticity/audit, sanctions/counterparty and market-integrity evidence accepted by the operator.",
+    "Mission 02 original historical quote/status/full-response bytes are not recoverable; strict HOLD remains.",
+    "Mission 09 provider response schema is incomplete, OSV feed completeness is not proven, and customer-boundary/OpenClaw-Hermes adoption evidence is absent.",
+    "Mission 10 deployed-installation applicability is unproven and the two-arm cohort does not establish a provider ranking.",
+    "Mission 14 deployed-asset presence and missing original capture bytes/client latency remain unavailable.",
+    "Mission 33 live Hunyuan response/API activation remains externally blocked and is intentionally not pursued."
+  ],
+  "external_actions": {
+    "new_payment_required": false,
+    "indispensable_unpaid_actions": [
+      "Obtain accepted same-slot Mission 01 listing-risk evidence.",
+      "Continue Mission 02 artifact recovery only if original owner-local bytes surface.",
+      "Obtain genuine customer-boundary/OpenClaw-Hermes adoption evidence for Mission 09.",
+      "Obtain deployed-asset presence and missing original capture boundary for Mission 14 if its HOLD must be removed."
+    ],
+    "paid_or_activated_actions_not_authorized": ["Mission 33 Hunyuan activation", "any additional Mission 09 or Mission 10 purchase"]
+  }
+}
