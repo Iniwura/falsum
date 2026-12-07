@@ -43,7 +43,7 @@ All outputs deny automated action and security clearance. No raw answer, target 
 
 This is a deterministic integration contract with constructed packets and the existing authenticated advisory roster; it does not create a holdout, score accuracy or prove independent developer adoption. Exact-head CI is required. No real OpenClaw/Hermes runtime, heartbeat schedule, fresh provider purchase, or external integration is verified by this work. The internal score remains 78/100 and the 90/100 demo gate is unmet. ACP remains suspended. No external outreach, submission or merge is authorized.
 
-## Next action
+## Historical next action (November 2026)
 
 A consenting external builder can review the skill and run it against their locally controlled projection in an existing heartbeat. Actual integration, receipt binding, and commercial mission requirements need separate evidence; do not publish or submit without owner approval.
 
@@ -114,4 +114,4 @@ PR [#212](https://github.com/Iniwura/falsum/pull/212) head `9af3cc4497a8921dd015
 - Pinned OpenClaw shared-frontmatter-parser component workflow [46395941537](https://github.com/Iniwura/falsum/actions/runs/46395941537) passed.
 - The offline agent-evidence heartbeat and Phase5AG source-contract workflows also passed.
 
-All of these are owner-run GitHub Actions compatibility/reproducibility checks. They do **not** prove a full Hermes or OpenClaw runtime, scheduled heartbeat, real-time paid provider purchase, third-party caller, commercial use, independent adoption, evaluator registration, security clearance or score improvement. PR #212 remains draft and unmerged; internal score remains 78/100; ACP remains suspended.
+All of these are owner-run GitHub Actions compatibility/reproducibility checks. They do **not** prove a full Hermes or OpenClaw runtime, scheduled heartbeat, real-time paid provider purchase, third-party caller, commercial use, independent adoption, evaluator registration, security clearance or score improvement. PR #212 was draft and unmerged at the November 30 checkpoint; it was archived without merging on December 7. The original internal assessment and suspension status were historical, not current project or competition claims.
