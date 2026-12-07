@@ -1,11 +1,11 @@
 # FALSUM current project state
 
-**Current: December 3, 2026.** Frozen evaluator source [8760bdf](https://github.com/Iniwura/falsum/commit/8760bdf222253130b47f78af5f315ecf035d9705); PR #263 and its resource-cleanup correction remain merged. PR #264's documentation, winner-informed audit and competition evidence remain in place. A separate follow-up restores the original public UI by removing only the additive presentation panel introduced by PR #264.
+**Current: December 7, 2026.** Competition submission is complete according to the owner's portal confirmations: 20 Evaluators rows, one Apps entry, both videos published. Formal judging and eligibility remain unconfirmed.
 
-## Release state
+- Frozen evaluator source: [8760bdf222253130b47f78af5f315ecf035d9705](https://github.com/Iniwura/falsum/commit/8760bdf222253130b47f78af5f315ecf035d9705).
+- Six commercial workflows: [7d020b1dcf9ff865a31469c7a4cbc4284c0db5ef](https://github.com/Iniwura/falsum/tree/7d020b1dcf9ff865a31469c7a4cbc4284c0db5ef), draft PR #271; post-cutoff supplemental evidence remains separately dated and eligibility unconfirmed. Selected mission IDs: 01, 02, 08, 09, 10, 14.
+- Presentation: [PR #272](https://github.com/Iniwura/falsum/pull/272) merged at [fe1b7f421d8996a3744d882d970aceb1aea4d96e](https://github.com/Iniwura/falsum/commit/fe1b7f421d8996a3744d882d970aceb1aea4d96e); Vercel reported successful deployment and the owner approved the live Applications UI. Witness was not changed. Browser release regression passed before merge; organizer clearance unconfirmed.
+- ACP: two owner-controlled Base Mainnet jobs, observed funding 0.02 USDC, provider payouts 0.018 USDC, unassigned residual 0.002 USDC; exact completion-reason bytes not recovered. No independent customer adoption or automated evaluator settlement.
+- No new paid execution, benchmark development or release activity is necessary for competition closeout.
 
-The evaluator and backend are unchanged. The public-site build is being returned to the exact generated output of frozen source `8760bdf`; its dedicated CI check compares all five public pages and all other generated artifacts byte-for-byte. Do not claim the restoration is deployed until the follow-up is merged and the production routes are checked.
-
-The site is static recorded evidence, not live AI inference. The prior Vercel success applied to the PR #264 revision, not yet to this UI-restoration change. Exact current production alias readback remains unverified. Independent customer adoption, general evaluator superiority and active network ranking use are not established.
-
-[Historical project state](https://github.com/Iniwura/falsum/blob/8760bdf222253130b47f78af5f315ecf035d9705/docs/HANDOFF/PROJECT_STATE.md).
+See [current handoff](README.md) and [prior project state](https://github.com/Iniwura/falsum/blob/fe1b7f421d8996a3744d882d970aceb1aea4d96e/docs/HANDOFF/PROJECT_STATE.md).

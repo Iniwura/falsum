@@ -1,11 +1,19 @@
 # Current FALSUM handoff
 
-**Current: December 3, 2026.** Frozen evaluator source [8760bdf](https://github.com/Iniwura/falsum/commit/8760bdf222253130b47f78af5f315ecf035d9705); PR #263 merged and its resource-cleanup correction is retained. PR #264's README, winner-informed audit, competition package and evidence documentation are retained. Its additive public-site presentation panel is being removed in a separate UI-restoration change so the generated public site matches the original frozen `8760bdf` output exactly. The evaluator and backend are unchanged.
+**Current: December 7, 2026.** The owner confirmed submission of 20 Evaluators rows and one Apps entry, covering six commercial workflows, and published both demos. These are owner-provided confirmations, not organizer adjudication.
 
-The UI-restoration check builds both the frozen site and the proposed site, then requires all five public pages and every other generated artifact to be byte-identical. This is a presentation-only correction, not a new evaluator release or benchmark cycle.
-
-Internal assessment 89/100 and conservative competition estimate 79/100 are historical internal estimates, not organizer scores. See [winner-informed audit](../H2_FINAL_WINNER_BENCHMARK_AUDIT_2026-12-02.md) and [final competition package](https://github.com/Iniwura/falsum/blob/63d8e031d2837d804c84b5b633916c73436d3908/docs/HANDOFF/FALSUM_FINAL_COMPETITION_PACKAGE_2026-12-02.md). The owner-relayed organizer extension is December 3 at 23:59 UTC; the public rules still display December 1. Independent customer adoption, general evaluator superiority and active network ranking use remain unverified.
+| Item | Canonical reference |
+|---|---|
+| Frozen evaluator | [8760bdf](https://github.com/Iniwura/falsum/commit/8760bdf222253130b47f78af5f315ecf035d9705) |
+| Competition package | [December 2 package](https://github.com/Iniwura/falsum/blob/63d8e031d2837d804c84b5b633916c73436d3908/docs/HANDOFF/FALSUM_FINAL_COMPETITION_PACKAGE_2026-12-02.md) |
+| Commercial supplemental evidence | [7d020b1](https://github.com/Iniwura/falsum/tree/7d020b1dcf9ff865a31469c7a4cbc4284c0db5ef) · [PR #271](https://github.com/Iniwura/falsum/pull/271) (draft, unmerged) |
+| ACP closure | [Evidence and limitations](https://github.com/Iniwura/falsum/blob/7d020b1dcf9ff865a31469c7a4cbc4284c0db5ef/docs/MISSION08_FINAL_ACP_EVIDENCE_CLOSURE_2026-12-05.md) |
+| Production presentation | [fe1b7f4](https://github.com/Iniwura/falsum/commit/fe1b7f421d8996a3744d882d970aceb1aea4d96e) · [PR #272](https://github.com/Iniwura/falsum/pull/272) |
+| Evaluator | [Witness](https://falsum-evidence-lab.vercel.app/witness/) · [X demo](https://x.com/saitama_xc/status/2129658082917745083) |
+| Commercial | [Applications](https://falsum-evidence-lab.vercel.app/applications/) · [X demo](https://x.com/saitama_xc/status/2129659188020400590) |
 
 ## Authority
 
-Use the final audit for assessment and current limitations; use the final package for reproduction and evidence links. Do not reopen evaluator development or benchmark cycles. The HeyGen narration audio has been generated using the owner's existing cloned voice; the final screen-recorded video and official competition submission are not yet complete. After the UI-restoration PR is accepted, verify the deployed site before recording its actual interface. The old handoff is historical: [archive](https://github.com/Iniwura/falsum/blob/8760bdf222253130b47f78af5f315ecf035d9705/docs/HANDOFF/README.md).
+Keep the frozen evaluator and supplemental evidence separate. The December 7 UI correction was deployed after the cutoff at owner direction; organizer clearance remains unconfirmed. The site displays recorded evidence, not unrestricted live inference. No official score, award, independent customer adoption or network ranking effect is established. Do not reopen development, purchase intelligence or modify evidence for judging.
+
+[Project state](PROJECT_STATE.md) · [Remaining steps](NEXT_STEPS.md) · [Repository hygiene inventory](REPOSITORY_CLOSEOUT_2026-12-07.md) · [Prior handoff](https://github.com/Iniwura/falsum/blob/fe1b7f421d8996a3744d882d970aceb1aea4d96e/docs/HANDOFF/README.md)
